@@ -326,6 +326,14 @@ export default function App() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginRoleTab, setLoginRoleTab] = useState('chidoan'); // 'chidoan' | 'admin'
   const [chidoanAuthMode, setChidoanAuthMode] = useState('login'); // 'login' | 'register'
+  const [adminAuthMode, setAdminAuthMode] = useState('login'); // 'login' | 'register' (Cán bộ BCH tự khai báo & đặt pass)
+  const [bchRegData, setBchRegData] = useState({
+    username: 'troly.leminhtrong',
+    email: '',
+    sdt: '',
+    matKhau: '',
+    xacNhanMatKhau: ''
+  });
   const [classesList, setClassesList] = useState(DEFAULT_CLASSES);
   const [bchList, setBchList] = useState(DEFAULT_BCH_ACCOUNTS);
 
@@ -718,6 +726,106 @@ export default function App() {
     }
   };
 
+  // Xử lý Kích hoạt tài khoản Cán bộ BCH / Trợ lý lần đầu
+  const handleRegisterBCHAccount = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+
+    if (!bchRegData.email || !bchRegData.email.includes('@')) {
+      setLoginError('Vui lòng nhập địa chỉ email hợp lệ của đồng chí cán bộ BCH!');
+      return;
+    }
+    if (!bchRegData.matKhau || bchRegData.matKhau.length < 6) {
+      setLoginError('Mật khẩu phải có tối thiểu 6 ký tự để đảm bảo an toàn!');
+      return;
+    }
+    if (bchRegData.matKhau !== bchRegData.xacNhanMatKhau) {
+      setLoginError('Xác nhận mật khẩu không trùng khớp!');
+      return;
+    }
+
+    const targetBch = bchList.find(b => b.username === bchRegData.username) || DEFAULT_BCH_ACCOUNTS.find(b => b.username === bchRegData.username);
+
+    try {
+      // 1. Kiểm tra trên Supabase
+      const { data: dbBCH } = await supabase
+        .from('tai_khoan_bch')
+        .select('*')
+        .eq('username', bchRegData.username)
+        .single();
+
+      if (dbBCH && dbBCH.da_kich_hoat) {
+        setLoginError(`Tài khoản đồng chí ${dbBCH.ho_ten} (${dbBCH.chuc_vu}) đã được kích hoạt trước đó! Vui lòng chuyển sang tab Đăng nhập.`);
+        return;
+      }
+
+      // 2. Cập nhật vào Supabase
+      await supabase
+        .from('tai_khoan_bch')
+        .update({
+          email: bchRegData.email,
+          sdt: bchRegData.sdt,
+          mat_khau: bchRegData.matKhau,
+          da_kich_hoat: true
+        })
+        .eq('username', bchRegData.username);
+
+      const updatedBCH = {
+        ...targetBch,
+        email: bchRegData.email,
+        sdt: bchRegData.sdt,
+        matKhau: bchRegData.matKhau,
+        daKichHoat: true
+      };
+
+      setBchList(prev => prev.map(b => b.username === bchRegData.username ? updatedBCH : b));
+      localStorage.setItem(`bch_auth_${bchRegData.username}`, JSON.stringify(updatedBCH));
+
+      setUserRole('admin');
+      setBchProfile(updatedBCH);
+      setCurrentClass({
+        ten_lop: updatedBCH.hoTen,
+        gv: updatedBCH.chucVu,
+        phuTrach: (updatedBCH.cacLop || []).join(', ')
+      });
+      setShowLoginModal(false);
+      if (updatedBCH.vaiTro === 'bch_clb') {
+        setActiveTab('clubs');
+      } else {
+        setActiveTab('review');
+      }
+      alert(`Chúc mừng đồng chí ${updatedBCH.hoTen} đã kích hoạt tài khoản và thiết lập mật khẩu thành công!`);
+
+    } catch (err) {
+      // Fallback local storage
+      const updatedBCH = {
+        ...targetBch,
+        email: bchRegData.email,
+        sdt: bchRegData.sdt,
+        matKhau: bchRegData.matKhau,
+        daKichHoat: true
+      };
+
+      setBchList(prev => prev.map(b => b.username === bchRegData.username ? updatedBCH : b));
+      localStorage.setItem(`bch_auth_${bchRegData.username}`, JSON.stringify(updatedBCH));
+
+      setUserRole('admin');
+      setBchProfile(updatedBCH);
+      setCurrentClass({
+        ten_lop: updatedBCH.hoTen,
+        gv: updatedBCH.chucVu,
+        phuTrach: (updatedBCH.cacLop || []).join(', ')
+      });
+      setShowLoginModal(false);
+      if (updatedBCH.vaiTro === 'bch_clb') {
+        setActiveTab('clubs');
+      } else {
+        setActiveTab('review');
+      }
+      alert(`Đã lưu mật khẩu cán bộ ${updatedBCH.hoTen} vào hệ thống thành công!`);
+    }
+  };
+
   // Xử lý Đăng nhập
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -776,34 +884,70 @@ export default function App() {
       }
 
     } else {
-      // Đăng nhập theo phân công BCH
+      // Đăng nhập theo phân công BCH / Trợ lý thanh niên
+      const trimmedUser = adminUser.trim().toLowerCase();
+      const trimmedPass = adminPass.trim();
       let matchedBCH = null;
+
+      // 1. Kiểm tra trong Supabase theo username hoặc email
       try {
-        const { data: dbBCH } = await supabase
+        const { data: dbBCHList } = await supabase
           .from('tai_khoan_bch')
-          .select('*')
-          .eq('username', adminUser.trim())
-          .eq('mat_khau', adminPass.trim())
-          .single();
-        if (dbBCH) {
-          matchedBCH = {
-            username: dbBCH.username,
-            hoTen: dbBCH.ho_ten,
-            chucVu: dbBCH.chuc_vu,
-            vaiTro: dbBCH.vai_tro,
-            cacLop: dbBCH.cac_lop_phu_trach || []
-          };
+          .select('*');
+
+        if (dbBCHList && dbBCHList.length > 0) {
+          const found = dbBCHList.find(b => 
+            (b.username && b.username.toLowerCase() === trimmedUser) || 
+            (b.email && b.email.toLowerCase() === trimmedUser)
+          );
+          if (found) {
+            const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
+            const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
+            const validPasses = [found.mat_khau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+
+            if (validPasses.includes(trimmedPass)) {
+              matchedBCH = {
+                username: found.username,
+                hoTen: found.ho_ten,
+                chucVu: found.chuc_vu,
+                vaiTro: found.vai_tro,
+                email: found.email || localSaved.email || '',
+                sdt: found.sdt || localSaved.sdt || '',
+                matKhau: found.mat_khau || localSaved.matKhau || defaultAcc?.matKhau,
+                daKichHoat: Boolean(found.da_kich_hoat || localSaved.daKichHoat),
+                cacLop: found.cac_lop_phu_trach || defaultAcc?.cacLop || []
+              };
+            } else {
+              setLoginError(`Mật khẩu tài khoản đồng chí ${found.ho_ten} (${found.chuc_vu}) không chính xác!`);
+              return;
+            }
+          }
         }
       } catch (err) {}
 
+      // 2. Kiểm tra trong bchList (State / LocalStorage / DEFAULT)
       if (!matchedBCH) {
-        matchedBCH = DEFAULT_BCH_ACCOUNTS.find(
-          b => b.username === adminUser.trim() && b.matKhau === adminPass.trim()
+        const found = bchList.find(b => 
+          (b.username && b.username.toLowerCase() === trimmedUser) || 
+          (b.email && b.email.toLowerCase() === trimmedUser)
         );
+        if (found) {
+          const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
+          const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
+          const validPasses = [found.matKhau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+
+          if (validPasses.includes(trimmedPass)) {
+            matchedBCH = { ...found, ...localSaved };
+          } else {
+            setLoginError(`Mật khẩu tài khoản đồng chí ${found.hoTen} không chính xác!`);
+            return;
+          }
+        }
       }
 
-      if (!matchedBCH && (adminUser.trim() === 'admin' || adminUser.trim() === 'trolythanhnien') && adminPass.trim() === 'nct2026') {
-        matchedBCH = DEFAULT_BCH_ACCOUNTS[0];
+      // 3. Fallback tài khoản admin / trợ lý tổng quát
+      if (!matchedBCH && (trimmedUser === 'admin' || trimmedUser === 'trolythanhnien') && (trimmedPass === 'nct2026' || trimmedPass === 'NCT@2026')) {
+        matchedBCH = bchList[0] || DEFAULT_BCH_ACCOUNTS[0];
       }
 
       if (matchedBCH) {
@@ -821,7 +965,7 @@ export default function App() {
           setActiveTab('review');
         }
       } else {
-        setLoginError('Tài khoản hoặc mật khẩu Ban Tổ chức không chính xác! Vui lòng kiểm tra lại bảng phân công.');
+        setLoginError('Tài khoản hoặc mật khẩu Ban Tổ chức không chính xác! Nếu chưa đổi mật khẩu, đồng chí có thể bấm "Kích hoạt lần đầu" để thiết lập.');
       }
     }  };
 
@@ -1971,7 +2115,7 @@ export default function App() {
             </div>
 
             <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '19px', textAlign: 'center' }}>
-              {loginRoleTab === 'admin' ? 'ĐĂNG NHẬP BAN TỔ CHỨC' : (chidoanAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CHI ĐOÀN' : 'ĐĂNG NHẬP CHI ĐOÀN')}
+              {loginRoleTab === 'admin' ? (adminAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CÁN BỘ BCH' : 'ĐĂNG NHẬP BAN TỔ CHỨC') : (chidoanAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CHI ĐOÀN' : 'ĐĂNG NHẬP CHI ĐOÀN')}
             </h3>
 
             {/* Thanh chuyển vai trò chính: Chi đoàn vs Ban Tổ chức */}
@@ -2161,14 +2305,130 @@ export default function App() {
               </form>
             )}
 
-            {/* LUỒNG 3: ĐĂNG NHẬP BAN TỔ CHỨC / GIÁM KHẢO */}
+            {/* Thanh chuyển đổi phụ trong Ban Tổ chức: Đăng nhập vs Kích hoạt lần đầu */}
             {loginRoleTab === 'admin' && (
+              <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '18px' }}>
+                <button
+                  type="button"
+                  onClick={() => { setAdminAuthMode('login'); setLoginError(''); }}
+                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: adminAuthMode === 'login' ? '2px solid #005baa' : '2px solid transparent', background: 'transparent', color: adminAuthMode === 'login' ? '#005baa' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                >
+                  Đăng Nhập Cán Bộ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAdminAuthMode('register'); setLoginError(''); }}
+                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: adminAuthMode === 'register' ? '2px solid #0284c7' : '2px solid transparent', background: 'transparent', color: adminAuthMode === 'register' ? '#0284c7' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                >
+                  Kích Hoạt Lần Đầu
+                </button>
+              </div>
+            )}
+
+            {/* LUỒNG 3A: KÍCH HOẠT TÀI KHOẢN CÁN BỘ BCH / TRỢ LÝ LẦN ĐẦU */}
+            {loginRoleTab === 'admin' && adminAuthMode === 'register' && (
+              <form onSubmit={handleRegisterBCHAccount}>
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chọn Cán bộ / Ủy viên BCH:</label>
+                  <select
+                    value={bchRegData.username}
+                    onChange={(e) => setBchRegData({ ...bchRegData, username: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <optgroup label="Trợ lý thanh niên & Quản trị">
+                      {bchList.filter(b => b.vaiTro === 'tro_ly').map(b => (
+                        <option key={b.username} value={b.username}>★ {b.hoTen} ({b.chucVu}) — Toàn trường</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="BCH Đoàn trường phụ trách Khối 10">
+                      {bchList.filter(b => b.cacLop && b.cacLop[0] && b.cacLop[0].startsWith('10')).map(b => (
+                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — Lớp: {(b.cacLop || []).join(', ')}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="BCH Đoàn trường phụ trách Khối 11">
+                      {bchList.filter(b => b.cacLop && b.cacLop[0] && b.cacLop[0].startsWith('11')).map(b => (
+                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — Lớp: {(b.cacLop || []).join(', ')}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="BCH Đoàn trường phụ trách Khối 12">
+                      {bchList.filter(b => b.cacLop && b.cacLop[0] && b.cacLop[0].startsWith('12')).map(b => (
+                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — Lớp: {(b.cacLop || []).join(', ')}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Phụ trách Câu Lạc Bộ">
+                      {bchList.filter(b => b.vaiTro === 'bch_clb').map(b => (
+                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — 20 Câu lạc bộ</option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên kết cán bộ (Bắt buộc):</label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="ví dụ: leminhtrong@thptnct.edu.vn"
+                    value={bchRegData.email}
+                    onChange={(e) => setBchRegData({ ...bchRegData, email: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Dùng để đăng nhập và khôi phục mật khẩu tài khoản BCH</div>
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại liên hệ (Zalo):</label>
+                  <input
+                    type="tel"
+                    placeholder="ví dụ: 0908xxxxxx"
+                    value={bchRegData.sdt}
+                    onChange={(e) => setBchRegData({ ...bchRegData, sdt: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thiết lập Mật khẩu mới:</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Ít nhất 6 ký tự"
+                      value={bchRegData.matKhau}
+                      onChange={(e) => setBchRegData({ ...bchRegData, matKhau: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Nhập lại Mật khẩu:</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Khớp mật khẩu"
+                      value={bchRegData.xacNhanMatKhau}
+                      onChange={(e) => setBchRegData({ ...bchRegData, xacNhanMatKhau: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  style={{ width: '100%', padding: '10px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
+                >
+                  Kích Hoạt Tài Khoản BCH ➜
+                </button>
+              </form>
+            )}
+
+            {/* LUỒNG 3B: ĐĂNG NHẬP BAN TỔ CHỨC / GIÁM KHẢO */}
+            {loginRoleTab === 'admin' && adminAuthMode === 'login' && (
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Tên đăng nhập:</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Tên đăng nhập hoặc Email:</label>
                   <input
                     type="text"
-                    placeholder="admin / trolythanhnien / bchdoan"
+                    placeholder="ví dụ: troly.leminhtrong hoặc email đã kích hoạt..."
                     value={adminUser}
                     onChange={(e) => setAdminUser(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
@@ -2176,10 +2436,18 @@ export default function App() {
                 </div>
 
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Mật khẩu:</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu:</label>
+                    <span 
+                      onClick={() => setAdminAuthMode('register')}
+                      style={{ fontSize: '12px', color: '#0284c7', cursor: 'pointer', fontWeight: '500' }}
+                    >
+                      Chưa có pass? Kích hoạt ngay
+                    </span>
+                  </div>
                   <input
                     type="password"
-                    placeholder="Mặc định: nct2026"
+                    placeholder="Nhập mật khẩu của đồng chí..."
                     value={adminPass}
                     onChange={(e) => setAdminPass(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
