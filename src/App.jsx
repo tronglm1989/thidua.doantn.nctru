@@ -334,7 +334,8 @@ const DEFAULT_ACTIVITIES = [
     tieuChiLienKet: 'II.2 (4.0đ) & V.2 (8.0đ)',
     diemCong: 4.0,
     moTa: 'Hoạt động truyền thống trọng tâm chào mừng Ngày Truyền thống Học sinh - Sinh viên 9/1. Toàn bộ 58 Chi đoàn tham gia dựng lều trại, thi duyệt nghi thức Đoàn, liên hoan dân vũ và đêm hội lửa trại truyền thống.',
-    trangThai: 'dang_mo' // 'sap_mo' | 'dang_mo' | 'da_khoa_dk' | 'dang_dien_ra' | 'da_ket_thuc'
+    trangThai: 'dang_mo', // 'sap_mo' | 'dang_mo' | 'da_khoa_dk' | 'dang_dien_ra' | 'da_ket_thuc' | 'da_tong_ket'
+    isPastActivity: false
   },
   {
     id: 2,
@@ -352,7 +353,8 @@ const DEFAULT_ACTIVITIES = [
     tieuChiLienKet: 'III.2 (5.0đ) & VI.5 (+Điểm thưởng giải)',
     diemCong: 2.0,
     moTa: 'Tạo sân chơi rèn luyện sức khỏe, tinh thần đồng đội cho học sinh Khối 10 và 11. Các Chi đoàn đăng ký đội bóng đá nam (7 người) và đội kéo co nam nữ phối hợp.',
-    trangThai: 'dang_mo'
+    trangThai: 'dang_mo',
+    isPastActivity: false
   },
   {
     id: 3,
@@ -370,7 +372,8 @@ const DEFAULT_ACTIVITIES = [
     tieuChiLienKet: 'III.1 (5.0đ)',
     diemCong: 3.0,
     moTa: '100% ĐVTN Khối 12 bắt buộc tham gia chuyên đề định hướng chọn ngành, chọn nghề và tiếp cận thông tin tuyển sinh trực tiếp từ hơn 20 trường Đại học uy tín.',
-    trangThai: 'dang_mo'
+    trangThai: 'dang_mo',
+    isPastActivity: false
   },
   {
     id: 4,
@@ -380,15 +383,54 @@ const DEFAULT_ACTIVITIES = [
     tinhChat: 'KHUYEN_KHICH',
     doiTuong: 'TOAN_TRUONG',
     cacLopChiDinh: [],
-    hanChot: '2026-11-20T17:00',
-    thoiGianBatDau: '2026-11-23T07:30',
-    thoiGianKetThuc: '2026-11-23T11:30',
-    ngayCongBo: '2026-11-25',
-    diaDiem: 'Khu di tích lịch sử & Các tuyến hẻm văn minh',
-    tieuChiLienKet: 'II.4 (5.0đ) & VI.5',
+    hanChot: '2026-11-28T17:00',
+    thoiGianBatDau: '2026-12-05T07:00',
+    thoiGianKetThuc: '2026-12-05T12:00',
+    ngayCongBo: '2026-12-07',
+    diaDiem: 'Địa bàn Phường và các tuyến hẻm văn minh',
+    tieuChiLienKet: 'II.2 & VI.5',
     diemCong: 1.5,
     moTa: 'Chi đoàn đăng ký đoàn viên tham gia dọn dẹp vệ sinh môi trường, xóa bảng quảng cáo sai quy định và thăm hỏi Mẹ Việt Nam Anh Hùng.',
-    trangThai: 'da_ket_thuc'
+    trangThai: 'da_ket_thuc',
+    isPastActivity: false
+  },
+  {
+    id: 5,
+    ma: 'VAN-NGHE-2011',
+    ten: 'Hội Diễn Văn Nghệ Truyền Thống Tri Ân Thầy Cô 20/11 (Hoạt động quá khứ)',
+    loai: 'van_the_my',
+    tinhChat: 'KHUYEN_KHICH',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2026-11-10T17:00',
+    thoiGianBatDau: '2026-11-18T07:30',
+    thoiGianKetThuc: '2026-11-19T17:00',
+    ngayCongBo: '2026-11-20',
+    diaDiem: 'Hội trường lớn THPT Nguyễn Công Trứ',
+    tieuChiLienKet: 'III.1 & VI.5 (Giải thưởng)',
+    diemCong: 2.5,
+    moTa: 'Hoạt động văn nghệ truyền thống chào mừng Ngày Nhà giáo Việt Nam 20/11. Hoạt động đã diễn ra trước khi có web và đã được Ban Tổ chức nhập bù thành tích, kết chuyển điểm thưởng.',
+    trangThai: 'da_tong_ket',
+    isPastActivity: true
+  },
+  {
+    id: 6,
+    ma: 'DAI-HOI-CHIDOAN',
+    ten: 'Đại Hội Chi Đoàn Nhiệm Kỳ 2026 - 2027 & Kiện Toàn BCH Lớp (Hoạt động quá khứ)',
+    loai: 'chinh_tri',
+    tinhChat: 'BAT_BUOC',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2026-10-05T17:00',
+    thoiGianBatDau: '2026-10-10T07:30',
+    thoiGianKetThuc: '2026-10-15T17:00',
+    ngayCongBo: '2026-10-18',
+    diaDiem: 'Phòng học các Chi đoàn',
+    tieuChiLienKet: 'IV.1 & IV.2',
+    diemCong: 3.0,
+    moTa: 'Công tác tổ chức Đại hội Chi đoàn và nộp biên bản kiện toàn BCH Chi đoàn đầu năm học. Đã hoàn thành 100% 58 Chi đoàn.',
+    trangThai: 'da_tong_ket',
+    isPastActivity: true
   }
 ];
 
@@ -450,13 +492,42 @@ const DEFAULT_ACTIVITY_REGISTRATIONS = {
   }
 };
 
+// KẾT QUẢ VÀ ĐIỂM THƯỞNG CỦA CÁC HOẠT ĐỘNG (HỖ TRỢ NHẬP BÙ THỦ CÔNG CÁC HOẠT ĐỘNG QUÁ KHỨ)
+const DEFAULT_ACTIVITY_RESULTS = {
+  5: { // Hội diễn Văn nghệ 20/11 (Hoạt động quá khứ)
+    1: { lopId: 1, tenLop: '10A1', khoi: 10, gv: 'Cao Thị Hồng Duyên', thamGia: true, giaiThuong: 'GiaiNhat', diemCong: 2.5, ghiChu: 'Giải Nhất Tiết mục Hát múa Tri ân' },
+    2: { lopId: 2, tenLop: '10A2', khoi: 10, gv: 'Nguyễn Thị Tâm', thamGia: true, giaiThuong: 'GiaiBa', diemCong: 1.5, ghiChu: 'Giải Ba Múa đương đại' },
+    3: { lopId: 3, tenLop: '10A3', khoi: 10, gv: 'Hoàng Lê Thanh Trang', thamGia: true, giaiThuong: 'KhuyenKhich', diemCong: 1.0, ghiChu: 'Khuyến khích Đơn ca' },
+    5: { lopId: 5, tenLop: '10B5', khoi: 10, gv: 'Nguyễn Hồng Linh Vi', thamGia: true, giaiThuong: 'GiaiNhi', diemCong: 2.0, ghiChu: 'Giải Nhì Tốp ca' },
+    20: { lopId: 20, tenLop: '11A1', khoi: 11, gv: 'Phạm Thị Thùy Linh', thamGia: true, giaiThuong: 'GiaiNhat', diemCong: 2.5, ghiChu: 'Giải Nhất Kịch tuyên truyền' },
+    25: { lopId: 25, tenLop: '11B6', khoi: 11, gv: 'Lâm Thanh Phong', thamGia: true, giaiThuong: 'GiaiNhi', diemCong: 2.0, ghiChu: 'Giải Nhì Hòa tấu nhạc cụ' },
+    39: { lopId: 39, tenLop: '12A1', khoi: 12, gv: 'Lê Minh Trọng', thamGia: true, giaiThuong: 'XuatSac', diemCong: 3.0, ghiChu: 'Giải Đặc Biệt Toàn đoàn Hội diễn 20/11' },
+    44: { lopId: 44, tenLop: '12A6', khoi: 12, gv: 'Trần Thị Thu Hà', thamGia: true, giaiThuong: 'GiaiBa', diemCong: 1.5, ghiChu: 'Giải Ba Hợp xướng' },
+    47: { lopId: 47, tenLop: '12C9', khoi: 12, gv: 'Nguyễn Vũ Huỳnh Mai', thamGia: true, giaiThuong: 'GiaiNhi', diemCong: 2.0, ghiChu: 'Giải Nhì Vũ đạo thanh niên' }
+  },
+  6: { // Đại hội Chi đoàn đầu năm (Hoạt động quá khứ - 100% 58 lớp hoàn thành)
+    1: { lopId: 1, tenLop: '10A1', khoi: 10, gv: 'Cao Thị Hồng Duyên', thamGia: true, giaiThuong: 'XuatSac', diemCong: 3.0, ghiChu: 'Đại hội mẫu của Khối 10, nộp biên bản đúng hạn' },
+    20: { lopId: 20, tenLop: '11A1', khoi: 11, gv: 'Phạm Thị Thùy Linh', thamGia: true, giaiThuong: 'XuatSac', diemCong: 3.0, ghiChu: 'Đại hội mẫu của Khối 11' },
+    39: { lopId: 39, tenLop: '12A1', khoi: 12, gv: 'Lê Minh Trọng', thamGia: true, giaiThuong: 'XuatSac', diemCong: 3.0, ghiChu: 'Đại hội mẫu của Khối 12' }
+  }
+};
+
+
 export default function App() {
   
   // Quản lý Hoạt động & Phong trào
   const [activitiesList, setActivitiesList] = useState(DEFAULT_ACTIVITIES);
   const [activityRegistrations, setActivityRegistrations] = useState(DEFAULT_ACTIVITY_REGISTRATIONS);
+  const [activityResults, setActivityResults] = useState(DEFAULT_ACTIVITY_RESULTS);
   const [selectedActId, setSelectedActId] = useState(1);
   const [showCreateActModal, setShowCreateActModal] = useState(false);
+  const [showEditActModal, setShowEditActModal] = useState(false);
+  const [editActForm, setEditActForm] = useState(null);
+  const [showResultModal, setShowResultModal] = useState(false);
+  const [resultActTarget, setResultActTarget] = useState(null);
+  const [resultFormMap, setResultFormMap] = useState({});
+  const [resultFilterGrade, setResultFilterGrade] = useState('all');
+  const [resultMsg, setResultMsg] = useState('');
   const [actFilterStatus, setActFilterStatus] = useState('all'); // 'all', 'registered', 'not_registered'
   const [actClassSearch, setActClassSearch] = useState('');
   const [actMsg, setActMsg] = useState({ type: '', text: '' });
@@ -475,7 +546,9 @@ export default function App() {
     diaDiem: 'Sân trường THPT Nguyễn Công Trứ',
     tieuChiLienKet: 'II.2 (4.0đ)',
     diemCong: 2.0,
-    moTa: ''
+    moTa: '',
+    isPastActivity: false,
+    trangThai: 'dang_mo'
   });
 
   // Form đăng ký của Chi đoàn
@@ -558,6 +631,10 @@ export default function App() {
     e.preventDefault();
     if (!newActForm.ten.trim()) return;
 
+    const calculatedStatus = newActForm.isPastActivity
+      ? (newActForm.trangThai === 'dang_mo' ? 'da_tong_ket' : newActForm.trangThai)
+      : newActForm.trangThai;
+
     const newAct = {
       id: Date.now(),
       ma: 'HD-' + Date.now().toString().slice(-4),
@@ -574,7 +651,8 @@ export default function App() {
       tieuChiLienKet: newActForm.tieuChiLienKet,
       diemCong: parseFloat(newActForm.diemCong) || 1.0,
       moTa: newActForm.moTa,
-      trangThai: 'dang_mo'
+      trangThai: calculatedStatus,
+      isPastActivity: Boolean(newActForm.isPastActivity)
     };
 
     setActivitiesList(prev => [newAct, ...prev]);
@@ -595,14 +673,194 @@ export default function App() {
         dia_diem: newAct.diaDiem,
         tieu_chi_thi_dua_lien_ket: newAct.tieuChiLienKet,
         diem_cong_mac_dinh: newAct.diemCong,
-        noi_dung_tom_tat: newAct.moTa
+        noi_dung_tom_tat: newAct.moTa,
+        trang_thai: newAct.trangThai
       });
     } catch (err) {}
 
     alert(`✓ Đã tạo thành công hoạt động: "${newAct.ten}"!`);
   };
 
-const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
+  // ADMIN: Xóa vĩnh viễn hoạt động
+  const handleDeleteActivity = async (actId) => {
+    const act = activitiesList.find(a => a.id === actId);
+    if (!act) return;
+    const confirmDelete = window.confirm(
+      `Đồng chí có chắc chắn muốn XÓA vĩnh viễn hoạt động "${act.ten}"?\n` +
+      `Thao tác này sẽ xóa toàn bộ danh sách đăng ký và kết quả thi đua liên quan!`
+    );
+    if (!confirmDelete) return;
+
+    setActivitiesList(prev => prev.filter(a => a.id !== actId));
+    setActivityRegistrations(prev => {
+      const next = { ...prev };
+      delete next[actId];
+      return next;
+    });
+    setActivityResults(prev => {
+      const next = { ...prev };
+      delete next[actId];
+      return next;
+    });
+
+    try {
+      await supabase.from('hoat_dong_phong_trao').delete().eq('id', actId);
+      await supabase.from('dang_ky_hoat_dong').delete().eq('hoat_dong_id', actId);
+      await supabase.from('ket_qua_hoat_dong').delete().eq('hoat_dong_id', actId);
+    } catch (e) {}
+
+    const remaining = activitiesList.filter(a => a.id !== actId);
+    if (remaining.length > 0) {
+      setSelectedActId(remaining[0].id);
+    } else {
+      setSelectedActId(null);
+    }
+    alert(`✓ Đã xóa hoạt động "${act.ten}" thành công!`);
+  };
+
+  // ADMIN: Mở modal Chỉnh sửa hoạt động
+  const handleOpenEditModal = (act) => {
+    setEditActForm({
+      id: act.id,
+      ma: act.ma,
+      ten: act.ten,
+      loai: act.loai || 'chinh_tri',
+      tinhChat: act.tinhChat || 'BAT_BUOC',
+      doiTuong: act.doiTuong || 'TOAN_TRUONG',
+      cacLopChiDinh: act.cacLopChiDinh || [],
+      hanChot: act.hanChot || '',
+      thoiGianBatDau: act.thoiGianBatDau || '',
+      thoiGianKetThuc: act.thoiGianKetThuc || '',
+      ngayCongBo: act.ngayCongBo || '',
+      diaDiem: act.diaDiem || '',
+      tieuChiLienKet: act.tieuChiLienKet || 'VI.5',
+      diemCong: act.diemCong || 1.0,
+      moTa: act.moTa || '',
+      trangThai: act.trangThai || 'dang_mo',
+      isPastActivity: Boolean(act.isPastActivity)
+    });
+    setShowEditActModal(true);
+  };
+
+  // ADMIN: Lưu cập nhật chỉnh sửa hoạt động
+  const handleEditActivitySubmit = async (e) => {
+    e.preventDefault();
+    if (!editActForm || !editActForm.ten.trim()) return;
+
+    setActivitiesList(prev => prev.map(a => a.id === editActForm.id ? { ...a, ...editActForm } : a));
+    setShowEditActModal(false);
+
+    try {
+      await supabase.from('hoat_dong_phong_trao').update({
+        ten_hoat_dong: editActForm.ten,
+        loai_hoat_dong: editActForm.loai,
+        tinh_chat: editActForm.tinhChat,
+        doi_tuong_tham_gia: editActForm.doiTuong,
+        danh_sach_lop_cho_phep: editActForm.cacLopChiDinh,
+        han_chot_dang_ky: editActForm.hanChot,
+        thoi_gian_bat_dau: editActForm.thoiGianBatDau,
+        thoi_gian_ket_thuc: editActForm.thoiGianKetThuc,
+        dia_diem: editActForm.diaDiem,
+        tieu_chi_thi_dua_lien_ket: editActForm.tieuChiLienKet,
+        diem_cong_mac_dinh: editActForm.diemCong,
+        noi_dung_tom_tat: editActForm.moTa,
+        trang_thai: editActForm.trangThai
+      }).eq('id', editActForm.id);
+    } catch (e) {}
+
+    alert(`✓ Đã cập nhật thông tin hoạt động "${editActForm.ten}" thành công!`);
+  };
+
+  // ADMIN / BCH: Mở Bảng Nhập Bù Kết Quả / Cập nhật thành tích 58 lớp
+  const handleOpenResultModal = (act) => {
+    setResultActTarget(act);
+    const existingResults = activityResults[act.id] || {};
+    const existingRegs = activityRegistrations[act.id] || {};
+
+    const initMap = {};
+    DEFAULT_CLASSES.forEach(cls => {
+      const savedRes = existingResults[cls.id];
+      const savedReg = existingRegs[cls.id];
+      initMap[cls.id] = {
+        lopId: cls.id,
+        tenLop: cls.ten_lop,
+        khoi: cls.khoi,
+        gv: cls.gv,
+        thamGia: savedRes ? Boolean(savedRes.thamGia) : Boolean(savedReg),
+        giaiThuong: savedRes?.giaiThuong || 'KhongGiai',
+        diemCong: savedRes ? savedRes.diemCong : (savedReg ? act.diemCong : 0.0),
+        ghiChu: savedRes?.ghiChu || savedReg?.ghiChu || ''
+      };
+    });
+    setResultFormMap(initMap);
+    setResultFilterGrade('all');
+    setResultMsg('');
+    setShowResultModal(true);
+  };
+
+  // ADMIN: Lưu Kết quả & Kết chuyển điểm thi đua
+  const handleSaveActivityResults = async () => {
+    if (!resultActTarget) return;
+    const actId = resultActTarget.id;
+
+    // 1. Cập nhật state activityResults
+    setActivityResults(prev => ({
+      ...prev,
+      [actId]: resultFormMap
+    }));
+
+    // 2. Tự động đồng bộ sang activityRegistrations cho các lớp có tham gia
+    const newRegsForAct = {};
+    Object.values(resultFormMap).forEach(item => {
+      if (item.thamGia) {
+        newRegsForAct[item.lopId] = {
+          lopId: item.lopId,
+          tenLop: item.tenLop,
+          soLuong: 45,
+          truongDoan: 'Bí thư Chi đoàn',
+          sdt: '',
+          thoiGian: 'Cập nhật từ biên bản kết quả',
+          trangThai: 'hop_le',
+          ghiChu: item.giaiThuong !== 'KhongGiai' ? `${item.giaiThuong} (+${item.diemCong}đ)` : 'Hoàn thành tham gia'
+        };
+      }
+    });
+
+    setActivityRegistrations(prev => ({
+      ...prev,
+      [actId]: {
+        ...(prev[actId] || {}),
+        ...newRegsForAct
+      }
+    }));
+
+    // 3. Đánh dấu hoạt động là 'da_tong_ket'
+    setActivitiesList(prev => prev.map(a => a.id === actId ? { ...a, trangThai: 'da_tong_ket' } : a));
+
+    // 4. Lưu Supabase nếu có
+    try {
+      const records = Object.values(resultFormMap).filter(item => item.thamGia).map(item => ({
+        hoat_dong_id: actId,
+        lop_id: item.lopId,
+        ten_lop: item.tenLop,
+        xep_loai_giai: item.giaiThuong,
+        diem_cong_thi_dua: parseFloat(item.diemCong) || 0,
+        nhan_xet_bch: item.ghiChu,
+        da_tich_hop_thi_dua: true
+      }));
+      if (records.length > 0) {
+        await supabase.from('ket_qua_hoat_dong').upsert(records);
+      }
+    } catch (e) {}
+
+    setResultMsg('✓ Đã lưu kết quả và kết chuyển điểm thi đua thành công cho 58 Chi đoàn!');
+    setTimeout(() => {
+      setShowResultModal(false);
+      setResultMsg('');
+    }, 1800);
+  };
+
+  const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
   const [currentClass, setCurrentClass] = useState(null);
   const [bchProfile, setBchProfile] = useState(null);
   const [reviewClassId, setReviewClassId] = useState(null);
@@ -2165,9 +2423,14 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
                       
                       {/* Tiêu đề & Badges */}
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                        <span style={{ background: act.tinhChat === 'BAT_BUOC' ? '#ef4444' : '#10b981', color: '#fff', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
-                          {act.tinhChat === 'BAT_BUOC' ? '🔴 BẮT BUỘC THAM GIA (100% ĐỐI TƯỢNG)' : '🟢 KHUYẾN KHÍCH / TỰ NGUYỆN (+CỘNG ĐIỂM)'}
+                        <span style={{ background: act.trangThai === 'da_tong_ket' ? '#475569' : (act.tinhChat === 'BAT_BUOC' ? '#ef4444' : '#10b981'), color: '#fff', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                          {act.trangThai === 'da_tong_ket' ? '✓ ĐÃ TỔNG KẾT & CỘNG ĐIỂM' : (act.tinhChat === 'BAT_BUOC' ? '🔴 BẮT BUỘC THAM GIA (100% ĐỐI TƯỢNG)' : '🟢 KHUYẾN KHÍCH / TỰ NGUYỆN (+CỘNG ĐIỂM)')}
                         </span>
+                        {act.isPastActivity && (
+                          <span style={{ background: '#7c3aed', color: '#fff', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                            📜 HOẠT ĐỘNG QUÁ KHỨ (NHẬP BÙ)
+                          </span>
+                        )}
                         <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
                           👥 Đối tượng: {
                             act.doiTuong === 'TOAN_TRUONG' ? 'Toàn trường (58 Chi đoàn)' :
@@ -2181,6 +2444,35 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
                           🏆 Thi đua: {act.tieuChiLienKet}
                         </span>
                       </div>
+
+                      {userRole === 'admin' && (
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', alignItems: 'center' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155', marginRight: '6px' }}>
+                            ⚙️ Quản trị hoạt động:
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(act)}
+                            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            ✏️ Sửa thông tin
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenResultModal(act)}
+                            style={{ background: '#f59e0b', color: '#000', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            🏆 Nhập bù kết quả & Điểm thưởng
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteActivity(act.id)}
+                            style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            🗑️ Xóa hoạt động
+                          </button>
+                        </div>
+                      )}
 
                       <h3 style={{ margin: '0 0 10px', fontSize: '22px', color: '#1e293b', lineHeight: 1.3 }}>
                         {act.ten}
@@ -2274,6 +2566,7 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
                                 <th style={{ padding: '10px', textAlign: 'center' }}>Trạng thái đăng ký</th>
                                 <th style={{ padding: '10px' }}>Trưởng đoàn & SĐT</th>
                                 <th style={{ padding: '10px', textAlign: 'center' }}>Số lượng</th>
+                                <th style={{ padding: '10px', textAlign: 'center' }}>Kết quả & Điểm thưởng (+đ)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -2311,6 +2604,35 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
                                     <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold' }}>
                                       {reg ? `${reg.soLuong} HS` : '—'}
                                     </td>
+                                    <td style={{ padding: '10px', textAlign: 'center' }}>
+                                      {(() => {
+                                        const res = activityResults[act.id]?.[cls.id];
+                                        if (!res || !res.thamGia) {
+                                          return <span style={{ color: '#94a3b8', fontSize: '12px' }}>—</span>;
+                                        }
+                                        const awardLabels = {
+                                          GiaiNhat: '🥇 Giải Nhất',
+                                          GiaiNhi: '🥈 Giải Nhì',
+                                          GiaiBa: '🥉 Giải Ba',
+                                          KhuyenKhich: '🎖️ Khuyến Khích',
+                                          PhongTrao: '🏅 Phong Trào',
+                                          XuatSac: '⭐ Xuất Sắc',
+                                          KhongGiai: '✓ Tham gia'
+                                        };
+                                        return (
+                                          <div>
+                                            <span style={{ background: '#ecfdf5', color: '#047857', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                              {awardLabels[res.giaiThuong] || res.giaiThuong || '✓ Tham gia'} (+{res.diemCong}đ)
+                                            </span>
+                                            {res.ghiChu && (
+                                              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                                {res.ghiChu}
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })()}
+                                    </td>
                                   </tr>
                                 );
                               })}
@@ -2331,7 +2653,39 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
                           CHI ĐOÀN {currentClass?.ten_lop} ĐĂNG KÝ
                         </h4>
 
-                        {!isEligibleForMe ? (
+                        {act.trangThai === 'da_tong_ket' || act.isPastActivity ? (
+                          <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '16px', textAlign: 'center' }}>
+                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🏆</div>
+                            <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '15px', marginBottom: '6px' }}>
+                              Hoạt động đã kết thúc & Tổng kết
+                            </div>
+                            <p style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.5, margin: '0 0 14px' }}>
+                              Hoạt động này đã hoàn thành công tác tổ chức và được Ban Tổ chức tổng kết kết quả thi đua.
+                            </p>
+                            {activityResults[act.id]?.[currentClass?.id] && activityResults[act.id][currentClass.id].thamGia ? (
+                              <div style={{ background: '#ecfdf5', border: '1px solid #6ee7b7', borderRadius: '6px', padding: '12px', textAlign: 'left', fontSize: '12px', color: '#065f46' }}>
+                                <div style={{ fontWeight: 'bold', color: '#047857', marginBottom: '4px' }}>
+                                  ✓ Thành tích Chi đoàn {currentClass?.ten_lop}:
+                                </div>
+                                <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#005baa' }}>
+                                  {activityResults[act.id][currentClass.id].giaiThuong !== 'KhongGiai' ? activityResults[act.id][currentClass.id].giaiThuong : 'Hoàn thành tham gia'}
+                                </div>
+                                <div style={{ fontSize: '12px', color: '#15803d', marginTop: '2px' }}>
+                                  Điểm cộng thi đua: <strong>+{activityResults[act.id][currentClass.id].diemCong}đ</strong>
+                                </div>
+                                {activityResults[act.id][currentClass.id].ghiChu && (
+                                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', fontStyle: 'italic' }}>
+                                    "{activityResults[act.id][currentClass.id].ghiChu}"
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                                Chi đoàn {currentClass?.ten_lop} không ghi nhận thành tích ở hoạt động này.
+                              </div>
+                            )}
+                          </div>
+                        ) : !isEligibleForMe ? (
                           <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '16px', textAlign: 'center' }}>
                             <div style={{ fontSize: '28px', marginBottom: '8px' }}>🔒</div>
                             <div style={{ fontWeight: 'bold', color: '#475569', fontSize: '14px', marginBottom: '6px' }}>
@@ -2844,6 +3198,38 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
                 />
               </div>
 
+              {/* CẤU HÌNH HOẠT ĐỘNG QUÁ KHỨ (NHẬP BÙ) */}
+              <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', padding: '12px 14px', borderRadius: '8px', marginBottom: '16px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 'bold', color: '#6d28d9', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={newActForm.isPastActivity}
+                    onChange={(e) => setNewActForm({ ...newActForm, isPastActivity: e.target.checked, trangThai: e.target.checked ? 'da_tong_ket' : 'dang_mo' })}
+                    style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                  />
+                  📜 Đây là hoạt động trong quá khứ (Đã diễn ra trước khi triển khai web)
+                </label>
+                <div style={{ fontSize: '12px', color: '#7c3aed', marginTop: '4px', marginLeft: '24px', lineHeight: 1.4 }}>
+                  Khi chọn tùy chọn này, hoạt động sẽ chuyển sang trạng thái <strong>ĐÃ TỔNG KẾT</strong>. Học sinh không cần nộp đăng ký mà Ban Tổ chức sẽ trực tiếp nhập bù kết quả và điểm thưởng cho các lớp.
+                </div>
+                
+                <div style={{ marginTop: '10px', marginLeft: '24px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', color: '#4c1d95', marginBottom: '4px' }}>
+                    Trạng thái ban đầu:
+                  </label>
+                  <select
+                    value={newActForm.trangThai}
+                    onChange={(e) => setNewActForm({ ...newActForm, trangThai: e.target.value })}
+                    style={{ padding: '6px 10px', borderRadius: '4px', border: '1px solid #c4b5fd', fontSize: '12px', background: '#fff' }}
+                  >
+                    <option value="dang_mo">🟢 Đang mở đăng ký</option>
+                    <option value="dang_dien_ra">🟡 Đang diễn ra</option>
+                    <option value="da_ket_thuc">⚪ Đã kết thúc (chờ tổng kết)</option>
+                    <option value="da_tong_ket">✓ Đã tổng kết & cộng điểm (Quá khứ)</option>
+                  </select>
+                </div>
+              </div>
+
               {/* 2 CẤU HÌNH QUAN TRỌNG: TÍNH CHẤT & ĐỐI TƯỢNG */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
                 <div>
@@ -2978,6 +3364,461 @@ const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
 
 
       {/* 4. MODAL ĐĂNG NHẬP & KÍCH HOẠT TÀI KHOẢN (2 LUỒNG CHUYÊN BIỆT) */}
+      {/* MODAL 1: CHỈNH SỬA HOẠT ĐỘNG (DÀNH CHO ADMIN) */}
+      {showEditActModal && editActForm && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '28px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)', position: 'relative' }}>
+            <button onClick={() => setShowEditActModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '20px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px' }}>
+              ✏️ CHỈNH SỬA HOẠT ĐỘNG / PHONG TRÀO
+            </h3>
+
+            <form onSubmit={handleEditActivitySubmit}>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
+                  Tên hoạt động / phong trào: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editActForm.ten}
+                  onChange={(e) => setEditActForm({ ...editActForm, ten: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              {/* Trạng thái hoạt động */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
+                    Trạng thái hiện tại:
+                  </label>
+                  <select
+                    value={editActForm.trangThai}
+                    onChange={(e) => setEditActForm({ ...editActForm, trangThai: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="dang_mo">🟢 Đang mở đăng ký</option>
+                    <option value="dang_dien_ra">🟡 Đang diễn ra</option>
+                    <option value="da_ket_thuc">⚪ Đã kết thúc (chờ tổng kết)</option>
+                    <option value="da_tong_ket">✓ Đã tổng kết (cộng điểm thi đua)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
+                    Phân loại quá khứ:
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#475569', marginTop: '6px', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editActForm.isPastActivity)}
+                      onChange={(e) => setEditActForm({ ...editActForm, isPastActivity: e.target.checked })}
+                      style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                    />
+                    Hoạt động quá khứ (nhập bù)
+                  </label>
+                </div>
+              </div>
+
+              {/* Tính chất & Đối tượng */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
+                    Tính chất:
+                  </label>
+                  <select
+                    value={editActForm.tinhChat}
+                    onChange={(e) => setEditActForm({ ...editActForm, tinhChat: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="BAT_BUOC">🔴 Bắt buộc tham gia (100% đối tượng)</option>
+                    <option value="KHUYEN_KHICH">🟢 Khuyến khích / Tự nguyện (+Cộng điểm)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
+                    Đối tượng tham gia:
+                  </label>
+                  <select
+                    value={editActForm.doiTuong}
+                    onChange={(e) => setEditActForm({ ...editActForm, doiTuong: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="TOAN_TRUONG">Toàn trường (58 Chi đoàn)</option>
+                    <option value="KHOI_10">Chỉ Khối 10 (19 Chi đoàn)</option>
+                    <option value="KHOI_11">Chỉ Khối 11 (19 Chi đoàn)</option>
+                    <option value="KHOI_12">Chỉ Khối 12 (20 Chi đoàn)</option>
+                    <option value="KHOI_10_11">Khối 10 & 11 (38 Chi đoàn)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* 4 Mốc thời gian */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Hạn chót đăng ký:
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={editActForm.hanChot}
+                    onChange={(e) => setEditActForm({ ...editActForm, hanChot: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Thời gian bắt đầu diễn ra:
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={editActForm.thoiGianBatDau}
+                    onChange={(e) => setEditActForm({ ...editActForm, thoiGianBatDau: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Thời gian kết thúc:
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={editActForm.thoiGianKetThuc}
+                    onChange={(e) => setEditActForm({ ...editActForm, thoiGianKetThuc: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Ngày công bố kết quả:
+                  </label>
+                  <input
+                    type="date"
+                    value={editActForm.ngayCongBo}
+                    onChange={(e) => setEditActForm({ ...editActForm, ngayCongBo: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              {/* Địa điểm & Điểm cộng */}
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Địa điểm tổ chức:
+                  </label>
+                  <input
+                    type="text"
+                    value={editActForm.diaDiem}
+                    onChange={(e) => setEditActForm({ ...editActForm, diaDiem: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Điểm cộng mặc định:
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={editActForm.diemCong}
+                    onChange={(e) => setEditActForm({ ...editActForm, diemCong: parseFloat(e.target.value) || 0 })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              {/* Mô tả */}
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Nội dung tóm tắt & Quy chế:
+                </label>
+                <textarea
+                  rows="3"
+                  value={editActForm.moTa}
+                  onChange={(e) => setEditActForm({ ...editActForm, moTa: e.target.value })}
+                  style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleDeleteActivity(editActForm.id);
+                    setShowEditActModal(false);
+                  }}
+                  style={{ padding: '10px 14px', background: '#fee2e2', border: '1px solid #ef4444', color: '#b91c1c', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                >
+                  🗑️ Xóa hoạt động
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEditActModal(false)}
+                  style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '10px', background: '#0284c7', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}
+                >
+                  Lưu Thay Đổi ➜
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: BẢNG NHẬP THỦ CÔNG KẾT QUẢ & ĐIỂM THƯỞNG (NHẬP BÙ HOẠT ĐỘNG QUÁ KHỨ) */}
+      {showResultModal && resultActTarget && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '15px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '920px', maxHeight: '92vh', overflowY: 'auto', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)', position: 'relative' }}>
+            <button onClick={() => setShowResultModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <div style={{ borderBottom: '2px solid #e2e8f0', paddingBottom: '12px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <span style={{ background: '#f59e0b', color: '#000', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                  NHẬP BÙ KẾT QUẢ & ĐIỂM THI ĐUA
+                </span>
+                <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                  Mục: {resultActTarget.tieuChiLienKet}
+                </span>
+              </div>
+              <h3 style={{ margin: '8px 0 4px', color: '#005baa', fontSize: '20px' }}>
+                {resultActTarget.ten}
+              </h3>
+              <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>
+                Admin & BCH trực tiếp tick chọn các lớp tham gia, chọn giải thưởng và nhập số điểm cộng thi đua để hệ thống tự động kết chuyển.
+              </p>
+            </div>
+
+            {/* Quick Bulk Actions */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...resultFormMap };
+                    DEFAULT_CLASSES.forEach(c => {
+                      next[c.id] = { ...(next[c.id] || {}), thamGia: true, diemCong: next[c.id]?.diemCong || resultActTarget.diemCong };
+                    });
+                    setResultFormMap(next);
+                  }}
+                  style={{ background: '#10b981', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  ✓ Chọn tất cả tham gia
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...resultFormMap };
+                    DEFAULT_CLASSES.forEach(c => {
+                      if (next[c.id]?.thamGia) {
+                        next[c.id] = { ...next[c.id], diemCong: resultActTarget.diemCong };
+                      }
+                    });
+                    setResultFormMap(next);
+                  }}
+                  style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  ⚡ Gán +{resultActTarget.diemCong}đ cho lớp tham gia
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...resultFormMap };
+                    DEFAULT_CLASSES.forEach(c => {
+                      next[c.id] = { ...(next[c.id] || {}), thamGia: false, giaiThuong: 'KhongGiai', diemCong: 0 };
+                    });
+                    setResultFormMap(next);
+                  }}
+                  style={{ background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  ❌ Bỏ chọn tất cả
+                </button>
+              </div>
+
+              {/* Lọc theo khối */}
+              <div style={{ display: 'flex', gap: '4px', background: '#e2e8f0', padding: '3px', borderRadius: '6px' }}>
+                {['all', '10', '11', '12'].map(k => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setResultFilterGrade(k)}
+                    style={{
+                      border: 'none',
+                      padding: '4px 10px',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      background: resultFilterGrade === k ? '#fff' : 'transparent',
+                      color: resultFilterGrade === k ? '#005baa' : '#64748b'
+                    }}
+                  >
+                    {k === 'all' ? 'Tất cả 58 lớp' : `Khối ${k}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Bảng nhập dữ liệu 58 lớp */}
+            <div style={{ maxHeight: '420px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px', marginBottom: '16px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                <thead style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 10, borderBottom: '2px solid #cbd5e1' }}>
+                  <tr>
+                    <th style={{ padding: '10px 8px', width: '40px', textAlign: 'center' }}>STT</th>
+                    <th style={{ padding: '10px', width: '130px' }}>Chi đoàn</th>
+                    <th style={{ padding: '10px', width: '100px', textAlign: 'center' }}>Tham gia?</th>
+                    <th style={{ padding: '10px', width: '170px' }}>Xếp loại giải thưởng</th>
+                    <th style={{ padding: '10px', width: '110px' }}>Điểm cộng (+đ)</th>
+                    <th style={{ padding: '10px' }}>Ghi chú thành tích / Tiết mục</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DEFAULT_CLASSES.filter(c => resultFilterGrade === 'all' || String(c.khoi) === resultFilterGrade).map((cls, idx) => {
+                    const rowData = resultFormMap[cls.id] || { thamGia: false, giaiThuong: 'KhongGiai', diemCong: 0, ghiChu: '' };
+                    return (
+                      <tr key={cls.id} style={{ borderBottom: '1px solid #f1f5f9', background: rowData.thamGia ? '#f0fdf4' : '#fff' }}>
+                        <td style={{ padding: '8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
+                        <td style={{ padding: '8px 10px', fontWeight: 'bold', color: rowData.thamGia ? '#15803d' : '#005baa' }}>
+                          {cls.ten_lop}
+                          <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>GV: {cls.gv}</div>
+                        </td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(rowData.thamGia)}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setResultFormMap(prev => ({
+                                ...prev,
+                                [cls.id]: {
+                                  ...(prev[cls.id] || {}),
+                                  thamGia: checked,
+                                  diemCong: checked ? (prev[cls.id]?.diemCong || resultActTarget.diemCong) : 0
+                                }
+                              }));
+                            }}
+                            style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                          />
+                        </td>
+                        <td style={{ padding: '8px 10px' }}>
+                          <select
+                            disabled={!rowData.thamGia}
+                            value={rowData.giaiThuong || 'KhongGiai'}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              let bonus = rowData.diemCong;
+                              if (val === 'GiaiNhat') bonus = 2.5;
+                              else if (val === 'GiaiNhi') bonus = 2.0;
+                              else if (val === 'GiaiBa') bonus = 1.5;
+                              else if (val === 'KhuyenKhich') bonus = 1.0;
+                              else if (val === 'XuatSac') bonus = 3.0;
+                              else if (val === 'PhongTrao') bonus = 1.0;
+                              else if (val === 'KhongGiai') bonus = resultActTarget.diemCong;
+
+                              setResultFormMap(prev => ({
+                                ...prev,
+                                [cls.id]: {
+                                  ...(prev[cls.id] || {}),
+                                  giaiThuong: val,
+                                  diemCong: bonus
+                                }
+                              }));
+                            }}
+                            style={{ width: '100%', padding: '6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', background: rowData.thamGia ? '#fff' : '#f8fafc' }}
+                          >
+                            <option value="KhongGiai">✓ Hoàn thành tham gia</option>
+                            <option value="GiaiNhat">🥇 Giải Nhất</option>
+                            <option value="GiaiNhi">🥈 Giải Nhì</option>
+                            <option value="GiaiBa">🥉 Giải Ba</option>
+                            <option value="KhuyenKhich">🎖️ Khuyến Khích</option>
+                            <option value="PhongTrao">🏅 Giải Phong Trào</option>
+                            <option value="XuatSac">⭐ Tập Thể Xuất Sắc</option>
+                          </select>
+                        </td>
+                        <td style={{ padding: '8px 10px' }}>
+                          <input
+                            type="number"
+                            step="0.1"
+                            disabled={!rowData.thamGia}
+                            value={rowData.diemCong}
+                            onChange={(e) => {
+                              const val = parseFloat(e.target.value) || 0;
+                              setResultFormMap(prev => ({
+                                ...prev,
+                                [cls.id]: {
+                                  ...(prev[cls.id] || {}),
+                                  diemCong: val
+                                }
+                              }));
+                            }}
+                            style={{ width: '100%', padding: '6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '13px', fontWeight: 'bold', color: '#15803d', boxSizing: 'border-box' }}
+                          />
+                        </td>
+                        <td style={{ padding: '8px 10px' }}>
+                          <input
+                            type="text"
+                            disabled={!rowData.thamGia}
+                            placeholder="Ghi chú giải thưởng..."
+                            value={rowData.ghiChu || ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setResultFormMap(prev => ({
+                                ...prev,
+                                [cls.id]: {
+                                  ...(prev[cls.id] || {}),
+                                  ghiChu: val
+                                }
+                              }));
+                            }}
+                            style={{ width: '100%', padding: '6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {resultMsg && (
+              <div style={{ background: '#dcfce7', border: '1px solid #86efac', color: '#15803d', padding: '10px 14px', borderRadius: '6px', fontSize: '13px', fontWeight: 'bold', marginBottom: '14px' }}>
+                {resultMsg}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setShowResultModal(false)}
+                style={{ padding: '10px 16px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveActivityResults}
+                style={{ padding: '10px 24px', background: '#16a34a', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+              >
+                💾 Lưu Kết Quả & Đồng Bộ Bảng Thi Đua ➜
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
       {showLoginModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
           <div style={{ background: '#fff', width: '100%', maxWidth: '460px', borderRadius: '12px', padding: '28px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)', position: 'relative' }}>
