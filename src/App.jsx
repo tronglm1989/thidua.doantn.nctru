@@ -68,246 +68,26 @@ const DEFAULT_CLASSES = [
 
 // 2. DANH MỤC 20 CÂU LẠC BỘ TRƯỜNG THPT NGUYỄN CÔNG TRỨ (CHI TIẾT & TÀI KHOẢN CHỦ NHIỆM)
 const DEFAULT_CLB_DETAILS = [
-  {
-    "id": 1,
-    "ma": "ENG",
-    "ten": "E.N.G Club",
-    "linhVuc": "Ngoại ngữ",
-    "chuNhiem": "Trần Gia Hân",
-    "username": "clb.eng",
-    "matKhau": "NCT@eng",
-    "email": "eng.nct@gmail.com",
-    "sdt": "0903112201",
-    "moTa": "Phát triển năng lực tiếng Anh, debate học thuật, giao lưu quốc tế"
-  },
-  {
-    "id": 2,
-    "ma": "TRANHBIEN",
-    "ten": "Tranh biện – Kỹ năng sống",
-    "linhVuc": "Kỹ năng & Xã hội",
-    "chuNhiem": "Nguyễn Đăng Khoa",
-    "username": "clb.tranhbien",
-    "matKhau": "NCT@tranhbien",
-    "email": "tranhbien.nct@gmail.com",
-    "sdt": "0903112202",
-    "moTa": "Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề"
-  },
-  {
-    "id": 3,
-    "ma": "TIENGHAN",
-    "ten": "Tiếng Hàn",
-    "linhVuc": "Ngoại ngữ",
-    "chuNhiem": "Lê Thảo My",
-    "username": "clb.tienghan",
-    "matKhau": "NCT@tienghan",
-    "email": "tienghan.nct@gmail.com",
-    "sdt": "0903112203",
-    "moTa": "Giao lưu văn hóa, học thuật tiếng Hàn Quốc"
-  },
-  {
-    "id": 4,
-    "ma": "TIENGTRUNG",
-    "ten": "Tiếng Trung",
-    "linhVuc": "Ngoại ngữ",
-    "chuNhiem": "Phạm Huỳnh Như",
-    "username": "clb.tiengtrung",
-    "matKhau": "NCT@tiengtrung",
-    "email": "tiengtrung.nct@gmail.com",
-    "sdt": "0903112204",
-    "moTa": "Khám phá văn hóa Hán ngữ, nghệ thuật thư pháp và đàm thoại"
-  },
-  {
-    "id": 5,
-    "ma": "KTPL",
-    "ten": "Kinh tế - Pháp luật",
-    "linhVuc": "Học thuật",
-    "chuNhiem": "Vũ Hoàng Nam",
-    "username": "clb.ktpl",
-    "matKhau": "NCT@ktpl",
-    "email": "ktpl.nct@gmail.com",
-    "sdt": "0903112205",
-    "moTa": "Nghiên cứu kiến thức pháp luật học đường, kinh tế tài chính tuổi trẻ"
-  },
-  {
-    "id": 6,
-    "ma": "ROBOTICS",
-    "ten": "Robotics",
-    "linhVuc": "Khoa học kỹ thuật",
-    "chuNhiem": "Đặng Tuấn Kiệt",
-    "username": "clb.robotics",
-    "matKhau": "NCT@robotics",
-    "email": "robotics.nct@gmail.com",
-    "sdt": "0903112206",
-    "moTa": "Thiết kế, lập trình robot, tham gia các giải STEM học đường"
-  },
-  {
-    "id": 7,
-    "ma": "ONGSANGTAO",
-    "ten": "Ong sáng tạo",
-    "linhVuc": "Sáng tạo & Trải nghiệm",
-    "chuNhiem": "Bùi Lan Anh",
-    "username": "clb.ongsangtao",
-    "matKhau": "NCT@ongsangtao",
-    "email": "ongsangtao.nct@gmail.com",
-    "sdt": "0903112207",
-    "moTa": "Sáng chế ứng dụng thực tiễn, tái chế xanh và sản phẩm khoa học"
-  },
-  {
-    "id": 8,
-    "ma": "TINHOC",
-    "ten": "Tin học",
-    "linhVuc": "Công nghệ thông tin",
-    "chuNhiem": "Hoàng Minh Quân",
-    "username": "clb.tinhoc",
-    "matKhau": "NCT@tinhoc",
-    "email": "tinhoc.nct@gmail.com",
-    "sdt": "0903112208",
-    "moTa": "Lập trình tin học trẻ, hỗ trợ kỹ thuật và an toàn thông tin"
-  },
-  {
-    "id": 9,
-    "ma": "DANCE",
-    "ten": "Dance Group",
-    "linhVuc": "Văn hóa Nghệ thuật",
-    "chuNhiem": "Nguyễn Yến Vy",
-    "username": "clb.dance",
-    "matKhau": "NCT@dance",
-    "email": "dance.nct@gmail.com",
-    "sdt": "0903112209",
-    "moTa": "Nhảy hiện đại, K-Pop cover, biểu diễn trong các lễ hội của trường"
-  },
-  {
-    "id": 10,
-    "ma": "BONGCHUYEN",
-    "ten": "Bóng chuyền",
-    "linhVuc": "Thể dục thể thao",
-    "chuNhiem": "Trương Quốc Bảo",
-    "username": "clb.bongchuyen",
-    "matKhau": "NCT@bongchuyen",
-    "email": "bongchuyen.nct@gmail.com",
-    "sdt": "0903112210",
-    "moTa": "Tập luyện bóng chuyền nam nữ, tham gia giải thể thao trường và quận"
-  },
-  {
-    "id": 11,
-    "ma": "BONGDA",
-    "ten": "Bóng đá",
-    "linhVuc": "Thể dục thể thao",
-    "chuNhiem": "Trần Đình Trọng",
-    "username": "clb.bongda",
-    "matKhau": "NCT@bongda",
-    "email": "bongda.nct@gmail.com",
-    "sdt": "0903112211",
-    "moTa": "Đội tuyển bóng đá học sinh, rèn luyện thể lực và tinh thần đồng đội"
-  },
-  {
-    "id": 12,
-    "ma": "BONGRO",
-    "ten": "Bóng rổ",
-    "linhVuc": "Thể dục thể thao",
-    "chuNhiem": "Lâm Gia Huy",
-    "username": "clb.bongro",
-    "matKhau": "NCT@bongro",
-    "email": "bongro.nct@gmail.com",
-    "sdt": "0903112212",
-    "moTa": "Bóng rổ nam nữ, huấn luyện chiến thuật và thi đấu giao hữu"
-  },
-  {
-    "id": 13,
-    "ma": "CAULONG",
-    "ten": "Cầu lông",
-    "linhVuc": "Thể dục thể thao",
-    "chuNhiem": "Ngô Thanh Hà",
-    "username": "clb.caulong",
-    "matKhau": "NCT@caulong",
-    "email": "caulong.nct@gmail.com",
-    "sdt": "0903112213",
-    "moTa": "Rèn luyện cầu lông, tổ chức giải đấu nội bộ và tuyển chọn VĐV"
-  },
-  {
-    "id": 14,
-    "ma": "CO",
-    "ten": "Cờ",
-    "linhVuc": "Thể dục thể thao",
-    "chuNhiem": "Phan Minh Trí",
-    "username": "clb.co",
-    "matKhau": "NCT@co",
-    "email": "co.nct@gmail.com",
-    "sdt": "0903112214",
-    "moTa": "Cờ vua, cờ tướng, rèn luyện tư duy chiến lược và sự kiên trì"
-  },
-  {
-    "id": 15,
-    "ma": "CALISTHENICS",
-    "ten": "Calisthenics",
-    "linhVuc": "Thể dục thể thao",
-    "chuNhiem": "Võ Minh Khang",
-    "username": "clb.calisthenics",
-    "matKhau": "NCT@calisthenics",
-    "email": "calisthenics.nct@gmail.com",
-    "sdt": "0903112215",
-    "moTa": "Tập luyện thể hình đường phố, sức bền và lối sống thể thao lành mạnh"
-  },
-  {
-    "id": 16,
-    "ma": "CHEERLEADING",
-    "ten": "Alpha Cheerleading Team",
-    "linhVuc": "Thể thao Nghệ thuật",
-    "chuNhiem": "Đỗ Phương Linh",
-    "username": "clb.cheerleading",
-    "matKhau": "NCT@cheerleading",
-    "email": "cheerleading.nct@gmail.com",
-    "sdt": "0903112216",
-    "moTa": "Đội cổ vũ nghệ thuật, nhào lộn và biểu diễn trong các sự kiện lớn"
-  },
-  {
-    "id": 17,
-    "ma": "TRUYENTHONG",
-    "ten": "Truyền thông",
-    "linhVuc": "Báo chí & Kỹ thuật số",
-    "chuNhiem": "Huỳnh Khánh Ngọc",
-    "username": "clb.truyenthong",
-    "matKhau": "NCT@truyenthong",
-    "email": "truyenthong.nct@gmail.com",
-    "sdt": "0903112217",
-    "moTa": "Quản trị trang mạng xã hội, chụp ảnh kỷ yếu, viết bài tuyên truyền"
-  },
-  {
-    "id": 18,
-    "ma": "RADIO",
-    "ten": "Radio",
-    "linhVuc": "Phát thanh học đường",
-    "chuNhiem": "Nguyễn Mai Chi",
-    "username": "clb.radio",
-    "matKhau": "NCT@radio",
-    "email": "radio.nct@gmail.com",
-    "sdt": "0903112218",
-    "moTa": "Chương trình phát thanh giờ ra chơi, lan tỏa câu chuyện đẹp học đường"
-  },
-  {
-    "id": 19,
-    "ma": "KICH",
-    "ten": "Kịch",
-    "linhVuc": "Sân khấu & Diễn xuất",
-    "chuNhiem": "Lê Anh Vũ",
-    "username": "clb.kich",
-    "matKhau": "NCT@kich",
-    "email": "kich.nct@gmail.com",
-    "sdt": "0903112219",
-    "moTa": "Diễn xuất sân khấu kịch lịch sử, kịch tuyên truyền pháp luật và văn học"
-  },
-  {
-    "id": 20,
-    "ma": "SOL",
-    "ten": "SOL",
-    "linhVuc": "Âm nhạc",
-    "chuNhiem": "Tạ Minh Nhật",
-    "username": "clb.sol",
-    "matKhau": "NCT@sol",
-    "email": "sol.nct@gmail.com",
-    "sdt": "0903112220",
-    "moTa": "Ban nhạc học đường, hòa âm phối khí, thanh nhạc và biểu diễn ca khúc thanh niên"
-  }
+  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: '0903112201', moTa: 'Phát triển năng lực tiếng Anh, debate học thuật, giao lưu quốc tế' },
+  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: '0903112202', moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề' },
+  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: '0903112203', moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc' },
+  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: '0903112204', moTa: 'Khám phá văn hóa Hán ngữ, nghệ thuật thư pháp và đàm thoại' },
+  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: '0903112205', moTa: 'Nâng cao hiểu biết pháp luật học đường, kiến thức kinh tế và tiêu dùng' },
+  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Khoa học kỹ thuật', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: '0903112206', moTa: 'Nghiên cứu lập trình, chế tạo robot, tham gia các giải STEM và KHKT' },
+  { id: 7, ma: 'ONGSANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & Trải nghiệm', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: '0903112207', moTa: 'Phát huy ý tưởng khởi nghiệp, sáng chế đồ tái chế và dự án vì cộng đồng' },
+  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ thông tin', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: '0903112208', moTa: 'Học thuật lập trình web, tin học trẻ, an toàn thông tin không gian mạng' },
+  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn hóa Nghệ thuật', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: '0903112209', moTa: 'Vũ đạo hiện đại, Flashmob học đường, biểu diễn trong các ngày lễ lớn' },
+  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: '0903112210', moTa: 'Tập luyện kỹ chiến thuật bóng chuyền, tổ chức giải đấu giao hữu' },
+  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: '0903112211', moTa: 'Đội tuyển bóng đá nam học sinh, rèn thể lực và cọ xát giải cấp trường' },
+  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: '0903112212', moTa: 'Tập luyện bóng rổ 3x3, 5x5, thi đấu giao lưu giữa các khối lớp' },
+  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: '0903112213', moTa: 'Rèn luyện kỹ năng cầu lông đơn, đôi và giải phong trào học sinh' },
+  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể dục thể thao', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: '0903112214', moTa: 'Cờ vua, cờ tướng, phát triển tư duy chiến lược và thi đấu hội thao' },
+  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục thể thao', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: '0903112215', moTa: 'Rèn luyện thể hình bằng trọng lượng cơ thể, nâng cao sức bền' },
+  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Thể thao Nghệ thuật', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: '0903112216', moTa: 'Đội cổ vũ nghệ thuật, nhào lộn, cổ động tinh thần thi đua các sự kiện' },
+  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Kỹ thuật số', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: '0903112217', moTa: 'Phụ trách fanpage, chụp ảnh sự kiện, thiết kế ấn phẩm và viết tin bài' },
+  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh học đường', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: '0903112218', moTa: 'Chương trình phát thanh giờ ra chơi, podcast học đường và âm nhạc' },
+  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Diễn xuất', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: '0903112219', moTa: 'Sân khấu hóa tác phẩm văn học, kịch tuyên truyền phòng chống bạo lực' },
+  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: '0903112220', moTa: 'Ban nhạc học đường, hòa âm phối khí, thanh nhạc và biểu diễn ca khúc thanh niên' }
 ];
 
 const DEFAULT_CLBS = DEFAULT_CLB_DETAILS.map(c => c.ten);
@@ -1456,30 +1236,38 @@ export default function App() {
     });
   }, [timelineMilestones, timelineMonthFilter, timelineTypeFilter]);
 
-  // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT
+  // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT (CHUẨN HÓA THEO GVCN.DOCX)
   const topActiveClasses = useMemo(() => {
+    const getGvcn = (className) => {
+      const found = DEFAULT_CLASSES.find(c => c.ten_lop === className);
+      return found ? found.gv : '';
+    };
     return [
-      { hang: 1, id: 39, ten: '12A1', khoi: 12, gv: 'Lê Minh Trọng', soHoatDong: '6/6', tyLe: '100%', diem: '102.5', danhHieu: '★ Xuất Sắc Toàn Diện', thanhTich: '🥇 Giải Nhất Văn nghệ 20/11, Đại hội mẫu' },
-      { hang: 2, id: 20, ten: '11A1', khoi: 11, gv: 'Trần Thị Ánh Tuyết', soHoatDong: '6/6', tyLe: '100%', diem: '101.7', danhHieu: '★ Tiên Phong Phong Trào', thanhTich: '🥇 Giải Nhất Báo tường, Tiên phong Hoa Phượng Đỏ' },
-      { hang: 3, id: 1, ten: '10A1', khoi: 10, gv: 'Cao Thị Hồng Duyên', soHoatDong: '6/6', tyLe: '100%', diem: '100.9', danhHieu: '★ Tiên Phong Khối 10', thanhTich: '🥈 Giải Nhì Văn nghệ, Đại hội Chi đoàn xuất sắc' },
-      { hang: 4, id: 25, ten: '11B6', khoi: 11, gv: 'Huỳnh Thị Bích Nga', soHoatDong: '5/5', tyLe: '100%', diem: '100.1', danhHieu: '★ Năng Động Sáng Tạo', thanhTich: '🥈 Giải Nhì Hội thao, Tham gia 100% quân số' },
-      { hang: 5, id: 49, ten: '12D11', khoi: 12, gv: 'Đỗ Thị Minh Hiếu', soHoatDong: '5/5', tyLe: '100%', diem: '99.3', danhHieu: '★ Chi Đoàn Vững Mạnh', thanhTich: '🥉 Giải Ba Văn nghệ, Đạt danh hiệu Lớp Xanh' },
-      { hang: 6, id: 2, ten: '10A2', khoi: 10, gv: 'Nguyễn Thị Tâm', soHoatDong: '5/5', tyLe: '100%', diem: '98.5', danhHieu: '★ Tích Cực Gương Mẫu', thanhTich: '🎖️ Khuyến Khích Văn nghệ, Nộp bài luôn trước hạn' },
-      { hang: 7, id: 21, ten: '11A2', khoi: 11, gv: 'Hoàng Thu Thủy', soHoatDong: '5/5', tyLe: '100%', diem: '97.7', danhHieu: '★ Tích Cực Gương Mẫu', thanhTich: 'Nộp bài đúng hạn, 100% tham gia Hoa Phượng Đỏ' },
-      { hang: 8, id: 40, ten: '12A2', khoi: 12, gv: 'Lê Đình Khương', soHoatDong: '5/5', tyLe: '100%', diem: '96.9', danhHieu: '★ Chi Đoàn Kỷ Cương', thanhTich: 'Tiên phong hướng nghiệp, nề nếp tốt' },
-      { hang: 9, id: 5, ten: '10B5', khoi: 10, gv: 'Trần Quốc Toàn', soHoatDong: '5/5', tyLe: '100%', diem: '96.1', danhHieu: '★ Chi Đoàn Đoàn Kết', thanhTich: 'Hoàn thành 100% chỉ tiêu đoàn vụ' },
-      { hang: 10, id: 27, ten: '11C8', khoi: 11, gv: 'Đặng Thị Lan', soHoatDong: '5/5', tyLe: '100%', diem: '95.3', danhHieu: '★ Chi Đoàn Tình Nguyện', thanhTich: 'Tích cực tham gia hoạt động tình nguyện' }
+      { hang: 1, id: 39, ten: '12A1', khoi: 12, gv: getGvcn('12A1'), soHoatDong: '6/6', tyLe: '100%', diem: '102.5', danhHieu: '★ Xuất Sắc Toàn Diện', thanhTich: '🥇 Giải Nhất Văn nghệ 20/11, Đại hội mẫu' },
+      { hang: 2, id: 20, ten: '11A1', khoi: 11, gv: getGvcn('11A1'), soHoatDong: '6/6', tyLe: '100%', diem: '101.7', danhHieu: '★ Tiên Phong Phong Trào', thanhTich: '🥇 Giải Nhất Báo tường, Tiên phong Hoa Phượng Đỏ' },
+      { hang: 3, id: 1, ten: '10A1', khoi: 10, gv: getGvcn('10A1'), soHoatDong: '6/6', tyLe: '100%', diem: '100.9', danhHieu: '★ Tiên Phong Khối 10', thanhTich: '🥈 Giải Nhì Văn nghệ, Đại hội Chi đoàn xuất sắc' },
+      { hang: 4, id: 25, ten: '11B6', khoi: 11, gv: getGvcn('11B6'), soHoatDong: '5/5', tyLe: '100%', diem: '100.1', danhHieu: '★ Năng Động Sáng Tạo', thanhTich: '🥈 Giải Nhì Hội thao, Tham gia 100% quân số' },
+      { hang: 5, id: 49, ten: '12D11', khoi: 12, gv: getGvcn('12D11'), soHoatDong: '5/5', tyLe: '100%', diem: '99.3', danhHieu: '★ Chi Đoàn Vững Mạnh', thanhTich: '🥉 Giải Ba Văn nghệ, Đạt danh hiệu Lớp Xanh' },
+      { hang: 6, id: 2, ten: '10A2', khoi: 10, gv: getGvcn('10A2'), soHoatDong: '5/5', tyLe: '100%', diem: '98.5', danhHieu: '★ Tích Cực Gương Mẫu', thanhTich: '🎖️ Khuyến Khích Văn nghệ, Nộp bài luôn trước hạn' },
+      { hang: 7, id: 21, ten: '11A2', khoi: 11, gv: getGvcn('11A2'), soHoatDong: '5/5', tyLe: '100%', diem: '97.7', danhHieu: '★ Tích Cực Gương Mẫu', thanhTich: 'Nộp bài đúng hạn, 100% tham gia Hoa Phượng Đỏ' },
+      { hang: 8, id: 40, ten: '12A2', khoi: 12, gv: getGvcn('12A2'), soHoatDong: '5/5', tyLe: '100%', diem: '96.9', danhHieu: '★ Chi Đoàn Kỷ Cương', thanhTich: 'Tiên phong hướng nghiệp, nề nếp tốt' },
+      { hang: 9, id: 5, ten: '10B5', khoi: 10, gv: getGvcn('10B5'), soHoatDong: '5/5', tyLe: '100%', diem: '96.1', danhHieu: '★ Chi Đoàn Đoàn Kết', thanhTich: 'Hoàn thành 100% chỉ tiêu đoàn vụ' },
+      { hang: 10, id: 27, ten: '11C8', khoi: 11, gv: getGvcn('11C8'), soHoatDong: '5/5', tyLe: '100%', diem: '95.3', danhHieu: '★ Chi Đoàn Tình Nguyện', thanhTich: 'Tích cực tham gia hoạt động tình nguyện' }
     ];
   }, []);
 
-  // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC)
+  // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — CHUẨN HÓA GVCN.DOCX
   const topLaggingClasses = useMemo(() => {
+    const getGvcn = (className) => {
+      const found = DEFAULT_CLASSES.find(c => c.ten_lop === className);
+      return found ? found.gv : '';
+    };
     return [
       {
         id: 4,
         ten: '10A4',
         khoi: 10,
-        gv: 'Trịnh Thị Mỹ Dung',
+        gv: getGvcn('10A4'), // Nguyễn Thị Thu
         bchPhuTrach: 'Lê Thanh Tuyền',
         bchSdt: '0912.345.002',
         bchCum: 'Cụm 10A1 - 10B5',
@@ -1494,7 +1282,7 @@ export default function App() {
         id: 29,
         ten: '11C10',
         khoi: 11,
-        gv: 'Vũ Thị Hải Yến',
+        gv: getGvcn('11C10'), // Nguyễn Thị Kim Ngân
         bchPhuTrach: 'Đỗ Thị Hồng Anh',
         bchSdt: '0912.345.007',
         bchCum: 'Cụm 11B6 - 11C10',
@@ -1509,7 +1297,7 @@ export default function App() {
         id: 46,
         ten: '12B8',
         khoi: 12,
-        gv: 'Nguyễn Minh Tuấn',
+        gv: getGvcn('12B8'), // Nguyễn Quang Vũ
         bchPhuTrach: 'Huỳnh Thanh Hiền',
         bchSdt: '0912.345.011',
         bchCum: 'Cụm 12A6 - 12C10',
@@ -1524,7 +1312,7 @@ export default function App() {
         id: 18,
         ten: '10E18',
         khoi: 10,
-        gv: 'Nguyễn Thị Phương',
+        gv: getGvcn('10E18'), // Bùi Thị Thu Sương
         bchPhuTrach: 'Chu Hoàng Phúc Thịnh',
         bchSdt: '0912.345.005',
         bchCum: 'Cụm 10H16 - 10E19',
@@ -1539,7 +1327,7 @@ export default function App() {
         id: 52,
         ten: '12D14',
         khoi: 12,
-        gv: 'Phạm Thị Mai',
+        gv: getGvcn('12D14'), // Lê Võ Tuyết Nhung
         bchPhuTrach: 'Cao Thanh Lâm Tuyền',
         bchSdt: '0912.345.012',
         bchCum: 'Cụm 12D11 - 12D15',
@@ -1869,7 +1657,6 @@ export default function App() {
   const [showClbClassBreakdown, setShowClbClassBreakdown] = useState(false);
   const [clbRegData, setClbRegData] = useState({
     clbId: '1',
-    chuNhiem: '',
     email: '',
     sdt: '',
     matKhau: '',
@@ -2283,12 +2070,8 @@ export default function App() {
     e.preventDefault();
     setLoginError('');
 
-    if (!clbRegData.chuNhiem.trim()) {
-      setLoginError('Vui lòng nhập họ và tên Chủ nhiệm CLB!');
-      return;
-    }
     if (!clbRegData.email || !clbRegData.email.includes('@')) {
-      setLoginError('Vui lòng nhập địa chỉ email hợp lệ của CLB!');
+      setLoginError('Vui lòng nhập địa chỉ email hợp lệ của Câu lạc bộ!');
       return;
     }
     if (!clbRegData.matKhau || clbRegData.matKhau.length < 6) {
@@ -2305,7 +2088,6 @@ export default function App() {
 
     const updatedClb = {
       ...targetClb,
-      chuNhiem: clbRegData.chuNhiem.trim(),
       email: clbRegData.email.trim(),
       sdt: clbRegData.sdt.trim(),
       matKhau: clbRegData.matKhau,
@@ -2319,7 +2101,6 @@ export default function App() {
       await supabase.from('tai_khoan_clb').upsert({
         clb_id: targetClb.id,
         ten_clb: targetClb.ten,
-        chu_nhiem: updatedClb.chuNhiem,
         email: updatedClb.email,
         sdt: updatedClb.sdt,
         mat_khau: updatedClb.matKhau,
@@ -2331,7 +2112,7 @@ export default function App() {
     setCurrentClb(updatedClb);
     setShowLoginModal(false);
     setActiveTab('clubs');
-    alert(`✓ Chúc mừng đồng chí ${updatedClb.chuNhiem} đã thiết lập tài khoản Chủ nhiệm ${updatedClb.ten} thành công!`);
+    alert(`✓ Chúc mừng Ban Chủ nhiệm ${updatedClb.ten} đã thiết lập tài khoản và mật khẩu thành công!`);
   };
 
   // CLB: Đăng nhập Chủ nhiệm CLB
@@ -3017,10 +2798,10 @@ export default function App() {
                   ) : userRole === 'clb' ? (
                     <div>
                       <span style={{ background: '#10b981', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
-                        ★ Chủ nhiệm: {currentClb?.ten}
+                        ★ Ban Chủ Nhiệm: {currentClb?.ten}
                       </span>
                       <div style={{ fontSize: '11px', opacity: 0.9, marginTop: '3px' }}>
-                        {currentClb?.chuNhiem} • {currentClb?.linhVuc}
+                        Lĩnh vực: {currentClb?.linhVuc} • Tài khoản CLB
                       </div>
                     </div>
                   ) : (
@@ -4738,7 +4519,7 @@ export default function App() {
                     <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '13px' }}>
                       {userRole === 'chidoan' 
                         ? `Chủ nhiệm 20 CLB đã xác nhận ${classClbStats[currentClass?.id]?.activeCount || 0} đoàn viên nòng cốt tích cực. Tự động kết chuyển +${classClbStats[currentClass?.id]?.score || '0.0'} điểm vào tiêu chí VI.4.`
-                        : `Chủ nhiệm: ${activeClb.chuNhiem} • Email: ${activeClb.email} • Hotline/Zalo: ${activeClb.sdt} • ${activeClb.moTa}`}
+                        : `Đơn vị: Ban Chủ nhiệm ${activeClb.ten} • Email: ${activeClb.email} • Hotline/Zalo: ${activeClb.sdt} • ${activeClb.moTa}`}
                     </p>
                   </div>
 
@@ -5163,7 +4944,7 @@ export default function App() {
                             <th style={{ padding: '10px 8px', width: '50px' }}>Hạng</th>
                             <th style={{ padding: '10px' }}>Tên Câu Lạc Bộ</th>
                             <th style={{ padding: '10px' }}>Lĩnh vực</th>
-                            <th style={{ padding: '10px' }}>Chủ nhiệm CLB</th>
+                            <th style={{ padding: '10px' }}>Liên hệ (Email / Zalo)</th>
                             <th style={{ padding: '10px', textAlign: 'center' }}>Thành viên</th>
                             <th style={{ padding: '10px', textAlign: 'center' }}>Sinh hoạt tuần</th>
                             <th style={{ padding: '10px', textAlign: 'center' }}>Chuyên cần</th>
@@ -5188,7 +4969,7 @@ export default function App() {
                                   {c.ten} {c.id === activeClb.id && <span style={{ color: '#16a34a' }}>★ (Đang xem)</span>}
                                 </td>
                                 <td style={{ padding: '10px' }}>{c.linhVuc}</td>
-                                <td style={{ padding: '10px' }}>{c.chuNhiem}</td>
+                                <td style={{ padding: '10px', fontSize: '12px' }}><div>✉️ {c.email}</div><div style={{ color: '#64748b' }}>📞 {c.sdt}</div></td>
                                 <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold' }}>
                                   {cMembers.length || 24} bạn
                                 </td>
@@ -5300,7 +5081,7 @@ export default function App() {
               HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU
             </h3>
             <p style={{ fontSize: '13px', color: '#64748b', textAlign: 'center', margin: '0 0 18px' }}>
-              {userRole === 'admin' ? `Cán bộ: ${bchProfile?.hoTen} (${bchProfile?.chucVu})` : userRole === 'clb' ? `Chủ nhiệm: ${currentClb?.ten} (${currentClb?.chuNhiem})` : `Chi đoàn: ${currentClass?.ten_lop}`}
+              {userRole === 'admin' ? `Cán bộ: ${bchProfile?.hoTen} (${bchProfile?.chucVu})` : userRole === 'clb' ? `Tài khoản: Ban Chủ nhiệm ${currentClb?.ten}` : `Chi đoàn: ${currentClass?.ten_lop}`}
             </p>
 
             {profileMsg.text && (
@@ -6526,7 +6307,7 @@ export default function App() {
             </div>
 
             <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '19px', textAlign: 'center' }}>
-              {loginRoleTab === 'admin' ? (adminAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CÁN BỘ BCH' : 'ĐĂNG NHẬP BAN TỔ CHỨC') : loginRoleTab === 'clb' ? (clbAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CHỦ NHIỆM CLB' : 'ĐĂNG NHẬP CHỦ NHIỆM CLB') : (chidoanAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CHI ĐOÀN' : 'ĐĂNG NHẬP CHI ĐOÀN')}
+              {loginRoleTab === 'admin' ? (adminAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CÁN BỘ BCH' : 'ĐĂNG NHẬP BAN TỔ CHỨC') : loginRoleTab === 'clb' ? (clbAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CÂU LẠC BỘ' : 'ĐĂNG NHẬP CÂU LẠC BỘ') : (chidoanAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CHI ĐOÀN' : 'ĐĂNG NHẬP CHI ĐOÀN')}
             </h3>
 
             {/* Thanh chuyển vai trò chính: Chi đoàn vs Ban Tổ chức */}
@@ -6550,7 +6331,7 @@ export default function App() {
                 onClick={() => { setLoginRoleTab('clb'); setLoginError(''); }}
                 style={{ flex: 1, padding: '8px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: loginRoleTab === 'clb' ? '#fff' : 'transparent', color: loginRoleTab === 'clb' ? '#10b981' : '#64748b', boxShadow: loginRoleTab === 'clb' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
               >
-                Chủ Nhiệm 20 CLB
+                Câu Lạc Bộ (20 CLB)
               </button>
             </div>
 
@@ -6957,22 +6738,10 @@ export default function App() {
                   >
                     {clbList.map(c => (
                       <option key={c.id} value={c.id}>
-                        #{c.id}. {c.ten} ({c.linhVuc})
+                        #{c.id}. {c.ten} — Lĩnh vực: {c.linhVuc}
                       </option>
                     ))}
                   </select>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên Chủ nhiệm CLB: *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Nhập họ và tên..."
-                    value={clbRegData.chuNhiem}
-                    onChange={(e) => setClbRegData({ ...clbRegData, chuNhiem: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>
