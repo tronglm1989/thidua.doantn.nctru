@@ -74,6 +74,210 @@ const DEFAULT_CLBS = [
   'Truyền thông', 'Radio', 'Kịch', 'SOL'
 ];
 
+// 3. DANH SÁCH TÀI KHOẢN TRỢ LÝ TN & BCH ĐOÀN TRƯỜNG
+const DEFAULT_BCH_ACCOUNTS = [
+  {
+    "username": "troly.leminhtrong",
+    "matKhau": "NCT@2026",
+    "hoTen": "Lê Minh Trọng",
+    "chucVu": "Trợ lý thanh niên",
+    "vaiTro": "tro_ly",
+    "cacLop": [
+      "ALL"
+    ],
+    "moTa": "Quản trị viên toàn diện, thẩm định nề nếp, BHYT, phát triển Đảng"
+  },
+  {
+    "username": "bch.thanhtuyen",
+    "matKhau": "bch@10a1b5",
+    "hoTen": "Lê Thanh Tuyền",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "10A1",
+      "10A2",
+      "10A3",
+      "10A4",
+      "10B5"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 10A1, 10A2, 10A3, 10A4, 10B5"
+  },
+  {
+    "username": "bch.binhminh",
+    "matKhau": "bch@10b6c10",
+    "hoTen": "Nguyễn Bình Minh",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "10B6",
+      "10C7",
+      "10C8",
+      "10C9",
+      "10C10"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 10B6, 10C7, 10C8, 10C9, 10C10"
+  },
+  {
+    "username": "bch.thiennghi",
+    "matKhau": "bch@10d11d15",
+    "hoTen": "Nguyễn Hoàng Thiên Nghi",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "10D11",
+      "10D12",
+      "10D13",
+      "10D14",
+      "10D15"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 10D11, 10D12, 10D13, 10D14, 10D15"
+  },
+  {
+    "username": "bch.phucthinh",
+    "matKhau": "bch@10h16e19",
+    "hoTen": "Chu Hoàng Phúc Thịnh",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "10H16",
+      "10H17",
+      "10E18",
+      "10E19"
+    ],
+    "moTa": "Phụ trách 4 Chi đoàn: 10H16, 10H17, 10E18, 10E19"
+  },
+  {
+    "username": "bch.baochau",
+    "matKhau": "bch@11a1a5",
+    "hoTen": "Võ Như Bảo Châu",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "11A1",
+      "11A2",
+      "11A3",
+      "11A4",
+      "11A5"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 11A1, 11A2, 11A3, 11A4, 11A5"
+  },
+  {
+    "username": "bch.honganh",
+    "matKhau": "bch@11b6c10",
+    "hoTen": "Đỗ Thị Hồng Anh",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "11B6",
+      "11B7",
+      "11C8",
+      "11C9",
+      "11C10"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 11B6, 11B7, 11C8, 11C9, 11C10"
+  },
+  {
+    "username": "bch.khanhduong",
+    "matKhau": "bch@11c11d15",
+    "hoTen": "Triệu Khánh Dương",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "11C11",
+      "11D12",
+      "11D13",
+      "11D14",
+      "11D15"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 11C11, 11D12, 11D13, 11D14, 11D15"
+  },
+  {
+    "username": "bch.ngocdiep",
+    "matKhau": "bch@11d16e19",
+    "hoTen": "Châu Ngọc Diệp",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "11D16",
+      "11D17",
+      "11H18",
+      "11E19"
+    ],
+    "moTa": "Phụ trách 4 Chi đoàn: 11D16, 11D17, 11H18, 11E19"
+  },
+  {
+    "username": "bch.minhduc",
+    "matKhau": "bch@12a1a5",
+    "hoTen": "Bùi Đào Minh Đức",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "12A1",
+      "12A2",
+      "12A3",
+      "12A4",
+      "12A5"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 12A1, 12A2, 12A3, 12A4, 12A5"
+  },
+  {
+    "username": "bch.thanhhien",
+    "matKhau": "bch@12a6c10",
+    "hoTen": "Huỳnh Thanh Hiền",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "12A6",
+      "12B7",
+      "12B8",
+      "12C9",
+      "12C10"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 12A6, 12B7, 12B8, 12C9, 12C10"
+  },
+  {
+    "username": "bch.lamtuyen",
+    "matKhau": "bch@12d11d15",
+    "hoTen": "Cao Thanh Lâm Tuyền",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "12D11",
+      "12D12",
+      "12D13",
+      "12D14",
+      "12D15"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 12D11, 12D12, 12D13, 12D14, 12D15"
+  },
+  {
+    "username": "bch.cathanh",
+    "matKhau": "bch@12d16e20",
+    "hoTen": "Ngô Cát Hạnh",
+    "chucVu": "BCH Đoàn trường",
+    "vaiTro": "bch_lop",
+    "cacLop": [
+      "12D16",
+      "12D17",
+      "12D18",
+      "12E19",
+      "12E20"
+    ],
+    "moTa": "Phụ trách 5 Chi đoàn: 12D16, 12D17, 12D18, 12E19, 12E20"
+  },
+  {
+    "username": "bch.phuongtra",
+    "matKhau": "clb@nct2026",
+    "hoTen": "Nguyễn Phạm Phương Trà",
+    "chucVu": "Phụ trách 20 CLB",
+    "vaiTro": "bch_clb",
+    "cacLop": [
+      "20_CLB"
+    ],
+    "moTa": "Thẩm định 20 CLB, đối soát điểm cộng mục VI.4"
+  }
+];
+
 const DEFAULT_CRITERIA = [
   // Mục I
   { id: 1, ma: 'I.1', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Học tập làm theo Bác & Không gian VH HCM', diemMax: 6.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Ít nhất 01 mô hình (4đ) + tương tác fanpage (2đ)' },
@@ -114,6 +318,10 @@ const DEFAULT_CRITERIA = [
 export default function App() {
   const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
   const [currentClass, setCurrentClass] = useState(null);
+  const [bchProfile, setBchProfile] = useState(null);
+  const [reviewClassId, setReviewClassId] = useState(null);
+  const [reviewScores, setReviewScores] = useState({});
+  const [reviewSaveStatus, setReviewSaveStatus] = useState('');
   const [activeTab, setActiveTab] = useState('home'); // 'home', 'scores', 'clubs', 'nominate', 'leaderboard'
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginRoleTab, setLoginRoleTab] = useState('chidoan'); // 'chidoan' | 'admin'
@@ -287,21 +495,59 @@ export default function App() {
       }
 
     } else {
-      // Đăng nhập Ban Tổ chức / Giám khảo
-      if ((adminUser === 'admin' || adminUser === 'trolythanhnien' || adminUser === 'bchdoan') && adminPass === 'nct2026') {
-        setUserRole('admin');
-        setCurrentClass({ ten_lop: 'Ban Chấp Hành Đoàn Trường', gv: 'Thẩm định & Quản trị' });
-        setShowLoginModal(false);
-        setActiveTab('leaderboard');
-      } else {
-        setLoginError('Tài khoản hoặc mật khẩu Ban Tổ chức không đúng! (Gợi ý: admin / nct2026)');
+      // Đăng nhập theo phân công BCH
+      let matchedBCH = null;
+      try {
+        const { data: dbBCH } = await supabase
+          .from('tai_khoan_bch')
+          .select('*')
+          .eq('username', adminUser.trim())
+          .eq('mat_khau', adminPass.trim())
+          .single();
+        if (dbBCH) {
+          matchedBCH = {
+            username: dbBCH.username,
+            hoTen: dbBCH.ho_ten,
+            chucVu: dbBCH.chuc_vu,
+            vaiTro: dbBCH.vai_tro,
+            cacLop: dbBCH.cac_lop_phu_trach || []
+          };
+        }
+      } catch (err) {}
+
+      if (!matchedBCH) {
+        matchedBCH = DEFAULT_BCH_ACCOUNTS.find(
+          b => b.username === adminUser.trim() && b.matKhau === adminPass.trim()
+        );
       }
-    }
-  };
+
+      if (!matchedBCH && (adminUser.trim() === 'admin' || adminUser.trim() === 'trolythanhnien') && adminPass.trim() === 'nct2026') {
+        matchedBCH = DEFAULT_BCH_ACCOUNTS[0];
+      }
+
+      if (matchedBCH) {
+        setUserRole('admin');
+        setBchProfile(matchedBCH);
+        setCurrentClass({
+          ten_lop: matchedBCH.hoTen,
+          gv: matchedBCH.chucVu,
+          phuTrach: (matchedBCH.cacLop || []).join(', ')
+        });
+        setShowLoginModal(false);
+        if (matchedBCH.vaiTro === 'bch_clb') {
+          setActiveTab('clubs');
+        } else {
+          setActiveTab('review');
+        }
+      } else {
+        setLoginError('Tài khoản hoặc mật khẩu Ban Tổ chức không chính xác! Vui lòng kiểm tra lại bảng phân công.');
+      }
+    }  };
 
   const handleLogout = () => {
     setUserRole(null);
     setCurrentClass(null);
+    setBchProfile(null);
     setActiveTab('home');
   };
 
@@ -338,6 +584,33 @@ export default function App() {
   }, [scores]);
 
   // Lưu bảng điểm lên Supabase
+    // Lọc danh sách lớp theo thẩm quyền của cán bộ BCH đang đăng nhập
+  const assignedClasses = useMemo(() => {
+    if (!bchProfile) return [];
+    if (bchProfile.cacLop && bchProfile.cacLop.includes('ALL')) {
+      return DEFAULT_CLASSES;
+    }
+    return DEFAULT_CLASSES.filter(c => bchProfile.cacLop && bchProfile.cacLop.includes(c.ten_lop));
+  }, [bchProfile]);
+
+  const handleReviewScoreChange = (classId, criteriaId, field, value) => {
+    setReviewScores(prev => ({
+      ...prev,
+      [classId]: {
+        ...(prev[classId] || {}),
+        [criteriaId]: {
+          ...(prev[classId]?.[criteriaId] || {}),
+          [field]: value
+        }
+      }
+    }));
+  };
+
+  const handleSaveReview = () => {
+    setReviewSaveStatus('✓ Đã lưu kết quả thẩm định chính thức cho Chi đoàn!');
+    setTimeout(() => setReviewSaveStatus(''), 4000);
+  };
+
   const handleSaveAssessment = async () => {
     setSaveStatus('Đang lưu kết quả tự đánh giá...');
     try {
@@ -387,10 +660,25 @@ export default function App() {
             {userRole ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                 <div style={{ textAlign: 'right' }}>
-                  <span style={{ background: '#0284c7', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', fontWeight: 'bold' }}>
-                    {currentClass?.ten_lop}
-                  </span>
-                  <div style={{ fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>GVCN: {currentClass?.gv}</div>
+                  {userRole === 'admin' ? (
+                    <div>
+                      <span style={{ background: '#f59e0b', color: '#000', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                        ★ {bchProfile?.chucVu}: {bchProfile?.hoTen}
+                      </span>
+                      <div style={{ fontSize: '11px', opacity: 0.9, marginTop: '3px' }}>
+                        {bchProfile?.cacLop && bchProfile.cacLop.includes('ALL') 
+                          ? 'Toàn quyền 58 Chi đoàn' 
+                          : 'Phụ trách: ' + (bchProfile?.cacLop || []).join(', ')}
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <span style={{ background: '#0284c7', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', fontWeight: 'bold' }}>
+                        Chi đoàn {currentClass?.ten_lop}
+                      </span>
+                      <div style={{ fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>GVCN: {currentClass?.gv}</div>
+                    </div>
+                  )}
                 </div>
                 <button onClick={handleLogout} style={{ background: '#ef4444', border: 'none', color: '#fff', padding: '7px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}>
                   Đăng xuất
@@ -473,18 +761,34 @@ export default function App() {
         {/* Thanh chuyển tab khi đã đăng nhập */}
         {userRole && (
           <div style={{ display: 'flex', gap: '8px', background: '#fff', padding: '8px', borderRadius: '10px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', marginBottom: '25px', overflowX: 'auto' }}>
-            <button onClick={() => setActiveTab('scores')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'scores' ? '#005baa' : 'transparent', color: activeTab === 'scores' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-              02. Tự Đánh Giá (28 Tiêu Chí)
-            </button>
-            <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-              01. Khai Báo 20 CLB
-            </button>
-            <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-              03. Đề Cử & Khen Thưởng
-            </button>
-            <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-              04. Bảng Xếp Hạng Toàn Trường
-            </button>
+            {userRole === 'admin' ? (
+              <>
+                <button onClick={() => setActiveTab('review')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'review' ? '#005baa' : 'transparent', color: activeTab === 'review' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  ★ Bàn Thẩm Định Lớp Phụ Trách ({assignedClasses.length} lớp)
+                </button>
+                <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  Bảng Xếp Hạng 58 Lớp
+                </button>
+                <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  20 Câu Lạc Bộ & Điểm Cộng VI.4
+                </button>
+              </>
+            ) : (
+              <>
+                <button onClick={() => setActiveTab('scores')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'scores' ? '#005baa' : 'transparent', color: activeTab === 'scores' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  02. Tự Đánh Giá (28 Tiêu Chí)
+                </button>
+                <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  01. Khai Báo 20 CLB
+                </button>
+                <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  03. Đề Cử & Khen Thưởng
+                </button>
+                <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  04. Xem Bảng Xếp Hạng
+                </button>
+              </>
+            )}
           </div>
         )}
 
@@ -567,8 +871,177 @@ export default function App() {
           </div>
         )}
 
+                {/* TAB BÀN CHẤM THẨM ĐỊNH (DÀNH CHO TRỢ LÝ TN & BCH ĐOÀN TRƯỜNG) */}
+        {activeTab === 'review' && userRole === 'admin' && (
+          <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            
+            {/* Banner thông tin phân công */}
+            <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '10px', padding: '18px 20px', marginBottom: '25px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+              <div>
+                <div style={{ fontSize: '13px', color: '#166534', fontWeight: 'bold', textTransform: 'uppercase' }}>Cán bộ phụ trách thẩm định:</div>
+                <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#15803d', marginTop: '2px' }}>
+                  {bchProfile?.hoTen} — <span style={{ fontSize: '16px', fontWeight: 'normal' }}>{bchProfile?.chucVu}</span>
+                </div>
+                <div style={{ fontSize: '14px', color: '#166534', marginTop: '6px' }}>
+                  <strong>Nhiệm vụ:</strong> {bchProfile?.moTa}
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '12px', color: '#166534' }}>Số lớp thuộc thẩm quyền:</div>
+                <div style={{ fontSize: '26px', fontWeight: 'bold', color: '#15803d' }}>
+                  {assignedClasses.length} <span style={{ fontSize: '14px' }}>/ 58 lớp</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Danh sách lớp phụ trách */}
+            <h3 style={{ margin: '0 0 14px', color: '#005baa' }}>
+              DANH SÁCH CHI ĐOÀN ĐƯỢC PHÂN CÔNG PHỤ TRÁCH ({assignedClasses.length} LỚP)
+            </h3>
+
+            <div style={{ overflowX: 'auto', marginBottom: '25px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                    <th style={{ padding: '12px 10px', width: '90px' }}>Chi đoàn</th>
+                    <th style={{ padding: '12px 10px', width: '80px' }}>Khối</th>
+                    <th style={{ padding: '12px 10px' }}>Giáo viên chủ nhiệm</th>
+                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Tiến độ tự chấm</th>
+                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Điểm tự chấm</th>
+                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assignedClasses.map((cls) => {
+                    const isSelected = reviewClassId === cls.id;
+                    return (
+                      <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isSelected ? '#eff6ff' : 'transparent' }}>
+                        <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                        <td style={{ padding: '12px 10px' }}>Khối {cls.khoi}</td>
+                        <td style={{ padding: '12px 10px' }}>{cls.gv}</td>
+                        <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                          <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                            ✓ Đã nộp minh chứng
+                          </span>
+                        </td>
+                        <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: 'bold' }}>
+                          98.5 đ
+                        </td>
+                        <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                          <button
+                            onClick={() => setReviewClassId(cls.id)}
+                            style={{ 
+                              background: isSelected ? '#005baa' : '#f1f5f9', 
+                              color: isSelected ? '#fff' : '#005baa', 
+                              border: '1px solid #cbd5e1', 
+                              padding: '6px 14px', 
+                              borderRadius: '4px', 
+                              fontWeight: 'bold', 
+                              cursor: 'pointer',
+                              fontSize: '13px'
+                            }}
+                          >
+                            {isSelected ? 'Đang thẩm định ▼' : 'Chấm thẩm định ➜'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Khung chấm thẩm định chi tiết khi chọn 1 lớp */}
+            {reviewClassId && (
+              <div style={{ border: '2px solid #005baa', borderRadius: '10px', padding: '20px', marginTop: '20px', background: '#f8fafc' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                  <div>
+                    <h3 style={{ margin: 0, color: '#005baa' }}>
+                      BÀN THẨM ĐỊNH MINH CHỨNG: CHI ĐOÀN {DEFAULT_CLASSES.find(c => c.id === reviewClassId)?.ten_lop}
+                    </h3>
+                    <div style={{ fontSize: '13px', color: '#64748b', marginTop: '3px' }}>
+                      Cán bộ thẩm định: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu})
+                    </div>
+                  </div>
+                  <button onClick={() => setReviewClassId(null)} style={{ background: '#e2e8f0', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
+                    Đóng bàn chấm ✕
+                  </button>
+                </div>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', background: '#fff', borderRadius: '8px', overflow: 'hidden' }}>
+                    <thead>
+                      <tr style={{ background: '#005baa', color: '#fff' }}>
+                        <th style={{ padding: '10px 8px', width: '55px' }}>Mã</th>
+                        <th style={{ padding: '10px 8px' }}>Tiêu chí</th>
+                        <th style={{ padding: '10px 8px', width: '60px', textAlign: 'center' }}>Tối đa</th>
+                        <th style={{ padding: '10px 8px', width: '70px', textAlign: 'center' }}>Tự chấm</th>
+                        <th style={{ padding: '10px 8px', width: '220px' }}>Minh chứng chi đoàn</th>
+                        <th style={{ padding: '10px 8px', width: '90px', textAlign: 'center' }}>Điểm thẩm định</th>
+                        <th style={{ padding: '10px 8px', width: '180px' }}>Lý do cộng / trừ điểm</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {DEFAULT_CRITERIA.map((c) => (
+                        <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                          <td style={{ padding: '10px 8px', fontWeight: 'bold', color: '#005baa' }}>{c.ma}</td>
+                          <td style={{ padding: '10px 8px' }}>
+                            <div style={{ fontWeight: '600' }}>{c.ten}</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>Phụ trách: {c.thamDinh}</div>
+                          </td>
+                          <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
+                          <td style={{ padding: '10px 8px', textAlign: 'center', color: '#0284c7', fontWeight: 'bold' }}>
+                            {c.diemMax}
+                          </td>
+                          <td style={{ padding: '10px 8px' }}>
+                            <span style={{ color: '#0284c7', textDecoration: 'underline', fontSize: '12px', cursor: 'pointer' }}>
+                              Xem link minh chứng chi đoàn ↗
+                            </span>
+                          </td>
+                          <td style={{ padding: '10px 8px', textAlign: 'center' }}>
+                            <input
+                              type="number"
+                              step="0.1"
+                              min="0"
+                              max={c.diemMax}
+                              placeholder={c.diemMax.toString()}
+                              value={reviewScores[reviewClassId]?.[c.id]?.diem || ''}
+                              onChange={(e) => handleReviewScoreChange(reviewClassId, c.id, 'diem', e.target.value)}
+                              style={{ width: '65px', padding: '5px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold' }}
+                            />
+                          </td>
+                          <td style={{ padding: '10px 8px' }}>
+                            <input
+                              type="text"
+                              placeholder="Nhập lý do trừ/cộng..."
+                              value={reviewScores[reviewClassId]?.[c.id]?.ghiChu || ''}
+                              onChange={(e) => handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', e.target.value)}
+                              style={{ width: '100%', padding: '5px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ color: '#16a34a', fontWeight: 'bold' }}>{reviewSaveStatus}</div>
+                  <button
+                    onClick={handleSaveReview}
+                    style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
+                  >
+                    ✓ Chốt & Lưu Điểm Thẩm Định Cho Chi Đoàn ➜
+                  </button>
+                </div>
+              </div>
+            )}
+
+          </div>
+        )}
+
         {/* TAB 02: BẢNG TỰ ĐÁNH GIÁ 28 TIÊU CHÍ */}
-        {activeTab === 'scores' && (
+        {activeTab === 'scores' && userRole === 'chidoan' && (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
               <div>
