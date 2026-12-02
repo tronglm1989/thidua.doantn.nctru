@@ -9305,7 +9305,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             {loginRoleTab === 'chidoan' && chidoanAuthMode === 'register' && (
               <form onSubmit={handleRegisterAccount}>
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chọn Chi đoàn của bạn:</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn của bạn:</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học:</span>
+                      <select
+                        value={selectedAcademicYear}
+                        onChange={(e) => setSelectedAcademicYear(e.target.value)}
+                        style={{ padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '11px', background: '#f8fafc', fontWeight: 'bold', color: '#005baa' }}
+                      >
+                        {ACADEMIC_YEARS.map(y => (
+                          <option key={y.id} value={y.id}>{y.id}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                   <select
                     value={regData.classId}
                     onChange={(e) => setRegData({ ...regData, classId: e.target.value })}
@@ -9313,17 +9327,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   >
                     <optgroup label="Khối 10 (19 Chi đoàn)">
                       {DEFAULT_CLASSES.filter(c => c.khoi === 10).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — GVCN: {c.gv}</option>
+                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
                       ))}
                     </optgroup>
                     <optgroup label="Khối 11 (19 Chi đoàn)">
                       {DEFAULT_CLASSES.filter(c => c.khoi === 11).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — GVCN: {c.gv}</option>
+                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
                       ))}
                     </optgroup>
                     <optgroup label="Khối 12 (20 Chi đoàn)">
                       {DEFAULT_CLASSES.filter(c => c.khoi === 12).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — GVCN: {c.gv}</option>
+                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
                       ))}
                     </optgroup>
                   </select>
@@ -9392,7 +9406,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             {loginRoleTab === 'chidoan' && chidoanAuthMode === 'login' && (
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Chọn Chi đoàn:</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn:</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học:</span>
+                      <select
+                        value={selectedAcademicYear}
+                        onChange={(e) => setSelectedAcademicYear(e.target.value)}
+                        style={{ padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '11px', background: '#f8fafc', fontWeight: 'bold', color: '#005baa' }}
+                      >
+                        {ACADEMIC_YEARS.map(y => (
+                          <option key={y.id} value={y.id}>{y.id}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                   <select
                     value={selectedClassId}
                     onChange={(e) => setSelectedClassId(e.target.value)}
@@ -9400,17 +9428,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   >
                     <optgroup label="Khối 10 (19 Chi đoàn)">
                       {DEFAULT_CLASSES.filter(c => c.khoi === 10).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — GVCN: {c.gv}</option>
+                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
                       ))}
                     </optgroup>
                     <optgroup label="Khối 11 (19 Chi đoàn)">
                       {DEFAULT_CLASSES.filter(c => c.khoi === 11).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — GVCN: {c.gv}</option>
+                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
                       ))}
                     </optgroup>
                     <optgroup label="Khối 12 (20 Chi đoàn)">
                       {DEFAULT_CLASSES.filter(c => c.khoi === 12).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — GVCN: {c.gv}</option>
+                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
                       ))}
                     </optgroup>
                   </select>
