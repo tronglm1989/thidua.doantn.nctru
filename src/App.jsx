@@ -219,13 +219,42 @@ export default function App() {
       {/* 1. TOP BAR */}
       <header style={{ background: '#005baa', color: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.15)', position: 'sticky', top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }} onClick={() => setActiveTab('home')}>
-            <div style={{ width: '42px', height: '42px', background: '#fff', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#005baa', fontSize: '20px' }}>
-              ★
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }} onClick={() => setActiveTab('home')}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {/* Logo Đoàn Thanh Niên */}
+              <div style={{ width: '44px', height: '44px', background: '#fff', borderRadius: '50%', padding: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 5px rgba(0,0,0,0.2)' }}>
+                <img
+                  src="/logo-doan.png"
+                  alt="Logo Đoàn"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'flex';
+                  }}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+                <div style={{ display: 'none', width: '100%', height: '100%', borderRadius: '50%', background: '#005baa', color: '#fff', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '18px' }}>
+                  ★
+                </div>
+              </div>
+              {/* Logo Trường THPT Nguyễn Công Trứ */}
+              <div style={{ width: '44px', height: '44px', background: '#fff', borderRadius: '50%', padding: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 5px rgba(0,0,0,0.2)' }}>
+                <img
+                  src="/logo-truong.png"
+                  alt="Logo Trường"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'flex';
+                  }}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+                <div style={{ display: 'none', width: '100%', height: '100%', borderRadius: '50%', background: '#0284c7', color: '#fff', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '13px' }}>
+                  NCT
+                </div>
+              </div>
             </div>
             <div>
               <div style={{ fontSize: '11px', letterSpacing: '1px', textTransform: 'uppercase', opacity: 0.9 }}>Đoàn Trường THPT Nguyễn Công Trứ</div>
-              <div style={{ fontSize: '18px', fontWeight: 'bold' }}>CỔNG ĐÁNH GIÁ THI ĐUA ĐOÀN</div>
+              <div style={{ fontSize: '18px', fontWeight: 'bold', letterSpacing: '0.3px' }}>CỔNG ĐÁNH GIÁ THI ĐUA ĐOÀN</div>
             </div>
           </div>
 
@@ -252,8 +281,43 @@ export default function App() {
       </header>
 
       {/* 2. HERO BANNER */}
-      <section style={{ background: 'linear-gradient(135deg, #005baa 0%, #0369a1 100%)', color: '#fff', padding: '40px 20px 50px', textAlign: 'center' }}>
+      <section style={{ background: 'linear-gradient(135deg, #005baa 0%, #0369a1 100%)', color: '#fff', padding: '35px 20px 50px', textAlign: 'center' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+          {/* Cụm 2 Logo chính thức */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', marginBottom: '22px' }}>
+            <div style={{ width: '74px', height: '74px', background: '#fff', borderRadius: '50%', padding: '6px', boxShadow: '0 4px 14px rgba(0,0,0,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img
+                src="/logo-doan.png"
+                alt="Huy hiệu Đoàn TNCS Hồ Chí Minh"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'flex';
+                }}
+                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+              />
+              <div style={{ display: 'none', width: '100%', height: '100%', borderRadius: '50%', background: '#005baa', color: '#fff', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '24px' }}>
+                ★
+              </div>
+            </div>
+
+            <div style={{ width: '2px', height: '42px', background: 'rgba(255,255,255,0.3)', borderRadius: '2px' }}></div>
+
+            <div style={{ width: '74px', height: '74px', background: '#fff', borderRadius: '50%', padding: '6px', boxShadow: '0 4px 14px rgba(0,0,0,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img
+                src="/logo-truong.png"
+                alt="Logo THPT Nguyễn Công Trứ"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'flex';
+                }}
+                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+              />
+              <div style={{ display: 'none', width: '100%', height: '100%', borderRadius: '50%', background: '#0284c7', color: '#fff', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '15px' }}>
+                NCT
+              </div>
+            </div>
+          </div>
+
           <div style={{ display: 'inline-block', background: 'rgba(255,255,255,0.15)', padding: '6px 16px', borderRadius: '20px', fontSize: '13px', marginBottom: '16px', letterSpacing: '0.5px' }}>
             NĂM HỌC 2026 - 2027 • PHÂN QUYỀN 58 CHI ĐOÀN & 20 CÂU LẠC BỘ
           </div>
@@ -549,6 +613,14 @@ export default function App() {
               ✕
             </button>
 
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+              <div style={{ width: '42px', height: '42px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '50%', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src="/logo-doan.png" alt="Logo Đoàn" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+              </div>
+              <div style={{ width: '42px', height: '42px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '50%', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src="/logo-truong.png" alt="Logo Trường" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+              </div>
+            </div>
             <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '20px', textAlign: 'center' }}>
               ĐĂNG NHẬP CỔNG THI ĐUA
             </h3>
