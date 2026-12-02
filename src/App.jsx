@@ -326,6 +326,35 @@ export default function App() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginRoleTab, setLoginRoleTab] = useState('chidoan'); // 'chidoan' | 'admin'
   const [chidoanAuthMode, setChidoanAuthMode] = useState('login'); // 'login' | 'register'
+  const [classesList, setClassesList] = useState(DEFAULT_CLASSES);
+  const [bchList, setBchList] = useState(DEFAULT_BCH_ACCOUNTS);
+
+  // Cấu hình hoạt động do Admin toàn quyền thiết lập
+  const [systemConfig, setSystemConfig] = useState({
+    tenDotThiDua: 'Học kỳ I — Năm học 2026 - 2027',
+    hanChotNop: '17:00 ngày 25/12/2026',
+    daKhoaNopBai: false,
+    thongBaoToanTruong: 'Đoàn trường THPT Nguyễn Công Trứ mở đợt tự đánh giá thi đua Học kỳ I. Đề nghị các Chi đoàn hoàn thành đúng hạn!'
+  });
+  const [adminConfigMsg, setAdminConfigMsg] = useState('');
+
+  // Modal Hồ sơ cá nhân & Đổi mật khẩu (dành cho BCH & Chi đoàn)
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    hoTen: '', email: '', sdt: '', oldPass: '', newPass: '', confirmPass: ''
+  });
+  const [profileMsg, setProfileMsg] = useState({ type: '', text: '' });
+
+  // Modal Admin cấp lại mật khẩu
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resetTarget, setResetTarget] = useState(null);
+  const [newAdminAssignedPass, setNewAdminAssignedPass] = useState('');
+  const [adminResetMsg, setAdminResetMsg] = useState('');
+
+  // Bộ lọc trong trang Admin Console
+  const [adminConsoleSubTab, setAdminConsoleSubTab] = useState('accounts'); // 'accounts' | 'config'
+  const [adminFilterType, setAdminFilterType] = useState('all'); // 'all' | 'chidoan' | 'bch'
+  const [adminSearchText, setAdminSearchText] = useState('');
 
   // Trạng thái tự chấm điểm của chi đoàn
   const [scores, setScores] = useState({});
@@ -349,18 +378,270 @@ export default function App() {
 
   // Tự động load dữ liệu từ Supabase (nếu có kết nối)
   useEffect(() => {
-    async function fetchSupabaseData() {
+    async function fetchInitialData() {
+      // 1. Tải cấu hình hệ thống
+      try {
+        const { data: dbConfig } = await supabase
+          .from('cau_hinh_he_thong')
+          .select('*')
+          .eq('id', 'config_chinh')
+          .single();
+        if (dbConfig) {
+          setSystemConfig({
+            tenDotThiDua: dbConfig.ten_dot_thi_dua || 'Học kỳ I — Năm học 2026 - 2027',
+            hanChotNop: dbConfig.han_chot_nop || '17:00 ngày 25/12/2026',
+            daKhoaNopBai: Boolean(dbConfig.da_khoa_nop_bai),
+            thongBaoToanTruong: dbConfig.thong_bao_toan_truong || ''
+          });
+        } else {
+          const localConfig = localStorage.getItem('nct_system_config');
+          if (localConfig) setSystemConfig(JSON.parse(localConfig));
+        }
+      } catch (e) {
+        const localConfig = localStorage.getItem('nct_system_config');
+        if (localConfig) setSystemConfig(JSON.parse(localConfig));
+      }
+
+      // 2. Tải danh sách lớp
       try {
         const { data: dbClasses } = await supabase.from('lop_hoc').select('*');
         if (dbClasses && dbClasses.length > 0) {
-          // Kết nối thành công
+          setClassesList(prev => prev.map(c => {
+            const m = dbClasses.find(d => String(d.id) === String(c.id));
+            if (m) {
+              return {
+                ...c,
+                email: m.email || c.email || '',
+                sdt: m.sdt || c.sdt || '',
+                hoTen: m.ho_ten_dai_dien || c.hoTen || '',
+                matKhau: m.mat_khau || c.matKhau || '',
+                daKichHoat: Boolean(m.da_kich_hoat)
+              };
+            }
+            return c;
+          }));
         }
-      } catch (e) {
-        console.log('Chế độ dữ liệu nạp sẵn hoạt động bình thường');
+      } catch (e) {}
+
+      // 3. Tải danh sách tài khoản BCH
+      try {
+        const { data: dbBCH } = await supabase.from('tai_khoan_bch').select('*');
+        if (dbBCH && dbBCH.length > 0) {
+          setBchList(prev => prev.map(b => {
+            const m = dbBCH.find(d => d.username === b.username);
+            if (m) {
+              return {
+                ...b,
+                matKhau: m.mat_khau || b.matKhau,
+                email: m.email || b.email || '',
+                sdt: m.sdt || b.sdt || '',
+                daKichHoat: Boolean(m.da_kich_hoat)
+              };
+            }
+            return b;
+          }));
+        }
+      } catch (e) {}
+    }
+    fetchInitialData();
+  }, []);
+
+  // Mở modal đổi thông tin / mật khẩu cá nhân
+  const handleOpenProfileModal = () => {
+    if (userRole === 'admin' && bchProfile) {
+      setProfileForm({
+        hoTen: bchProfile.hoTen || '',
+        email: bchProfile.email || '',
+        sdt: bchProfile.sdt || '',
+        oldPass: '',
+        newPass: '',
+        confirmPass: ''
+      });
+    } else if (userRole === 'chidoan' && currentClass) {
+      setProfileForm({
+        hoTen: currentClass.hoTen || '',
+        email: currentClass.email || '',
+        sdt: currentClass.sdt || '',
+        oldPass: '',
+        newPass: '',
+        confirmPass: ''
+      });
+    }
+    setProfileMsg({ type: '', text: '' });
+    setShowProfileModal(true);
+  };
+
+  // Lưu đổi mật khẩu & liên kết cá nhân
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setProfileMsg({ type: '', text: '' });
+
+    if (profileForm.newPass) {
+      if (profileForm.newPass.length < 6) {
+        setProfileMsg({ type: 'error', text: 'Mật khẩu mới phải có tối thiểu 6 ký tự!' });
+        return;
+      }
+      if (profileForm.newPass !== profileForm.confirmPass) {
+        setProfileMsg({ type: 'error', text: 'Xác nhận mật khẩu mới không khớp!' });
+        return;
       }
     }
-    fetchSupabaseData();
-  }, []);
+
+    if (userRole === 'admin' && bchProfile) {
+      const currentRealPass = bchProfile.matKhau;
+      if (profileForm.oldPass && profileForm.oldPass !== currentRealPass) {
+        setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
+        return;
+      }
+
+      const finalPass = profileForm.newPass ? profileForm.newPass : currentRealPass;
+
+      try {
+        await supabase
+          .from('tai_khoan_bch')
+          .update({
+            email: profileForm.email,
+            sdt: profileForm.sdt,
+            mat_khau: finalPass,
+            da_kich_hoat: true
+          })
+          .eq('username', bchProfile.username);
+      } catch (err) {}
+
+      const updatedProfile = {
+        ...bchProfile,
+        email: profileForm.email,
+        sdt: profileForm.sdt,
+        matKhau: finalPass,
+        daKichHoat: true
+      };
+      setBchProfile(updatedProfile);
+      setBchList(prev => prev.map(b => b.username === bchProfile.username ? updatedProfile : b));
+      localStorage.setItem(`bch_auth_${bchProfile.username}`, JSON.stringify(updatedProfile));
+
+      setProfileMsg({ type: 'success', text: '✓ Đã cập nhật email, SĐT và mật khẩu cán bộ BCH thành công!' });
+      setTimeout(() => setShowProfileModal(false), 1500);
+
+    } else if (userRole === 'chidoan' && currentClass) {
+      const currentRealPass = currentClass.matKhau || '123456';
+      if (profileForm.oldPass && profileForm.oldPass !== currentRealPass && profileForm.oldPass !== currentClass.ten_lop.toLowerCase()) {
+        setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
+        return;
+      }
+
+      const finalPass = profileForm.newPass ? profileForm.newPass : currentRealPass;
+
+      try {
+        await supabase
+          .from('lop_hoc')
+          .update({
+            email: profileForm.email,
+            sdt: profileForm.sdt,
+            ho_ten_dai_dien: profileForm.hoTen,
+            mat_khau: finalPass,
+            da_kich_hoat: true
+          })
+          .eq('id', currentClass.id);
+      } catch (err) {}
+
+      const updatedCls = {
+        ...currentClass,
+        email: profileForm.email,
+        sdt: profileForm.sdt,
+        hoTen: profileForm.hoTen,
+        matKhau: finalPass,
+        daKichHoat: true
+      };
+      setCurrentClass(updatedCls);
+      setClassesList(prev => prev.map(c => c.id === currentClass.id ? updatedCls : c));
+      localStorage.setItem(`chidoan_auth_${currentClass.id}`, JSON.stringify(updatedCls));
+
+      setProfileMsg({ type: 'success', text: '✓ Đã cập nhật thông tin và mật khẩu Chi đoàn thành công!' });
+      setTimeout(() => setShowProfileModal(false), 1500);
+    }
+  };
+
+  // ADMIN: Mở modal cấp lại mật khẩu
+  const handleOpenResetModal = (account, type) => {
+    setResetTarget({
+      ...account,
+      type: type,
+      defaultPass: type === 'chidoan' ? '123456' : (account.matKhauDefault || 'NCT@2026')
+    });
+    setNewAdminAssignedPass('');
+    setAdminResetMsg('');
+    setShowResetModal(true);
+  };
+
+  // ADMIN: Thực hiện cấp lại mật khẩu
+  const handleAdminConfirmReset = async (isResetToDefault = false) => {
+    if (!resetTarget) return;
+    const finalPass = isResetToDefault 
+      ? (resetTarget.type === 'chidoan' ? '123456' : (resetTarget.matKhauDefault || 'NCT@2026'))
+      : newAdminAssignedPass.trim();
+
+    if (!finalPass) {
+      setAdminResetMsg('Vui lòng nhập mật khẩu mới hoặc bấm Khôi phục mặc định!');
+      return;
+    }
+
+    try {
+      if (resetTarget.type === 'chidoan') {
+        await supabase
+          .from('lop_hoc')
+          .update({ mat_khau: finalPass, da_kich_hoat: true })
+          .eq('id', resetTarget.id);
+
+        setClassesList(prev => prev.map(c => c.id === resetTarget.id ? { ...c, matKhau: finalPass, daKichHoat: true } : c));
+        localStorage.setItem(`chidoan_auth_${resetTarget.id}`, JSON.stringify({
+          ...(JSON.parse(localStorage.getItem(`chidoan_auth_${resetTarget.id}`) || '{}')),
+          matKhau: finalPass,
+          daKichHoat: true
+        }));
+      } else {
+        await supabase
+          .from('tai_khoan_bch')
+          .update({ mat_khau: finalPass, da_kich_hoat: true })
+          .eq('username', resetTarget.username || resetTarget.id);
+
+        setBchList(prev => prev.map(b => (b.username === resetTarget.username || b.username === resetTarget.id) ? { ...b, matKhau: finalPass, daKichHoat: true } : b));
+        localStorage.setItem(`bch_auth_${resetTarget.username || resetTarget.id}`, JSON.stringify({
+          ...(JSON.parse(localStorage.getItem(`bch_auth_${resetTarget.username || resetTarget.id}`) || '{}')),
+          matKhau: finalPass,
+          daKichHoat: true
+        }));
+      }
+
+      setAdminResetMsg(`✓ Cấp lại mật khẩu thành công! Mật khẩu mới là: ${finalPass}`);
+      setTimeout(() => setShowResetModal(false), 2200);
+    } catch (err) {
+      setAdminResetMsg('Lỗi cập nhật: ' + err.message);
+    }
+  };
+
+  // ADMIN: Lưu cấu hình đợt thi đua & khóa/mở nộp bài
+  const handleSaveSystemConfig = async () => {
+    setAdminConfigMsg('Đang lưu cấu hình...');
+    try {
+      await supabase
+        .from('cau_hinh_he_thong')
+        .upsert({
+          id: 'config_chinh',
+          ten_dot_thi_dua: systemConfig.tenDotThiDua,
+          han_chot_nop: systemConfig.hanChotNop,
+          da_khoa_nop_bai: systemConfig.daKhoaNopBai,
+          thong_bao_toan_truong: systemConfig.thongBaoToanTruong,
+          updated_at: new Date().toISOString()
+        });
+      localStorage.setItem('nct_system_config', JSON.stringify(systemConfig));
+      setAdminConfigMsg('✓ Đã lưu cấu hình hoạt động hệ thống thành công!');
+      setTimeout(() => setAdminConfigMsg(''), 4000);
+    } catch (err) {
+      localStorage.setItem('nct_system_config', JSON.stringify(systemConfig));
+      setAdminConfigMsg('✓ Đã lưu cấu hình vào bộ nhớ máy!');
+      setTimeout(() => setAdminConfigMsg(''), 4000);
+    }
+  };
 
   // Xử lý Kích hoạt tài khoản lần đầu (Tự đặt Email & Password)
   const handleRegisterAccount = async (e) => {
@@ -553,6 +834,7 @@ export default function App() {
 
   // Cập nhật điểm tự chấm
   const handleScoreChange = (criteriaId, field, value) => {
+    if (systemConfig.daKhoaNopBai) return;
     setScores(prev => ({
       ...prev,
       [criteriaId]: {
@@ -588,10 +870,64 @@ export default function App() {
   const assignedClasses = useMemo(() => {
     if (!bchProfile) return [];
     if (bchProfile.cacLop && bchProfile.cacLop.includes('ALL')) {
-      return DEFAULT_CLASSES;
+      return classesList;
     }
-    return DEFAULT_CLASSES.filter(c => bchProfile.cacLop && bchProfile.cacLop.includes(c.ten_lop));
-  }, [bchProfile]);
+    return classesList.filter(c => bchProfile.cacLop && bchProfile.cacLop.includes(c.ten_lop));
+  }, [bchProfile, classesList]);
+
+  // Danh sách tài khoản trong trang Quản trị Admin
+  const filteredAccounts = useMemo(() => {
+    let list = [];
+    if (adminFilterType === 'all' || adminFilterType === 'chidoan') {
+      classesList.forEach(c => {
+        list.push({
+          type: 'chidoan',
+          id: c.id,
+          ten: `Chi đoàn ${c.ten_lop}`,
+          ma: c.ten_lop,
+          khoi: `Khối ${c.khoi}`,
+          phuTrach: `GVCN: ${c.gv}`,
+          email: c.email || 'Chưa liên kết',
+          sdt: c.sdt || 'Chưa liên kết',
+          hoTen: c.hoTen || 'Bí thư chi đoàn',
+          daKichHoat: c.daKichHoat,
+          matKhau: c.matKhau || '123456',
+          matKhauDefault: '123456'
+        });
+      });
+    }
+    if (adminFilterType === 'all' || adminFilterType === 'bch') {
+      bchList.forEach(b => {
+        list.push({
+          type: 'bch',
+          id: b.username,
+          ten: b.hoTen,
+          ma: b.username,
+          khoi: b.chucVu,
+          phuTrach: (b.cacLop || []).includes('ALL') ? 'Toàn quyền 58 lớp' : `Lớp: ${(b.cacLop || []).join(', ')}`,
+          email: b.email || 'Chưa liên kết',
+          sdt: b.sdt || 'Chưa liên kết',
+          hoTen: b.hoTen,
+          daKichHoat: b.daKichHoat || false,
+          matKhau: b.matKhau,
+          matKhauDefault: b.matKhau
+        });
+      });
+    }
+
+    if (adminSearchText.trim()) {
+      const q = adminSearchText.toLowerCase();
+      return list.filter(item => 
+        item.ten.toLowerCase().includes(q) ||
+        item.ma.toLowerCase().includes(q) ||
+        item.email.toLowerCase().includes(q) ||
+        item.sdt.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [adminFilterType, adminSearchText, classesList, bchList]);
+
+  const isSuperAdmin = bchProfile?.vaiTro === 'tro_ly' || bchProfile?.username === 'troly.leminhtrong' || bchProfile?.username === 'admin';
 
   const handleReviewScoreChange = (classId, criteriaId, field, value) => {
     setReviewScores(prev => ({
@@ -612,6 +948,10 @@ export default function App() {
   };
 
   const handleSaveAssessment = async () => {
+    if (systemConfig.daKhoaNopBai) {
+      alert('Đợt nộp báo cáo đã bị khóa bởi Ban Thường Vụ Đoàn trường. Không thể lưu thay đổi!');
+      return;
+    }
     setSaveStatus('Đang lưu kết quả tự đánh giá...');
     try {
       setSaveStatus('✓ Đã lưu thành công bảng tự đánh giá của Chi đoàn lên hệ thống!');
@@ -680,7 +1020,16 @@ export default function App() {
                     </div>
                   )}
                 </div>
-                <button onClick={handleLogout} style={{ background: '#ef4444', border: 'none', color: '#fff', padding: '7px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}>
+                {/* Nút Đổi mật khẩu & Liên kết Email/SĐT */}
+                <button 
+                  onClick={handleOpenProfileModal}
+                  style={{ background: '#0284c7', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                  title="Cập nhật Email, SĐT và Đổi mật khẩu"
+                >
+                  ⚙️ Hồ sơ & Đổi Pass
+                </button>
+
+                <button onClick={handleLogout} style={{ background: '#ef4444', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}>
                   Đăng xuất
                 </button>
               </div>
@@ -728,12 +1077,22 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: 'inline-block', background: 'rgba(255,255,255,0.15)', padding: '6px 16px', borderRadius: '20px', fontSize: '13px', marginBottom: '16px', letterSpacing: '0.5px' }}>
-            NĂM HỌC 2026 - 2027 • QUẢN LÝ 58 CHI ĐOÀN & 20 CÂU LẠC BỘ
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.18)', padding: '6px 18px', borderRadius: '20px', fontSize: '13px', marginBottom: '14px', letterSpacing: '0.5px' }}>
+            <span>{systemConfig.tenDotThiDua}</span>
+            <span>•</span>
+            <span style={{ color: systemConfig.daKhoaNopBai ? '#fca5a5' : '#86efac', fontWeight: 'bold' }}>
+              {systemConfig.daKhoaNopBai ? '🔒 ĐÃ KHÓA NỘP BÀI' : ('🟢 ĐANG MỞ NỘP BÀI (Hạn: ' + systemConfig.hanChotNop + ')')}
+            </span>
           </div>
-          <h1 style={{ fontSize: '32px', fontWeight: '800', margin: '0 0 12px', lineHeight: 1.2 }}>
+          <h1 style={{ fontSize: '30px', fontWeight: '800', margin: '0 0 10px', lineHeight: 1.25 }}>
             HỆ THỐNG ĐÁNH GIÁ THI ĐUA CHI ĐOÀN TRỰC TUYẾN
           </h1>
+          {/* Thông báo toàn trường của Đoàn trường */}
+          {systemConfig.thongBaoToanTruong && (
+            <div style={{ background: 'rgba(0,0,0,0.25)', borderLeft: '4px solid #fbbf24', padding: '10px 16px', borderRadius: '6px', margin: '14px auto 20px', maxWidth: '780px', textAlign: 'left', fontSize: '14px' }}>
+              <strong style={{ color: '#fbbf24' }}>📢 Thông báo Ban Thường Vụ:</strong> {systemConfig.thongBaoToanTruong}
+            </div>
+          )}
           <p style={{ fontSize: '16px', opacity: 0.9, margin: '0 0 24px' }}>
             Chuyển đổi số toàn diện công tác chấm điểm, thẩm định minh chứng và vinh danh phong trào thanh niên trường THPT Nguyễn Công Trứ.
           </p>
@@ -763,6 +1122,11 @@ export default function App() {
           <div style={{ display: 'flex', gap: '8px', background: '#fff', padding: '8px', borderRadius: '10px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', marginBottom: '25px', overflowX: 'auto' }}>
             {userRole === 'admin' ? (
               <>
+                {isSuperAdmin && (
+                  <button onClick={() => setActiveTab('admin_console')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'admin_console' ? '#005baa' : '#f1f5f9', color: activeTab === 'admin_console' ? '#fff' : '#005baa', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'admin_console' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                    ⚙️ Quản Trị Hệ Thống (Cấp Pass & Khóa Cổng)
+                  </button>
+                )}
                 <button onClick={() => setActiveTab('review')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'review' ? '#005baa' : 'transparent', color: activeTab === 'review' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   ★ Bàn Thẩm Định Lớp Phụ Trách ({assignedClasses.length} lớp)
                 </button>
@@ -871,7 +1235,204 @@ export default function App() {
           </div>
         )}
 
-                {/* TAB BÀN CHẤM THẨM ĐỊNH (DÀNH CHO TRỢ LÝ TN & BCH ĐOÀN TRƯỜNG) */}
+                        {/* TAB ADMIN CONSOLE (DÀNH CHO TRỢ LÝ THANH NIÊN & ADMIN TOÀN QUYỀN) */}
+        {activeTab === 'admin_console' && userRole === 'admin' && isSuperAdmin && (
+          <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '30px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 style={{ margin: '0 0 4px', color: '#005baa' }}>⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ HỆ THỐNG</h2>
+                <div style={{ fontSize: '13px', color: '#64748b' }}>
+                  Thẩm quyền cao nhất: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu}) — Quản lý 58 Chi đoàn và 14 Cán bộ BCH
+                </div>
+              </div>
+
+              {/* Sub tabs trong Admin Console */}
+              <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px' }}>
+                <button 
+                  onClick={() => setAdminConsoleSubTab('accounts')}
+                  style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: adminConsoleSubTab === 'accounts' ? '#005baa' : 'transparent', color: adminConsoleSubTab === 'accounts' ? '#fff' : '#64748b' }}
+                >
+                  📋 Quản Lý 72 Tài Khoản & Cấp Lại Pass
+                </button>
+                <button 
+                  onClick={() => setAdminConsoleSubTab('config')}
+                  style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: adminConsoleSubTab === 'config' ? '#005baa' : 'transparent', color: adminConsoleSubTab === 'config' ? '#fff' : '#64748b' }}
+                >
+                  ⚙️ Cấu Hình Đợt Thi Đua & Khóa Cổng
+                </button>
+              </div>
+            </div>
+
+            {/* PHẦN 1: QUẢN LÝ TÀI KHOẢN & CẤP LẠI MẬT KHẨU */}
+            {adminConsoleSubTab === 'accounts' && (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#475569' }}>Lọc danh sách:</span>
+                    <button 
+                      onClick={() => setAdminFilterType('all')} 
+                      style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: adminFilterType === 'all' ? '#0284c7' : '#f1f5f9', color: adminFilterType === 'all' ? '#fff' : '#475569', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      Tất cả ({classesList.length + bchList.length})
+                    </button>
+                    <button 
+                      onClick={() => setAdminFilterType('chidoan')} 
+                      style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: adminFilterType === 'chidoan' ? '#0284c7' : '#f1f5f9', color: adminFilterType === 'chidoan' ? '#fff' : '#475569', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      58 Chi đoàn lớp
+                    </button>
+                    <button 
+                      onClick={() => setAdminFilterType('bch')} 
+                      style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: adminFilterType === 'bch' ? '#0284c7' : '#f1f5f9', color: adminFilterType === 'bch' ? '#fff' : '#475569', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      14 Cán bộ BCH & Trợ lý
+                    </button>
+                  </div>
+
+                  <div style={{ width: '280px' }}>
+                    <input 
+                      type="text" 
+                      placeholder="Tìm kiếm theo tên, lớp, email, sdt..." 
+                      value={adminSearchText}
+                      onChange={(e) => setAdminSearchText(e.target.value)}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                    <thead>
+                      <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                        <th style={{ padding: '10px 8px', width: '45px' }}>STT</th>
+                        <th style={{ padding: '10px' }}>Tài khoản / Tên</th>
+                        <th style={{ padding: '10px' }}>Phân loại</th>
+                        <th style={{ padding: '10px' }}>Người đại diện / Phụ trách</th>
+                        <th style={{ padding: '10px' }}>Email & SĐT liên kết</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Mật khẩu hiện tại</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Thao tác Admin</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredAccounts.map((acc, idx) => (
+                        <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                          <td style={{ padding: '10px 8px', color: '#64748b' }}>{idx + 1}</td>
+                          <td style={{ padding: '10px', fontWeight: 'bold', color: acc.type === 'bch' ? '#d97706' : '#005baa' }}>
+                            {acc.ten}
+                            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>ID/User: {acc.ma}</div>
+                          </td>
+                          <td style={{ padding: '10px' }}>
+                            <span style={{ background: acc.type === 'bch' ? '#fef3c7' : '#e0f2fe', color: acc.type === 'bch' ? '#92400e' : '#0369a1', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              {acc.khoi}
+                            </span>
+                          </td>
+                          <td style={{ padding: '10px', color: '#334155' }}>
+                            <div style={{ fontWeight: '500' }}>{acc.hoTen}</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>{acc.phuTrach}</div>
+                          </td>
+                          <td style={{ padding: '10px' }}>
+                            <div style={{ fontSize: '12px' }}>✉️ {acc.email}</div>
+                            <div style={{ fontSize: '12px', color: '#64748b' }}>📞 {acc.sdt}</div>
+                          </td>
+                          <td style={{ padding: '10px', textAlign: 'center' }}>
+                            <code style={{ background: '#f1f5f9', padding: '3px 8px', borderRadius: '4px', color: '#ef4444', fontWeight: 'bold', fontSize: '12px' }}>
+                              {acc.matKhau}
+                            </code>
+                          </td>
+                          <td style={{ padding: '10px', textAlign: 'center' }}>
+                            <button
+                              onClick={() => handleOpenResetModal(acc, acc.type)}
+                              style={{ background: '#005baa', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
+                            >
+                              🔑 Cấp lại Pass
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* PHẦN 2: CẤU HÌNH ĐỢT THI ĐUA & KHÓA NỘP BÀI */}
+            {adminConsoleSubTab === 'config' && (
+              <div style={{ maxWidth: '750px', margin: '0 auto', padding: '10px 0' }}>
+                <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                  <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '17px' }}>Cấu Hình Hoạt Động & Thời Gian Nộp Điểm</h3>
+
+                  <div style={{ marginBottom: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Tên Đợt Thi Đua:</label>
+                    <input 
+                      type="text" 
+                      value={systemConfig.tenDotThiDua} 
+                      onChange={(e) => setSystemConfig(prev => ({ ...prev, tenDotThiDua: e.target.value }))}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Hạn Chót Nộp Báo Cáo Tự Đánh Giá:</label>
+                    <input 
+                      type="text" 
+                      value={systemConfig.hanChotNop} 
+                      onChange={(e) => setSystemConfig(prev => ({ ...prev, hanChotNop: e.target.value }))}
+                      placeholder="VD: 17:00 ngày 25/12/2026"
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+
+                  {/* CÔNG TẮC KHÓA / MỞ NỘP BÀI */}
+                  <div style={{ background: systemConfig.daKhoaNopBai ? '#fef2f2' : '#f0fdf4', border: systemConfig.daKhoaNopBai ? '1px solid #f87171' : '1px solid #86efac', padding: '16px', borderRadius: '8px', marginBottom: '18px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontWeight: 'bold', color: systemConfig.daKhoaNopBai ? '#991b1b' : '#166534', fontSize: '15px' }}>
+                          {systemConfig.daKhoaNopBai ? '🔒 Trạng thái: ĐÃ KHÓA NỘP BÀI' : '🟢 Trạng thái: ĐANG MỞ CỔNG NỘP BÀI'}
+                        </div>
+                        <div style={{ fontSize: '12px', color: systemConfig.daKhoaNopBai ? '#b91c1c' : '#15803d', marginTop: '4px' }}>
+                          {systemConfig.daKhoaNopBai 
+                            ? '58 Chi đoàn chỉ được xem điểm và link minh chứng, KHÔNG thể chỉnh sửa hoặc lưu lại.' 
+                            : '58 Chi đoàn được tự do nhập điểm tự chấm và link Google Drive minh chứng.'}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSystemConfig(prev => ({ ...prev, daKhoaNopBai: !prev.daKhoaNopBai }))}
+                        style={{ padding: '10px 18px', borderRadius: '6px', border: 'none', background: systemConfig.daKhoaNopBai ? '#16a34a' : '#ef4444', color: '#fff', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                      >
+                        {systemConfig.daKhoaNopBai ? 'Mở Cổng Nộp Bài ➜' : 'Khóa Cổng Nộp Bài 🔒'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '20px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Thông Báo Cho Toàn Trường (Hiện trên banner):</label>
+                    <textarea 
+                      rows="3"
+                      value={systemConfig.thongBaoToanTruong} 
+                      onChange={(e) => setSystemConfig(prev => ({ ...prev, thongBaoToanTruong: e.target.value }))}
+                      placeholder="Nhập thông báo gửi đến các Chi đoàn..."
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    ></textarea>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ color: '#16a34a', fontWeight: 'bold', fontSize: '14px' }}>{adminConfigMsg}</span>
+                    <button
+                      onClick={handleSaveSystemConfig}
+                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                    >
+                      💾 Lưu Cấu Hình Hoạt Động
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB BÀN CHẤM THẨM ĐỊNH (DÀNH CHO TRỢ LÝ TN & BCH ĐOÀN TRƯỜNG) */}
         {activeTab === 'review' && userRole === 'admin' && (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             
@@ -1043,6 +1604,15 @@ export default function App() {
         {/* TAB 02: BẢNG TỰ ĐÁNH GIÁ 28 TIÊU CHÍ */}
         {activeTab === 'scores' && userRole === 'chidoan' && (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            {/* Cảnh báo khóa nộp bài nếu Admin đã bật khóa */}
+            {systemConfig.daKhoaNopBai && (
+              <div style={{ background: '#fee2e2', border: '1px solid #ef4444', color: '#991b1b', padding: '12px 18px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ fontSize: '20px' }}>🔒</span>
+                <div>
+                  <strong>HỆ THỐNG ĐÃ KHÓA NỘP BÀI TỰ ĐÁNH GIÁ:</strong> Thời hạn tự nộp bài đã kết thúc. Chi đoàn chỉ có thể tra cứu và xem lại điểm đã nộp, không thể chỉnh sửa hoặc lưu lại.
+                </div>
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
               <div>
                 <h2 style={{ margin: '0 0 4px', color: '#005baa' }}>BẢNG TỰ ĐÁNH GIÁ THI ĐUA — CHI ĐOÀN {currentClass?.ten_lop}</h2>
@@ -1089,9 +1659,10 @@ export default function App() {
                           min="0"
                           max={c.diemMax}
                           placeholder="0.0"
+                          disabled={systemConfig.daKhoaNopBai}
                           value={scores[c.id]?.diem || ''}
                           onChange={(e) => handleScoreChange(c.id, 'diem', e.target.value)}
-                          style={{ width: '70px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold' }}
+                          style={{ width: '70px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold', background: systemConfig.daKhoaNopBai ? '#f1f5f9' : '#fff' }}
                         />
                       </td>
                       <td style={{ padding: '12px 10px' }}>
@@ -1116,12 +1687,14 @@ export default function App() {
 
             <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
               <div style={{ color: '#16a34a', fontWeight: 'bold' }}>{saveStatus}</div>
-              <button
-                onClick={handleSaveAssessment}
-                style={{ background: '#005baa', color: '#fff', border: 'none', padding: '12px 32px', borderRadius: '6px', fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
-              >
-                Lưu Bảng Tự Đánh Giá ➜
-              </button>
+              {!systemConfig.daKhoaNopBai && (
+                <button
+                  onClick={handleSaveAssessment}
+                  style={{ background: '#005baa', color: '#fff', border: 'none', padding: '12px 32px', borderRadius: '6px', fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                >
+                  Lưu Bảng Tự Đánh Giá ➜
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1220,6 +1793,163 @@ export default function App() {
         )}
 
       </main>
+
+            {/* 4. MODAL HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU (DÀNH CHO BCH & CHI ĐOÀN) */}
+      {showProfileModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1050, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '440px', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button onClick={() => setShowProfileModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px', textAlign: 'center' }}>
+              HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU
+            </h3>
+            <p style={{ fontSize: '13px', color: '#64748b', textAlign: 'center', margin: '0 0 18px' }}>
+              {userRole === 'admin' ? `Cán bộ: ${bchProfile?.hoTen} (${bchProfile?.chucVu})` : `Chi đoàn: ${currentClass?.ten_lop}`}
+            </p>
+
+            {profileMsg.text && (
+              <div style={{ background: profileMsg.type === 'error' ? '#fee2e2' : '#dcfce7', border: profileMsg.type === 'error' ? '1px solid #ef4444' : '1px solid #86efac', color: profileMsg.type === 'error' ? '#b91c1c' : '#15803d', padding: '8px 12px', borderRadius: '6px', fontSize: '13px', marginBottom: '14px' }}>
+                {profileMsg.text}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveProfile}>
+              {userRole === 'chidoan' && (
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>Họ tên đại diện (Bí thư/Lớp trưởng):</label>
+                  <input
+                    type="text"
+                    value={profileForm.hoTen}
+                    onChange={(e) => setProfileForm({ ...profileForm, hoTen: e.target.value })}
+                    placeholder="Nguyễn Văn A"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              )}
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>Email liên kết:</label>
+                <input
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                  placeholder="email@thptnct.edu.vn"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>Số điện thoại liên kết:</label>
+                <input
+                  type="tel"
+                  value={profileForm.sdt}
+                  onChange={(e) => setProfileForm({ ...profileForm, sdt: e.target.value })}
+                  placeholder="0901234567"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px', marginBottom: '12px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0284c7', marginBottom: '8px' }}>THAY ĐỔI MẬT KHẨU (Bỏ trống nếu không đổi)</div>
+
+                <div style={{ marginBottom: '10px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu hiện tại:</label>
+                  <input
+                    type="password"
+                    value={profileForm.oldPass}
+                    onChange={(e) => setProfileForm({ ...profileForm, oldPass: e.target.value })}
+                    placeholder="Nhập mật khẩu đang dùng"
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '10px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu mới (tối thiểu 6 ký tự):</label>
+                  <input
+                    type="password"
+                    value={profileForm.newPass}
+                    onChange={(e) => setProfileForm({ ...profileForm, newPass: e.target.value })}
+                    placeholder="Mật khẩu mới"
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Xác nhận mật khẩu mới:</label>
+                  <input
+                    type="password"
+                    value={profileForm.confirmPass}
+                    onChange={(e) => setProfileForm({ ...profileForm, confirmPass: e.target.value })}
+                    placeholder="Nhập lại mật khẩu mới"
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                style={{ width: '100%', padding: '10px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
+              >
+                💾 Lưu Thay Đổi
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 5. MODAL ADMIN CẤP LẠI MẬT KHẨU CHO TÀI KHOẢN */}
+      {showResetModal && resetTarget && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '420px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button onClick={() => setShowResetModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px' }}>
+              🔑 CẤP LẠI MẬT KHẨU
+            </h3>
+            <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 16px' }}>
+              Tài khoản: <strong>{resetTarget.ten}</strong> ({resetTarget.ma})
+            </p>
+
+            {adminResetMsg && (
+              <div style={{ background: adminResetMsg.startsWith('✓') ? '#dcfce7' : '#fee2e2', color: adminResetMsg.startsWith('✓') ? '#15803d' : '#b91c1c', padding: '8px 12px', borderRadius: '6px', fontSize: '13px', marginBottom: '14px', fontWeight: 'bold' }}>
+                {adminResetMsg}
+              </div>
+            )}
+
+            <div style={{ marginBottom: '14px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Nhập mật khẩu mới tùy ý:</label>
+              <input
+                type="text"
+                placeholder="VD: Matkhau@123"
+                value={newAdminAssignedPass}
+                onChange={(e) => setNewAdminAssignedPass(e.target.value)}
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+              <button
+                type="button"
+                onClick={() => handleAdminConfirmReset(false)}
+                style={{ flex: 1, padding: '10px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+              >
+                Đặt Pass Này
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAdminConfirmReset(true)}
+                style={{ flex: 1, padding: '10px', background: '#f59e0b', color: '#000', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+              >
+                Về Mặc Định ({resetTarget.defaultPass})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 4. MODAL ĐĂNG NHẬP & KÍCH HOẠT TÀI KHOẢN (2 LUỒNG CHUYÊN BIỆT) */}
       {showLoginModal && (
