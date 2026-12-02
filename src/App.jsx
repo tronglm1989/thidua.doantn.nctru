@@ -5463,29 +5463,31 @@ export default function App() {
                             ✓ Chủ nhiệm các CLB xác nhận: {classClbStats[currentClass?.id]?.clbNames?.length > 0 ? classClbStats[currentClass?.id]?.clbNames.join(', ') : 'Chưa có thành viên nòng cốt'}
                           </div>
                         ) : (
-                          <input
-                            type="text"
-                            placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
-                          value={scores[c.id]?.minhChung || ""}
-                          onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
-                          style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box" }}
-                        />
-                        {scores[c.id]?.minhChung && (
-                          <div style={{ marginTop: "4px", fontSize: "11px" }}>
-                            {scores[c.id]?.minhChung.includes("drive.google.com") ? (
-                              <a
-                                href={scores[c.id]?.minhChung}
-                                target="_blank"
-                                rel="noreferrer"
-                                style={{ color: "#0284c7", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "3px" }}
-                              >
-                                👁️ Mở thử link Drive để kiểm tra quyền truy cập ↗
-                              </a>
-                            ) : (
-                              <span style={{ color: "#64748b" }}>✓ Đã nhập giải trình</span>
+                          <>
+                            <input
+                              type="text"
+                              placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
+                              value={scores[c.id]?.minhChung || ""}
+                              onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
+                              style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box" }}
+                            />
+                            {scores[c.id]?.minhChung && (
+                              <div style={{ marginTop: "4px", fontSize: "11px" }}>
+                                {scores[c.id]?.minhChung.includes("drive.google.com") ? (
+                                  <a
+                                    href={scores[c.id]?.minhChung}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{ color: "#0284c7", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "3px" }}
+                                  >
+                                    👁️ Mở thử link Drive để kiểm tra quyền truy cập ↗
+                                  </a>
+                                ) : (
+                                  <span style={{ color: "#64748b" }}>✓ Đã nhập giải trình</span>
+                                )}
+                              </div>
                             )}
-                          </div>
-                        )}
+                          </>
                         )}
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
