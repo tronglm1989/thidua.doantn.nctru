@@ -753,6 +753,401 @@ const DEFAULT_BCH_ACCOUNTS = [
   }
 ];
 
+
+// 7. DANH MỤC & DỮ LIỆU HỌC SINH TIÊU BIỂU CẤP LỚP (VINH DANH HÀNG THÁNG & ĐỀ XUẤT CẤP TRƯỜNG)
+const HONORED_CATEGORIES = [
+  {
+    "id": "toan_dien",
+    "ten": "Học sinh tiêu biểu toàn diện",
+    "icon": "🌟",
+    "mau": "#eab308",
+    "bg": "#fefce8"
+  },
+  {
+    "id": "hoc_tap",
+    "ten": "Học sinh tiêu biểu về học tập",
+    "icon": "📚",
+    "mau": "#0284c7",
+    "bg": "#f0f9ff"
+  },
+  {
+    "id": "phong_trao",
+    "ten": "Học sinh tiêu biểu về phong trào",
+    "icon": "🚩",
+    "mau": "#dc2626",
+    "bg": "#fef2f2"
+  },
+  {
+    "id": "loi_bac",
+    "ten": "Học sinh tiêu biểu làm theo lời Bác",
+    "icon": "🎖️",
+    "mau": "#7c3aed",
+    "bg": "#f5f3ff"
+  },
+  {
+    "id": "nguoi_tot",
+    "ten": "Gương người tốt việc tốt",
+    "icon": "💖",
+    "mau": "#db2777",
+    "bg": "#fdf2f8"
+  }
+];
+
+const DEFAULT_HONORED_STUDENTS = [
+  {
+    "id": 1,
+    "thang": 9,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Nguyễn Văn An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-04-12",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "toan_dien",
+    "danhMucTen": "Học sinh tiêu biểu toàn diện",
+    "thanhTich": "Điểm tổng kết tháng 9 đạt 9.6; xếp hạng Nhất lớp; tích cực điều hành các phong trào thi đua đầu năm.",
+    "ngayNop": "2026-09-30"
+  },
+  {
+    "id": 2,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Nguyễn Văn An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-04-12",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Đạt điểm 10 tuyệt đối các bài kiểm tra giữa kỳ môn Toán và Vật lý; hỗ trợ đôi bạn cùng tiến môn Tiếng Anh.",
+    "ngayNop": "2026-10-31"
+  },
+  {
+    "id": 3,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Nguyễn Văn An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-04-12",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "loi_bac",
+    "danhMucTen": "Học sinh tiêu biểu làm theo lời Bác",
+    "thanhTich": "Gương mẫu trong thực hiện nề nếp kỷ cương trường học; chủ trì diễn đàn thanh niên học tập và làm theo tư tưởng Bác.",
+    "ngayNop": "2026-11-30"
+  },
+  {
+    "id": 4,
+    "thang": 12,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Nguyễn Văn An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-04-12",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "phong_trao",
+    "danhMucTen": "Học sinh tiêu biểu về phong trào",
+    "thanhTich": "Đội trưởng đội văn nghệ đạt giải Nhất Hội diễn 20/11; tiên phong chuẩn bị mô hình Hội trại 9/1.",
+    "ngayNop": "2026-12-01"
+  },
+  {
+    "id": 5,
+    "thang": 9,
+    "namHoc": "2026-2027",
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Phạm Hoàng Minh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-02-18",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Đạt giải Ba kỳ thi Học sinh giỏi cấp trường môn Hóa học; giải Nhất Olympic Tiếng Anh qua Internet.",
+    "ngayNop": "2026-09-30"
+  },
+  {
+    "id": 6,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Phạm Hoàng Minh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-02-18",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Đạt 100% điểm giỏi các môn KHTN; hướng dẫn phương pháp học nhóm đạt hiệu quả cao.",
+    "ngayNop": "2026-10-31"
+  },
+  {
+    "id": 7,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Phạm Hoàng Minh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-02-18",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "toan_dien",
+    "danhMucTen": "Học sinh tiêu biểu toàn diện",
+    "thanhTich": "Vừa đạt thành tích học tập xuất sắc vừa tích cực tham gia chiến dịch Hoa Phượng Đỏ và CLB Robotics.",
+    "ngayNop": "2026-11-30"
+  },
+  {
+    "id": 8,
+    "thang": 12,
+    "namHoc": "2026-2027",
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Phạm Hoàng Minh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-02-18",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Hoàn thành xuất sắc dự án nghiên cứu khoa học kỹ thuật STEM cấp trường đạt giải Nhì.",
+    "ngayNop": "2026-12-01"
+  },
+  {
+    "id": 9,
+    "thang": 9,
+    "namHoc": "2026-2027",
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Vũ Đức Trọng",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2011-03-10",
+    "ngayVaoDoan": "",
+    "danhMuc": "toan_dien",
+    "danhMucTen": "Học sinh tiêu biểu toàn diện",
+    "thanhTich": "Thủ khoa đầu vào Khối 10 của lớp; thích nghi nhanh nề nếp THPT; gương mẫu trong học tập và rèn luyện.",
+    "ngayNop": "2026-09-30"
+  },
+  {
+    "id": 10,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Vũ Đức Trọng",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2011-03-10",
+    "ngayVaoDoan": "",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Dẫn đầu điểm số môn Ngữ văn và Tiếng Anh; tích cực phát biểu xây dựng bài học.",
+    "ngayNop": "2026-10-31"
+  },
+  {
+    "id": 11,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Vũ Đức Trọng",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2011-03-10",
+    "ngayVaoDoan": "",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Đạt 100% tiết học xếp loại Tốt; điểm kiểm tra định kỳ nằm trong top 3 toàn khối 10.",
+    "ngayNop": "2026-11-30"
+  },
+  {
+    "id": 12,
+    "thang": 9,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Trần Thị Mai Anh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-09-20",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Đạt điểm tổng kết tháng 9.4; thành viên nòng cốt CLB Ngoại ngữ E.N.G.",
+    "ngayNop": "2026-09-30"
+  },
+  {
+    "id": 13,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Trần Thị Mai Anh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-09-20",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "toan_dien",
+    "danhMucTen": "Học sinh tiêu biểu toàn diện",
+    "thanhTich": "Hoàn thành xuất sắc nhiệm vụ học tập và tổ chức thành công diễn đàn ngày Phụ nữ Việt Nam 20/10.",
+    "ngayNop": "2026-10-31"
+  },
+  {
+    "id": 14,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Trần Thị Mai Anh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-09-20",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "IELTS 7.5; hỗ trợ bồi dưỡng tiếng Anh cho các bạn ĐVTN trong trường.",
+    "ngayNop": "2026-11-30"
+  },
+  {
+    "id": 15,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Lê Quốc Bảo",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-11-05",
+    "ngayVaoDoan": "2024-10-15",
+    "danhMuc": "nguoi_tot",
+    "danhMucTen": "Gương người tốt việc tốt",
+    "thanhTich": "Nhặt được của rơi (ví tiền chứa 2.500.000đ và CCCD) trả lại cho học sinh đánh rơi; được Đoàn trường tuyên dương dưới cờ.",
+    "ngayNop": "2026-10-18"
+  },
+  {
+    "id": 16,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Lê Quốc Bảo",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-11-05",
+    "ngayVaoDoan": "2024-10-15",
+    "danhMuc": "phong_trao",
+    "danhMucTen": "Học sinh tiêu biểu về phong trào",
+    "thanhTich": "Tích cực phụ trách âm thanh, ánh sáng và hậu cần cho tiết mục văn nghệ 20/11 của lớp đạt giải Nhất.",
+    "ngayNop": "2026-11-20"
+  },
+  {
+    "id": 17,
+    "thang": 9,
+    "namHoc": "2026-2027",
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Nguyễn Yến Nhi",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-10-12",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "phong_trao",
+    "danhMucTen": "Học sinh tiêu biểu về phong trào",
+    "thanhTich": "Thành viên nòng cốt Dance Group; biên đạo bài nhảy dân vũ cho Chi đoàn đạt kết quả cao.",
+    "ngayNop": "2026-09-30"
+  },
+  {
+    "id": 18,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Nguyễn Yến Nhi",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-10-12",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "toan_dien",
+    "danhMucTen": "Học sinh tiêu biểu toàn diện",
+    "thanhTich": "Học lực Giỏi; nề nếp chuyên cần 100%; phụ trách công tác truyền thông Chi đoàn năng động.",
+    "ngayNop": "2026-10-31"
+  },
+  {
+    "id": 19,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Nguyễn Yến Nhi",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-10-12",
+    "ngayVaoDoan": "2025-03-26",
+    "danhMuc": "phong_trao",
+    "danhMucTen": "Học sinh tiêu biểu về phong trào",
+    "thanhTich": "Huy động 100% quân số Chi đoàn tham gia hoạt động Ngày thứ Bảy xanh.",
+    "ngayNop": "2026-11-30"
+  },
+  {
+    "id": 20,
+    "thang": 9,
+    "namHoc": "2026-2027",
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Đinh Quốc Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-06-30",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "hoc_tap",
+    "danhMucTen": "Học sinh tiêu biểu về học tập",
+    "thanhTich": "Điểm trung bình các môn tự nhiên 9.3; giải Khuyến khích Tin học trẻ cấp Quận.",
+    "ngayNop": "2026-09-30"
+  },
+  {
+    "id": 21,
+    "thang": 10,
+    "namHoc": "2026-2027",
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Đinh Quốc Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-06-30",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "loi_bac",
+    "danhMucTen": "Học sinh tiêu biểu làm theo lời Bác",
+    "thanhTich": "Ý thức tự giác học tập cao; tích cực giúp đỡ các bạn học sinh có hoàn cảnh khó khăn.",
+    "ngayNop": "2026-10-31"
+  },
+  {
+    "id": 22,
+    "thang": 11,
+    "namHoc": "2026-2027",
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Đinh Quốc Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-06-30",
+    "ngayVaoDoan": "2024-03-26",
+    "danhMuc": "toan_dien",
+    "danhMucTen": "Học sinh tiêu biểu toàn diện",
+    "thanhTich": "Đạt danh hiệu Đoàn viên xuất sắc tháng 11; hoàn thiện hồ sơ cảm tình Đảng.",
+    "ngayNop": "2026-11-30"
+  }
+];
+
 const DEFAULT_CRITERIA = [
   // Mục I
   { id: 1, ma: 'I.1', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Học tập làm theo Bác & Không gian VH HCM', diemMax: 6.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Ít nhất 01 mô hình (4đ) + tương tác fanpage (2đ)' },
@@ -2156,7 +2551,253 @@ export default function App() {
   });
   
   // Quản lý Nhật ký lưu vết chỉnh sửa điểm (Audit Logs) & Đơn phúc khảo (Appeals)
-  const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
+  
+  // QUẢN LÝ VINH DANH HỌC SINH TIÊU BIỂU (HÀNG THÁNG & ĐỀ XUẤT CẤP TRƯỜNG)
+  const [honoredStudents, setHonoredStudents] = useState(DEFAULT_HONORED_STUDENTS);
+  const [nominateSubTab, setNominateSubTab] = useState('class_monthly'); // 'class_monthly' | 'school_ranking' | 'khen_thuong'
+  const [honoredMonthFilter, setHonoredMonthFilter] = useState('all'); // 'all' | '9' .. '5'
+  const [honoredCategoryFilter, setHonoredCategoryFilter] = useState('all');
+  const [honoredGradeFilter, setHonoredGradeFilter] = useState('all');
+  const [honoredSearch, setHonoredSearch] = useState('');
+  const [adminSelectedClassHonored, setAdminSelectedClassHonored] = useState(1);
+  const [showHonoredModal, setShowHonoredModal] = useState(false);
+  const [honoredForm, setHonoredForm] = useState({
+    id: null,
+    thang: '12',
+    namHoc: '2026-2027',
+    lopId: '1',
+    tenLop: '10A1',
+    khoi: 10,
+    hoTen: '',
+    gioiTinh: 'Nam',
+    ngaySinh: '',
+    ngayVaoDoan: '',
+    chuaVaoDoan: false,
+    danhMuc: 'toan_dien',
+    thanhTich: ''
+  });
+  const [honoredMsg, setHonoredMsg] = useState({ type: '', text: '' });
+
+  // TỔNG HỢP XẾP HẠNG & ĐỀ XUẤT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
+  const schoolHonoredRankings = useMemo(() => {
+    const map = {};
+    honoredStudents.forEach(item => {
+      const key = `${item.tenLop}_${item.hoTen.toLowerCase().trim()}`;
+      if (!map[key]) {
+        map[key] = {
+          key,
+          hoTen: item.hoTen,
+          tenLop: item.tenLop,
+          khoi: item.khoi,
+          gioiTinh: item.gioiTinh,
+          ngaySinh: item.ngaySinh,
+          ngayVaoDoan: item.ngayVaoDoan,
+          recognitionsCount: 0,
+          months: [],
+          categories: [],
+          records: []
+        };
+      }
+      map[key].recognitionsCount += 1;
+      if (!map[key].months.includes(item.thang)) map[key].months.push(item.thang);
+      if (!map[key].categories.includes(item.danhMucTen)) map[key].categories.push(item.danhMucTen);
+      map[key].records.push(item);
+    });
+
+    const list = Object.values(map);
+    list.sort((a, b) => b.recognitionsCount - a.recognitionsCount);
+
+    return list.map((item, index) => {
+      let deXuatCapTruong = 'Tiêu biểu cấp Chi đoàn';
+      let badgeColor = '#64748b';
+      let badgeBg = '#f1f5f9';
+      if (item.recognitionsCount >= 3) {
+        deXuatCapTruong = '🌟 Đề Xuất Cấp Trường (Xuất Sắc)';
+        badgeColor = '#b45309';
+        badgeBg = '#fef3c7';
+      } else if (item.recognitionsCount >= 2) {
+        deXuatCapTruong = '⭐ Đề Xuất Cấp Trường';
+        badgeColor = '#0369a1';
+        badgeBg = '#e0f2fe';
+      }
+      return {
+        ...item,
+        hang: index + 1,
+        deXuatCapTruong,
+        badgeColor,
+        badgeBg
+      };
+    });
+  }, [honoredStudents]);
+
+  // Mở modal thêm học sinh tiêu biểu
+  const handleOpenHonoredModal = (editItem = null) => {
+    setHonoredMsg({ type: '', text: '' });
+    if (editItem) {
+      setHonoredForm({
+        id: editItem.id,
+        thang: String(editItem.thang),
+        namHoc: editItem.namHoc || '2026-2027',
+        lopId: String(editItem.lopId),
+        tenLop: editItem.tenLop,
+        khoi: editItem.khoi,
+        hoTen: editItem.hoTen,
+        gioiTinh: editItem.gioiTinh || 'Nam',
+        ngaySinh: editItem.ngaySinh || '',
+        ngayVaoDoan: editItem.ngayVaoDoan || '',
+        chuaVaoDoan: !editItem.ngayVaoDoan,
+        danhMuc: editItem.danhMuc || 'toan_dien',
+        thanhTich: editItem.thanhTich || ''
+      });
+    } else {
+      const activeClass = userRole === 'chidoan' && currentClass 
+        ? currentClass 
+        : (DEFAULT_CLASSES.find(c => c.id === adminSelectedClassHonored) || DEFAULT_CLASSES[0]);
+      setHonoredForm({
+        id: null,
+        thang: '12',
+        namHoc: '2026-2027',
+        lopId: String(activeClass.id),
+        tenLop: activeClass.ten_lop,
+        khoi: activeClass.khoi,
+        hoTen: '',
+        gioiTinh: 'Nam',
+        ngaySinh: '',
+        ngayVaoDoan: '',
+        chuaVaoDoan: false,
+        danhMuc: 'toan_dien',
+        thanhTich: ''
+      });
+    }
+    setShowHonoredModal(true);
+  };
+
+  // Lưu hồ sơ vinh danh học sinh tiêu biểu
+  const handleSubmitHonoredStudent = async (e) => {
+    e.preventDefault();
+    setHonoredMsg({ type: '', text: '' });
+
+    if (!honoredForm.hoTen.trim()) {
+      setHonoredMsg({ type: 'error', text: 'Vui lòng nhập họ và tên học sinh!' });
+      return;
+    }
+    if (!honoredForm.thanhTich.trim()) {
+      setHonoredMsg({ type: 'error', text: 'Vui lòng nhập tóm tắt ngắn gọn thành tích của học sinh!' });
+      return;
+    }
+
+    const catObj = HONORED_CATEGORIES.find(c => c.id === honoredForm.danhMuc) || HONORED_CATEGORIES[0];
+    const targetClass = DEFAULT_CLASSES.find(c => String(c.id) === String(honoredForm.lopId)) || DEFAULT_CLASSES[0];
+
+    const recordData = {
+      id: honoredForm.id || Date.now(),
+      thang: parseInt(honoredForm.thang),
+      namHoc: honoredForm.namHoc,
+      lopId: targetClass.id,
+      tenLop: targetClass.ten_lop,
+      khoi: targetClass.khoi,
+      hoTen: honoredForm.hoTen.trim(),
+      gioiTinh: honoredForm.gioiTinh,
+      ngaySinh: honoredForm.ngaySinh,
+      ngayVaoDoan: honoredForm.chuaVaoDoan ? '' : honoredForm.ngayVaoDoan,
+      danhMuc: honoredForm.danhMuc,
+      danhMucTen: catObj.ten,
+      thanhTich: honoredForm.thanhTich.trim(),
+      ngayNop: new Date().toISOString().slice(0, 10)
+    };
+
+    if (honoredForm.id) {
+      setHonoredStudents(prev => prev.map(item => item.id === honoredForm.id ? recordData : item));
+    } else {
+      setHonoredStudents(prev => [recordData, ...prev]);
+    }
+
+    try {
+      await supabase.from('vinh_danh_hoc_sinh').upsert({
+        id: recordData.id,
+        thang: recordData.thang,
+        nam_hoc: recordData.namHoc,
+        lop_id: recordData.lopId,
+        ten_lop: recordData.tenLop,
+        khoi: recordData.khoi,
+        ho_ten: recordData.hoTen,
+        gioi_tinh: recordData.gioiTinh,
+        ngay_sinh: recordData.ngaySinh,
+        ngay_vao_doan: recordData.ngayVaoDoan,
+        danh_muc: recordData.danhMuc,
+        danh_muc_ten: recordData.danhMucTen,
+        thanh_tich: recordData.thanhTich
+      });
+    } catch (err) {}
+
+    setShowHonoredModal(false);
+    alert(`✓ Đã lưu thành công hồ sơ vinh danh: ${recordData.hoTen} (${recordData.tenLop}) — ${recordData.danhMucTen} Tháng ${recordData.thang}!`);
+  };
+
+  // Xóa hồ sơ vinh danh
+  const handleDeleteHonoredStudent = (id) => {
+    if (window.confirm('Đồng chí có chắc chắn muốn xóa hồ sơ vinh danh này?')) {
+      setHonoredStudents(prev => prev.filter(item => item.id !== id));
+    }
+  };
+
+  // Xuất file Excel Bảng đề xuất học sinh tiêu biểu cấp trường
+  const exportHonoredStudentsToExcel = (studentsList = schoolHonoredRankings) => {
+    const headers = [
+      "Hạng đề xuất",
+      "Họ và tên học sinh",
+      "Chi đoàn",
+      "Khối",
+      "Giới tính",
+      "Ngày sinh",
+      "Ngày vào Đoàn",
+      "Số lần vinh danh cấp lớp",
+      "Các tháng được vinh danh",
+      "Các danh mục đạt được",
+      "Mức đề xuất cấp trường",
+      "Tóm tắt thành tích nổi bật"
+    ];
+
+    const rows = studentsList.map((item, idx) => {
+      const monthsStr = item.months.sort((a,b) => a-b).map(m => `Tháng ${m}`).join(', ');
+      const catsStr = item.categories.join('; ');
+      const summaries = item.records.map(r => `[Tháng ${r.thang} - ${r.danhMucTen}]: ${r.thanhTich}`).join(' | ');
+
+      return [
+        idx + 1,
+        `"${item.hoTen}"`,
+        item.tenLop,
+        `Khối ${item.khoi}`,
+        item.gioiTinh || 'Nam',
+        item.ngaySinh || 'Chưa cập nhật',
+        item.ngayVaoDoan || 'Chưa vào Đoàn',
+        `${item.recognitionsCount} lần`,
+        `"${monthsStr}"`,
+        `"${catsStr}"`,
+        `"${item.deXuatCapTruong}"`,
+        `"${summaries.replace(/"/g, '""')}"`
+      ];
+    });
+
+    const csvContent = "\ufeff" + [
+      "\"BẢNG ĐỀ XUẤT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG - THPT NGUYỄN CÔNG TRỨ (2026 - 2027)\"",
+      `"Căn cứ tổng hợp số lượt vinh danh cấp Chi đoàn hàng tháng — Xuất ngày: ${new Date().toLocaleDateString('vi-VN')} — Tổng số: ${studentsList.length} học sinh"`,
+      "",
+      headers.join(","),
+      ...rows.map(r => r.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `De_Xuat_Hoc_Sinh_Tieu_Bieu_THPT_Nguyen_Cong_Tru_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [auditTargetClassId, setAuditTargetClassId] = useState(null);
 
@@ -3698,6 +4339,9 @@ export default function App() {
                 <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   20 Câu Lạc Bộ & Điểm Cộng VI.4
                 </button>
+                <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  🌟 Học Sinh Tiêu Biểu
+                </button>
               </>
             ) : userRole === 'clb' ? (
               <>
@@ -3723,7 +4367,7 @@ export default function App() {
                   01. Thành Viên 20 CLB (+Điểm VI.4)
                 </button>
                 <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  03. Đề Cử & Khen Thưởng
+                  03. Vinh Danh Học Sinh Tiêu Biểu & Khen Thưởng
                 </button>
                 <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   04. Xem Bảng Xếp Hạng
@@ -6270,30 +6914,506 @@ export default function App() {
         })()}
 
         {/* TAB 03: ĐỀ CỬ KHEN THƯỞNG */}
-        {activeTab === 'nominate' && (
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            <h2 style={{ color: '#005baa', margin: '0 0 8px' }}>HỒ SƠ ĐỀ CỬ KHEN THƯỞNG & PHÁT TRIỂN ĐẢNG</h2>
-            <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '20px' }}>
-              Lập hồ sơ trích ngang gửi Ban Thường vụ Đoàn trường xét chọn các danh hiệu cao quý.
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '20px' }}>
-                <h3 style={{ color: '#0284c7', margin: '0 0 10px' }}>Đề cử "Học sinh 3 tốt"</h3>
-                <input type="text" placeholder="Họ và tên học sinh" style={{ width: '100%', padding: '8px', marginBottom: '10px', borderRadius: '4px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
-                <textarea rows="3" placeholder="Tóm tắt thành tích: Học tập tốt, Đạo đức tốt, Thể lực tốt..." style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}></textarea>
-                <button style={{ marginTop: '10px', background: '#0284c7', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Gửi đề cử</button>
+        {/* TAB 03: VINH DANH HỌC SINH TIÊU BIỂU & HỒ SƠ KHEN THƯỞNG */}
+        {activeTab === 'nominate' && (() => {
+          // Lọc danh sách vinh danh cấp lớp
+          const classFilteredStudents = honoredStudents.filter(item => {
+            if (userRole === 'chidoan' && currentClass) {
+              if (item.lopId !== currentClass.id) return false;
+            } else if (userRole === 'admin' && adminSelectedClassHonored !== 'all') {
+              if (item.lopId !== parseInt(adminSelectedClassHonored)) return false;
+            }
+            if (honoredMonthFilter !== 'all' && String(item.thang) !== honoredMonthFilter) return false;
+            if (honoredCategoryFilter !== 'all' && item.danhMuc !== honoredCategoryFilter) return false;
+            if (honoredSearch) {
+              const s = honoredSearch.toLowerCase();
+              return item.hoTen.toLowerCase().includes(s) || item.tenLop.toLowerCase().includes(s) || (item.thanhTich || '').toLowerCase().includes(s);
+            }
+            return true;
+          });
+
+          // Lọc danh sách đề xuất cấp trường
+          const filteredSchoolRankings = schoolHonoredRankings.filter(item => {
+            if (honoredGradeFilter !== 'all' && String(item.khoi) !== honoredGradeFilter) return false;
+            if (honoredSearch) {
+              const s = honoredSearch.toLowerCase();
+              return item.hoTen.toLowerCase().includes(s) || item.tenLop.toLowerCase().includes(s);
+            }
+            return true;
+          });
+
+          const totalHonoredInSchool = honoredStudents.length;
+          const qualifiedSchoolCount = schoolHonoredRankings.filter(s => s.recognitionsCount >= 2).length;
+
+          return (
+            <div style={{ marginBottom: '35px' }}>
+              
+              {/* HEADER PHÂN HỆ VINH DANH HỌC SINH TIÊU BIỂU */}
+              <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '18px' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ background: '#f59e0b', color: '#000', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                        🌟 PHONG TRÀO THI ĐUA HỌC SINH
+                      </span>
+                      <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>
+                        VINH DANH HỌC SINH TIÊU BIỂU & ĐỀ CỬ KHEN THƯỞNG
+                      </h2>
+                    </div>
+                    <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '13px' }}>
+                      Chi đoàn bình chọn định kỳ hàng tháng cho 5 hạng mục tiêu biểu; hệ thống tự động tổng hợp số lượt vinh danh để đề xuất danh hiệu Học sinh tiêu biểu cấp trường.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenHonoredModal()}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      <span>➕</span> Nộp Hồ Sơ Vinh Danh Cấp Lớp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportHonoredStudentsToExcel(filteredSchoolRankings)}
+                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(2,132,199,0.3)' }}
+                      title="Xuất danh sách học sinh tiêu biểu đề xuất cấp trường ra file Excel"
+                    >
+                      <span>📥</span> Xuất Excel Đề Xuất
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3 TABS PHÂN HỆ */}
+                <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', overflowX: 'auto' }}>
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('class_monthly')}
+                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: nominateSubTab === 'class_monthly' ? '#005baa' : '#f1f5f9', color: nominateSubTab === 'class_monthly' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                  >
+                    🎖️ 01. Vinh Danh Học Sinh Tiêu Biểu Cấp Lớp (Hàng Tháng)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('school_ranking')}
+                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: nominateSubTab === 'school_ranking' ? '#005baa' : '#f1f5f9', color: nominateSubTab === 'school_ranking' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                  >
+                    🏆 02. Bảng Vàng & Đề Xuất Cấp Trường ({schoolHonoredRankings.length} học sinh)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('khen_thuong')}
+                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: nominateSubTab === 'khen_thuong' ? '#005baa' : '#f1f5f9', color: nominateSubTab === 'khen_thuong' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                  >
+                    📜 03. Đề Cử Danh Hiệu (Học Sinh 3 Tốt & Phát Triển Đảng)
+                  </button>
+                </div>
               </div>
 
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '20px' }}>
-                <h3 style={{ color: '#16a34a', margin: '0 0 10px' }}>Giới thiệu Lớp nhận thức về Đảng</h3>
-                <input type="text" placeholder="Họ và tên đoàn viên ưu tú" style={{ width: '100%', padding: '8px', marginBottom: '10px', borderRadius: '4px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
-                <textarea rows="3" placeholder="Đánh giá quá trình rèn luyện, xếp loại học lực & hạnh kiểm..." style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}></textarea>
-                <button style={{ marginTop: '10px', background: '#16a34a', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Gửi giới thiệu</button>
-              </div>
+              {/* PHÂN HỆ 1: VINH DANH HỌC SINH TIÊU BIỂU CẤP LỚP HÀNG THÁNG */}
+              {nominateSubTab === 'class_monthly' && (
+                <div>
+                  {/* Banner hướng dẫn linh hoạt các tháng */}
+                  <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span style={{ fontSize: '24px' }}>📅</span>
+                      <div>
+                        <div style={{ fontWeight: 'bold', color: '#166534', fontSize: '14px' }}>
+                          CƠ CHẾ VINH DANH ĐỊNH KỲ & BỔ SUNG LINH HOẠT CÁC THÁNG ĐÃ QUA
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#15803d', marginTop: '2px' }}>
+                          Chi đoàn bình chọn học sinh tiêu biểu mỗi tháng theo 5 hạng mục. <strong>Các tháng cũ đã qua vẫn được phép cập nhật bổ sung</strong> để đảm bảo quyền lợi tích lũy đề xuất cấp trường cuối năm.
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenHonoredModal()}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                    >
+                      ➕ Thêm Học Sinh Vinh Danh
+                    </button>
+                  </div>
+
+                  {/* Thanh bộ lọc tháng & Hạng mục & Chọn Chi đoàn */}
+                  <div style={{ background: '#fff', borderRadius: '10px', padding: '16px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: '20px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '14px' }}>
+                      {/* Chọn Chi đoàn đối với Admin */}
+                      {userRole === 'admin' ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn:</label>
+                          <select
+                            value={adminSelectedClassHonored}
+                            onChange={(e) => setAdminSelectedClassHonored(e.target.value)}
+                            style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
+                          >
+                            <option value="all">Toàn trường (Tất cả 58 Chi đoàn)</option>
+                            <optgroup label="Khối 10">
+                              {DEFAULT_CLASSES.filter(c => c.khoi === 10).map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (GVCN: {c.gv})</option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="Khối 11">
+                              {DEFAULT_CLASSES.filter(c => c.khoi === 11).map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (GVCN: {c.gv})</option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="Khối 12">
+                              {DEFAULT_CLASSES.filter(c => c.khoi === 12).map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (GVCN: {c.gv})</option>
+                              ))}
+                            </optgroup>
+                          </select>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#005baa' }}>
+                          Chi đoàn: <strong>{currentClass?.ten_lop}</strong> — GVCN: <strong>{currentClass?.gv}</strong>
+                        </div>
+                      )}
+
+                      {/* Ô tìm kiếm */}
+                      <input
+                        type="text"
+                        placeholder="🔍 Tìm theo tên học sinh, thành tích..."
+                        value={honoredSearch}
+                        onChange={(e) => setHonoredSearch(e.target.value)}
+                        style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '260px' }}
+                      />
+                    </div>
+
+                    {/* Bộ lọc tháng */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#475569', marginRight: '6px' }}>Tháng vinh danh:</span>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredMonthFilter('all')}
+                        style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredMonthFilter === 'all' ? '#005baa' : '#f8fafc', color: honoredMonthFilter === 'all' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                      >
+                        Tất cả
+                      </button>
+                      {[9, 10, 11, 12, 1, 2, 3, 4, 5].map(m => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setHonoredMonthFilter(String(m))}
+                          style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredMonthFilter === String(m) ? '#005baa' : '#f8fafc', color: honoredMonthFilter === String(m) ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                        >
+                          Tháng {m}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Bộ lọc 5 Hạng mục */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#475569', marginRight: '6px' }}>Hạng mục:</span>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredCategoryFilter('all')}
+                        style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredCategoryFilter === 'all' ? '#0284c7' : '#f8fafc', color: honoredCategoryFilter === 'all' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                      >
+                        Tất cả (5 danh mục)
+                      </button>
+                      {HONORED_CATEGORIES.map(cat => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setHonoredCategoryFilter(cat.id)}
+                          style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredCategoryFilter === cat.id ? cat.mau : '#f8fafc', color: honoredCategoryFilter === cat.id ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <span>{cat.icon}</span> {cat.ten}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bảng danh sách vinh danh cấp lớp */}
+                  <div style={{ background: '#fff', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', overflowX: 'auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                      <div style={{ fontWeight: 'bold', color: '#1e293b', fontSize: '15px' }}>
+                        DANH SÁCH HỌC SINH ĐƯỢC VINH DANH ({classFilteredStudents.length} LƯỢT)
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        Hiển thị theo tháng & tiêu chuẩn bình xét của Chi đoàn
+                      </div>
+                    </div>
+
+                    {classFilteredStudents.length === 0 ? (
+                      <div style={{ padding: '36px', textAlign: 'center', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1' }}>
+                        <div style={{ fontSize: '36px', marginBottom: '8px' }}>🌟</div>
+                        <div style={{ fontWeight: 'bold', color: '#475569', fontSize: '15px', marginBottom: '4px' }}>
+                          Chưa có hồ sơ vinh danh nào phù hợp với bộ lọc!
+                        </div>
+                        <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 14px' }}>
+                          Chi đoàn hãy bình chọn và nộp hồ sơ vinh danh học sinh tiêu biểu hàng tháng để kịp thời ghi nhận thành tích của các bạn.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenHonoredModal()}
+                          style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                        >
+                          ➕ Nộp Hồ Sơ Vinh Danh Ngay
+                        </button>
+                      </div>
+                    ) : (
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                        <thead>
+                          <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                            <th style={{ padding: '10px 8px', width: '45px', textAlign: 'center' }}>STT</th>
+                            <th style={{ padding: '10px', width: '85px', textAlign: 'center' }}>Tháng</th>
+                            <th style={{ padding: '10px', width: '80px' }}>Chi đoàn</th>
+                            <th style={{ padding: '10px', minWidth: '160px' }}>Học sinh vinh danh</th>
+                            <th style={{ padding: '10px', width: '190px' }}>Hạng mục tiêu biểu</th>
+                            <th style={{ padding: '10px' }}>Tóm tắt thành tích nổi bật</th>
+                            <th style={{ padding: '10px', width: '80px', textAlign: 'center' }}>Thao tác</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {classFilteredStudents.map((item, idx) => {
+                            const cat = HONORED_CATEGORIES.find(c => c.id === item.danhMuc) || HONORED_CATEGORIES[0];
+                            return (
+                              <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b', fontWeight: 'bold' }}>
+                                  {idx + 1}
+                                </td>
+                                <td style={{ padding: '10px', textAlign: 'center' }}>
+                                  <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', border: '1px solid #bfdbfe' }}>
+                                    Tháng {item.thang}
+                                  </span>
+                                </td>
+                                <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>
+                                  {item.tenLop}
+                                </td>
+                                <td style={{ padding: '10px' }}>
+                                  <div style={{ fontWeight: 'bold', color: '#1e293b', fontSize: '14px' }}>
+                                    {item.hoTen}
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                    {item.gioiTinh} • Sinh: {item.ngaySinh || '—'}
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: item.ngayVaoDoan ? '#15803d' : '#94a3b8', marginTop: '1px' }}>
+                                    {item.ngayVaoDoan ? `✓ Ngày vào Đoàn: ${item.ngayVaoDoan}` : '○ Chưa kết nạp Đoàn'}
+                                  </div>
+                                </td>
+                                <td style={{ padding: '10px' }}>
+                                  <span style={{ background: cat.bg, color: cat.mau, border: `1px solid ${cat.mau}40`, padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                    <span>{cat.icon}</span> {cat.ten}
+                                  </span>
+                                </td>
+                                <td style={{ padding: '10px', color: '#334155', lineHeight: 1.5 }}>
+                                  {item.thanhTich}
+                                  <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '3px' }}>
+                                    Nộp ngày: {item.ngayNop || '—'}
+                                  </div>
+                                </td>
+                                <td style={{ padding: '10px', textAlign: 'center' }}>
+                                  <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenHonoredModal(item)}
+                                      style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}
+                                      title="Sửa hồ sơ vinh danh"
+                                    >
+                                      ✏️
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteHonoredStudent(item.id)}
+                                      style={{ background: '#fee2e2', border: '1px solid #fecaca', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '11px', color: '#dc2626', fontWeight: 'bold' }}
+                                      title="Xóa hồ sơ"
+                                    >
+                                      🗑️
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 2: BẢNG VÀNG & ĐỀ XUẤT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG */}
+              {nominateSubTab === 'school_ranking' && (
+                <div>
+                  {/* Banner tiêu chuẩn đề xuất cấp trường */}
+                  <div style={{ background: 'linear-gradient(135deg, #fef3c7 0%, #fefce8 100%)', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🏆</span> TIÊU CHUẨN XÉT CHỌN DANH HIỆU HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
+                      </div>
+                      <div style={{ fontSize: '13px', color: '#78350f', marginTop: '4px', lineHeight: 1.5, maxWidth: '780px' }}>
+                        Căn cứ số lượng được bình chọn vinh danh cấp Chi đoàn hàng tháng: 
+                        <br />
+                        • Từ <strong>3 tháng trở lên</strong>: Đề xuất danh hiệu <strong>Học sinh tiêu biểu cấp trường (Xuất sắc)</strong>.
+                        <br />
+                        • Từ <strong>2 tháng</strong>: Đề xuất danh hiệu <strong>Học sinh tiêu biểu cấp trường</strong>.
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => exportHonoredStudentsToExcel(filteredSchoolRankings)}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      <span>📥</span> Tải Báo Cáo Excel Đề Xuất
+                    </button>
+                  </div>
+
+                  {/* Thanh bộ lọc theo khối & tìm kiếm */}
+                  <div style={{ background: '#fff', borderRadius: '10px', padding: '14px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: '20px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155', marginRight: '6px' }}>Lọc theo khối:</span>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('all')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === 'all' ? '#005baa' : '#fff', color: honoredGradeFilter === 'all' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Toàn trường ({schoolHonoredRankings.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('10')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === '10' ? '#005baa' : '#fff', color: honoredGradeFilter === '10' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Khối 10
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('11')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === '11' ? '#005baa' : '#fff', color: honoredGradeFilter === '11' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Khối 11
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('12')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === '12' ? '#005baa' : '#fff', color: honoredGradeFilter === '12' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Khối 12
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      placeholder="🔍 Tìm tên học sinh, lớp..."
+                      value={honoredSearch}
+                      onChange={(e) => setHonoredSearch(e.target.value)}
+                      style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '250px' }}
+                    />
+                  </div>
+
+                  {/* Bảng xếp hạng đề xuất toàn trường */}
+                  <div style={{ background: '#fff', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', overflowX: 'auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                      <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '16px' }}>
+                        BẢNG TỔNG HỢP XẾP HẠNG & ĐỀ XUẤT DANH HIỆU CẤP TRƯỜNG ({filteredSchoolRankings.length} HỌC SINH)
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>
+                        ★ Có {qualifiedSchoolCount} học sinh đạt chuẩn đề xuất cấp trường
+                      </div>
+                    </div>
+
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '10px 8px', width: '50px', textAlign: 'center' }}>Hạng</th>
+                          <th style={{ padding: '10px', minWidth: '160px' }}>Họ và tên học sinh</th>
+                          <th style={{ padding: '10px', width: '80px' }}>Chi đoàn</th>
+                          <th style={{ padding: '10px', width: '70px' }}>Khối</th>
+                          <th style={{ padding: '10px', width: '100px', textAlign: 'center' }}>Số lượt vinh danh</th>
+                          <th style={{ padding: '10px', minWidth: '150px' }}>Các tháng đạt danh hiệu</th>
+                          <th style={{ padding: '10px', minWidth: '180px' }}>Hạng mục đã đạt</th>
+                          <th style={{ padding: '10px', width: '180px', textAlign: 'center' }}>Mức đề xuất cấp trường</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredSchoolRankings.map((item, idx) => (
+                          <tr key={item.key} style={{ borderBottom: '1px solid #f1f5f9', background: idx < 3 ? '#fffbeb' : (idx % 2 === 0 ? '#fff' : '#fafafa') }}>
+                            <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 'bold', color: idx < 3 ? '#d97706' : '#64748b' }}>
+                              {idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1}
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '14px' }}>
+                                {item.hoTen}
+                              </div>
+                              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                {item.gioiTinh} • Sinh: {item.ngaySinh || '—'} • {item.ngayVaoDoan ? `Đoàn viên (${item.ngayVaoDoan})` : 'Học sinh'}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#1e293b' }}>
+                              {item.tenLop}
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              Khối {item.khoi}
+                            </td>
+                            <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                              <span style={{ background: item.recognitionsCount >= 3 ? '#fef3c7' : '#eff6ff', color: item.recognitionsCount >= 3 ? '#b45309' : '#1d4ed8', border: item.recognitionsCount >= 3 ? '1px solid #f59e0b' : '1px solid #bfdbfe', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold', fontSize: '13px' }}>
+                                {item.recognitionsCount} tháng
+                              </span>
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                {item.months.sort((a,b) => a-b).map(m => (
+                                  <span key={m} style={{ background: '#f1f5f9', color: '#334155', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: '600' }}>
+                                    Tháng {m}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                                {item.categories.join(' • ')}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                              <span style={{ background: item.badgeBg, color: item.badgeColor, border: `1px solid ${item.badgeColor}40`, padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                {item.deXuatCapTruong}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 3: ĐỀ CỬ DANH HIỆU KHEN THƯỞNG KHÁC */}
+              {nominateSubTab === 'khen_thuong' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '22px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                    <h3 style={{ color: '#0284c7', margin: '0 0 8px', fontSize: '17px' }}>🎖️ Đề Cử Danh Hiệu "Học Sinh 3 Tốt" Các Cấp</h3>
+                    <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 14px', lineHeight: 1.5 }}>
+                      Căn cứ tiêu chí: Đạo đức tốt, Học tập tốt, Thể lực tốt. Đề cử để Đoàn trường xét duyệt hồ sơ cấp Phường, Quận và Thành phố.
+                    </p>
+                    <input type="text" placeholder="Họ và tên học sinh đề cử..." style={{ width: '100%', padding: '8px 10px', marginBottom: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box', fontSize: '13px' }} />
+                    <textarea rows="3" placeholder="Tóm tắt thành tích: Điểm học lực, hạnh kiểm, giải thể thao, chứng chỉ ngoại ngữ..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box', fontSize: '13px' }}></textarea>
+                    <button type="button" onClick={() => alert('✓ Đã gửi đề cử Học sinh 3 tốt đến Ban Thường Vụ Đoàn trường!')} style={{ marginTop: '10px', background: '#0284c7', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}>
+                      Gửi Hồ Sơ Đề Cử ➜
+                    </button>
+                  </div>
+
+                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '22px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                    <h3 style={{ color: '#16a34a', margin: '0 0 8px', fontSize: '17px' }}>🚩 Giới Thiệu Đoàn Viên Ưu Tú Học Nhận Thức Về Đảng</h3>
+                    <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 14px', lineHeight: 1.5 }}>
+                      Giới thiệu các đoàn viên tiêu biểu Khối 12 có phẩm chất chính trị vững vàng, học lực Giỏi để tham gia Lớp bồi dưỡng nhận thức về Đảng.
+                    </p>
+                    <input type="text" placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', marginBottom: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box', fontSize: '13px' }} />
+                    <textarea rows="3" placeholder="Đánh giá quá trình rèn luyện, xếp loại hạnh kiểm và kết quả học tập..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box', fontSize: '13px' }}></textarea>
+                    <button type="button" onClick={() => alert('✓ Đã gửi hồ sơ giới thiệu Đoàn viên ưu tú đến Ban Thường Vụ Đoàn trường!')} style={{ marginTop: '10px', background: '#16a34a', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}>
+                      Gửi Hồ Sơ Giới Thiệu ➜
+                    </button>
+                  </div>
+                </div>
+              )}
+
             </div>
-          </div>
-        )}
-
+          );
+        })()}
         {/* TAB 04: BẢNG XẾP HẠNG TOÀN TRƯỜNG */}
         {activeTab === "leaderboard" && (() => {
           // Lọc danh sách theo khối & ô tìm kiếm
@@ -8619,6 +9739,201 @@ export default function App() {
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" onClick={() => setShowEditClbInfoModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
                 <button type="submit" style={{ flex: 2, padding: '10px', background: '#0284c7', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu Thay Đổi Thông Tin CLB ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL NỘP HỒ SƠ VINH DANH HỌC SINH TIÊU BIỂU CẤP LỚP */}
+      {showHonoredModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '540px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowHonoredModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <span style={{ fontSize: '26px' }}>🌟</span>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  {honoredForm.id ? 'CHỈNH SỬA HỒ SƠ VINH DANH' : 'NỘP HỒ SƠ VINH DANH HỌC SINH TIÊU BIỂU'}
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Bình chọn định kỳ cấp Chi đoàn — Căn cứ tích lũy xét chọn cấp trường
+                </div>
+              </div>
+            </div>
+
+            {honoredMsg.text && (
+              <div style={{ background: honoredMsg.type === 'error' ? '#fee2e2' : '#dcfce7', border: honoredMsg.type === 'error' ? '1px solid #ef4444' : '1px solid #86efac', color: honoredMsg.type === 'error' ? '#b91c1c' : '#15803d', padding: '8px 12px', borderRadius: '6px', fontSize: '13px', marginBottom: '14px' }}>
+                {honoredMsg.text}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitHonoredStudent}>
+              {/* Chọn tháng & Chi đoàn */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Tháng vinh danh: *
+                  </label>
+                  <select
+                    value={honoredForm.thang}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, thang: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
+                  >
+                    {[9, 10, 11, 12, 1, 2, 3, 4, 5].map(m => (
+                      <option key={m} value={m}>Tháng {m} (Năm học 2026 - 2027)</option>
+                    ))}
+                  </select>
+                  <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '2px' }}>✓ Cho phép bổ sung tháng cũ</div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Chi đoàn lớp: *
+                  </label>
+                  {userRole === 'chidoan' && currentClass ? (
+                    <input
+                      type="text"
+                      disabled
+                      value={`Chi đoàn ${currentClass.ten_lop}`}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f1f5f9', fontWeight: 'bold', color: '#005baa', boxSizing: 'border-box' }}
+                    />
+                  ) : (
+                    <select
+                      value={honoredForm.lopId}
+                      onChange={(e) => {
+                        const targetCls = DEFAULT_CLASSES.find(c => String(c.id) === e.target.value) || DEFAULT_CLASSES[0];
+                        setHonoredForm({ ...honoredForm, lopId: e.target.value, tenLop: targetCls.ten_lop, khoi: targetCls.khoi });
+                      }}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
+                    >
+                      {DEFAULT_CLASSES.map(c => (
+                        <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (Khối {c.khoi})</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              {/* Hạng mục vinh danh */}
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Hạng mục vinh danh tiêu biểu: *
+                </label>
+                <select
+                  value={honoredForm.danhMuc}
+                  onChange={(e) => setHonoredForm({ ...honoredForm, danhMuc: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold' }}
+                >
+                  {HONORED_CATEGORIES.map(cat => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.icon} {cat.ten}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Họ tên & Giới tính */}
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Họ và tên học sinh: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Nguyễn Văn An"
+                    value={honoredForm.hoTen}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, hoTen: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Giới tính:
+                  </label>
+                  <select
+                    value={honoredForm.gioiTinh}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, gioiTinh: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Ngày sinh & Ngày vào Đoàn */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Ngày sinh:
+                  </label>
+                  <input
+                    type="date"
+                    value={honoredForm.ngaySinh}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, ngaySinh: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>
+                      Ngày vào Đoàn:
+                    </label>
+                    <label style={{ fontSize: '11px', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <input
+                        type="checkbox"
+                        checked={honoredForm.chuaVaoDoan}
+                        onChange={(e) => setHonoredForm({ ...honoredForm, chuaVaoDoan: e.target.checked, ngayVaoDoan: e.target.checked ? '' : honoredForm.ngayVaoDoan })}
+                      />
+                      Chưa vào Đoàn
+                    </label>
+                  </div>
+                  <input
+                    type="date"
+                    disabled={honoredForm.chuaVaoDoan}
+                    value={honoredForm.ngayVaoDoan}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, ngayVaoDoan: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', background: honoredForm.chuaVaoDoan ? '#f1f5f9' : '#fff' }}
+                  />
+                </div>
+              </div>
+
+              {/* Tóm tắt thành tích */}
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Tóm tắt ngắn gọn thành tích của học sinh: *
+                </label>
+                <textarea
+                  rows="3"
+                  required
+                  placeholder="Ghi rõ thành tích nổi bật trong tháng: Điểm số, xếp hạng, giải thưởng, việc tốt hoặc đóng góp tích cực cho phong trào..."
+                  value={honoredForm.thanhTich}
+                  onChange={(e) => setHonoredForm({ ...honoredForm, thanhTich: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowHonoredModal(false)}
+                  style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '10px', background: '#16a34a', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}
+                >
+                  Lưu & Xuất Bản Vinh Danh ➜
+                </button>
               </div>
             </form>
           </div>
