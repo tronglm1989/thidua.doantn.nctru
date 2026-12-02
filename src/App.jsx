@@ -315,6 +315,16 @@ const DEFAULT_CRITERIA = [
   { id: 28, ma: 'VI.5', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thi đua nề nếp tuần xuất sắc & Giải thưởng', diemMax: 10.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Nhất tuần 4 tuần liên tục (+0.25đ/lần) + Giải thưởng các cấp' }
 ];
 
+// 6 NHÓM TIÊU CHÍ THI ĐUA CHUẨN ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ
+const CRITERIA_GROUPS = [
+  'I. Giáo dục chính trị tư tưởng & đạo đức lối sống',
+  'II. Phong trào, nề nếp & Trường học an toàn',
+  'III. Đồng hành với học sinh',
+  'IV. Xây dựng tổ chức Đoàn',
+  'V. Tham mưu, hội họp & Phối hợp',
+  'VI. Điểm cộng khuyến khích (Tối đa 10đ)'
+];
+
 
 // DỮ LIỆU CÁC HOẠT ĐỘNG & PHONG TRÀO ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ
 const DEFAULT_ACTIVITIES = [
@@ -532,7 +542,7 @@ export default function App() {
   const [actClassSearch, setActClassSearch] = useState('');
   const [actMsg, setActMsg] = useState({ type: '', text: '' });
 
-  // Form tạo hoạt động mới của Admin
+  // Form tạo hoạt động mới của Admin (có gán tiêu chí chuẩn từ danh sách 28 tiêu chí)
   const [newActForm, setNewActForm] = useState({
     ten: '',
     loai: 'chinh_tri',
@@ -544,7 +554,8 @@ export default function App() {
     thoiGianKetThuc: '2027-01-09T18:00',
     ngayCongBo: '2027-01-12',
     diaDiem: 'Sân trường THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'II.2 (4.0đ)',
+    tieuChiLienKet: 'II.2 (4.0đ) — Hoạt động tình nguyện vì cộng đồng',
+    isCustomTieuChi: false,
     diemCong: 2.0,
     moTa: '',
     isPastActivity: false,
@@ -733,7 +744,8 @@ export default function App() {
       thoiGianKetThuc: act.thoiGianKetThuc || '',
       ngayCongBo: act.ngayCongBo || '',
       diaDiem: act.diaDiem || '',
-      tieuChiLienKet: act.tieuChiLienKet || 'VI.5',
+      tieuChiLienKet: act.tieuChiLienKet || 'VI.5 (10.0đ) — Thi đua nề nếp tuần xuất sắc & Giải thưởng',
+      isCustomTieuChi: false,
       diemCong: act.diemCong || 1.0,
       moTa: act.moTa || '',
       trangThai: act.trangThai || 'dang_mo',
@@ -3308,26 +3320,91 @@ export default function App() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+              {/* Địa điểm tổ chức */}
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa điểm tổ chức:</label>
+                <input
+                  type="text"
+                  placeholder="Sân trường THPT Nguyễn Công Trứ, Hội trường..."
+                  value={newActForm.diaDiem}
+                  onChange={(e) => setNewActForm({ ...newActForm, diaDiem: e.target.value })}
+                  style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              {/* CHỌN TIÊU CHÍ THI ĐUA LIÊN KẾT (TỪ 28 TIÊU CHÍ CHUẨN) & ĐIỂM CỘNG */}
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa điểm tổ chức:</label>
-                  <input
-                    type="text"
-                    placeholder="Sân trường THPT Nguyễn Công Trứ..."
-                    value={newActForm.diaDiem}
-                    onChange={(e) => setNewActForm({ ...newActForm, diaDiem: e.target.value })}
-                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b' }}>
+                      Tiêu chí thi đua liên kết: *
+                    </label>
+                    <span 
+                      onClick={() => setNewActForm(prev => ({ ...prev, isCustomTieuChi: !prev.isCustomTieuChi }))}
+                      style={{ fontSize: '11px', color: '#0284c7', cursor: 'pointer', fontWeight: 'bold' }}
+                    >
+                      {newActForm.isCustomTieuChi ? '← Chọn từ 28 tiêu chí' : '⚡ Tự nhập tiêu chí kết hợp'}
+                    </span>
+                  </div>
+
+                  {!newActForm.isCustomTieuChi ? (
+                    <select
+                      value={newActForm.tieuChiLienKet}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'CUSTOM') {
+                          setNewActForm(prev => ({ ...prev, isCustomTieuChi: true }));
+                        } else {
+                          const matchedCrit = DEFAULT_CRITERIA.find(c => `${c.ma} (${c.diemMax}đ) — ${c.ten}` === val || `${c.ma} — ${c.ten}` === val || c.ma === val);
+                          setNewActForm(prev => ({
+                            ...prev,
+                            tieuChiLienKet: val,
+                            diemCong: matchedCrit ? (matchedCrit.diemMax > 5 ? 2.0 : matchedCrit.diemMax) : prev.diemCong
+                          }));
+                        }
+                      }}
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                    >
+                      <option value="">-- Chọn 1 trong 28 tiêu chí thi đua chuẩn --</option>
+                      {CRITERIA_GROUPS.map(grp => (
+                        <optgroup key={grp} label={grp}>
+                          {DEFAULT_CRITERIA.filter(c => c.nhom === grp).map(c => (
+                            <option key={c.id} value={`${c.ma} (${c.diemMax}đ) — ${c.ten}`}>
+                              {c.ma}: {c.ten} (Tối đa {c.diemMax}đ • {c.thamDinh})
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                      <option value="CUSTOM">⚡ Tiêu chí kết hợp / Tùy chỉnh khác...</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      placeholder="Nhập tiêu chí kết hợp (Ví dụ: II.2 & V.2)..."
+                      value={newActForm.tieuChiLienKet}
+                      onChange={(e) => setNewActForm({ ...newActForm, tieuChiLienKet: e.target.value })}
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  )}
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                    Chọn tiêu chí chuẩn để tự động kết chuyển điểm và tránh sai sót.
+                  </div>
                 </div>
+
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tiêu chí thi đua liên kết:</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#1e293b' }}>
+                    Điểm cộng mặc định:
+                  </label>
                   <input
-                    type="text"
-                    placeholder="Ví dụ: II.2 (4.0đ) hoặc VI.5 (+2.0đ)"
-                    value={newActForm.tieuChiLienKet}
-                    onChange={(e) => setNewActForm({ ...newActForm, tieuChiLienKet: e.target.value })}
+                    type="number"
+                    step="0.5"
+                    value={newActForm.diemCong}
+                    onChange={(e) => setNewActForm({ ...newActForm, diemCong: parseFloat(e.target.value) || 0 })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                    Điểm cho lớp hoàn thành.
+                  </div>
                 </div>
               </div>
 
@@ -3506,21 +3583,80 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Địa điểm & Điểm cộng */}
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
+              {/* Địa điểm tổ chức */}
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Địa điểm tổ chức:
+                </label>
+                <input
+                  type="text"
+                  value={editActForm.diaDiem}
+                  onChange={(e) => setEditActForm({ ...editActForm, diaDiem: e.target.value })}
+                  style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              {/* CHỌN TIÊU CHÍ THI ĐUA LIÊN KẾT (TỪ 28 TIÊU CHÍ CHUẨN) & ĐIỂM CỘNG */}
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Địa điểm tổ chức:
-                  </label>
-                  <input
-                    type="text"
-                    value={editActForm.diaDiem}
-                    onChange={(e) => setEditActForm({ ...editActForm, diaDiem: e.target.value })}
-                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b' }}>
+                      Tiêu chí thi đua liên kết: *
+                    </label>
+                    <span 
+                      onClick={() => setEditActForm(prev => ({ ...prev, isCustomTieuChi: !prev.isCustomTieuChi }))}
+                      style={{ fontSize: '11px', color: '#0284c7', cursor: 'pointer', fontWeight: 'bold' }}
+                    >
+                      {editActForm.isCustomTieuChi ? '← Chọn từ 28 tiêu chí' : '⚡ Tự nhập tiêu chí kết hợp'}
+                    </span>
+                  </div>
+
+                  {!editActForm.isCustomTieuChi ? (
+                    <select
+                      value={editActForm.tieuChiLienKet}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'CUSTOM') {
+                          setEditActForm(prev => ({ ...prev, isCustomTieuChi: true }));
+                        } else {
+                          const matchedCrit = DEFAULT_CRITERIA.find(c => `${c.ma} (${c.diemMax}đ) — ${c.ten}` === val || `${c.ma} — ${c.ten}` === val || c.ma === val);
+                          setEditActForm(prev => ({
+                            ...prev,
+                            tieuChiLienKet: val,
+                            diemCong: matchedCrit ? (matchedCrit.diemMax > 5 ? 2.0 : matchedCrit.diemMax) : prev.diemCong
+                          }));
+                        }
+                      }}
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                    >
+                      <option value="">-- Chọn 1 trong 28 tiêu chí thi đua chuẩn --</option>
+                      {CRITERIA_GROUPS.map(grp => (
+                        <optgroup key={grp} label={grp}>
+                          {DEFAULT_CRITERIA.filter(c => c.nhom === grp).map(c => (
+                            <option key={c.id} value={`${c.ma} (${c.diemMax}đ) — ${c.ten}`}>
+                              {c.ma}: {c.ten} (Tối đa {c.diemMax}đ • {c.thamDinh})
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                      <option value="CUSTOM">⚡ Tiêu chí kết hợp / Tùy chỉnh khác...</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      placeholder="Nhập tiêu chí kết hợp (Ví dụ: II.2 & V.2)..."
+                      value={editActForm.tieuChiLienKet}
+                      onChange={(e) => setEditActForm({ ...editActForm, tieuChiLienKet: e.target.value })}
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  )}
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                    Chọn tiêu chí chuẩn để tự động kết chuyển điểm và tránh sai sót.
+                  </div>
                 </div>
+
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#1e293b' }}>
                     Điểm cộng mặc định:
                   </label>
                   <input
@@ -3530,6 +3666,9 @@ export default function App() {
                     onChange={(e) => setEditActForm({ ...editActForm, diemCong: parseFloat(e.target.value) || 0 })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                    Điểm cho lớp hoàn thành.
+                  </div>
                 </div>
               </div>
 
