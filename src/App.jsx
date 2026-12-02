@@ -1173,7 +1173,7 @@ const validateGoogleDriveLink = (url) => {
   const isDrive = trimmed.includes("drive.google.com");
   let warning = "";
   if (isDrive && !trimmed.includes("usp=sharing") && !trimmed.includes("/folders/") && !trimmed.includes("/file/d/")) {
-    warning = "⚠️ Lưu ý: Đảm bảo đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem" trên Google Drive.";
+    warning = "⚠️ Lưu ý: Đảm bảo đã bật quyền \"Bất kỳ ai có đường liên kết đều có thể xem\" trên Google Drive.";
   }
   return { isValid: true, isDrive, isLocal: false, warning };
 };
@@ -3242,14 +3242,13 @@ export default function App() {
       ];
     });
 
-    const csvContent = "﻿" + [
-      ""BẢNG TỔNG SẮP THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ - NĂM HỌC 2026 - 2027"",
+    const csvContent = "\ufeff" + [
+      "\"BẢNG TỔNG SẮP THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ - NĂM HỌC 2026 - 2027\"",
       `"Học kỳ I — Xuất bản ngày: ${new Date().toLocaleDateString("vi-VN")} — Tổng số: ${classesToExport.length} Chi đoàn"`,
       "",
       headers.join(","),
       ...rows.map(r => r.join(","))
-    ].join("
-");
+    ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
