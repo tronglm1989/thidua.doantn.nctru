@@ -1,0 +1,1 @@
+/\*\* @type {import('tailwindcss').Config} \*/ export default { content: [ "./index.html", "./src/\*\*/\*.{js,ts,jsx,tsx}", ], theme: { extend: { colors: { doan: { blue: '#005baa', dark: '#003e75', light: '#e6f0fa', red: '#da251d', } } }, }, plugins: [], }
