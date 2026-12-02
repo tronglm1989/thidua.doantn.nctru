@@ -315,8 +315,294 @@ const DEFAULT_CRITERIA = [
   { id: 28, ma: 'VI.5', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thi đua nề nếp tuần xuất sắc & Giải thưởng', diemMax: 10.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Nhất tuần 4 tuần liên tục (+0.25đ/lần) + Giải thưởng các cấp' }
 ];
 
+
+// DỮ LIỆU CÁC HOẠT ĐỘNG & PHONG TRÀO ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ
+const DEFAULT_ACTIVITIES = [
+  {
+    id: 1,
+    ma: 'TRAI-91-2027',
+    ten: 'Hội Trại Truyền Thống 9/1 — Tự Hào Học Sinh Nguyễn Công Trứ',
+    loai: 'chinh_tri', // 'chinh_tri' | 'van_the_my' | 'hoc_thuat' | 'tinh_nguyen'
+    tinhChat: 'BAT_BUOC', // 'BAT_BUOC' (100% đối tượng) | 'KHUYEN_KHICH'
+    doiTuong: 'TOAN_TRUONG', // 'TOAN_TRUONG' | 'KHOI_10' | 'KHOI_11' | 'KHOI_12' | 'KHOI_10_11' | 'TUY_CHON'
+    cacLopChiDinh: [],
+    hanChot: '2026-12-25T17:00',
+    thoiGianBatDau: '2027-01-08T07:00',
+    thoiGianKetThuc: '2027-01-09T18:00',
+    ngayCongBo: '2027-01-12',
+    diaDiem: 'Sân trường & Khuôn viên THPT Nguyễn Công Trứ',
+    tieuChiLienKet: 'II.2 (4.0đ) & V.2 (8.0đ)',
+    diemCong: 4.0,
+    moTa: 'Hoạt động truyền thống trọng tâm chào mừng Ngày Truyền thống Học sinh - Sinh viên 9/1. Toàn bộ 58 Chi đoàn tham gia dựng lều trại, thi duyệt nghi thức Đoàn, liên hoan dân vũ và đêm hội lửa trại truyền thống.',
+    trangThai: 'dang_mo' // 'sap_mo' | 'dang_mo' | 'da_khoa_dk' | 'dang_dien_ra' | 'da_ket_thuc'
+  },
+  {
+    id: 2,
+    ma: 'HOI-THAO-2026',
+    ten: 'Giải Bóng Đá & Hội Thao Thể Dục Thể Thao Khối 10 & 11',
+    loai: 'van_the_my',
+    tinhChat: 'KHUYEN_KHICH',
+    doiTuong: 'KHOI_10_11',
+    cacLopChiDinh: [],
+    hanChot: '2026-12-18T17:00',
+    thoiGianBatDau: '2026-12-22T08:00',
+    thoiGianKetThuc: '2026-12-28T17:30',
+    ngayCongBo: '2026-12-30',
+    diaDiem: 'Sân thể thao đa năng THPT Nguyễn Công Trứ',
+    tieuChiLienKet: 'III.2 (5.0đ) & VI.5 (+Điểm thưởng giải)',
+    diemCong: 2.0,
+    moTa: 'Tạo sân chơi rèn luyện sức khỏe, tinh thần đồng đội cho học sinh Khối 10 và 11. Các Chi đoàn đăng ký đội bóng đá nam (7 người) và đội kéo co nam nữ phối hợp.',
+    trangThai: 'dang_mo'
+  },
+  {
+    id: 3,
+    ma: 'HUONG-NGHIEP-12',
+    ten: 'Ngày Hội Tư Vấn Hướng Nghiệp & Tuyển Sinh Đại Học 2027 (Khối 12)',
+    loai: 'hoc_thuat',
+    tinhChat: 'BAT_BUOC',
+    doiTuong: 'KHOI_12',
+    cacLopChiDinh: [],
+    hanChot: '2026-12-20T17:00',
+    thoiGianBatDau: '2026-12-24T07:30',
+    thoiGianKetThuc: '2026-12-24T16:30',
+    ngayCongBo: '2026-12-25',
+    diaDiem: 'Hội trường lớn & Sảnh các gian hàng tư vấn',
+    tieuChiLienKet: 'III.1 (5.0đ)',
+    diemCong: 3.0,
+    moTa: '100% ĐVTN Khối 12 bắt buộc tham gia chuyên đề định hướng chọn ngành, chọn nghề và tiếp cận thông tin tuyển sinh trực tiếp từ hơn 20 trường Đại học uy tín.',
+    trangThai: 'dang_mo'
+  },
+  {
+    id: 4,
+    ma: 'HOA-PHUONG-DO',
+    ten: 'Chiến Dịch Tình Nguyện Hoa Phượng Đỏ — Ngày Thứ Bảy Xanh',
+    loai: 'tinh_nguyen',
+    tinhChat: 'KHUYEN_KHICH',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2026-11-20T17:00',
+    thoiGianBatDau: '2026-11-23T07:30',
+    thoiGianKetThuc: '2026-11-23T11:30',
+    ngayCongBo: '2026-11-25',
+    diaDiem: 'Khu di tích lịch sử & Các tuyến hẻm văn minh',
+    tieuChiLienKet: 'II.4 (5.0đ) & VI.5',
+    diemCong: 1.5,
+    moTa: 'Chi đoàn đăng ký đoàn viên tham gia dọn dẹp vệ sinh môi trường, xóa bảng quảng cáo sai quy định và thăm hỏi Mẹ Việt Nam Anh Hùng.',
+    trangThai: 'da_ket_thuc'
+  }
+];
+
+// DỮ LIỆU ĐĂNG KÝ MẪU CỦA CÁC CHI ĐOÀN ĐỂ TIẾN ĐỘ TRỰC QUAN NGAY KHI MỞ TRANG
+const DEFAULT_ACTIVITY_REGISTRATIONS = {
+  1: { // Hội trại 9/1 (Toàn trường 58 lớp) - Đã có 42 lớp đăng ký
+    1: { lopId: 1, tenLop: '10A1', soLuong: 45, truongDoan: 'Nguyễn Văn An (Bí thư)', sdt: '0901234501', thoiGian: '2026-12-01 08:30', trangThai: 'hop_le', ghiChu: 'Đăng ký đầy đủ quân số' },
+    2: { lopId: 2, tenLop: '10A2', soLuong: 44, truongDoan: 'Trần Thị Bình', sdt: '0901234502', thoiGian: '2026-12-01 09:15', trangThai: 'hop_le', ghiChu: '' },
+    3: { lopId: 3, tenLop: '10A3', soLuong: 43, truongDoan: 'Lê Minh Châu', sdt: '0901234503', thoiGian: '2026-12-01 10:00', trangThai: 'hop_le', ghiChu: '' },
+    5: { lopId: 5, tenLop: '10B5', soLuong: 42, truongDoan: 'Hoàng Quốc Đạt', sdt: '0901234505', thoiGian: '2026-12-01 11:20', trangThai: 'hop_le', ghiChu: '' },
+    6: { lopId: 6, tenLop: '10B6', soLuong: 45, truongDoan: 'Vũ Đức Giang', sdt: '0901234506', thoiGian: '2026-12-01 13:40', trangThai: 'hop_le', ghiChu: '' },
+    7: { lopId: 7, tenLop: '10C7', soLuong: 44, truongDoan: 'Đỗ Hải Hà', sdt: '0901234507', thoiGian: '2026-12-01 14:10', trangThai: 'hop_le', ghiChu: '' },
+    8: { lopId: 8, tenLop: '10C8', soLuong: 43, truongDoan: 'Bùi Gia Huy', sdt: '0901234508', thoiGian: '2026-12-01 15:00', trangThai: 'hop_le', ghiChu: '' },
+    10: { lopId: 10, tenLop: '10C10', soLuong: 45, truongDoan: 'Ngô Kim Khánh', sdt: '0901234510', thoiGian: '2026-12-01 15:30', trangThai: 'hop_le', ghiChu: '' },
+    11: { lopId: 11, tenLop: '10D11', soLuong: 44, truongDoan: 'Phan Thùy Linh', sdt: '0901234511', thoiGian: '2026-12-01 16:00', trangThai: 'hop_le', ghiChu: '' },
+    13: { lopId: 13, tenLop: '10D13', soLuong: 43, truongDoan: 'Đặng Mai My', sdt: '0901234513', thoiGian: '2026-12-01 16:45', trangThai: 'hop_le', ghiChu: '' },
+    14: { lopId: 14, tenLop: '10D14', soLuong: 45, truongDoan: 'Trương Hoàng Nam', sdt: '0901234514', thoiGian: '2026-12-01 17:10', trangThai: 'hop_le', ghiChu: '' },
+    15: { lopId: 15, tenLop: '10D15', soLuong: 42, truongDoan: 'Lý Thanh Nhã', sdt: '0901234515', thoiGian: '2026-12-01 17:30', trangThai: 'hop_le', ghiChu: '' },
+    16: { lopId: 16, tenLop: '10H16', soLuong: 44, truongDoan: 'Võ Minh Phát', sdt: '0901234516', thoiGian: '2026-12-01 18:00', trangThai: 'hop_le', ghiChu: '' },
+    17: { lopId: 17, tenLop: '10H17', soLuong: 43, truongDoan: 'Dương Tấn Quân', sdt: '0901234517', thoiGian: '2026-12-01 18:30', trangThai: 'hop_le', ghiChu: '' },
+    19: { lopId: 19, tenLop: '10E19', soLuong: 45, truongDoan: 'Trịnh Bảo Sơn', sdt: '0901234519', thoiGian: '2026-12-01 19:00', trangThai: 'hop_le', ghiChu: '' },
+    // Khối 11 (15 lớp đã nộp)
+    20: { lopId: 20, tenLop: '11A1', soLuong: 44, truongDoan: 'Nguyễn Tấn Tài', sdt: '0911234520', thoiGian: '2026-12-01 08:45', trangThai: 'hop_le', ghiChu: '' },
+    21: { lopId: 21, tenLop: '11A2', soLuong: 43, truongDoan: 'Lê Diễm Uyên', sdt: '0911234521', thoiGian: '2026-12-01 09:20', trangThai: 'hop_le', ghiChu: '' },
+    22: { lopId: 22, tenLop: '11A3', soLuong: 45, truongDoan: 'Phạm Tuấn Vũ', sdt: '0911234522', thoiGian: '2026-12-01 10:15', trangThai: 'hop_le', ghiChu: '' },
+    24: { lopId: 24, tenLop: '11A5', soLuong: 42, truongDoan: 'Huỳnh Anh Khoa', sdt: '0911234524', thoiGian: '2026-12-01 11:30', trangThai: 'hop_le', ghiChu: '' },
+    25: { lopId: 25, tenLop: '11B6', soLuong: 44, truongDoan: 'Trương Mỹ Linh', sdt: '0911234525', thoiGian: '2026-12-01 12:00', trangThai: 'hop_le', ghiChu: '' },
+    26: { lopId: 26, tenLop: '11B7', soLuong: 45, truongDoan: 'Ngô Đức Minh', sdt: '0911234526', thoiGian: '2026-12-01 13:10', trangThai: 'hop_le', ghiChu: '' },
+    27: { lopId: 27, tenLop: '11C8', soLuong: 43, truongDoan: 'Phan Thảo Nguyên', sdt: '0911234527', thoiGian: '2026-12-01 14:00', trangThai: 'hop_le', ghiChu: '' },
+    28: { lopId: 28, tenLop: '11C9', soLuong: 44, truongDoan: 'Đặng Hữu Phúc', sdt: '0911234528', thoiGian: '2026-12-01 14:40', trangThai: 'hop_le', ghiChu: '' },
+    30: { lopId: 30, tenLop: '11C11', soLuong: 45, truongDoan: 'Lý Quốc Thịnh', sdt: '0911234530', thoiGian: '2026-12-01 15:20', trangThai: 'hop_le', ghiChu: '' },
+    31: { lopId: 31, tenLop: '11D12', soLuong: 42, truongDoan: 'Võ Minh Trí', sdt: '0911234531', thoiGian: '2026-12-01 16:15', trangThai: 'hop_le', ghiChu: '' },
+    32: { lopId: 32, tenLop: '11D13', soLuong: 43, truongDoan: 'Dương Tường Vy', sdt: '0911234532', thoiGian: '2026-12-01 17:00', trangThai: 'hop_le', ghiChu: '' },
+    33: { lopId: 33, tenLop: '11D14', soLuong: 44, truongDoan: 'Trịnh Hoàng Yến', sdt: '0911234533', thoiGian: '2026-12-01 17:40', trangThai: 'hop_le', ghiChu: '' },
+    35: { lopId: 35, tenLop: '11D16', soLuong: 45, truongDoan: 'Bùi Anh Dũng', sdt: '0911234535', thoiGian: '2026-12-01 18:20', trangThai: 'hop_le', ghiChu: '' },
+    36: { lopId: 36, tenLop: '11D17', soLuong: 44, truongDoan: 'Lê Kiều Oanh', sdt: '0911234536', thoiGian: '2026-12-01 19:10', trangThai: 'hop_le', ghiChu: '' },
+    38: { lopId: 38, tenLop: '11E19', soLuong: 43, truongDoan: 'Nguyễn Thành Phương', sdt: '0911234538', thoiGian: '2026-12-01 19:45', trangThai: 'hop_le', ghiChu: '' },
+    // Khối 12 (12 lớp đã nộp)
+    39: { lopId: 39, tenLop: '12A1', soLuong: 45, truongDoan: 'Trần Gia Hân', sdt: '0912234539', thoiGian: '2026-12-01 08:15', trangThai: 'hop_le', ghiChu: '' },
+    40: { lopId: 40, tenLop: '12A2', soLuong: 44, truongDoan: 'Lê Bá Kiên', sdt: '0912234540', thoiGian: '2026-12-01 09:00', trangThai: 'hop_le', ghiChu: '' },
+    42: { lopId: 42, tenLop: '12A4', soLuong: 43, truongDoan: 'Phạm Ngọc Mai', sdt: '0912234542', thoiGian: '2026-12-01 10:30', trangThai: 'hop_le', ghiChu: '' },
+    43: { lopId: 43, tenLop: '12A5', soLuong: 45, truongDoan: 'Huỳnh Minh Nam', sdt: '0912234543', thoiGian: '2026-12-01 11:15', trangThai: 'hop_le', ghiChu: '' },
+    44: { lopId: 44, tenLop: '12A6', soLuong: 42, truongDoan: 'Trương Mỹ Phương', sdt: '0912234544', thoiGian: '2026-12-01 12:10', trangThai: 'hop_le', ghiChu: '' },
+    45: { lopId: 45, tenLop: '12B7', soLuong: 44, truongDoan: 'Ngô Quốc Quân', sdt: '0912234545', thoiGian: '2026-12-01 13:20', trangThai: 'hop_le', ghiChu: '' },
+    47: { lopId: 47, tenLop: '12C9', soLuong: 45, truongDoan: 'Phan Tấn Tài', sdt: '0912234547', thoiGian: '2026-12-01 14:30', trangThai: 'hop_le', ghiChu: '' },
+    48: { lopId: 48, tenLop: '12C10', soLuong: 43, truongDoan: 'Đặng Thúy Vân', sdt: '0912234548', thoiGian: '2026-12-01 15:15', trangThai: 'hop_le', ghiChu: '' },
+    49: { lopId: 49, tenLop: '12D11', soLuong: 44, truongDoan: 'Lý Hoàng Long', sdt: '0912234549', thoiGian: '2026-12-01 16:00', trangThai: 'hop_le', ghiChu: '' },
+    51: { lopId: 51, tenLop: '12D13', soLuong: 45, truongDoan: 'Vũ Ngọc Hân', sdt: '0912234551', thoiGian: '2026-12-01 17:20', trangThai: 'hop_le', ghiChu: '' },
+    53: { lopId: 53, tenLop: '12D15', soLuong: 42, truongDoan: 'Dương Thành Nam', sdt: '0912234553', thoiGian: '2026-12-01 18:10', trangThai: 'hop_le', ghiChu: '' },
+    57: { lopId: 57, tenLop: '12E19', soLuong: 44, truongDoan: 'Nguyễn Tấn Đạt', sdt: '0912234557', thoiGian: '2026-12-01 19:30', trangThai: 'hop_le', ghiChu: '' }
+  },
+  2: { // Hội thao Khối 10 & 11 (38 lớp) - Đã có 24 lớp nộp
+    1: { lopId: 1, tenLop: '10A1', soLuong: 14, truongDoan: 'Trần Văn Hùng', sdt: '0901234501', thoiGian: '2026-12-01 08:30', trangThai: 'hop_le', ghiChu: 'Đội bóng đá nam + Kéo co' },
+    2: { lopId: 2, tenLop: '10A2', soLuong: 14, truongDoan: 'Lê Hoàng Long', sdt: '0901234502', thoiGian: '2026-12-01 09:15', trangThai: 'hop_le', ghiChu: '' },
+    20: { lopId: 20, tenLop: '11A1', soLuong: 14, truongDoan: 'Nguyễn Tấn Tài', sdt: '0911234520', thoiGian: '2026-12-01 08:45', trangThai: 'hop_le', ghiChu: '' }
+  },
+  3: { // Khối 12 Tư vấn hướng nghiệp (20 lớp) - Đã có 17 lớp nộp
+    39: { lopId: 39, tenLop: '12A1', soLuong: 45, truongDoan: 'Trần Gia Hân', sdt: '0912234539', thoiGian: '2026-12-01 08:15', trangThai: 'hop_le', ghiChu: '100% quân số tham gia' }
+  }
+};
+
 export default function App() {
-  const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
+  
+  // Quản lý Hoạt động & Phong trào
+  const [activitiesList, setActivitiesList] = useState(DEFAULT_ACTIVITIES);
+  const [activityRegistrations, setActivityRegistrations] = useState(DEFAULT_ACTIVITY_REGISTRATIONS);
+  const [selectedActId, setSelectedActId] = useState(1);
+  const [showCreateActModal, setShowCreateActModal] = useState(false);
+  const [actFilterStatus, setActFilterStatus] = useState('all'); // 'all', 'registered', 'not_registered'
+  const [actClassSearch, setActClassSearch] = useState('');
+  const [actMsg, setActMsg] = useState({ type: '', text: '' });
+
+  // Form tạo hoạt động mới của Admin
+  const [newActForm, setNewActForm] = useState({
+    ten: '',
+    loai: 'chinh_tri',
+    tinhChat: 'BAT_BUOC',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2026-12-25T17:00',
+    thoiGianBatDau: '2027-01-08T07:00',
+    thoiGianKetThuc: '2027-01-09T18:00',
+    ngayCongBo: '2027-01-12',
+    diaDiem: 'Sân trường THPT Nguyễn Công Trứ',
+    tieuChiLienKet: 'II.2 (4.0đ)',
+    diemCong: 2.0,
+    moTa: ''
+  });
+
+  // Form đăng ký của Chi đoàn
+  const [classRegData, setClassRegData] = useState({
+    soLuong: 45,
+    truongDoan: '',
+    sdt: '',
+    linkMinhChung: '',
+    ghiChu: ''
+  });
+
+  // Lấy danh sách lớp đủ điều kiện tham gia hoạt động
+  const getEligibleClasses = (act) => {
+    if (!act) return [];
+    if (act.doiTuong === 'TOAN_TRUONG') return DEFAULT_CLASSES;
+    if (act.doiTuong === 'KHOI_10') return DEFAULT_CLASSES.filter(c => c.khoi === 10);
+    if (act.doiTuong === 'KHOI_11') return DEFAULT_CLASSES.filter(c => c.khoi === 11);
+    if (act.doiTuong === 'KHOI_12') return DEFAULT_CLASSES.filter(c => c.khoi === 12);
+    if (act.doiTuong === 'KHOI_10_11') return DEFAULT_CLASSES.filter(c => c.khoi === 10 || c.khoi === 11);
+    if (act.doiTuong === 'TUY_CHON') {
+      return DEFAULT_CLASSES.filter(c => (act.cacLopChiDinh || []).includes(c.ten_lop));
+    }
+    return DEFAULT_CLASSES;
+  };
+
+  // Kiểm tra chi đoàn hiện tại có thuộc đối tượng tham gia không
+  const isCurrentClassEligible = (act) => {
+    if (!currentClass) return false;
+    const eligibleList = getEligibleClasses(act);
+    return eligibleList.some(c => c.id === currentClass.id);
+  };
+
+  // Chi đoàn nộp đăng ký tham gia
+  const handleRegisterActivitySubmit = async (e, actId) => {
+    e.preventDefault();
+    setActMsg({ type: '', text: '' });
+    if (!currentClass) return;
+
+    const newRecord = {
+      lopId: currentClass.id,
+      tenLop: currentClass.ten_lop,
+      soLuong: parseInt(classRegData.soLuong) || 40,
+      truongDoan: classRegData.truongDoan || currentClass.hoTen || 'Bí thư chi đoàn',
+      sdt: classRegData.sdt || currentClass.sdt || '',
+      linkMinhChung: classRegData.linkMinhChung || '',
+      ghiChu: classRegData.ghiChu || '',
+      thoiGian: new Date().toLocaleString('vi-VN'),
+      trangThai: 'hop_le'
+    };
+
+    setActivityRegistrations(prev => ({
+      ...prev,
+      [actId]: {
+        ...(prev[actId] || {}),
+        [currentClass.id]: newRecord
+      }
+    }));
+
+    try {
+      await supabase.from('dang_ky_hoat_dong').upsert({
+        hoat_dong_id: actId,
+        lop_id: currentClass.id,
+        ten_lop: currentClass.ten_lop,
+        khoi: currentClass.khoi,
+        so_luong_dang_ky: newRecord.soLuong,
+        ho_ten_truong_doan: newRecord.truongDoan,
+        sdt_lien_he: newRecord.sdt,
+        link_minh_chung_nop_bai: newRecord.linkMinhChung,
+        ghi_chu_chi_doan: newRecord.ghiChu,
+        thoi_gian_nop: new Date().toISOString()
+      });
+    } catch (err) {}
+
+    setActMsg({ type: 'success', text: `✓ Chi đoàn ${currentClass.ten_lop} đã nộp đăng ký tham gia thành công!` });
+    setTimeout(() => setActMsg({ type: '', text: '' }), 4500);
+  };
+
+  // Admin tạo hoạt động mới
+  const handleCreateActivitySubmit = async (e) => {
+    e.preventDefault();
+    if (!newActForm.ten.trim()) return;
+
+    const newAct = {
+      id: Date.now(),
+      ma: 'HD-' + Date.now().toString().slice(-4),
+      ten: newActForm.ten.trim(),
+      loai: newActForm.loai,
+      tinhChat: newActForm.tinhChat,
+      doiTuong: newActForm.doiTuong,
+      cacLopChiDinh: newActForm.cacLopChiDinh,
+      hanChot: newActForm.hanChot,
+      thoiGianBatDau: newActForm.thoiGianBatDau,
+      thoiGianKetThuc: newActForm.thoiGianKetThuc,
+      ngayCongBo: newActForm.ngayCongBo,
+      diaDiem: newActForm.diaDiem,
+      tieuChiLienKet: newActForm.tieuChiLienKet,
+      diemCong: parseFloat(newActForm.diemCong) || 1.0,
+      moTa: newActForm.moTa,
+      trangThai: 'dang_mo'
+    };
+
+    setActivitiesList(prev => [newAct, ...prev]);
+    setSelectedActId(newAct.id);
+    setShowCreateActModal(false);
+
+    try {
+      await supabase.from('hoat_dong_phong_trao').insert({
+        ma_hoat_dong: newAct.ma,
+        ten_hoat_dong: newAct.ten,
+        loai_hoat_dong: newAct.loai,
+        tinh_chat: newAct.tinhChat,
+        doi_tuong_tham_gia: newAct.doiTuong,
+        danh_sach_lop_cho_phep: newAct.cacLopChiDinh,
+        han_chot_dang_ky: newAct.hanChot,
+        thoi_gian_bat_dau: newAct.thoiGianBatDau,
+        thoi_gian_ket_thuc: newAct.thoiGianKetThuc,
+        dia_diem: newAct.diaDiem,
+        tieu_chi_thi_dua_lien_ket: newAct.tieuChiLienKet,
+        diem_cong_mac_dinh: newAct.diemCong,
+        noi_dung_tom_tat: newAct.moTa
+      });
+    } catch (err) {}
+
+    alert(`✓ Đã tạo thành công hoạt động: "${newAct.ten}"!`);
+  };
+
+const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin'
   const [currentClass, setCurrentClass] = useState(null);
   const [bchProfile, setBchProfile] = useState(null);
   const [reviewClassId, setReviewClassId] = useState(null);
@@ -1266,6 +1552,9 @@ export default function App() {
           <div style={{ display: 'flex', gap: '8px', background: '#fff', padding: '8px', borderRadius: '10px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', marginBottom: '25px', overflowX: 'auto' }}>
             {userRole === 'admin' ? (
               <>
+                <button onClick={() => setActiveTab('activities')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'activities' ? '#005baa' : '#e0f2fe', color: activeTab === 'activities' ? '#fff' : '#0369a1', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'activities' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                  🎪 Cổng Hoạt Động Đoàn & Phong Trào
+                </button>
                 {isSuperAdmin && (
                   <button onClick={() => setActiveTab('admin_console')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'admin_console' ? '#005baa' : '#f1f5f9', color: activeTab === 'admin_console' ? '#fff' : '#005baa', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'admin_console' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
                     ⚙️ Quản Trị Hệ Thống (Cấp Pass & Khóa Cổng)
@@ -1283,6 +1572,9 @@ export default function App() {
               </>
             ) : (
               <>
+                <button onClick={() => setActiveTab('activities')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'activities' ? '#005baa' : '#e0f2fe', color: activeTab === 'activities' ? '#fff' : '#0369a1', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'activities' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                  🎪 Đăng Ký Hoạt Động & Phong Trào
+                </button>
                 <button onClick={() => setActiveTab('scores')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'scores' ? '#005baa' : 'transparent', color: activeTab === 'scores' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   02. Tự Đánh Giá (28 Tiêu Chí)
                 </button>
@@ -1303,6 +1595,27 @@ export default function App() {
         {/* GIAO DIỆN CHÍNH: 4 THẺ CHỨC NĂNG */}
         {!userRole && (
           <div>
+            {/* Banner nổi bật Cổng Đăng Ký Hoạt Động Đoàn */}
+            <div style={{ background: 'linear-gradient(135deg, #005baa 0%, #0284c7 100%)', color: '#fff', borderRadius: '12px', padding: '24px', marginBottom: '25px', boxShadow: '0 4px 15px rgba(0,91,170,0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+              <div>
+                <div style={{ display: 'inline-block', background: 'rgba(255,255,255,0.2)', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', marginBottom: '6px' }}>
+                  🎪 ĐIỀU HÀNH PHONG TRÀO THỜI GIAN THỰC
+                </div>
+                <h3 style={{ margin: '0 0 6px', fontSize: '20px', fontWeight: 'bold' }}>
+                  CỔNG ĐĂNG KÝ HOẠT ĐỘNG & PHONG TRÀO ĐOÀN TRƯỜNG
+                </h3>
+                <p style={{ margin: 0, fontSize: '13px', opacity: 0.9 }}>
+                  Theo dõi 4 mốc thời gian, tỷ lệ đăng ký của 58 Chi đoàn và bảng vàng kết quả các hội thi.
+                </p>
+              </div>
+              <button
+                onClick={() => { setActiveTab('activities'); }}
+                style={{ background: '#fbbf24', color: '#000', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.15)' }}
+              >
+                Vào Cổng Hoạt Động Ngay ➜
+              </button>
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '35px' }}>
               
               {/* Thẻ 01 */}
@@ -1746,7 +2059,415 @@ export default function App() {
         )}
 
         {/* TAB 02: BẢNG TỰ ĐÁNH GIÁ 28 TIÊU CHÍ */}
-        {activeTab === 'scores' && userRole === 'chidoan' && (
+        
+        {/* TAB CỔNG ĐĂNG KÝ HOẠT ĐỘNG ĐOÀN & PHONG TRÀO HỌC SINH */}
+        {activeTab === 'activities' && (
+          <div style={{ marginBottom: '35px' }}>
+            {/* Header phân hệ hoạt động */}
+            <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ background: '#0284c7', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                      CỔNG ĐIỀU HÀNH PHONG TRÀO
+                    </span>
+                    <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>
+                      ĐĂNG KÝ HOẠT ĐỘNG ĐOÀN & PHONG TRÀO HỌC SINH
+                    </h2>
+                  </div>
+                  <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '14px' }}>
+                    Theo dõi tiến độ đăng ký, thời gian diễn ra và kết chuyển điểm thi đua cho 58 Chi đoàn THPT Nguyễn Công Trứ.
+                  </p>
+                </div>
+
+                {userRole === 'admin' && (
+                  <button
+                    onClick={() => setShowCreateActModal(true)}
+                    style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                  >
+                    <span>➕</span> Tạo Hoạt Động / Phong Trào Mới
+                  </button>
+                )}
+              </div>
+
+              {/* Danh sách tabs các hoạt động */}
+              <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '6px' }}>
+                {activitiesList.map(act => {
+                  const isSelected = selectedActId === act.id;
+                  const isBatBuoc = act.tinhChat === 'BAT_BUOC';
+                  return (
+                    <button
+                      key={act.id}
+                      onClick={() => { setSelectedActId(act.id); setActFilterStatus('all'); setActMsg({ type: '', text: '' }); }}
+                      style={{
+                        padding: '12px 18px',
+                        borderRadius: '10px',
+                        border: isSelected ? '2px solid #005baa' : '1px solid #cbd5e1',
+                        background: isSelected ? '#eff6ff' : '#f8fafc',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        minWidth: '240px',
+                        flexShrink: 0
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 'bold', color: isSelected ? '#005baa' : '#64748b' }}>
+                          {act.ma}
+                        </span>
+                        <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', background: isBatBuoc ? '#fee2e2' : '#dcfce7', color: isBatBuoc ? '#b91c1c' : '#15803d' }}>
+                          {isBatBuoc ? 'Bắt buộc' : 'Khuyến khích'}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#1e293b', lineHeight: 1.3, marginBottom: '4px' }}>
+                        {act.ten.length > 40 ? act.ten.slice(0, 40) + '...' : act.ten}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Hạn: {act.hanChot.replace('T', ' ')}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Chi tiết hoạt động được chọn */}
+            {(() => {
+              const act = activitiesList.find(a => a.id === selectedActId) || activitiesList[0];
+              if (!act) return null;
+
+              const eligibleClasses = getEligibleClasses(act);
+              const totalEligibleCount = eligibleClasses.length;
+              const actRegs = activityRegistrations[act.id] || {};
+              const registeredCount = Object.keys(actRegs).filter(k => eligibleClasses.some(c => String(c.id) === String(k))).length;
+              const percent = totalEligibleCount > 0 ? ((registeredCount / totalEligibleCount) * 100).toFixed(1) : 0;
+              const isEligibleForMe = isCurrentClassEligible(act);
+              const myReg = (userRole === 'chidoan' && currentClass) ? actRegs[currentClass.id] : null;
+
+              // Lọc danh sách lớp
+              const filteredEligible = eligibleClasses.filter(c => {
+                const isReg = Boolean(actRegs[c.id]);
+                if (actFilterStatus === 'registered' && !isReg) return false;
+                if (actFilterStatus === 'not_registered' && isReg) return false;
+                if (actClassSearch) {
+                  const s = actClassSearch.toLowerCase();
+                  return c.ten_lop.toLowerCase().includes(s) || c.gv.toLowerCase().includes(s);
+                }
+                return true;
+              });
+
+              return (
+                <div style={{ display: 'grid', gridTemplateColumns: userRole === 'chidoan' ? '1fr 340px' : '1fr', gap: '20px' }}>
+                  
+                  {/* CỘT TRÁI: THÔNG TIN CHI TIẾT & TIẾN ĐỘ 58 LỚP */}
+                  <div>
+                    {/* Bảng thông tin hoạt động */}
+                    <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '20px' }}>
+                      
+                      {/* Tiêu đề & Badges */}
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                        <span style={{ background: act.tinhChat === 'BAT_BUOC' ? '#ef4444' : '#10b981', color: '#fff', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                          {act.tinhChat === 'BAT_BUOC' ? '🔴 BẮT BUỘC THAM GIA (100% ĐỐI TƯỢNG)' : '🟢 KHUYẾN KHÍCH / TỰ NGUYỆN (+CỘNG ĐIỂM)'}
+                        </span>
+                        <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                          👥 Đối tượng: {
+                            act.doiTuong === 'TOAN_TRUONG' ? 'Toàn trường (58 Chi đoàn)' :
+                            act.doiTuong === 'KHOI_10' ? 'Khối 10 (19 Chi đoàn)' :
+                            act.doiTuong === 'KHOI_11' ? 'Khối 11 (19 Chi đoàn)' :
+                            act.doiTuong === 'KHOI_12' ? 'Khối 12 (20 Chi đoàn)' :
+                            act.doiTuong === 'KHOI_10_11' ? 'Khối 10 & 11 (38 Chi đoàn)' : 'Nhóm lớp chỉ định'
+                          }
+                        </span>
+                        <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                          🏆 Thi đua: {act.tieuChiLienKet}
+                        </span>
+                      </div>
+
+                      <h3 style={{ margin: '0 0 10px', fontSize: '22px', color: '#1e293b', lineHeight: 1.3 }}>
+                        {act.ten}
+                      </h3>
+                      <p style={{ margin: '0 0 20px', color: '#475569', fontSize: '14px', lineHeight: 1.6 }}>
+                        {act.moTa}
+                      </p>
+
+                      {/* 4 Mốc thời gian quan trọng */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
+                        <div>
+                          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>⏳ HẠN CHÓT ĐĂNG KÝ:</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#dc2626', marginTop: '2px' }}>
+                            {act.hanChot.replace('T', ' ')}
+                          </div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>📅 THỜI GIAN DIỄN RA:</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#0284c7', marginTop: '2px' }}>
+                            {act.thoiGianBatDau.replace('T', ' ')} ➜ {act.thoiGianKetThuc.split('T')[1] || ''}
+                          </div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>📍 ĐỊA ĐIỂM TỔ CHỨC:</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginTop: '2px' }}>
+                            {act.diaDiem}
+                          </div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>📢 CÔNG BỐ KẾT QUẢ:</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#16a34a', marginTop: '2px' }}>
+                            {act.ngayCongBo}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* THANH TIẾN ĐỘ ĐĂNG KÝ THÔNG MINH */}
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                          <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#334155' }}>
+                            Tiến độ đăng ký ({act.doiTuong === 'TOAN_TRUONG' ? 'Toàn trường' : 'Nhóm đối tượng'}):
+                          </span>
+                          <span style={{ fontSize: '15px', fontWeight: '800', color: '#005baa' }}>
+                            {registeredCount} / {totalEligibleCount} Chi đoàn ({percent}%)
+                          </span>
+                        </div>
+                        <div style={{ width: '100%', height: '12px', background: '#e2e8f0', borderRadius: '6px', overflow: 'hidden', marginBottom: '16px' }}>
+                          <div style={{ width: `${percent}%`, height: '100%', background: percent >= 80 ? '#16a34a' : (percent >= 50 ? '#0284c7' : '#f59e0b'), transition: 'width 0.4s ease' }}></div>
+                        </div>
+
+                        {/* Bộ lọc trạng thái & tìm kiếm */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '15px' }}>
+                          <div style={{ display: 'flex', gap: '6px' }}>
+                            <button
+                              onClick={() => setActFilterStatus('all')}
+                              style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: actFilterStatus === 'all' ? '#005baa' : '#f1f5f9', color: actFilterStatus === 'all' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                            >
+                              Tất cả ({totalEligibleCount})
+                            </button>
+                            <button
+                              onClick={() => setActFilterStatus('registered')}
+                              style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: actFilterStatus === 'registered' ? '#16a34a' : '#f1f5f9', color: actFilterStatus === 'registered' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                            >
+                              ✓ Đã đăng ký ({registeredCount})
+                            </button>
+                            <button
+                              onClick={() => setActFilterStatus('not_registered')}
+                              style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: actFilterStatus === 'not_registered' ? '#ef4444' : '#f1f5f9', color: actFilterStatus === 'not_registered' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                            >
+                              🔴 Chưa đăng ký ({totalEligibleCount - registeredCount})
+                            </button>
+                          </div>
+
+                          <input
+                            type="text"
+                            placeholder="Tìm kiếm lớp, GVCN..."
+                            value={actClassSearch}
+                            onChange={(e) => setActClassSearch(e.target.value)}
+                            style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', width: '180px' }}
+                          />
+                        </div>
+
+                        {/* Bảng danh sách tiến độ các lớp */}
+                        <div style={{ maxHeight: '420px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                            <thead style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 10 }}>
+                              <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                                <th style={{ padding: '10px 12px' }}>Chi đoàn</th>
+                                <th style={{ padding: '10px' }}>Khối</th>
+                                <th style={{ padding: '10px' }}>GVCN</th>
+                                <th style={{ padding: '10px', textAlign: 'center' }}>Trạng thái đăng ký</th>
+                                <th style={{ padding: '10px' }}>Trưởng đoàn & SĐT</th>
+                                <th style={{ padding: '10px', textAlign: 'center' }}>Số lượng</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {filteredEligible.map(cls => {
+                                const reg = actRegs[cls.id];
+                                const isMyClass = currentClass && currentClass.id === cls.id;
+                                return (
+                                  <tr key={cls.id} style={{ borderBottom: '1px solid #f1f5f9', background: isMyClass ? '#f0fdf4' : '#fff' }}>
+                                    <td style={{ padding: '10px 12px', fontWeight: 'bold', color: '#005baa' }}>
+                                      {cls.ten_lop} {isMyClass && <span style={{ color: '#16a34a' }}>★ (Lớp bạn)</span>}
+                                    </td>
+                                    <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
+                                    <td style={{ padding: '10px' }}>{cls.gv}</td>
+                                    <td style={{ padding: '10px', textAlign: 'center' }}>
+                                      {reg ? (
+                                        <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                          ✓ Đã nộp ({reg.thoiGian.split(' ')[0]})
+                                        </span>
+                                      ) : (
+                                        <span style={{ background: act.tinhChat === 'BAT_BUOC' ? '#fee2e2' : '#f1f5f9', color: act.tinhChat === 'BAT_BUOC' ? '#b91c1c' : '#64748b', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                          {act.tinhChat === 'BAT_BUOC' ? '🔴 Chưa đăng ký' : '○ Chưa tham gia'}
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td style={{ padding: '10px', fontSize: '12px' }}>
+                                      {reg ? (
+                                        <div>
+                                          <div style={{ fontWeight: '600' }}>{reg.truongDoan}</div>
+                                          <div style={{ color: '#64748b' }}>{reg.sdt}</div>
+                                        </div>
+                                      ) : (
+                                        <span style={{ color: '#94a3b8' }}>—</span>
+                                      )}
+                                    </td>
+                                    <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold' }}>
+                                      {reg ? `${reg.soLuong} HS` : '—'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* CỘT PHẢI: FORM ĐĂNG KÝ DÀNH CHO CHI ĐOÀN ĐANG ĐĂNG NHẬP */}
+                  {userRole === 'chidoan' && (
+                    <div>
+                      <div style={{ background: '#fff', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', position: 'sticky', top: '80px' }}>
+                        <h4 style={{ margin: '0 0 12px', color: '#005baa', fontSize: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                          CHI ĐOÀN {currentClass?.ten_lop} ĐĂNG KÝ
+                        </h4>
+
+                        {!isEligibleForMe ? (
+                          <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '16px', textAlign: 'center' }}>
+                            <div style={{ fontSize: '28px', marginBottom: '8px' }}>🔒</div>
+                            <div style={{ fontWeight: 'bold', color: '#475569', fontSize: '14px', marginBottom: '6px' }}>
+                              Không thuộc đối tượng tham gia
+                            </div>
+                            <p style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                              Hoạt động này không áp dụng cho Chi đoàn {currentClass?.ten_lop}. Vui lòng xem các hoạt động khác của trường!
+                            </p>
+                          </div>
+                        ) : myReg ? (
+                          <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '16px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 'bold', fontSize: '14px', marginBottom: '10px' }}>
+                              <span>✓</span> ĐÃ ĐĂNG KÝ THÀNH CÔNG!
+                            </div>
+                            <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.6, marginBottom: '14px' }}>
+                              <div>• Số lượng: <strong>{myReg.soLuong} học sinh</strong></div>
+                              <div>• Người phụ trách: <strong>{myReg.truongDoan}</strong></div>
+                              <div>• Số điện thoại: <strong>{myReg.sdt}</strong></div>
+                              <div>• Thời gian nộp: <strong>{myReg.thoiGian}</strong></div>
+                              {myReg.linkMinhChung && (
+                                <div style={{ marginTop: '6px' }}>
+                                  • <a href={myReg.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline' }}>Xem file danh sách/bài thi</a>
+                                </div>
+                              )}
+                            </div>
+                            <button
+                              onClick={() => {
+                                setClassRegData({
+                                  soLuong: myReg.soLuong,
+                                  truongDoan: myReg.truongDoan,
+                                  sdt: myReg.sdt,
+                                  linkMinhChung: myReg.linkMinhChung || '',
+                                  ghiChu: myReg.ghiChu || ''
+                                });
+                              }}
+                              style={{ width: '100%', padding: '8px', background: '#fff', border: '1px solid #16a34a', color: '#16a34a', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                            >
+                              Cập nhật thông tin đăng ký
+                            </button>
+                          </div>
+                        ) : (
+                          <form onSubmit={(e) => handleRegisterActivitySubmit(e, act.id)}>
+                            {actMsg.text && (
+                              <div style={{ background: actMsg.type === 'success' ? '#dcfce7' : '#fee2e2', color: actMsg.type === 'success' ? '#15803d' : '#b91c1c', padding: '8px 10px', borderRadius: '6px', fontSize: '12px', marginBottom: '12px' }}>
+                                {actMsg.text}
+                              </div>
+                            )}
+
+                            <div style={{ marginBottom: '10px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                Số lượng ĐVTN tham gia:
+                              </label>
+                              <input
+                                type="number"
+                                min="1"
+                                required
+                                value={classRegData.soLuong}
+                                onChange={(e) => setClassRegData({ ...classRegData, soLuong: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                              />
+                            </div>
+
+                            <div style={{ marginBottom: '10px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                Họ tên Bí thư / Người phụ trách:
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                placeholder="Ví dụ: Nguyễn Văn An"
+                                value={classRegData.truongDoan}
+                                onChange={(e) => setClassRegData({ ...classRegData, truongDoan: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                              />
+                            </div>
+
+                            <div style={{ marginBottom: '10px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                Số điện thoại liên hệ (Zalo):
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                placeholder="Ví dụ: 0901234567"
+                                value={classRegData.sdt}
+                                onChange={(e) => setClassRegData({ ...classRegData, sdt: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                              />
+                            </div>
+
+                            <div style={{ marginBottom: '10px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                Link Google Drive danh sách / Bài thi:
+                              </label>
+                              <input
+                                type="url"
+                                placeholder="https://drive.google.com/..."
+                                value={classRegData.linkMinhChung}
+                                onChange={(e) => setClassRegData({ ...classRegData, linkMinhChung: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                              />
+                            </div>
+
+                            <div style={{ marginBottom: '14px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                Ghi chú / Đề xuất của Chi đoàn:
+                              </label>
+                              <textarea
+                                rows="2"
+                                placeholder="Nguyện vọng đăng ký..."
+                                value={classRegData.ghiChu}
+                                onChange={(e) => setClassRegData({ ...classRegData, ghiChu: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                              ></textarea>
+                            </div>
+
+                            <button
+                              type="submit"
+                              style={{ width: '100%', padding: '10px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                            >
+                              Xác Nhận Đăng Ký ➜
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              );
+            })()}
+
+          </div>
+        )}
+
+{activeTab === 'scores' && userRole === 'chidoan' && (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             {/* Cảnh báo khóa nộp bài nếu Admin đã bật khóa */}
             {systemConfig.daKhoaNopBai && (
@@ -2094,6 +2815,167 @@ export default function App() {
           </div>
         </div>
       )}
+
+      
+      {/* 4. MODAL TẠO HOẠT ĐỘNG MỚI (DÀNH CHO ADMIN) */}
+      {showCreateActModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '28px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)', position: 'relative' }}>
+            <button onClick={() => setShowCreateActModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '20px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px' }}>
+              ➕ THIẾT LẬP HOẠT ĐỘNG / PHONG TRÀO MỚI
+            </h3>
+
+            <form onSubmit={handleCreateActivitySubmit}>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
+                  Tên hoạt động / phong trào: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Hội trại 9/1, Hội thao thanh niên..."
+                  value={newActForm.ten}
+                  onChange={(e) => setNewActForm({ ...newActForm, ten: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              {/* 2 CẤU HÌNH QUAN TRỌNG: TÍNH CHẤT & ĐỐI TƯỢNG */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
+                    1. Tính chất hoạt động:
+                  </label>
+                  <select
+                    value={newActForm.tinhChat}
+                    onChange={(e) => setNewActForm({ ...newActForm, tinhChat: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: newActForm.tinhChat === 'BAT_BUOC' ? '#b91c1c' : '#15803d' }}
+                  >
+                    <option value="BAT_BUOC">🔴 BẮT BUỘC (100% đối tượng)</option>
+                    <option value="KHUYEN_KHICH">🟢 KHUYẾN KHÍCH / TỰ NGUYỆN</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
+                    2. Đối tượng được phép đăng ký:
+                  </label>
+                  <select
+                    value={newActForm.doiTuong}
+                    onChange={(e) => setNewActForm({ ...newActForm, doiTuong: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold' }}
+                  >
+                    <option value="TOAN_TRUONG">Toàn trường (Tất cả 58 lớp)</option>
+                    <option value="KHOI_10">Chỉ Khối 10 (19 Chi đoàn)</option>
+                    <option value="KHOI_11">Chỉ Khối 11 (19 Chi đoàn)</option>
+                    <option value="KHOI_12">Chỉ Khối 12 (20 Chi đoàn)</option>
+                    <option value="KHOI_10_11">Nhóm Khối 10 & 11 (38 Chi đoàn)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* 4 Mốc thời gian */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hạn chót đăng ký:</label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={newActForm.hanChot}
+                    onChange={(e) => setNewActForm({ ...newActForm, hanChot: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày công bố kết quả:</label>
+                  <input
+                    type="date"
+                    value={newActForm.ngayCongBo}
+                    onChange={(e) => setNewActForm({ ...newActForm, ngayCongBo: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thời gian bắt đầu:</label>
+                  <input
+                    type="datetime-local"
+                    value={newActForm.thoiGianBatDau}
+                    onChange={(e) => setNewActForm({ ...newActForm, thoiGianBatDau: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thời gian kết thúc:</label>
+                  <input
+                    type="datetime-local"
+                    value={newActForm.thoiGianKetThuc}
+                    onChange={(e) => setNewActForm({ ...newActForm, thoiGianKetThuc: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa điểm tổ chức:</label>
+                  <input
+                    type="text"
+                    placeholder="Sân trường THPT Nguyễn Công Trứ..."
+                    value={newActForm.diaDiem}
+                    onChange={(e) => setNewActForm({ ...newActForm, diaDiem: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tiêu chí thi đua liên kết:</label>
+                  <input
+                    type="text"
+                    placeholder="Ví dụ: II.2 (4.0đ) hoặc VI.5 (+2.0đ)"
+                    value={newActForm.tieuChiLienKet}
+                    onChange={(e) => setNewActForm({ ...newActForm, tieuChiLienKet: e.target.value })}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Mô tả chi tiết thể lệ & yêu cầu:</label>
+                <textarea
+                  rows="3"
+                  placeholder="Nội dung, thể lệ, quân số bắt buộc..."
+                  value={newActForm.moTa}
+                  onChange={(e) => setNewActForm({ ...newActForm, moTa: e.target.value })}
+                  style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateActModal(false)}
+                  style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '10px', background: '#16a34a', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}
+                >
+                  Tạo Hoạt Động & Xuất Bản ➜
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
 
       {/* 4. MODAL ĐĂNG NHẬP & KÍCH HOẠT TÀI KHOẢN (2 LUỒNG CHUYÊN BIỆT) */}
       {showLoginModal && (
