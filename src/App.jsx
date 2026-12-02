@@ -1861,7 +1861,1946 @@ function getActivityDeadlineInfo(act, nowTs = Date.now()) {
   };
 }
 
+
+// 6. DANH MỤC 7 CHUYÊN ĐỀ ĐỐI THOẠI LÃNH ĐẠO VÀ HỌC SINH
+const DEFAULT_DIALOGUE_TOPICS = [
+  {
+    "id": "hoc_tap",
+    "ten": "Hoạt động học tập",
+    "icon": "📚",
+    "moTa": "Chương trình GDPT, phương pháp học, tài liệu, CLB học thuật"
+  },
+  {
+    "id": "kiem_tra",
+    "ten": "Hoạt động kiểm tra đánh giá",
+    "icon": "📝",
+    "moTa": "Lịch kiểm tra, ma trận đề thi, hình thức đánh giá, trả bài"
+  },
+  {
+    "id": "phong_trao",
+    "ten": "Hoạt động phong trào",
+    "icon": "🎪",
+    "moTa": "Hội diễn văn nghệ, Hội thao, Hội trại 9/1, Chiến dịch Hoa Phượng Đỏ, 20 CLB"
+  },
+  {
+    "id": "ban_tru",
+    "ten": "Hoạt động bán trú",
+    "icon": "🍱",
+    "moTa": "Chất lượng suất ăn, thực đơn, an toàn thực phẩm, phòng nghỉ trưa bán trú"
+  },
+  {
+    "id": "co_so_vat_chat",
+    "ten": "Tình hình cơ sở vật chất",
+    "icon": "🏫",
+    "moTa": "Hệ thống máy chiếu, điều hòa, quạt mát, thiết bị phòng lab, nhà vệ sinh"
+  },
+  {
+    "id": "phan_anh",
+    "ten": "Phản ánh kiến nghị",
+    "icon": "📢",
+    "moTa": "Văn hóa học đường, an ninh cổng trường, quy định nền nếp, ý kiến khác"
+  },
+  {
+    "id": "khac",
+    "ten": "Các nội dung khác",
+    "icon": "💬",
+    "moTa": "Sáng kiến đổi mới, tâm tư nguyện vọng xây dựng trường phát triển"
+  }
+];
+
+// 7. DANH SÁCH Ý KIẾN ĐỐI THOẠI & PHẢN ÁNH CỦA HỌC SINH
+const DEFAULT_DIALOGUES = [
+  {
+    "id": 1,
+    "dot": "HK1",
+    "namHoc": "2026-2027",
+    "chuDe": "co_so_vat_chat",
+    "chuDeTen": "Tình hình cơ sở vật chất",
+    "tieuDe": "Đề xuất bảo trì và vệ sinh hệ thống máy chiếu, điều hòa các phòng học dãy B",
+    "noiDung": "Kính gửi Ban Giám hiệu, hiện nay một số phòng học tại tầng 2 và tầng 3 dãy B (lớp 11A1, 11A2) máy chiếu hiển thị màu bị mờ khi trình chiếu bài giảng buổi sáng và 1 điều hòa phòng 11A1 phát ra tiếng kêu. Kính mong thầy cô cho bộ phận kỹ thuật kiểm tra bảo dưỡng để chúng em học tập thuận lợi hơn ạ.",
+    "isAnonymous": false,
+    "nguoiGui": "Bí thư Chi đoàn 11A1",
+    "lopTen": "11A1",
+    "khoi": 11,
+    "ngayGui": "2026-10-15 09:30",
+    "trangThai": "da_tra_loi",
+    "traLoi": {
+      "nguoiTraLoi": "Thầy Hiệu trưởng / Bộ phận Cơ sở vật chất",
+      "chucVu": "Ban Giám hiệu & Quản trị thiết bị",
+      "ngayTraLoi": "2026-10-18 14:00",
+      "noiDungTraLoi": "Cảm ơn ý kiến phản ánh kịp thời của Chi đoàn 11A1. Nhà trường đã chỉ đạo Tổ thiết bị và bảo vệ thay bóng đèn máy chiếu dãy B trong ngày 17/10 và liên hệ đơn vị điện lạnh bảo dưỡng toàn bộ máy lạnh tầng 2-3 dãy B vào thứ Bảy tuần này."
+    }
+  },
+  {
+    "id": 2,
+    "dot": "HK1",
+    "namHoc": "2026-2027",
+    "chuDe": "ban_tru",
+    "chuDeTen": "Hoạt động bán trú",
+    "tieuDe": "Góp ý làm phong phú thực đơn bán trú và tăng cường quạt thông gió phòng ăn",
+    "noiDung": "Em xin phép gửi ý kiến ẩn danh ạ. Các bữa ăn bán trú nhìn chung nóng sốt và sạch sẽ, tuy nhiên các món canh hơi nhạt và vào những ngày nắng nóng phòng ăn bán trú khá ngột ngạt. Chúng em kính mong nhà trường xem xét lắp thêm quạt thông gió và bổ sung thêm trái cây tráng miệng theo mùa.",
+    "isAnonymous": true,
+    "nguoiGui": "Học sinh Khối 10",
+    "lopTen": "Khối 10",
+    "khoi": 10,
+    "ngayGui": "2026-10-22 11:45",
+    "trangThai": "da_tra_loi",
+    "traLoi": {
+      "nguoiTraLoi": "Cô Phó Hiệu trưởng phụ trách Bán trú",
+      "chucVu": "Ban Giám hiệu",
+      "ngayTraLoi": "2026-10-25 10:15",
+      "noiDungTraLoi": "Ban Giám hiệu đã làm việc trực tiếp với đơn vị cung cấp suất ăn bán trú: điều chỉnh khẩu vị món canh cho vừa miệng, tăng cường luân phiên thực đơn tráng miệng (chuối, dưa hấu, thanh long). Đồng thời, nhà trường đã phê duyệt gắn thêm 4 quạt thông gió công nghiệp tại khu vực nhà ăn trong tháng 11."
+    }
+  },
+  {
+    "id": 3,
+    "dot": "HK1",
+    "namHoc": "2026-2027",
+    "chuDe": "kiem_tra",
+    "chuDeTen": "Hoạt động kiểm tra đánh giá",
+    "tieuDe": "Đề xuất giãn khoảng cách giữa các môn kiểm tra cuối kỳ để học sinh ôn tập",
+    "noiDung": "Kính thưa quý Thầy Cô trong Ban Giám hiệu, trong kỳ thi giữa kỳ vừa qua, lịch thi có 2 ngày liên tiếp thi 3 môn nặng (Toán, Hóa, Sinh). Chúng em kính đề nghị nhà trường xem xét lịch thi cuối Học kỳ I bố trí tối đa 2 môn/ngày và có ít nhất 1 buổi trống để các bạn có thời gian củng cố kiến thức tốt nhất.",
+    "isAnonymous": false,
+    "nguoiGui": "Đại diện Chi đoàn 12A1 & 12A2",
+    "lopTen": "12A1",
+    "khoi": 12,
+    "ngayGui": "2026-11-05 15:20",
+    "trangThai": "da_tra_loi",
+    "traLoi": {
+      "nguoiTraLoi": "Thầy Phó Hiệu trưởng phụ trách Chuyên môn",
+      "chucVu": "Ban Giám hiệu & Tổ Chuyên môn",
+      "ngayTraLoi": "2026-11-08 08:30",
+      "noiDungTraLoi": "Ý kiến của học sinh Khối 12 rất chính đáng và khoa học. Tổ chuyên môn đã tiếp thu và xây dựng ma trận lịch thi Học kỳ I kéo dài trong 5 ngày, mỗi ngày thi tối đa 2 môn và bố trí xen kẽ giữa các môn tự nhiên và xã hội để các em đảm bảo sức khỏe và phong độ thi cử."
+    }
+  },
+  {
+    "id": 4,
+    "dot": "HK1",
+    "namHoc": "2026-2027",
+    "chuDe": "phong_trao",
+    "chuDeTen": "Hoạt động phong trào",
+    "tieuDe": "Mở rộng thời gian hoạt động của các Câu lạc bộ thể thao ngoài giờ học",
+    "noiDung": "CLB Bóng rổ và CLB Cầu lông hiện nay chỉ được tập sau giờ học đến 17h15 là bác bảo vệ đóng cửa sân. Chúng em kính mong nhà trường tạo điều kiện cho các bạn tập luyện đến 17h45 vào các ngày thứ Hai, Tư, Sáu để chuẩn bị tốt cho Hội thao thanh niên sắp tới.",
+    "isAnonymous": false,
+    "nguoiGui": "Ban Chủ nhiệm CLB Bóng Rổ & Cầu Lông",
+    "lopTen": "CLB Thể thao",
+    "khoi": 11,
+    "ngayGui": "2026-11-12 16:30",
+    "trangThai": "dang_xu_ly",
+    "traLoi": null
+  },
+  {
+    "id": 5,
+    "dot": "HK1",
+    "namHoc": "2026-2027",
+    "chuDe": "phan_anh",
+    "chuDeTen": "Phản ánh kiến nghị",
+    "tieuDe": "Tăng cường nhắc nhở trật tự an toàn giao thông và giảm ùn tắc trước cổng trường giờ tan tầm",
+    "noiDung": "Vào giờ tan học buổi trưa (11h30) và chiều (17h00), phụ huynh dừng đỗ xe đón học sinh kín trước cổng trường khiến các bạn đi xe đạp và xe buýt di chuyển rất khó khăn. Kính mong Đoàn trường phối hợp cùng Đội Cờ đỏ phân luồng giao thông tốt hơn.",
+    "isAnonymous": true,
+    "nguoiGui": "Học sinh Khối 11",
+    "lopTen": "Khối 11",
+    "khoi": 11,
+    "ngayGui": "2026-11-20 17:15",
+    "trangThai": "cho_tiep_nhan",
+    "traLoi": null
+  }
+];
+
+// 8. DANH SÁCH THÀNH VIÊN ĐĂNG KÝ HOẠT ĐỘNG TOÀN TRƯỜNG (MASTER ROSTER)
+const DEFAULT_ACTIVITY_ROSTER = [
+  {
+    "id": 1,
+    "actId": 2,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Phạm Đức Hân",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-02-02",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123001",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 2,
+    "actId": 2,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Phan Thuỳ Quân",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-03-03",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123002",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 3,
+    "actId": 2,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Đặng Thị Bình",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-04-04",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123003",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 4,
+    "actId": 1,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Võ Minh Em",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-05-05",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321004",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 5,
+    "actId": 1,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Bùi Gia Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-06-06",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321005",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 6,
+    "actId": 1,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Hồ Thuỳ Tâm",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-07-07",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321006",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 7,
+    "actId": 1,
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "hoTen": "Dương Văn Châu",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-08-08",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321007",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 8,
+    "actId": 2,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Đặng Phương Tâm",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-09-09",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123008",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 9,
+    "actId": 2,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Hồ Thanh Dũng",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-10-10",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123009",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 10,
+    "actId": 2,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Nguyễn Hải Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-11-11",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123010",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 11,
+    "actId": 1,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Vũ Minh Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-12-12",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321011",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 12,
+    "actId": 1,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Đặng Gia Nam",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-01-13",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321012",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 13,
+    "actId": 1,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Đỗ Thuỳ Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-02-14",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321013",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 14,
+    "actId": 1,
+    "lopId": 2,
+    "tenLop": "10A2",
+    "khoi": 10,
+    "hoTen": "Ngô Văn Em",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-03-15",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321014",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 15,
+    "actId": 2,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Nguyễn Đức Giang",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-04-16",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123015",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 16,
+    "actId": 2,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Phạm Thuỳ Nam",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-05-17",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123016",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 17,
+    "actId": 2,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Phan Thị Yến",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-06-18",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123017",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 18,
+    "actId": 1,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Phan Minh Khánh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-07-19",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321018",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 19,
+    "actId": 1,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Võ Gia Quân",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-08-20",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321019",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 20,
+    "actId": 1,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Bùi Thuỳ An",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-09-21",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321020",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 21,
+    "actId": 1,
+    "lopId": 3,
+    "tenLop": "10A3",
+    "khoi": 10,
+    "hoTen": "Hồ Văn Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-10-22",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321021",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 22,
+    "actId": 2,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Phan Phương Quân",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-11-23",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123022",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 23,
+    "actId": 2,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Đặng Thanh Bình",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-12-24",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123023",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 24,
+    "actId": 2,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Hồ Hải Khánh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-01-25",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123024",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 25,
+    "actId": 1,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Huỳnh Minh Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-02-01",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321025",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 26,
+    "actId": 1,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Vũ Gia Tâm",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-03-02",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321026",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 27,
+    "actId": 1,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Đặng Thuỳ Châu",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-04-03",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321027",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 28,
+    "actId": 1,
+    "lopId": 5,
+    "tenLop": "10B5",
+    "khoi": 10,
+    "hoTen": "Đỗ Văn Khánh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-05-04",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321028",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 29,
+    "actId": 2,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Hồ Đức Dũng",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-06-05",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123029",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 30,
+    "actId": 2,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Nguyễn Thuỳ Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-07-06",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123030",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 31,
+    "actId": 2,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Phạm Thị Trang",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-08-07",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123031",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 32,
+    "actId": 1,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Hoàng Minh Nam",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-09-08",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321032",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 33,
+    "actId": 1,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Phan Gia Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-10-09",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321033",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 34,
+    "actId": 1,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Võ Thuỳ Em",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-11-10",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321034",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 35,
+    "actId": 1,
+    "lopId": 6,
+    "tenLop": "10B6",
+    "khoi": 10,
+    "hoTen": "Bùi Văn Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-12-11",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321035",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 36,
+    "actId": 2,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Phạm Phương Nam",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-01-12",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123036",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 37,
+    "actId": 2,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Phan Thanh Yến",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-02-13",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123037",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 38,
+    "actId": 2,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Đặng Hải Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-03-14",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123038",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 39,
+    "actId": 1,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Phạm Minh Quân",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-04-15",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321039",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 40,
+    "actId": 1,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Huỳnh Gia An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-05-16",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321040",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 41,
+    "actId": 1,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Vũ Thuỳ Huy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2010-06-17",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321041",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 42,
+    "actId": 1,
+    "lopId": 7,
+    "tenLop": "10C7",
+    "khoi": 10,
+    "hoTen": "Đặng Văn Nam",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2010-07-18",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321042",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 43,
+    "actId": 2,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Đặng Đức Bình",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-08-19",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123043",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 44,
+    "actId": 2,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Hồ Thuỳ Khánh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-09-20",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123044",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 45,
+    "actId": 2,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Nguyễn Thị Sơn",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-10-21",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123045",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 46,
+    "actId": 1,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Lê Minh Tâm",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-11-22",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321046",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 47,
+    "actId": 1,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Hoàng Gia Châu",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-12-23",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321047",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 48,
+    "actId": 1,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Phan Thuỳ Khánh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-01-24",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321048",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 49,
+    "actId": 1,
+    "lopId": 20,
+    "tenLop": "11A1",
+    "khoi": 11,
+    "hoTen": "Võ Văn Quân",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-02-25",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321049",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 50,
+    "actId": 2,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Nguyễn Phương Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-03-01",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123050",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 51,
+    "actId": 2,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Phạm Thanh Trang",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-04-02",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123051",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 52,
+    "actId": 2,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Phan Hải Em",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-05-03",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123052",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 53,
+    "actId": 1,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Trần Minh Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-06-04",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321053",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 54,
+    "actId": 1,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Phạm Gia Em",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-07-05",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321054",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 55,
+    "actId": 1,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Huỳnh Thuỳ Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-08-06",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321055",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 56,
+    "actId": 1,
+    "lopId": 21,
+    "tenLop": "11A2",
+    "khoi": 11,
+    "hoTen": "Vũ Văn Tâm",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-09-07",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321056",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 57,
+    "actId": 2,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Phan Đức Yến",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-10-08",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123057",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 58,
+    "actId": 2,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Đặng Thuỳ Huy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-11-09",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123058",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 59,
+    "actId": 2,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Hồ Thị Phúc",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-12-10",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123059",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 60,
+    "actId": 1,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Nguyễn Minh An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-01-11",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321060",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 61,
+    "actId": 1,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Lê Gia Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-02-12",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321061",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 62,
+    "actId": 1,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Hoàng Thuỳ Nam",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-03-13",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321062",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 63,
+    "actId": 1,
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "hoTen": "Phan Văn Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-04-14",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321063",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 64,
+    "actId": 2,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Hồ Phương Khánh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-05-15",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123064",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 65,
+    "actId": 2,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Nguyễn Thanh Sơn",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-06-16",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123065",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 66,
+    "actId": 2,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Phạm Hải Châu",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-07-17",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123066",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 67,
+    "actId": 1,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Dương Minh Châu",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-08-18",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321067",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 68,
+    "actId": 1,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Trần Gia Khánh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-09-19",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321068",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 69,
+    "actId": 1,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Phạm Thuỳ Quân",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-10-20",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321069",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 70,
+    "actId": 1,
+    "lopId": 27,
+    "tenLop": "11C8",
+    "khoi": 11,
+    "hoTen": "Huỳnh Văn An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-11-21",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321070",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 71,
+    "actId": 2,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Phạm Đức Trang",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-12-22",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123071",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 72,
+    "actId": 2,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Phan Thuỳ Em",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-01-23",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123072",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 73,
+    "actId": 2,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Đặng Thị Minh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-02-24",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123073",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 74,
+    "actId": 1,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Ngô Minh Em",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-03-25",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321074",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 75,
+    "actId": 1,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Nguyễn Gia Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-04-01",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321075",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 76,
+    "actId": 1,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Lê Thuỳ Tâm",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2009-05-02",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321076",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 77,
+    "actId": 1,
+    "lopId": 30,
+    "tenLop": "11D11",
+    "khoi": 11,
+    "hoTen": "Hoàng Văn Châu",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2009-06-03",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321077",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 78,
+    "actId": 2,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Đặng Phương Huy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-07-04",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123078",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 79,
+    "actId": 2,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Hồ Thanh Phúc",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-08-05",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123079",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 80,
+    "actId": 2,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Nguyễn Hải An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-09-06",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123080",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 81,
+    "actId": 1,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Hồ Minh Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-10-07",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321081",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 82,
+    "actId": 1,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Dương Gia Nam",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-11-08",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321082",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 83,
+    "actId": 1,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Trần Thuỳ Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-12-09",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321083",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 84,
+    "actId": 1,
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "hoTen": "Phạm Văn Em",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-01-10",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321084",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 85,
+    "actId": 2,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Nguyễn Đức Sơn",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-02-11",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123085",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 86,
+    "actId": 2,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Phạm Thuỳ Châu",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-03-12",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123086",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 87,
+    "actId": 2,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Phan Thị Khoa",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-04-13",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123087",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 88,
+    "actId": 1,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Đỗ Minh Khánh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-05-14",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321088",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 89,
+    "actId": 1,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Ngô Gia Quân",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-06-15",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321089",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 90,
+    "actId": 1,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Nguyễn Thuỳ An",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-07-16",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321090",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 91,
+    "actId": 1,
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "hoTen": "Lê Văn Huy",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-08-17",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321091",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 92,
+    "actId": 2,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Phan Phương Em",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-09-18",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123092",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 93,
+    "actId": 2,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Đặng Thanh Minh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-10-19",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123093",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 94,
+    "actId": 2,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Hồ Hải Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-11-20",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123094",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 95,
+    "actId": 1,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Bùi Minh Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-12-21",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321095",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 96,
+    "actId": 1,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Hồ Gia Tâm",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-01-22",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321096",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 97,
+    "actId": 1,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Dương Thuỳ Châu",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-02-23",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321097",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 98,
+    "actId": 1,
+    "lopId": 44,
+    "tenLop": "12B7",
+    "khoi": 12,
+    "hoTen": "Trần Văn Khánh",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-03-24",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321098",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 99,
+    "actId": 2,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Hồ Đức Phúc",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-04-25",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123099",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 100,
+    "actId": 2,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Nguyễn Thuỳ An",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-05-01",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123100",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 101,
+    "actId": 2,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Phạm Thị Hân",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-06-02",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123101",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 102,
+    "actId": 1,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Đặng Minh Nam",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-07-03",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321102",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 103,
+    "actId": 1,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Đỗ Gia Vy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-08-04",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321103",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 104,
+    "actId": 1,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Ngô Thuỳ Em",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-09-05",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321104",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 105,
+    "actId": 1,
+    "lopId": 49,
+    "tenLop": "12D11",
+    "khoi": 12,
+    "hoTen": "Nguyễn Văn Linh",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-10-06",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321105",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 106,
+    "actId": 2,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Phạm Phương Châu",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-11-07",
+    "viTri": "VĐV Bóng đá chính",
+    "sdt": "0908123106",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 107,
+    "actId": 2,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Phan Thanh Khoa",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-12-08",
+    "viTri": "VĐV Dự bị",
+    "sdt": "0908123107",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 108,
+    "actId": 2,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Đặng Hải Tâm",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-01-09",
+    "viTri": "Đội trưởng Bóng đá",
+    "sdt": "0908123108",
+    "ghiChu": "Đầy đủ sức khỏe thi đấu"
+  },
+  {
+    "id": 109,
+    "actId": 1,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Võ Minh Quân",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-02-10",
+    "viTri": "Tiểu trại trưởng",
+    "sdt": "0909321109",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 110,
+    "actId": 1,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Bùi Gia An",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-03-11",
+    "viTri": "Tiểu trại phó",
+    "sdt": "0909321110",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 111,
+    "actId": 1,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Hồ Thuỳ Huy",
+    "gioiTinh": "Nữ",
+    "ngaySinh": "2008-04-12",
+    "viTri": "Trại sinh nòng cốt",
+    "sdt": "0909321111",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  },
+  {
+    "id": 112,
+    "actId": 1,
+    "lopId": 54,
+    "tenLop": "12D16",
+    "khoi": 12,
+    "hoTen": "Dương Văn Nam",
+    "gioiTinh": "Nam",
+    "ngaySinh": "2008-05-13",
+    "viTri": "Phụ trách cổng trại",
+    "sdt": "0909321112",
+    "ghiChu": "Tham gia trọn vẹn 2 ngày 1 đêm"
+  }
+];
+
+
 export default function App() {
+
+  // =========================================================================
+  // STATE VÀ HANDLER: ĐỐI THOẠI LÃNH ĐẠO VÀ HỌC SINH
+  // =========================================================================
+  const [dialogueList, setDialogueList] = useState(DEFAULT_DIALOGUES);
+  const [dialoguePeriodFilter, setDialoguePeriodFilter] = useState('all'); // 'all' | 'HK1' | 'HK2' | 'thuong_xuyen'
+  const [dialogueTopicFilter, setDialogueTopicFilter] = useState('all');
+  const [dialogueStatusFilter, setDialogueStatusFilter] = useState('all'); // 'all' | 'da_tra_loi' | 'dang_xu_ly' | 'cho_tiep_nhan'
+  const [dialogueSearch, setDialogueSearch] = useState('');
+  const [showNewDialogueModal, setShowNewDialogueModal] = useState(false);
+  const [newDialogueForm, setNewDialogueForm] = useState({
+    dot: 'HK1',
+    chuDe: 'hoc_tap',
+    tieuDe: '',
+    noiDung: '',
+    isAnonymous: false,
+    nguoiGui: '',
+    linkMinhChung: ''
+  });
+  const [showReplyDialogueModal, setShowReplyDialogueModal] = useState(false);
+  const [selectedDialogueForReply, setSelectedDialogueForReply] = useState(null);
+  const [replyDialogueForm, setReplyDialogueForm] = useState({
+    nguoiTraLoi: 'Thầy Hiệu trưởng / Đại diện BGH',
+    chucVu: 'Ban Giám hiệu',
+    noiDungTraLoi: ''
+  });
+
+  // =========================================================================
+  // STATE VÀ HANDLER: MASTER ROSTER & ĐỌC FILE TỰ ĐỘNG
+  // =========================================================================
+  const [activityRoster, setActivityRoster] = useState(DEFAULT_ACTIVITY_ROSTER);
+  const [actDetailTab, setActDetailTab] = useState('info'); // 'info' | 'roster' | 'upload_class'
+  const [rosterGradeFilter, setRosterGradeFilter] = useState('all');
+  const [rosterSearch, setRosterSearch] = useState('');
+  const [previewExtractedList, setPreviewExtractedList] = useState([]);
+  const [previewFileName, setPreviewFileName] = useState('');
+
+  // STATE: BẢNG VÀNG VINH DANH TRÊN DASHBOARD CHÍNH
+  const [dashboardHonoredPeriod, setDashboardHonoredPeriod] = useState('hk1'); // 'hk1' | 'nam_hoc'
+
+  // Xử lý tải ảnh Logo CLB từ máy tính (Base64)
+  const handleLogoFileUpload = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('⚠️ Dung lượng file ảnh quá lớn (> 2MB). Vui lòng chọn ảnh logo nhỏ gọn hơn để hệ thống tải nhanh!');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setEditClbInfoForm(prev => ({
+        ...prev,
+        logo: event.target.result
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Tải file mẫu danh sách đăng ký (.csv chuẩn Excel)
+  const handleDownloadRosterTemplate = (act) => {
+    const actName = act?.ten || 'Hoat_Dong';
+    const csvHeader = "\ufeff" + [
+      `"DANH SÁCH HỌC SINH ĐĂNG KÝ THAM GIA: ${actName.toUpperCase()}"`,
+      `"Chi đoàn: ................................. - GVCN: ................................"`,
+      `"Lưu ý: Giữ nguyên cấu trúc các cột bên dưới để hệ thống tự động nhận diện chính xác"`,
+      "",
+      "STT,Họ và tên học sinh,Giới tính,Ngày sinh (YYYY-MM-DD),Môn thi đấu / Vị trí tham gia,Số điện thoại (nếu có),Ghi chú",
+      '1,"Nguyễn Văn An","Nam","2009-04-12","VĐV Chính thức","0908123001","Sức khỏe tốt"',
+      '2,"Trần Thị Bình","Nữ","2009-08-20","Trại sinh nòng cốt","0908123002",""',
+      '3,"Lê Minh Châu","Nam","2009-11-05","Đội trưởng","0908123003",""'
+    ].join("\n");
+
+    const blob = new Blob([csvHeader], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Mau_Danh_Sach_Dang_Ky_${(act?.ma || 'HoatDong')}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Chi đoàn tải file danh sách lên web -> Tự động trích xuất
+  const handleRosterFileUpload = (e, actId) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setPreviewFileName(file.name);
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const textData = event.target.result;
+        const lines = textData.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+        let rowIdx = 1;
+
+        lines.forEach(line => {
+          if (line.includes("STT") || line.includes("DANH SÁCH") || line.includes("Chi đoàn:") || line.includes("Lưu ý:")) return;
+          const cols = line.split(/[,\t]/).map(c => c.replace(/^[\"']|[\"']$/g, "").trim());
+          if (cols.length >= 2 && cols[1]) {
+            parsed.push({
+              stt: rowIdx++,
+              hoTen: cols[1],
+              gioiTinh: cols[2] || "Nam",
+              ngaySinh: cols[3] || "2009-01-01",
+              viTri: cols[4] || "Thành viên tham gia",
+              sdt: cols[5] || "",
+              ghiChu: cols[6] || ""
+            });
+          }
+        });
+
+        if (parsed.length === 0) {
+          alert('Không tìm thấy dữ liệu học sinh trong file. Vui lòng kiểm tra lại cấu trúc file mẫu!');
+          return;
+        }
+
+        setPreviewExtractedList(parsed);
+      } catch (err) {
+        alert('Lỗi đọc file: Vui lòng đảm bảo file lưu ở định dạng CSV hoặc văn bản phân tách bằng dấu phẩy.');
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  };
+
+  // Xác nhận lưu danh sách đã trích xuất từ file vào Master Roster
+  const handleConfirmExtractedRoster = (actId) => {
+    if (!currentClass || previewExtractedList.length === 0) return;
+    const newItems = previewExtractedList.map((item, idx) => ({
+      id: Date.now() + idx,
+      actId: actId,
+      lopId: currentClass.id,
+      tenLop: currentClass.ten_lop,
+      khoi: currentClass.khoi,
+      hoTen: item.hoTen,
+      gioiTinh: item.gioiTinh,
+      ngaySinh: item.ngaySinh,
+      viTri: item.viTri,
+      sdt: item.sdt,
+      ghiChu: item.ghiChu
+    }));
+
+    setActivityRoster(prev => {
+      const filtered = prev.filter(r => !(r.actId === actId && r.lopId === currentClass.id));
+      return [...filtered, ...newItems];
+    });
+
+    setClassRegData(prev => ({
+      ...prev,
+      soLuong: previewExtractedList.length
+    }));
+
+    alert(`✓ Đã nộp thành công danh sách ${previewExtractedList.length} học sinh của Chi đoàn ${currentClass.ten_lop} vào hệ thống!`);
+    setPreviewExtractedList([]);
+    setPreviewFileName('');
+  };
+
+  // Xuất file Master Roster danh sách tổng hợp toàn trường
+  const handleExportMasterRosterToExcel = (act) => {
+    const actId = act?.id || 1;
+    const actName = act?.ten || 'Hoat_Dong';
+    const rosterList = activityRoster.filter(r => r.actId === actId);
+
+    const headers = [
+      "STT Toàn trường",
+      "Chi đoàn",
+      "Khối",
+      "Họ và tên học sinh",
+      "Giới tính",
+      "Ngày sinh",
+      "Môn thi đấu / Vị trí",
+      "Số điện thoại",
+      "Giáo viên chủ nhiệm",
+      "Ghi chú"
+    ];
+
+    const rows = rosterList.map((item, idx) => {
+      const cls = DEFAULT_CLASSES.find(c => c.id === item.lopId) || { gv: '' };
+      return [
+        idx + 1,
+        item.tenLop,
+        `Khối ${item.khoi}`,
+        `"${item.hoTen}"`,
+        item.gioiTinh,
+        item.ngaySinh,
+        `"${item.viTri}"`,
+        `"${item.sdt}"`,
+        `"${cls.gv}"`,
+        `"${item.ghiChu || ''}"`
+      ];
+    });
+
+    const csvContent = "\ufeff" + [
+      `"DANH SÁCH TỔNG HỢP TOÀN TRƯỜNG: ${actName.toUpperCase()}"`,
+      `"Năm học: ${selectedAcademicYear} — Xuất bản ngày: ${new Date().toLocaleDateString('vi-VN')} — Tổng số: ${rosterList.length} học sinh tham gia"`,
+      "",
+      headers.join(","),
+      ...rows.map(r => r.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Danh_Sach_Tong_Hop_${(act?.ma || 'HoatDong')}_ToanTruong_${selectedAcademicYear}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Gửi ý kiến đối thoại mới
+  const handleSubmitDialogue = (e) => {
+    e.preventDefault();
+    if (!newDialogueForm.tieuDe.trim() || !newDialogueForm.noiDung.trim()) return;
+
+    const topicObj = DEFAULT_DIALOGUE_TOPICS.find(t => t.id === newDialogueForm.chuDe) || DEFAULT_DIALOGUE_TOPICS[0];
+    const senderName = newDialogueForm.isAnonymous 
+      ? (userRole === 'chidoan' && currentClass ? `Học sinh Khối ${currentClass.khoi}` : 'Đoàn viên học sinh')
+      : (newDialogueForm.nguoiGui.trim() || (userRole === 'chidoan' && currentClass ? `Chi đoàn ${currentClass.ten_lop}` : 'Đoàn viên học sinh'));
+
+    const newObj = {
+      id: Date.now(),
+      dot: newDialogueForm.dot,
+      namHoc: selectedAcademicYear,
+      chuDe: newDialogueForm.chuDe,
+      chuDeTen: topicObj.ten,
+      tieuDe: newDialogueForm.tieuDe.trim(),
+      noiDung: newDialogueForm.noiDung.trim(),
+      isAnonymous: Boolean(newDialogueForm.isAnonymous),
+      nguoiGui: senderName,
+      lopTen: userRole === 'chidoan' && currentClass ? currentClass.ten_lop : 'Toàn trường',
+      khoi: userRole === 'chidoan' && currentClass ? currentClass.khoi : 10,
+      ngayGui: new Date().toLocaleString('vi-VN'),
+      trangThai: 'cho_tiep_nhan',
+      traLoi: null
+    };
+
+    setDialogueList(prev => [newObj, ...prev]);
+    setShowNewDialogueModal(false);
+    setNewDialogueForm({
+      dot: 'HK1',
+      chuDe: 'hoc_tap',
+      tieuDe: '',
+      noiDung: '',
+      isAnonymous: false,
+      nguoiGui: '',
+      linkMinhChung: ''
+    });
+    alert('✓ Đã gửi ý kiến đóng góp thành công! Ban Giám hiệu và Đoàn trường sẽ tổng hợp xem xét và phản hồi trong phiên đối thoại.');
+  };
+
+  // Ban Giám hiệu / Admin trả lời ý kiến đối thoại
+  const handleReplyDialogue = (e) => {
+    e.preventDefault();
+    if (!selectedDialogueForReply || !replyDialogueForm.noiDungTraLoi.trim()) return;
+
+    setDialogueList(prev => prev.map(item => {
+      if (item.id === selectedDialogueForReply.id) {
+        return {
+          ...item,
+          trangThai: 'da_tra_loi',
+          traLoi: {
+            nguoiTraLoi: replyDialogueForm.nguoiTraLoi.trim() || 'Ban Giám hiệu',
+            chucVu: replyDialogueForm.chucVu.trim() || 'Lãnh đạo nhà trường',
+            ngayTraLoi: new Date().toLocaleString('vi-VN'),
+            noiDungTraLoi: replyDialogueForm.noiDungTraLoi.trim()
+          }
+        };
+      }
+      return item;
+    }));
+
+    setShowReplyDialogueModal(false);
+    setSelectedDialogueForReply(null);
+    setReplyDialogueForm({ nguoiTraLoi: '', chucVu: 'Ban Giám hiệu', noiDungTraLoi: '' });
+    alert('✓ Đã lưu câu trả lời phản hồi chính thức của Ban Giám hiệu!');
+  };
+
+  // Xuất báo cáo ý kiến đối thoại ra Excel
+  const handleExportDialoguesToExcel = () => {
+    const headers = [
+      "Mã số",
+      "Đợt đối thoại",
+      "Năm học",
+      "Chuyên đề / Lĩnh vực",
+      "Tiêu đề ý kiến",
+      "Nội dung chi tiết",
+      "Hình thức gửi",
+      "Người gửi / Đơn vị",
+      "Ngày gửi",
+      "Trạng thái xử lý",
+      "Người trả lời (BGH)",
+      "Nội dung phản hồi chính thức"
+    ];
+
+    const rows = dialogueList.map((item, idx) => {
+      const dotText = item.dot === 'HK1' ? 'Đợt 1 (Học kỳ I)' : (item.dot === 'HK2' ? 'Đợt 2 (Học kỳ II)' : 'Phản ánh thường xuyên');
+      return [
+        `"ÝK-${item.id}"`,
+        `"${dotText}"`,
+        item.namHoc,
+        `"${item.chuDeTen}"`,
+        `"${item.tieuDe.replace(/"/g, '""')}"`,
+        `"${item.noiDung.replace(/"/g, '""')}"`,
+        item.isAnonymous ? "Ẩn danh" : "Công khai",
+        `"${item.nguoiGui}"`,
+        `"${item.ngayGui}"`,
+        item.trangThai === 'da_tra_loi' ? "Đã phản hồi" : (item.trangThai === 'dang_xu_ly' ? "Đang xử lý" : "Chờ tiếp nhận"),
+        `"${item.traLoi?.nguoiTraLoi || 'Chưa trả lời'}"`,
+        `"${(item.traLoi?.noiDungTraLoi || '').replace(/"/g, '""')}"`
+      ];
+    });
+
+    const csvContent = "\ufeff" + [
+      `"BÁO CÁO TỔNG HỢP Ý KIẾN ĐỐI THOẠI GIỮA LÃNH ĐẠO NHÀ TRƯỜNG VÀ HỌC SINH"`,
+      `"Trường THPT Nguyễn Công Trứ — Năm học ${selectedAcademicYear} — Xuất bản ngày: ${new Date().toLocaleDateString('vi-VN')}"`,
+      "",
+      headers.join(","),
+      ...rows.map(r => r.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Bao_Cao_Y_Kien_Doi_Thoai_THPT_Nguyen_Cong_Tru_${selectedAcademicYear}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+
   
   // Đồng hồ thời gian thực cập nhật từng giây cho đếm ngược hoạt động
   const [currentTime, setCurrentTime] = useState(Date.now());
@@ -4608,6 +6547,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   🌟 Học Sinh Tiêu Biểu
                 </button>
+                <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : 'transparent', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  💬 Đối Thoại & Ý Kiến ({dialogueList.length})
+                </button>
               </>
             ) : userRole === 'clb' ? (
               <>
@@ -4616,6 +6558,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </button>
                 <button onClick={() => setActiveTab('activities')} style={{ flex: 1, padding: '10px 16px', borderRadius: '6px', border: 'none', background: activeTab === 'activities' ? '#005baa' : '#f1f5f9', color: activeTab === 'activities' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   🎪 Hoạt Động & Phong Trào Đoàn Trường
+                </button>
+                <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 16px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : '#f1f5f9', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  💬 Ý Kiến Đối Thoại
                 </button>
               </>
             ) : (
@@ -4637,6 +6582,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </button>
                 <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   04. Xem Bảng Xếp Hạng
+                </button>
+                <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : 'transparent', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  05. Diễn Đàn Đối Thoại
                 </button>
               </>
             )}
@@ -4775,6 +6723,116 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </div>
 
             </div>
+
+
+            {/* ========================================================================= */}
+            {/* BẢNG VÀNG VINH DANH HỌC SINH TIÊU BIỂU CẤP TRƯỜNG (DASHBOARD CHÍNH) */}
+            {/* ========================================================================= */}
+            <div style={{ background: '#fff', borderRadius: '14px', padding: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.06)', border: '2px solid #fef08a', marginBottom: '28px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #fef08a', paddingBottom: '16px', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', boxShadow: '0 4px 10px rgba(245,158,11,0.3)' }}>
+                    🏆
+                  </div>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                        HALL OF FAME • VINH DANH DANH DỰ
+                      </span>
+                      <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học {selectedAcademicYear}</span>
+                    </div>
+                    <h3 style={{ margin: '4px 0 0', color: '#b45309', fontSize: '20px', fontWeight: '800' }}>
+                      BẢNG VÀNG VINH DANH HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
+                    </h3>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ display: 'flex', background: '#f8fafc', padding: '4px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+                    <button
+                      type="button"
+                      onClick={() => setDashboardHonoredPeriod('hk1')}
+                      style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dashboardHonoredPeriod === 'hk1' ? '#d97706' : 'transparent', color: dashboardHonoredPeriod === 'hk1' ? '#fff' : '#64748b' }}
+                    >
+                      🌟 Đợt 1 (Học Kỳ I)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDashboardHonoredPeriod('nam_hoc')}
+                      style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dashboardHonoredPeriod === 'nam_hoc' ? '#d97706' : 'transparent', color: dashboardHonoredPeriod === 'nam_hoc' ? '#fff' : '#64748b' }}
+                    >
+                      🏆 Đợt 2 (Cả Năm Học)
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('nominate')}
+                    style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    Xem chi tiết Bảng vàng ➜
+                  </button>
+                </div>
+              </div>
+
+              {/* Lưới thẻ Top gương mặt xuất sắc toàn diện */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                {schoolHonoredRankings.slice(0, 3).map((item, idx) => (
+                  <div
+                    key={item.key || idx}
+                    style={{
+                      background: 'linear-gradient(180deg, #fffbeb 0%, #fff 100%)',
+                      border: idx === 0 ? '2px solid #f59e0b' : '1px solid #fed7aa',
+                      borderRadius: '12px',
+                      padding: '18px',
+                      boxShadow: '0 3px 10px rgba(245,158,11,0.08)',
+                      position: 'relative'
+                    }}
+                  >
+                    <div style={{ position: 'absolute', top: '14px', right: '14px', width: '28px', height: '28px', borderRadius: '50%', background: idx === 0 ? '#f59e0b' : (idx === 1 ? '#94a3b8' : '#cd7f32'), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '13px', boxShadow: '0 2px 4px rgba(0,0,0,0.15)' }}>
+                      #{idx + 1}
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                      <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#fff', border: '2px solid #f59e0b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
+                        {item.gioiTinh === 'Nữ' ? '👩‍🎓' : '👨‍🎓'}
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: '800', color: '#1e293b', fontSize: '16px' }}>
+                          {item.hoTen}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748b' }}>
+                          Chi đoàn: <strong style={{ color: '#005baa' }}>{item.tenLop}</strong> • Khối {item.khoi}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ background: '#fff', border: '1px solid #fef08a', borderRadius: '8px', padding: '10px 12px', marginBottom: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '11px', color: '#64748b' }}>Số tháng vinh danh:</span>
+                        <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#b45309' }}>
+                          🌟 {item.recognitionsCount} tháng liên tiếp
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Danh mục: <strong>{item.categories.slice(0, 2).join(', ')}</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4, fontStyle: 'italic', background: 'rgba(255,255,255,0.7)', padding: '8px', borderRadius: '6px' }}>
+                      "{item.records[0]?.thanhTich?.slice(0, 110) || 'Thành tích xuất sắc trong học tập và rèn luyện đạo đức.'}..."
+                    </div>
+
+                    <div style={{ marginTop: '12px', textAlign: 'center' }}>
+                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 12px', borderRadius: '20px', fontSize: '11.5px', fontWeight: 'bold', display: 'inline-block' }}>
+                        {item.deXuatCapTruong}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+
 
             {/* 4. TRỤC TIMELINE TIẾN ĐỘ CÁC HOẠT ĐỘNG TRIỂN KHAI TRONG THÁNG (TIMELINE HUB) */}
             <div style={{ background: '#fff', borderRadius: '14px', padding: '24px 26px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '30px' }}>
@@ -5939,7 +7997,189 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               });
 
               return (
-                <div style={{ display: 'grid', gridTemplateColumns: (userRole === 'chidoan' || userRole === 'clb') ? '1fr 340px' : '1fr', gap: '20px' }}>
+                <div>
+                  {/* THANH CHUYỂN TAB XEM: CHI TIẾT TIẾN ĐỘ VS BẢNG TỔNG HỢP MASTER TOÀN TRƯỜNG */}
+                  <div style={{ display: 'flex', gap: '10px', marginBottom: '18px', background: '#fff', padding: '6px', borderRadius: '10px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+                    <button
+                      type="button"
+                      onClick={() => setActDetailTab('info')}
+                      style={{ flex: 1, padding: '10px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: actDetailTab === 'info' ? '#005baa' : 'transparent', color: actDetailTab === 'info' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                    >
+                      <span>📋</span> 01. Chi Tiết Hoạt Động & Tiến Độ 58 Lớp ({registeredCount}/{totalEligibleCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActDetailTab('roster')}
+                      style={{ flex: 1, padding: '10px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: actDetailTab === 'roster' ? '#005baa' : 'transparent', color: actDetailTab === 'roster' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                    >
+                      <span>👥</span> 02. Bảng Tổng Hợp Danh Sách Toàn Trường ({activityRoster.filter(r => r.actId === act.id).length} học sinh)
+                    </button>
+                  </div>
+
+                  {actDetailTab === 'roster' ? (
+                    /* VIEW 2: MASTER ROSTER TOÀN TRƯỜNG */
+                    <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '25px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '18px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              DANH SÁCH MASTER TOÀN TRƯỜNG
+                            </span>
+                            <span style={{ fontSize: '11px', color: '#64748b' }}>Mã: {act.ma}</span>
+                          </div>
+                          <h3 style={{ margin: '4px 0 0', color: '#005baa', fontSize: '20px' }}>
+                            DANH SÁCH TỔNG HỢP HỌC SINH THAM GIA: {act.ten.toUpperCase()}
+                          </h3>
+                          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748b' }}>
+                            Hệ thống tự động hợp nhất danh sách từ các Chi đoàn đã nộp file. Đánh số thứ tự liên tục 1 đến hết phục vụ in thẻ và biên bản thi đấu.
+                          </p>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleExportMasterRosterToExcel(act)}
+                            style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                          >
+                            <span>📥</span> Xuất Danh Sách Master (Excel)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadRosterTemplate(act)}
+                            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <span>📥</span> Tải File Mẫu
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Bộ lọc Khối & Tìm kiếm trong Master Roster */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '18px', background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155', marginRight: '4px' }}>Lọc theo khối:</span>
+                          <button
+                            type="button"
+                            onClick={() => setRosterGradeFilter('all')}
+                            style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: rosterGradeFilter === 'all' ? '#005baa' : '#fff', color: rosterGradeFilter === 'all' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                          >
+                            Tất cả ({activityRoster.filter(r => r.actId === act.id).length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRosterGradeFilter('10')}
+                            style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: rosterGradeFilter === '10' ? '#005baa' : '#fff', color: rosterGradeFilter === '10' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                          >
+                            Khối 10 ({activityRoster.filter(r => r.actId === act.id && r.khoi === 10).length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRosterGradeFilter('11')}
+                            style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: rosterGradeFilter === '11' ? '#005baa' : '#fff', color: rosterGradeFilter === '11' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                          >
+                            Khối 11 ({activityRoster.filter(r => r.actId === act.id && r.khoi === 11).length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRosterGradeFilter('12')}
+                            style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: rosterGradeFilter === '12' ? '#005baa' : '#fff', color: rosterGradeFilter === '12' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                          >
+                            Khối 12 ({activityRoster.filter(r => r.actId === act.id && r.khoi === 12).length})
+                          </button>
+                        </div>
+
+                        <div style={{ minWidth: '240px' }}>
+                          <input
+                            type="text"
+                            placeholder="🔍 Tìm theo tên học sinh, lớp..."
+                            value={rosterSearch}
+                            onChange={(e) => setRosterSearch(e.target.value)}
+                            style={{ width: '100%', padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* BẢNG MASTER ROSTER */}
+                      <div style={{ overflowX: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                          <thead>
+                            <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                              <th style={{ padding: '10px 8px', width: '60px', textAlign: 'center' }}>STT</th>
+                              <th style={{ padding: '10px' }}>Chi đoàn</th>
+                              <th style={{ padding: '10px' }}>Họ và tên học sinh</th>
+                              <th style={{ padding: '10px', textAlign: 'center', width: '70px' }}>Giới tính</th>
+                              <th style={{ padding: '10px', width: '100px' }}>Ngày sinh</th>
+                              <th style={{ padding: '10px' }}>Môn thi đấu / Vị trí</th>
+                              <th style={{ padding: '10px', width: '110px' }}>Số điện thoại</th>
+                              <th style={{ padding: '10px' }}>GVCN</th>
+                              <th style={{ padding: '10px' }}>Ghi chú</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(() => {
+                              const list = activityRoster.filter(r => {
+                                if (r.actId !== act.id) return false;
+                                if (rosterGradeFilter !== 'all' && String(r.khoi) !== rosterGradeFilter) return false;
+                                if (rosterSearch) {
+                                  const s = rosterSearch.toLowerCase();
+                                  return r.hoTen.toLowerCase().includes(s) || r.tenLop.toLowerCase().includes(s) || (r.viTri || '').toLowerCase().includes(s);
+                                }
+                                return true;
+                              });
+
+                              if (list.length === 0) {
+                                return (
+                                  <tr>
+                                    <td colSpan="9" style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
+                                      Chưa có học sinh nào trong danh sách thuộc bộ lọc này.
+                                    </td>
+                                  </tr>
+                                );
+                              }
+
+                              return list.map((item, idx) => {
+                                const cls = DEFAULT_CLASSES.find(c => c.id === item.lopId) || { gv: '' };
+                                return (
+                                  <tr key={item.id || idx} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                    <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 'bold', color: '#64748b' }}>
+                                      {idx + 1}
+                                    </td>
+                                    <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>
+                                      {item.tenLop}
+                                    </td>
+                                    <td style={{ padding: '10px', fontWeight: '600', color: '#1e293b' }}>
+                                      {item.hoTen}
+                                    </td>
+                                    <td style={{ padding: '10px', textAlign: 'center' }}>
+                                      <span style={{ background: item.gioiTinh === 'Nữ' ? '#fdf2f8' : '#eff6ff', color: item.gioiTinh === 'Nữ' ? '#db2777' : '#0284c7', padding: '2px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                                        {item.gioiTinh}
+                                      </span>
+                                    </td>
+                                    <td style={{ padding: '10px', color: '#475569' }}>
+                                      {item.ngaySinh}
+                                    </td>
+                                    <td style={{ padding: '10px', fontWeight: '500', color: '#15803d' }}>
+                                      {item.viTri}
+                                    </td>
+                                    <td style={{ padding: '10px', color: '#0284c7', fontSize: '12px' }}>
+                                      {item.sdt || '—'}
+                                    </td>
+                                    <td style={{ padding: '10px', color: '#475569', fontSize: '12px' }}>
+                                      {cls.gv}
+                                    </td>
+                                    <td style={{ padding: '10px', color: '#64748b', fontSize: '12px' }}>
+                                      {item.ghiChu || '—'}
+                                    </td>
+                                  </tr>
+                                );
+                              });
+                            })()}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ) : (
+                    /* VIEW 1: CHI TIẾT & TIẾN ĐỘ THÔNG THƯỜNG */
+                    <div style={{ display: 'grid', gridTemplateColumns: (userRole === 'chidoan' || userRole === 'clb') ? '1fr 340px' : '1fr', gap: '20px' }}>
                   
                   {/* CỘT TRÁI: THÔNG TIN CHI TIẾT & TIẾN ĐỘ 58 LỚP */}
                   <div>
@@ -6314,6 +8554,46 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               </div>
                             ) : (
                               <form onSubmit={(e) => handleRegisterActivitySubmit(e, act.id)}>
+                                {/* PHÂN HỆ TẢI VÀ NỘP FILE DANH SÁCH HỌC SINH */}
+                                <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '12px', marginBottom: '14px' }}>
+                                  <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', marginBottom: '6px' }}>
+                                    📄 NỘP DANH SÁCH TỪ FILE (TỰ ĐỘNG BÓC TÁCH):
+                                  </div>
+                                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDownloadRosterTemplate(act)}
+                                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      📥 Tải File Mẫu (.csv)
+                                    </button>
+                                    <label style={{ background: '#16a34a', color: '#fff', padding: '6px 12px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', display: 'inline-block' }}>
+                                      📁 Nộp File (.csv)
+                                      <input type="file" accept=".csv,.txt" onChange={(e) => handleRosterFileUpload(e, act.id)} style={{ display: 'none' }} />
+                                    </label>
+                                  </div>
+                                  {previewExtractedList.length > 0 && (
+                                    <div style={{ background: '#fff', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '8px', marginTop: '6px' }}>
+                                      <div style={{ fontSize: '11px', color: '#15803d', fontWeight: 'bold', marginBottom: '4px' }}>
+                                        ✓ Đã bóc tách {previewExtractedList.length} học sinh từ file {previewFileName}:
+                                      </div>
+                                      <div style={{ maxHeight: '90px', overflowY: 'auto', fontSize: '11px', color: '#475569' }}>
+                                        {previewExtractedList.slice(0, 4).map((p, pidx) => (
+                                          <div key={pidx}>• {p.stt}. {p.hoTen} ({p.gioiTinh}) — {p.viTri}</div>
+                                        ))}
+                                        {previewExtractedList.length > 4 && <div>... và {previewExtractedList.length - 4} bạn khác</div>}
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleConfirmExtractedRoster(act.id)}
+                                        style={{ marginTop: '6px', width: '100%', background: '#15803d', color: '#fff', border: 'none', padding: '6px', borderRadius: '4px', fontWeight: 'bold', fontSize: '11.5px', cursor: 'pointer' }}
+                                      >
+                                        Xác Nhận Nạp {previewExtractedList.length} Học Sinh Vào Hệ Thống ➜
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số lượng đoàn viên tham gia:</label>
                                   <input type="number" min="1" max="55" required value={classRegData.soLuong} onChange={(e) => setClassRegData({ ...classRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
@@ -6418,6 +8698,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   )}
 
                 </div>
+              )}
+            </div>
               );
             })()}
 
@@ -6843,6 +9125,66 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
                         {activeClb.moTa || 'Chưa có thông tin giới thiệu.'}
                       </p>
+                    </div>
+                  </div>
+
+                  {/* THẺ 0: LƯỚI DANH BẠ 20 CÂU LẠC BỘ KÈM LOGO NHẬN DIỆN */}
+                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px', marginBottom: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px', borderBottom: '1.5px solid #f1f5f9', paddingBottom: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '20px' }}>🌐</span>
+                        <h4 style={{ margin: 0, color: '#005baa', fontSize: '16px' }}>
+                          DANH BẠ NHẬN DIỆN 20 CÂU LẠC BỘ TRƯỜNG THPT NGUYỄN CÔNG TRỨ
+                        </h4>
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        Nhấp vào thẻ CLB bất kỳ để xem nhanh hồ sơ và nhân sự
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '14px' }}>
+                      {clbList.map(c => {
+                        const isCurrent = c.id === activeClb.id;
+                        const cMembers = clbMembers.filter(m => m.clbId === c.id);
+                        return (
+                          <div
+                            key={c.id}
+                            onClick={() => { if (userRole === 'admin') setAdminSelectedClbId(c.id); }}
+                            style={{
+                              border: isCurrent ? '2px solid #005baa' : '1px solid #e2e8f0',
+                              borderRadius: '10px',
+                              padding: '14px',
+                              background: isCurrent ? '#f0fdf4' : '#f8fafc',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '12px',
+                              cursor: userRole === 'admin' ? 'pointer' : 'default',
+                              transition: 'all 0.2s ease',
+                              boxShadow: isCurrent ? '0 2px 8px rgba(0,91,170,0.15)' : 'none'
+                            }}
+                          >
+                            <div style={{ width: '46px', height: '46px', borderRadius: '50%', background: '#fff', border: '1.5px solid #0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+                              <img src={c.logo || '/logo-truong.png'} alt={c.ten} onError={(e) => { e.currentTarget.src = '/logo-truong.png'; }} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                            </div>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontWeight: 'bold', fontSize: '13px', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                #{c.id}. {c.ten}
+                              </div>
+                              <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                {c.linhVuc}
+                              </div>
+                              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px', display: 'flex', justifyContent: 'space-between' }}>
+                                <span>👥 {cMembers.length} bạn</span>
+                                {c.fanpage && (
+                                  <a href={c.fanpage} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} style={{ color: '#005baa', textDecoration: 'underline', fontWeight: '500' }}>
+                                    Fanpage ↗
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -7294,9 +9636,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             const cMembers = clbMembers.filter(m => m.clbId === c.id);
                             const cSessions = clbSessions.filter(s => s.clbId === c.id);
                             const cAvgAtt = cSessions.length > 0 ? 94 : 90;
-                            const ratingLabel = idx <= 7 ? '🌟 Loại A (Xuất sắc)' : (idx <= 15 ? '🥇 Loại B (Tốt)' : '🥈 Loại C (Khá)');
-                            const ratingColor = idx <= 7 ? '#15803d' : (idx <= 15 ? '#0284c7' : '#d97706');
-                            const ratingBg = idx <= 7 ? '#dcfce7' : (idx <= 15 ? '#e0f2fe' : '#fef3c7');
+                            const ratingLabel = idx >= 16 ? '🥈 Loại C (Khá)' : (idx >= 8 ? '🥇 Loại B (Tốt)' : '🌟 Loại A (Xuất sắc)');
+                            const ratingColor = idx >= 16 ? '#d97706' : (idx >= 8 ? '#0284c7' : '#15803d');
+                            const ratingBg = idx >= 16 ? '#fef3c7' : (idx >= 8 ? '#e0f2fe' : '#dcfce7');
 
                             return (
                               <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0', background: c.id === activeClb.id ? '#f0fdf4' : '#fff' }}>
@@ -8002,6 +10344,280 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             </div>
           );
         })()}
+
+        
+        {/* ========================================================================= */}
+        {/* TAB 05: DIỄN ĐÀN LẮNG NGHE Ý KIẾN & ĐỐI THOẠI LÃNH ĐẠO NHÀ TRƯỜNG - HỌC SINH */}
+        {/* ========================================================================= */}
+        {activeTab === 'dialogue' && (() => {
+          const filteredDialogues = dialogueList.filter(item => {
+            if (dialoguePeriodFilter !== 'all' && item.dot !== dialoguePeriodFilter) return false;
+            if (dialogueTopicFilter !== 'all' && item.chuDe !== dialogueTopicFilter) return false;
+            if (dialogueStatusFilter !== 'all' && item.trangThai !== dialogueStatusFilter) return false;
+            if (dialogueSearch) {
+              const s = dialogueSearch.toLowerCase();
+              return item.tieuDe.toLowerCase().includes(s) || item.noiDung.toLowerCase().includes(s) || (item.traLoi?.noiDungTraLoi || '').toLowerCase().includes(s);
+            }
+            return true;
+          });
+
+          const answeredCount = dialogueList.filter(d => d.trangThai === 'da_tra_loi').length;
+          const pendingCount = dialogueList.length - answeredCount;
+
+          return (
+            <div style={{ marginBottom: '35px' }}>
+              
+              {/* HEADER DIỄN ĐÀN ĐỐI THOẠI */}
+              <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '18px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div style={{ width: '52px', height: '52px', borderRadius: '12px', background: 'linear-gradient(135deg, #0284c7 0%, #005baa 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', color: '#fff', boxShadow: '0 4px 12px rgba(0,91,170,0.25)' }}>
+                      💬
+                    </div>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                          KÊNH DÂN CHỦ TRƯỜNG HỌC
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học {selectedAcademicYear}</span>
+                      </div>
+                      <h2 style={{ margin: '4px 0 0', color: '#005baa', fontSize: '22px' }}>
+                        DIỄN ĐÀN LẮNG NGHE TÂM TƯ & ĐỐI THOẠI LÃNH ĐẠO - HỌC SINH
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={handleExportDialoguesToExcel}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      <span>📥</span> Xuất Báo Cáo Ý Kiến
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewDialogueModal(true)}
+                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                    >
+                      <span>➕</span> Gửi Ý Kiến / Đóng Góp Mới
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3 Thẻ thống kê tiến độ giải đáp */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '18px' }}>
+                  <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>Tổng Số Ý Kiến Tiếp Nhận</div>
+                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#005baa', marginTop: '2px' }}>
+                      {dialogueList.length} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#64748b' }}>đóng góp</span>
+                    </div>
+                  </div>
+                  <div style={{ background: '#f0fdf4', padding: '12px 16px', borderRadius: '8px', border: '1px solid #86efac' }}>
+                    <div style={{ fontSize: '12px', color: '#166534', fontWeight: 'bold' }}>Đã Có Ý Kiến Phản Hồi Từ BGH</div>
+                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#15803d', marginTop: '2px' }}>
+                      {answeredCount} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#166534' }}>giải đáp ({dialogueList.length > 0 ? Math.round((answeredCount / dialogueList.length) * 100) : 100}%)</span>
+                    </div>
+                  </div>
+                  <div style={{ background: '#fffbeb', padding: '12px 16px', borderRadius: '8px', border: '1px solid #fde047' }}>
+                    <div style={{ fontSize: '12px', color: '#854d0e', fontWeight: 'bold' }}>Đang Xử Lý & Chuyển Bộ Phận</div>
+                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#d97706', marginTop: '2px' }}>
+                      {pendingCount} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#854d0e' }}>ý kiến</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bộ lọc theo 2 đợt đối thoại & thường xuyên */}
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px', marginBottom: '16px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setDialoguePeriodFilter('all')}
+                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'all' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'all' ? '#fff' : '#475569' }}
+                  >
+                    Tất cả các đợt ({dialogueList.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDialoguePeriodFilter('HK1')}
+                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK1' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK1' ? '#fff' : '#475569' }}
+                  >
+                    🍁 Đợt 1: Đối thoại Học Kỳ I (Tháng 10 - 11)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDialoguePeriodFilter('HK2')}
+                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK2' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK2' ? '#fff' : '#475569' }}
+                  >
+                    🌸 Đợt 2: Đối thoại Học Kỳ II (Tháng 3 - 4)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDialoguePeriodFilter('thuong_xuyen')}
+                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'thuong_xuyen' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'thuong_xuyen' ? '#fff' : '#475569' }}
+                  >
+                    🔄 Kênh phản ánh thường xuyên
+                  </button>
+                </div>
+
+                {/* 7 Chuyên đề trọng tâm */}
+                <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '16px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setDialogueTopicFilter('all')}
+                    style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: dialogueTopicFilter === 'all' ? '#e0f2fe' : '#fff', color: dialogueTopicFilter === 'all' ? '#0284c7' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                  >
+                    Tất cả chuyên đề
+                  </button>
+                  {DEFAULT_DIALOGUE_TOPICS.map(top => (
+                    <button
+                      key={top.id}
+                      type="button"
+                      onClick={() => setDialogueTopicFilter(top.id)}
+                      style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: dialogueTopicFilter === top.id ? '#e0f2fe' : '#fff', color: dialogueTopicFilter === top.id ? '#0284c7' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    >
+                      <span>{top.icon}</span> {top.ten}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Tìm kiếm & Trạng thái */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <div style={{ flex: 1, minWidth: '260px' }}>
+                    <input
+                      type="text"
+                      placeholder="🔍 Tìm kiếm theo tiêu đề, nội dung ý kiến, câu trả lời của BGH..."
+                      value={dialogueSearch}
+                      onChange={(e) => setDialogueSearch(e.target.value)}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '12.5px', color: '#64748b', fontWeight: 'bold' }}>Trạng thái:</span>
+                    <select
+                      value={dialogueStatusFilter}
+                      onChange={(e) => setDialogueStatusFilter(e.target.value)}
+                      style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
+                    >
+                      <option value="all">Tất cả trạng thái</option>
+                      <option value="da_tra_loi">🟢 Đã có ý kiến phản hồi</option>
+                      <option value="dang_xu_ly">🟡 Đang xử lý</option>
+                      <option value="cho_tiep_nhan">⚪ Chờ tiếp nhận</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* DANH SÁCH CÁC Ý KIẾN ĐỐI THOẠI */}
+              {filteredDialogues.length === 0 ? (
+                <div style={{ background: '#fff', borderRadius: '12px', padding: '40px 20px', textAlign: 'center', color: '#64748b' }}>
+                  <div style={{ fontSize: '36px', marginBottom: '8px' }}>📭</div>
+                  <div style={{ fontWeight: 'bold', fontSize: '16px', color: '#1e293b' }}>Chưa có ý kiến nào trong chuyên mục này</div>
+                  <p style={{ fontSize: '13px', margin: '4px 0 16px' }}>Học sinh và Chi đoàn có thể gửi ý kiến, đề xuất để Lãnh đạo nhà trường lắng nghe và giải đáp.</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewDialogueModal(true)}
+                    style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 20px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                  >
+                    Gửi Ý Kiến Ngay ➜
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {filteredDialogues.map(item => {
+                    const topicObj = DEFAULT_DIALOGUE_TOPICS.find(t => t.id === item.chuDe) || DEFAULT_DIALOGUE_TOPICS[0];
+                    return (
+                      <div
+                        key={item.id}
+                        style={{
+                          background: '#fff',
+                          borderRadius: '12px',
+                          padding: '22px',
+                          boxShadow: '0 3px 10px rgba(0,0,0,0.04)',
+                          borderLeft: `5px solid ${item.trangThai === 'da_tra_loi' ? '#16a34a' : (item.trangThai === 'dang_xu_ly' ? '#f59e0b' : '#0284c7')}`
+                        }}
+                      >
+                        {/* Header của thẻ ý kiến */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ background: '#f1f5f9', color: '#005baa', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <span>{topicObj.icon}</span> {item.chuDeTen}
+                            </span>
+                            <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              {item.dot === 'HK1' ? 'Đợt 1 (HK1)' : (item.dot === 'HK2' ? 'Đợt 2 (HK2)' : 'Phản ánh')}
+                            </span>
+                            <span style={{ background: item.isAnonymous ? '#f3e8ff' : '#ecfdf5', color: item.isAnonymous ? '#7e22ce' : '#047857', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              {item.isAnonymous ? '🔒 Ẩn danh' : '👤 Công khai'}
+                            </span>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ background: item.trangThai === 'da_tra_loi' ? '#dcfce7' : (item.trangThai === 'dang_xu_ly' ? '#fef3c7' : '#f1f5f9'), color: item.trangThai === 'da_tra_loi' ? '#15803d' : (item.trangThai === 'dang_xu_ly' ? '#b45309' : '#475569'), padding: '4px 10px', borderRadius: '20px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                              {item.trangThai === 'da_tra_loi' ? '✓ Đã có phản hồi từ BGH' : (item.trangThai === 'dang_xu_ly' ? '⏳ Đang xử lý' : 'Chờ tiếp nhận')}
+                            </span>
+                            {userRole === 'admin' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDialogueForReply(item);
+                                  setReplyDialogueForm({
+                                    nguoiTraLoi: item.traLoi?.nguoiTraLoi || 'Thầy Hiệu trưởng / Đại diện BGH',
+                                    chucVu: item.traLoi?.chucVu || 'Ban Giám hiệu',
+                                    noiDungTraLoi: item.traLoi?.noiDungTraLoi || ''
+                                  });
+                                  setShowReplyDialogueModal(true);
+                                }}
+                                style={{ background: '#005baa', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              >
+                                ✏️ Trả lời / Xử lý
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Tiêu đề ý kiến */}
+                        <h4 style={{ margin: '0 0 8px', color: '#1e293b', fontSize: '16.5px', fontWeight: '700' }}>
+                          {item.tieuDe}
+                        </h4>
+
+                        {/* Thông tin người gửi & Thời gian */}
+                        <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '12px' }}>
+                          Được gửi bởi: <strong style={{ color: item.isAnonymous ? '#7e22ce' : '#005baa' }}>{item.nguoiGui}</strong> • {item.ngayGui}
+                        </div>
+
+                        {/* Nội dung ý kiến của học sinh */}
+                        <div style={{ background: '#f8fafc', padding: '14px 16px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '13.5px', color: '#334155', lineHeight: 1.6, marginBottom: '14px' }}>
+                          {item.noiDung}
+                        </div>
+
+                        {/* KHUNG CÂU TRẢ LỜI CỦA BAN GIÁM HIỆU */}
+                        {item.traLoi && (
+                          <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '8px', padding: '16px', marginTop: '12px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontSize: '18px' }}>🏛️</span>
+                                <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#166534', textTransform: 'uppercase' }}>
+                                  Ý kiến phản hồi chính thức của Lãnh đạo nhà trường:
+                                </span>
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#15803d', fontWeight: '500' }}>
+                                {item.traLoi.nguoiTraLoi} ({item.traLoi.chucVu}) • {item.traLoi.ngayTraLoi}
+                              </div>
+                            </div>
+                            <div style={{ fontSize: '13.5px', color: '#14532d', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                              {item.traLoi.noiDungTraLoi}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
 
         </main>
 
@@ -10164,10 +12780,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             </h3>
 
             <form onSubmit={handleSaveClbInfo}>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Đường dẫn ảnh Logo CLB:</label>
-                <input type="text" placeholder="/logo-truong.png hoặc link ảnh..." value={editClbInfoForm.logo} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, logo: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Gợi ý: Dùng /logo-truong.png hoặc /logo-doan.png hoặc link ảnh online</div>
+              {/* Tải ảnh Logo trực tiếp từ máy tính hoặc dán URL */}
+              <div style={{ marginBottom: '14px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', border: '2px solid #0284c7', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', flexShrink: 0 }}>
+                    <img src={editClbInfoForm.logo || '/logo-truong.png'} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={(e) => { e.currentTarget.src = '/logo-truong.png'; }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                      📁 Tải ảnh Logo từ máy tính / điện thoại:
+                    </label>
+                    <input type="file" accept="image/*" onChange={handleLogoFileUpload} style={{ fontSize: '12px' }} />
+                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Hỗ trợ file PNG, JPG, WebP (tự động chuyển Base64 an toàn)</div>
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', marginBottom: '2px', color: '#64748b' }}>Hoặc dán đường dẫn ảnh trực tuyến (URL):</label>
+                  <input type="text" placeholder="/logo-truong.png hoặc link ảnh online..." value={editClbInfoForm.logo} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, logo: e.target.value })} style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }} />
+                </div>
               </div>
 
               <div style={{ marginBottom: '12px' }}>
@@ -10469,6 +13099,218 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           </div>
         </div>
       )}
+
+      
+      {/* ========================================================================= */}
+      {/* MODAL GỬI Ý KIẾN ĐỐI THOẠI MỚI (DÀNH CHO HỌC SINH & CHI ĐOÀN) */}
+      {/* ========================================================================= */}
+      {showNewDialogueModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowNewDialogueModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                💬
+              </div>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  GỬI TÂM TƯ, NGUYỆN VỌNG & Ý KIẾN ĐỐI THOẠI
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Gửi trực tiếp đến Lãnh đạo nhà trường (Ban Giám hiệu & Đoàn trường THPT Nguyễn Công Trứ)
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmitDialogue}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Chọn Đợt đối thoại: *
+                  </label>
+                  <select
+                    value={newDialogueForm.dot}
+                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, dot: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="HK1">🍁 Đợt 1: Đối thoại Học Kỳ I</option>
+                    <option value="HK2">🌸 Đợt 2: Đối thoại Học Kỳ II</option>
+                    <option value="thuong_xuyen">🔄 Kênh phản ánh thường xuyên</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Nhóm chuyên đề đóng góp: *
+                  </label>
+                  <select
+                    value={newDialogueForm.chuDe}
+                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, chuDe: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    {DEFAULT_DIALOGUE_TOPICS.map(t => (
+                      <option key={t.id} value={t.id}>{t.icon} {t.ten}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Tiêu đề ý kiến / tóm tắt vấn đề: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Đề xuất bổ sung thùng rác phân loại hành lang Khu B..."
+                  value={newDialogueForm.tieuDe}
+                  onChange={(e) => setNewDialogueForm({ ...newDialogueForm, tieuDe: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Nội dung chi tiết tâm tư, nguyện vọng hoặc đề xuất giải pháp: *
+                </label>
+                <textarea
+                  rows="4"
+                  required
+                  placeholder="Trình bày cụ thể sự việc, tình trạng thực tế và ý kiến đề xuất giải pháp của bạn hoặc tập thể lớp gửi đến thầy cô..."
+                  value={newDialogueForm.noiDung}
+                  onChange={(e) => setNewDialogueForm({ ...newDialogueForm, noiDung: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              {/* Tùy chọn ẩn danh / công khai */}
+              <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'bold', color: '#1e293b', fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={newDialogueForm.isAnonymous}
+                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, isAnonymous: e.target.checked })}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <span>🔒 Gửi dưới hình thức ẨN DANH (Bảo mật 100% danh tính học sinh)</span>
+                </label>
+                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px', marginLeft: '24px' }}>
+                  Khi chọn ẩn danh, hệ thống chỉ hiển thị thông tin khối lớp của bạn để tiện phân loại thống kê. Thầy cô Ban Giám hiệu hoàn toàn lắng nghe nội dung mà không ảnh hưởng bất kỳ điều gì đến bạn.
+                </div>
+
+                {!newDialogueForm.isAnonymous && (
+                  <div style={{ marginTop: '10px', marginLeft: '24px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>Họ và tên hoặc Đơn vị gửi (Tùy chọn):</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Nguyễn Văn An - 11A1 hoặc Tập thể Chi đoàn 12A1"
+                      value={newDialogueForm.nguoiGui}
+                      onChange={(e) => setNewDialogueForm({ ...newDialogueForm, nguoiGui: e.target.value })}
+                      style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowNewDialogueModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Gửi Ý Kiến Đến Ban Giám Hiệu ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL TRẢ LỜI Ý KIẾN ĐỐI THOẠI (DÀNH CHO BAN GIÁM HIỆU / ADMIN) */}
+      {/* ========================================================================= */}
+      {showReplyDialogueModal && selectedDialogueForReply && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowReplyDialogueModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#16a34a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                🏛️
+              </div>
+              <div>
+                <h3 style={{ margin: 0, color: '#15803d', fontSize: '18px' }}>
+                  PHẢN HỒI Ý KIẾN ĐỐI THOẠI CỦA HỌC SINH
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Trả lời chính thức từ Lãnh đạo nhà trường — Đăng tải công khai cho học sinh toàn trường
+                </div>
+              </div>
+            </div>
+
+            {/* Tóm tắt ý kiến học sinh */}
+            <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+              <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '14px', marginBottom: '4px' }}>
+                {selectedDialogueForReply.tieuDe}
+              </div>
+              <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5 }}>
+                {selectedDialogueForReply.noiDung}
+              </div>
+              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                Người gửi: <strong>{selectedDialogueForReply.nguoiGui}</strong> • {selectedDialogueForReply.ngayGui}
+              </div>
+            </div>
+
+            <form onSubmit={handleReplyDialogue}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Họ tên người trả lời: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Thầy Lê Minh Trọng"
+                    value={replyDialogueForm.nguoiTraLoi}
+                    onChange={(e) => setReplyDialogueForm({ ...replyDialogueForm, nguoiTraLoi: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Chức danh / Đơn vị: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Ban Giám hiệu / Trợ lý TN"
+                    value={replyDialogueForm.chucVu}
+                    onChange={(e) => setReplyDialogueForm({ ...replyDialogueForm, chucVu: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Nội dung kết luận giải đáp & biện pháp xử lý: *
+                </label>
+                <textarea
+                  rows="5"
+                  required
+                  placeholder="Ghi rõ quan điểm chỉ đạo của Ban Giám hiệu, tiến độ khắc phục hoặc phương án tổ chức sắp tới..."
+                  value={replyDialogueForm.noiDungTraLoi}
+                  onChange={(e) => setReplyDialogueForm({ ...replyDialogueForm, noiDungTraLoi: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowReplyDialogueModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#16a34a', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu & Đăng Tải Câu Trả Lời ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
 
       {/* 5. FOOTER */}
       <footer style={{ background: '#0f172a', color: '#94a3b8', textAlign: 'center', padding: '24px 20px', fontSize: '13px' }}>
