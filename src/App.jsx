@@ -1197,6 +1197,204 @@ const CRITERIA_GROUPS = [
 
 
 // DỮ LIỆU CÁC HOẠT ĐỘNG & PHONG TRÀO ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ
+// =========================================================================
+// DANH MỤC NĂM HỌC VÀ LỊCH SỬ THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ
+// =========================================================================
+const ACADEMIC_YEARS = [
+  {
+    id: '2026-2027',
+    ten: 'Năm học 2026 - 2027',
+    trangThai: 'hien_tai',
+    moTa: 'Năm học hiện tại — Đang mở cổng nộp bài và thẩm định thi đua',
+    tongLop: 58,
+    lopNhat: '12A1 (Cô Nguyễn Thị Thu Thảo)',
+    diemTB: '99.2',
+    hocSinhTieuBieuCount: 15
+  },
+  {
+    id: '2025-2026',
+    ten: 'Năm học 2025 - 2026',
+    trangThai: 'luu_tru',
+    moTa: 'Đã đóng sổ ngày 31/05/2026 — Lưu trữ trọn vẹn kết quả thi đua và vinh danh',
+    tongLop: 58,
+    lopNhat: '12D11 (Thầy Nguyễn Minh Tài)',
+    diemTB: '98.5',
+    hocSinhTieuBieuCount: 28
+  },
+  {
+    id: '2024-2025',
+    ten: 'Năm học 2024 - 2025',
+    trangThai: 'luu_tru',
+    moTa: 'Đã đóng sổ ngày 31/05/2025 — Lưu trữ dữ liệu lịch sử phong trào Đoàn',
+    tongLop: 56,
+    lopNhat: '12A2 (Cô Hồ Nguyễn Tuyết Linh)',
+    diemTB: '97.8',
+    hocSinhTieuBieuCount: 22
+  }
+];
+
+const DEFAULT_ACTIVITIES_2025_2026 = [
+  {
+    id: 101,
+    ma: 'TRAI-91-2026',
+    ten: 'Hội Trại Truyền Thống 9/1 Năm Học 2025 - 2026 (Lưu trữ)',
+    loai: 'chinh_tri',
+    tinhChat: 'BAT_BUOC',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2025-12-25T17:00',
+    thoiGianBatDau: '2026-01-08T07:00',
+    thoiGianKetThuc: '2026-01-09T18:00',
+    ngayCongBo: '2026-01-12',
+    diaDiem: 'Sân trường & Khuôn viên THPT Nguyễn Công Trứ',
+    tieuChiLienKet: 'II.2 (4.0đ) & V.2 (8.0đ)',
+    diemCong: 4.0,
+    moTa: 'Hoạt động truyền thống trọng tâm chào mừng Ngày 9/1 năm học 2025 - 2026. Đã tổng kết và kết chuyển điểm.',
+    trangThai: 'da_tong_ket',
+    isPastActivity: true,
+    namHoc: '2025-2026'
+  },
+  {
+    id: 102,
+    ma: 'VAN-NGHE-2011-2025',
+    ten: 'Hội Diễn Văn Nghệ Truyền Thống 20/11 Năm Học 2025 - 2026 (Lưu trữ)',
+    loai: 'van_the_my',
+    tinhChat: 'KHUYEN_KHICH',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2025-11-10T17:00',
+    thoiGianBatDau: '2025-11-18T07:30',
+    thoiGianKetThuc: '2025-11-19T17:00',
+    ngayCongBo: '2025-11-20',
+    diaDiem: 'Hội trường lớn THPT Nguyễn Công Trứ',
+    tieuChiLienKet: 'III.2 & VI.5',
+    diemCong: 2.5,
+    moTa: 'Hội diễn văn nghệ tri ân thầy cô năm học 2025 - 2026. Giải Nhất thuộc về Chi đoàn 12D11.',
+    trangThai: 'da_tong_ket',
+    isPastActivity: true,
+    namHoc: '2025-2026'
+  },
+  {
+    id: 103,
+    ma: 'HOA-PHUONG-DO-2025',
+    ten: 'Chiến Dịch Tình Nguyện Hoa Phượng Đỏ Hè 2025 (Lưu trữ)',
+    loai: 'tinh_nguyen',
+    tinhChat: 'KHUYEN_KHICH',
+    doiTuong: 'TOAN_TRUONG',
+    cacLopChiDinh: [],
+    hanChot: '2025-06-15T17:00',
+    thoiGianBatDau: '2025-06-20T07:00',
+    thoiGianKetThuc: '2025-07-15T17:00',
+    ngayCongBo: '2025-07-20',
+    diaDiem: 'Địa bàn quận Gò Vấp và các xã xây dựng nông thôn mới',
+    tieuChiLienKet: 'II.2 (4.0đ)',
+    diemCong: 2.0,
+    moTa: 'Chiến dịch tình nguyện hè 2025 của học sinh THPT Nguyễn Công Trứ.',
+    trangThai: 'da_tong_ket',
+    isPastActivity: true,
+    namHoc: '2025-2026'
+  }
+];
+
+const DEFAULT_HONORED_STUDENTS_2025_2026 = [
+  {
+    id: 201,
+    thang: 10,
+    namHoc: '2025-2026',
+    lopId: 49,
+    tenLop: '12D11',
+    khoi: 12,
+    hoTen: 'Nguyễn Trần Bảo Trân',
+    gioiTinh: 'Nữ',
+    ngaySinh: '2008-05-14',
+    ngayVaoDoan: '2023-03-26',
+    danhMuc: 'toan_dien',
+    danhMucTen: 'Học sinh tiêu biểu toàn diện',
+    thanhTich: 'Thủ khoa kỳ thi Olympic 30/4 môn Tiếng Anh; Bí thư chi đoàn gương mẫu dẫn đầu khối 12 năm 2025-2026.',
+    ngayNop: '2025-10-30'
+  },
+  {
+    id: 202,
+    thang: 11,
+    namHoc: '2025-2026',
+    lopId: 49,
+    tenLop: '12D11',
+    khoi: 12,
+    hoTen: 'Nguyễn Trần Bảo Trân',
+    gioiTinh: 'Nữ',
+    ngaySinh: '2008-05-14',
+    ngayVaoDoan: '2023-03-26',
+    danhMuc: 'hoc_tap',
+    danhMucTen: 'Học sinh tiêu biểu về học tập',
+    thanhTich: 'Giải Nhất kỳ thi Học sinh giỏi cấp Thành phố môn Tiếng Anh; điểm TB các môn tự nhiên đạt 9.8.',
+    ngayNop: '2025-11-28'
+  },
+  {
+    id: 203,
+    thang: 12,
+    namHoc: '2025-2026',
+    lopId: 49,
+    tenLop: '12D11',
+    khoi: 12,
+    hoTen: 'Nguyễn Trần Bảo Trân',
+    gioiTinh: 'Nữ',
+    ngaySinh: '2008-05-14',
+    ngayVaoDoan: '2023-03-26',
+    danhMuc: 'loi_bac',
+    danhMucTen: 'Học sinh tiêu biểu làm theo lời Bác',
+    thanhTich: 'Đạt danh hiệu Thanh niên tiên tiến làm theo lời Bác cấp Quận; tích cực tham gia các dự án xã hội.',
+    ngayNop: '2025-12-25'
+  },
+  {
+    id: 204,
+    thang: 11,
+    namHoc: '2025-2026',
+    lopId: 40,
+    tenLop: '12A2',
+    khoi: 12,
+    hoTen: 'Lê Quang Huy',
+    gioiTinh: 'Nam',
+    ngaySinh: '2008-08-20',
+    ngayVaoDoan: '2023-05-19',
+    danhMuc: 'phong_trao',
+    danhMucTen: 'Học sinh tiêu biểu về phong trào',
+    thanhTich: 'Đội trưởng đội tuyển bóng đá nam vô địch giải cấp trường; đạo diễn tiết mục múa đạt giải A Văn nghệ 20/11.',
+    ngayNop: '2025-11-28'
+  },
+  {
+    id: 205,
+    thang: 12,
+    namHoc: '2025-2026',
+    lopId: 40,
+    tenLop: '12A2',
+    khoi: 12,
+    hoTen: 'Lê Quang Huy',
+    gioiTinh: 'Nam',
+    ngaySinh: '2008-08-20',
+    ngayVaoDoan: '2023-05-19',
+    danhMuc: 'nguoi_tot',
+    danhMucTen: 'Gương người tốt việc tốt',
+    thanhTich: 'Nhặt được ví tiền có hơn 5 triệu đồng và giấy tờ tùy thân của người dân đánh rơi tại cổng trường trả lại người mất.',
+    ngayNop: '2025-12-25'
+  },
+  {
+    id: 206,
+    thang: 10,
+    namHoc: '2025-2026',
+    lopId: 20,
+    tenLop: '11A1',
+    khoi: 11,
+    hoTen: 'Vũ Minh Đức',
+    gioiTinh: 'Nam',
+    ngaySinh: '2009-02-10',
+    ngayVaoDoan: '2024-03-26',
+    danhMuc: 'hoc_tap',
+    danhMucTen: 'Học sinh tiêu biểu về học tập',
+    thanhTich: 'Giải Nhì Tin học trẻ TP.HCM; lập trình phần mềm quản lý thư viện sách chi đoàn.',
+    ngayNop: '2025-10-30'
+  }
+];
+
 const DEFAULT_ACTIVITIES = [
   {
     id: 1,
@@ -1673,7 +1871,10 @@ export default function App() {
   }, []);
 
   // Quản lý Hoạt động & Phong trào
-  const [activitiesList, setActivitiesList] = useState(DEFAULT_ACTIVITIES);
+  const [activitiesList, setActivitiesList] = useState([...DEFAULT_ACTIVITIES, ...DEFAULT_ACTIVITIES_2025_2026]);
+  const [selectedAcademicYear, setSelectedAcademicYear] = useState('2026-2027');
+  const [showRolloverModal, setShowRolloverModal] = useState(false);
+  const isArchiveYear = selectedAcademicYear !== '2026-2027';
   const [timelineMonthFilter, setTimelineMonthFilter] = useState('12'); // '12' | '1' | 'all'
   const [timelineTypeFilter, setTimelineTypeFilter] = useState('all'); // 'all' | 'deadline' | 'event' | 'result'
   const [showContactModal, setShowContactModal] = useState(false);
@@ -2553,7 +2754,7 @@ export default function App() {
   // Quản lý Nhật ký lưu vết chỉnh sửa điểm (Audit Logs) & Đơn phúc khảo (Appeals)
   
   // QUẢN LÝ VINH DANH HỌC SINH TIÊU BIỂU (HÀNG THÁNG & ĐỀ XUẤT CẤP TRƯỜNG)
-  const [honoredStudents, setHonoredStudents] = useState(DEFAULT_HONORED_STUDENTS);
+  const [honoredStudents, setHonoredStudents] = useState([...DEFAULT_HONORED_STUDENTS, ...DEFAULT_HONORED_STUDENTS_2025_2026]);
   const [nominateSubTab, setNominateSubTab] = useState('class_monthly'); // 'class_monthly' | 'school_ranking' | 'khen_thuong'
   const [honoredMonthFilter, setHonoredMonthFilter] = useState('all'); // 'all' | '9' .. '5'
   const [honoredCategoryFilter, setHonoredCategoryFilter] = useState('all');
@@ -2581,7 +2782,8 @@ export default function App() {
   // TỔNG HỢP XẾP HẠNG & ĐỀ XUẤT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
   const schoolHonoredRankings = useMemo(() => {
     const map = {};
-    honoredStudents.forEach(item => {
+    const yearStudents = honoredStudents.filter(s => !s.namHoc || s.namHoc === selectedAcademicYear);
+    yearStudents.forEach(item => {
       const key = `${item.tenLop}_${item.hoTen.toLowerCase().trim()}`;
       if (!map[key]) {
         map[key] = {
@@ -2628,7 +2830,7 @@ export default function App() {
         badgeBg
       };
     });
-  }, [honoredStudents]);
+  }, [honoredStudents, selectedAcademicYear]);
 
   // Mở modal thêm học sinh tiêu biểu
   const handleOpenHonoredModal = (editItem = null) => {
@@ -3843,8 +4045,56 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }));
   };
 
-  // Xuất Báo Cáo Thi Đua Ra File Excel (CSV có UTF-8 BOM chuẩn tiếng Việt)
-  const exportEmulationToExcel = (classesToExport = DEFAULT_CLASSES) => {
+  
+  // Helper: Tính điểm thi đua và xếp loại đa năm học
+  const getClassEmulationData = (cls, idx, academicYear) => {
+    const bchName = getBchForClass(cls.ten_lop);
+    if (academicYear === '2025-2026') {
+      // Dữ liệu lưu trữ năm 2025 - 2026: 12D11 xếp thứ 1 (104.5đ), 12A2 xếp thứ 2 (103.8đ), 11A1 xếp thứ 3 (102.5đ)
+      const offset = ((cls.id * 11) % 58);
+      const scoreVal = cls.id === 49 ? 104.5 : (cls.id === 40 ? 103.8 : (cls.id === 20 ? 102.5 : Math.max(88.0, 101.5 - offset * 0.23)));
+      const officialScore = scoreVal.toFixed(1);
+      const selfScore = (scoreVal + 1.2).toFixed(1);
+      const clbScore = (1.5 + (cls.id % 15) * 0.1).toFixed(1);
+      let xepLoai = 'Chi đoàn Tiên tiến';
+      if (scoreVal >= 102.0) xepLoai = 'Xuất sắc toàn diện';
+      else if (scoreVal >= 96.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
+      else if (scoreVal < 90.0) xepLoai = 'Khá';
+      return { officialScore, selfScore, clbScore, xepLoai, bchName, rank: idx + 1 };
+    } else if (academicYear === '2024-2025') {
+      const offset = ((cls.id * 17) % 56);
+      const scoreVal = cls.id === 40 ? 103.5 : (cls.id === 39 ? 102.8 : Math.max(87.5, 101.0 - offset * 0.24));
+      const officialScore = scoreVal.toFixed(1);
+      const selfScore = (scoreVal + 1.0).toFixed(1);
+      const clbScore = (1.2 + (cls.id % 12) * 0.1).toFixed(1);
+      let xepLoai = 'Chi đoàn Tiên tiến';
+      if (scoreVal >= 102.0) xepLoai = 'Xuất sắc toàn diện';
+      else if (scoreVal >= 95.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
+      return { officialScore, selfScore, clbScore, xepLoai, bchName, rank: idx + 1 };
+    } else {
+      // Năm học 2026 - 2027 (Hiện tại)
+      const officialScore = (102.5 - (cls.id - 1) * 0.25).toFixed(1);
+      const selfScore = (parseFloat(officialScore) + 1.5).toFixed(1);
+      const clbScore = classClbStats[cls.id]?.score || '0.0';
+      let xepLoai = 'Khá';
+      if (parseFloat(officialScore) >= 100) xepLoai = 'Xuất sắc toàn diện';
+      else if (parseFloat(officialScore) >= 95) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
+      else if (parseFloat(officialScore) >= 90) xepLoai = 'Chi đoàn Tiên tiến';
+      return { officialScore, selfScore, clbScore, xepLoai, bchName, rank: idx + 1 };
+    }
+  };
+
+  // Danh sách 58 lớp được sắp xếp theo điểm thi đua thực tế của năm học đã chọn
+  const sortedClassesByScore = useMemo(() => {
+    return [...DEFAULT_CLASSES].sort((a, b) => {
+      const scoreA = parseFloat(getClassEmulationData(a, 0, selectedAcademicYear).officialScore);
+      const scoreB = parseFloat(getClassEmulationData(b, 0, selectedAcademicYear).officialScore);
+      return scoreB - scoreA;
+    });
+  }, [selectedAcademicYear, classClbStats]);
+
+// Xuất Báo Cáo Thi Đua Ra File Excel (CSV có UTF-8 BOM chuẩn tiếng Việt)
+  const exportEmulationToExcel = (classesToExport = sortedClassesByScore) => {
     const headers = [
       "Hạng",
       "Chi đoàn",
@@ -3859,33 +4109,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     ];
 
     const rows = classesToExport.map((cls, idx) => {
-      const rank = idx + 1;
-      const bchName = getBchForClass(cls.ten_lop);
-      const officialScore = (102.5 - (cls.id - 1) * 0.25).toFixed(1);
-      const selfScore = (parseFloat(officialScore) + 1.5).toFixed(1);
-      const clbScore = classClbStats[cls.id]?.score || "0.0";
-      let xepLoai = "Khá";
-      if (parseFloat(officialScore) >= 100) xepLoai = "Xuất sắc toàn diện";
-      else if (parseFloat(officialScore) >= 95) xepLoai = "Chi đoàn Vững mạnh xuất sắc";
-      else if (parseFloat(officialScore) >= 90) xepLoai = "Chi đoàn Tiên tiến";
-
+      const data = getClassEmulationData(cls, idx, selectedAcademicYear);
       return [
-        rank,
+        idx + 1,
         cls.ten_lop,
         `Khối ${cls.khoi}`,
         `"${cls.gv}"`,
-        `"${bchName}"`,
-        selfScore,
-        officialScore,
-        clbScore,
-        `"${xepLoai}"`,
-        "Đã thẩm định chính thức"
+        `"${data.bchName}"`,
+        data.selfScore,
+        data.officialScore,
+        data.clbScore,
+        `"${data.xepLoai}"`,
+        selectedAcademicYear === '2026-2027' ? "Đã thẩm định chính thức" : "Đã tổng kết lưu trữ"
       ];
     });
 
     const csvContent = "\ufeff" + [
-      "\"BẢNG TỔNG SẮP THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ - NĂM HỌC 2026 - 2027\"",
-      `"Học kỳ I — Xuất bản ngày: ${new Date().toLocaleDateString("vi-VN")} — Tổng số: ${classesToExport.length} Chi đoàn"`,
+      `"BẢNG TỔNG SẮP THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ - ${selectedAcademicYear.toUpperCase()}"`,
+      `"Xuất bản ngày: ${new Date().toLocaleDateString("vi-VN")} — Tổng số: ${classesToExport.length} Chi đoàn"`,
       "",
       headers.join(","),
       ...rows.map(r => r.join(","))
@@ -3895,13 +4136,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `Bao_Cao_Thi_Dua_THPT_Nguyen_Cong_Tru_HK1_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `Bao_Cao_Thi_Dua_THPT_Nguyen_Cong_Tru_${selectedAcademicYear}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  // Chi đoàn nộp đơn phản hồi / phúc khảo điểm
+// Chi đoàn nộp đơn phản hồi / phúc khảo điểm
   const handleSubmitAppeal = (e) => {
     e.preventDefault();
     if (!currentClass) return;
@@ -4085,6 +4326,31 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               <div style={{ fontSize: '11px', letterSpacing: '0.8px', textTransform: 'uppercase', opacity: 0.9 }}>Đoàn Trường THPT Nguyễn Công Trứ</div>
               <div style={{ fontSize: '17px', fontWeight: 'bold' }}>CỔNG ĐÁNH GIÁ THI ĐUA ĐOÀN</div>
             </div>
+          </div>
+
+          {/* BỘ CHỌN NĂM HỌC TOÀN HỆ THỐNG */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.18)', padding: '5px 12px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.3)', backdropFilter: 'blur(4px)' }}>
+            <span style={{ fontSize: '14px' }}>🎓</span>
+            <select
+              value={selectedAcademicYear}
+              onChange={(e) => setSelectedAcademicYear(e.target.value)}
+              style={{
+                background: 'transparent',
+                color: '#fff',
+                border: 'none',
+                fontWeight: 'bold',
+                fontSize: '13px',
+                cursor: 'pointer',
+                outline: 'none'
+              }}
+              title="Chuyển đổi năm học để truy xuất dữ liệu lưu trữ lịch sử hoặc năm hiện hành"
+            >
+              {ACADEMIC_YEARS.map(yr => (
+                <option key={yr.id} value={yr.id} style={{ color: '#1e293b', background: '#fff' }}>
+                  {yr.ten} {yr.trangThai === 'hien_tai' ? '★ (Hiện tại)' : '📁 (Lưu trữ)'}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -4374,6 +4640,29 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </button>
               </>
             )}
+          </div>
+        )}
+
+        {/* BANNER THÔNG BÁO CHẾ ĐỘ LƯU TRỮ NĂM HỌC CŨ */}
+        {selectedAcademicYear !== '2026-2027' && (
+          <div style={{ background: '#fef3c7', border: '2px solid #f59e0b', borderRadius: '10px', padding: '14px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', boxShadow: '0 3px 10px rgba(245,158,11,0.15)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '26px' }}>📜</span>
+              <div>
+                <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '14px' }}>
+                  ĐANG XEM DỮ LIỆU LƯU TRỮ NĂM HỌC {selectedAcademicYear} (CHẾ ĐỘ TRA CỨU LỊCH SỬ)
+                </div>
+                <div style={{ fontSize: '12.5px', color: '#78350f', marginTop: '2px' }}>
+                  Năm học này đã hoàn thành công tác thi đua và được lưu trữ lịch sử. Bảng điểm 58 lớp, hồ sơ khen thưởng và hoạt động chỉ phục vụ tra cứu, đối soát và xuất file Excel. Chức năng nộp bài và chỉnh sửa đã được khóa bảo vệ.
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => setSelectedAcademicYear('2026-2027')}
+              style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+            >
+              Quay lại Năm học 2026 - 2027 ➜
+            </button>
           </div>
         )}
 
@@ -4917,6 +5206,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 >
                   📬 Hộp Thư Phúc Khảo ({appealsList.length})
                 </button>
+                <button 
+                  onClick={() => setAdminConsoleSubTab("academic_years")}
+                  style={{ padding: "8px 16px", border: "none", borderRadius: "6px", fontWeight: "bold", fontSize: "13px", cursor: "pointer", background: adminConsoleSubTab === "academic_years" ? "#005baa" : "transparent", color: adminConsoleSubTab === "academic_years" ? "#fff" : "#64748b" }}
+                >
+                  🚀 Quản Lý Năm Học ({ACADEMIC_YEARS.length})
+                </button>
               </div>
             </div>
 
@@ -5218,6 +5513,133 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               </div>
             )}
+
+            {/* PHẦN 5: QUẢN LÝ DANH MỤC NĂM HỌC & KẾT CHUYỂN DỮ LIỆU */}
+            {adminConsoleSubTab === 'academic_years' && (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px' }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', color: '#005baa', fontSize: '18px' }}>
+                      🚀 QUẢN LÝ DANH MỤC NĂM HỌC & DỮ LIỆU LƯU TRỮ LỊCH SỬ
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>
+                      Thiết lập năm học hiện hành, quản lý dữ liệu lưu trữ lịch sử qua các khóa học và thực hiện chuyển giao năm học mới.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowRolloverModal(true)}
+                      style={{ background: 'linear-gradient(135deg, #0284c7 0%, #005baa 100%)', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                    >
+                      <span>🚀</span> Hướng Dẫn Kết Chuyển Năm Học Mới ➜
+                    </button>
+                  </div>
+                </div>
+
+                {/* Grid 3 năm học */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+                  {ACADEMIC_YEARS.map(yr => {
+                    const isSelected = selectedAcademicYear === yr.id;
+                    const isCurrent = yr.trangThai === 'hien_tai';
+                    return (
+                      <div
+                        key={yr.id}
+                        style={{
+                          background: isSelected ? '#eff6ff' : '#fff',
+                          border: isSelected ? '2px solid #005baa' : '1px solid #cbd5e1',
+                          borderRadius: '12px',
+                          padding: '20px',
+                          boxShadow: isSelected ? '0 4px 12px rgba(0,91,170,0.12)' : '0 2px 6px rgba(0,0,0,0.04)',
+                          position: 'relative'
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                          <span style={{ fontSize: '18px', fontWeight: '800', color: '#1e293b' }}>
+                            {yr.ten}
+                          </span>
+                          <span style={{
+                            padding: '4px 10px',
+                            borderRadius: '12px',
+                            fontSize: '11px',
+                            fontWeight: 'bold',
+                            background: isCurrent ? '#dcfce7' : '#fef3c7',
+                            color: isCurrent ? '#15803d' : '#92400e'
+                          }}>
+                            {isCurrent ? '🟢 Năm học hiện tại' : '📁 Đã lưu trữ'}
+                          </span>
+                        </div>
+
+                        <p style={{ fontSize: '12.5px', color: '#64748b', lineHeight: 1.5, margin: '0 0 14px' }}>
+                          {yr.moTa}
+                        </p>
+
+                        <div style={{ background: isSelected ? '#fff' : '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px', fontSize: '12px', lineHeight: 1.6 }}>
+                          <div>• Quy mô: <strong>{yr.tongLop} Chi đoàn lớp</strong></div>
+                          <div>• Lớp dẫn đầu: <strong style={{ color: '#005baa' }}>{yr.lopNhat}</strong></div>
+                          <div>• Điểm TB thi đua: <strong>{yr.diemTB} / 110 đ</strong></div>
+                          <div>• Học sinh tiêu biểu cấp trường: <strong style={{ color: '#16a34a' }}>{yr.hocSinhTieuBieuCount} học sinh</strong></div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedAcademicYear(yr.id);
+                              alert(`✓ Đã chuyển chế độ xem sang ${yr.ten}!`);
+                            }}
+                            style={{
+                              flex: 1,
+                              padding: '8px 12px',
+                              borderRadius: '6px',
+                              border: isSelected ? '1px solid #005baa' : '1px solid #cbd5e1',
+                              background: isSelected ? '#005baa' : '#fff',
+                              color: isSelected ? '#fff' : '#005baa',
+                              fontWeight: 'bold',
+                              fontSize: '12px',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            {isSelected ? '✓ Đang xem' : '👁️ Xem dữ liệu năm này'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => exportEmulationToExcel()}
+                            style={{
+                              padding: '8px 12px',
+                              borderRadius: '6px',
+                              border: '1px solid #cbd5e1',
+                              background: '#fff',
+                              color: '#16a34a',
+                              fontWeight: 'bold',
+                              fontSize: '12px',
+                              cursor: 'pointer'
+                            }}
+                            title="Tải báo cáo Excel lưu trữ của năm học này"
+                          >
+                            📥 Excel
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Hộp chỉ đạo kết chuyển */}
+                <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '22px' }}>⚙️</span>
+                    <h4 style={{ margin: 0, color: '#005baa', fontSize: '15px' }}>
+                      CƠ CHẾ TỰ ĐỘNG HÓA KẾT CHUYỂN NĂM HỌC TRÊN SUPABASE & NETLIFY
+                    </h4>
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
+                    Hệ thống đã chuẩn hóa toàn bộ các trường <code>nam_hoc</code> trong cơ sở dữ liệu Supabase. Khi chuyển sang năm học mới, toàn bộ dữ liệu của năm 2026 - 2027 sẽ tự động được đóng băng và giữ nguyên giá trị để phục vụ đối soát, tra cứu qua nhiều thế hệ học sinh của trường THPT Nguyễn Công Trứ.
+                  </div>
+                </div>
+              </div>
+            )}
 </div>
         )}
 
@@ -5433,7 +5855,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </p>
                 </div>
 
-                {userRole === 'admin' && (
+                {userRole === 'admin' && !isArchiveYear && (
                   <button
                     onClick={() => setShowCreateActModal(true)}
                     style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
@@ -5445,7 +5867,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
               {/* Danh sách tabs các hoạt động */}
               <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '6px' }}>
-                {activitiesList.map(act => {
+                {activitiesList.filter(act => !act.namHoc || act.namHoc === selectedAcademicYear).map(act => {
                   const isSelected = selectedActId === act.id;
                   const isBatBuoc = act.tinhChat === 'BAT_BUOC';
                   const statusInfo = getActivityDeadlineInfo(act, currentTime);
@@ -5492,7 +5914,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
             {/* Chi tiết hoạt động được chọn */}
             {(() => {
-              const act = activitiesList.find(a => a.id === selectedActId) || activitiesList[0];
+              const yearActs = activitiesList.filter(a => !a.namHoc || a.namHoc === selectedAcademicYear);
+              const act = yearActs.find(a => a.id === selectedActId) || yearActs[0];
               if (!act) return null;
 
               const eligibleClasses = getEligibleClasses(act);
@@ -6147,7 +6570,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
             <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
               <div style={{ color: '#16a34a', fontWeight: 'bold' }}>{saveStatus}</div>
-              {!systemConfig.daKhoaNopBai && (
+              {!systemConfig.daKhoaNopBai && !isArchiveYear && (
                 <button
                   onClick={handleSaveAssessment}
                   style={{ background: '#005baa', color: '#fff', border: 'none', padding: '12px 32px', borderRadius: '6px', fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
@@ -6871,9 +7294,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             const cMembers = clbMembers.filter(m => m.clbId === c.id);
                             const cSessions = clbSessions.filter(s => s.clbId === c.id);
                             const cAvgAtt = cSessions.length > 0 ? 94 : 90;
-                            const ratingLabel = idx < 8 ? '🌟 Loại A (Xuất sắc)' : (idx < 16 ? '🥇 Loại B (Tốt)' : '🥈 Loại C (Khá)');
-                            const ratingColor = idx < 8 ? '#15803d' : (idx < 16 ? '#0284c7' : '#d97706');
-                            const ratingBg = idx < 8 ? '#dcfce7' : (idx < 16 ? '#e0f2fe' : '#fef3c7');
+                            const ratingLabel = idx <= 7 ? '🌟 Loại A (Xuất sắc)' : (idx <= 15 ? '🥇 Loại B (Tốt)' : '🥈 Loại C (Khá)');
+                            const ratingColor = idx <= 7 ? '#15803d' : (idx <= 15 ? '#0284c7' : '#d97706');
+                            const ratingBg = idx <= 7 ? '#dcfce7' : (idx <= 15 ? '#e0f2fe' : '#fef3c7');
 
                             return (
                               <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0', background: c.id === activeClb.id ? '#f0fdf4' : '#fff' }}>
@@ -6918,6 +7341,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         {activeTab === 'nominate' && (() => {
           // Lọc danh sách vinh danh cấp lớp
           const classFilteredStudents = honoredStudents.filter(item => {
+            if (item.namHoc && item.namHoc !== selectedAcademicYear) return false;
             if (userRole === 'chidoan' && currentClass) {
               if (item.lopId !== currentClass.id) return false;
             } else if (userRole === 'admin' && adminSelectedClassHonored !== 'all') {
@@ -7416,8 +7840,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         })()}
         {/* TAB 04: BẢNG XẾP HẠNG TOÀN TRƯỜNG */}
         {activeTab === "leaderboard" && (() => {
-          // Lọc danh sách theo khối & ô tìm kiếm
-          const filteredLeaderboard = DEFAULT_CLASSES.filter(c => {
+          // Lọc danh sách theo khối & ô tìm kiếm (đã sắp xếp thứ hạng theo năm học)
+          const filteredLeaderboard = sortedClassesByScore.filter(c => {
             if (leaderboardGradeFilter !== "all" && c.khoi !== parseInt(leaderboardGradeFilter)) return false;
             if (leaderboardSearch) {
               const s = leaderboardSearch.toLowerCase();
@@ -7436,7 +7860,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 CHI ĐOÀN)
                   </h2>
                   <p style={{ color: "#64748b", fontSize: "13px", margin: 0 }}>
-                    Xếp hạng tự động căn cứ theo tổng điểm thẩm định 28 tiêu chí & điểm thưởng 20 CLB — Học kỳ I (Năm học 2026 - 2027).
+                    {selectedAcademicYear === '2026-2027' 
+                      ? 'Xếp hạng tự động căn cứ theo tổng điểm thẩm định 28 tiêu chí & điểm thưởng 20 CLB — Học kỳ I (Năm học 2026 - 2027).'
+                      : `Bảng tổng kết thi đua lưu trữ lịch sử chính thức — ${selectedAcademicYear} (Đã tổng kết và lưu trữ vĩnh viễn).`}
                   </p>
                 </div>
 
@@ -7511,19 +7937,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </thead>
                   <tbody>
                     {filteredLeaderboard.map((cls, idx) => {
-                      const officialScore = (102.5 - (cls.id - 1) * 0.25).toFixed(1);
-                      const selfScore = (parseFloat(officialScore) + 1.5).toFixed(1);
-                      const clbPts = classClbStats[cls.id]?.score || "0.0";
-                      const bchName = getBchForClass(cls.ten_lop);
-                      let tier = "Khá";
+                      const data = getClassEmulationData(cls, idx, selectedAcademicYear);
+                      const officialScore = data.officialScore;
+                      const selfScore = data.selfScore;
+                      const clbPts = data.clbScore;
+                      const bchName = data.bchName;
+                      const tier = data.xepLoai;
                       let tierColor = "#64748b";
                       let tierBg = "#f1f5f9";
-                      if (parseFloat(officialScore) >= 100) {
-                        tier = "Xuất sắc toàn diện"; tierColor = "#15803d"; tierBg = "#dcfce7";
-                      } else if (parseFloat(officialScore) >= 95) {
-                        tier = "Vững mạnh xuất sắc"; tierColor = "#0369a1"; tierBg = "#e0f2fe";
-                      } else if (parseFloat(officialScore) >= 90) {
-                        tier = "Tiên tiến"; tierColor = "#b45309"; tierBg = "#fef3c7";
+                      if (tier === "Xuất sắc toàn diện") {
+                        tierColor = "#15803d"; tierBg = "#dcfce7";
+                      } else if (tier === "Chi đoàn Vững mạnh xuất sắc" || tier === "Vững mạnh xuất sắc") {
+                        tierColor = "#0369a1"; tierBg = "#e0f2fe";
+                      } else if (tier === "Chi đoàn Tiên tiến" || tier === "Tiên tiến") {
+                        tierColor = "#b45309"; tierBg = "#fef3c7";
                       }
 
                       return (
@@ -8305,7 +8732,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   value={editActForm.moTa}
                   onChange={(e) => setEditActForm({ ...editActForm, moTa: e.target.value })}
                   style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                />
+                ></textarea>
               </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -9936,6 +10363,81 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+            {/* MODAL HƯỚNG DẪN KẾT CHUYỂN NĂM HỌC MỚI */}
+      {showRolloverModal && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
+          <div style={{ background: "#fff", width: "100%", maxWidth: "600px", maxHeight: "90vh", overflowY: "auto", borderRadius: "12px", padding: "26px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)", position: "relative" }}>
+            <button onClick={() => setShowRolloverModal(false)} style={{ position: "absolute", top: "16px", right: "16px", background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#64748b" }}>
+              ✕
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", borderBottom: "2px solid #e2e8f0", paddingBottom: "12px" }}>
+              <span style={{ fontSize: "26px" }}>🚀</span>
+              <div>
+                <h3 style={{ margin: 0, color: "#005baa", fontSize: "18px" }}>
+                  QUY TRÌNH KẾT CHUYỂN NĂM HỌC MỚI (2027 - 2028)
+                </h3>
+                <div style={{ fontSize: "12px", color: "#64748b" }}>
+                  Hướng dẫn dành cho Ban Thường Vụ Đoàn trường vào đầu năm học mới
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "20px" }}>
+              <div style={{ background: "#f0fdf4", border: "1px solid #86efac", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ fontWeight: "bold", color: "#166534", fontSize: "14px", marginBottom: "4px" }}>
+                  Bước 1: Khóa sổ năm học cũ & Lưu trữ lịch sử
+                </div>
+                <div style={{ fontSize: "12.5px", color: "#14532d", lineHeight: 1.5 }}>
+                  Chuyển trạng thái Năm học 2026 - 2027 sang <strong>Đã lưu trữ (Archive)</strong>. Toàn bộ bảng điểm 28 tiêu chí, hồ sơ vinh danh và thành tích CLB sẽ được khóa chỉ đọc vĩnh viễn.
+                </div>
+              </div>
+
+              <div style={{ background: "#eff6ff", border: "1px solid #93c5fd", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ fontWeight: "bold", color: "#1e40af", fontSize: "14px", marginBottom: "4px" }}>
+                  Bước 2: Luân chuyển lớp & Cập nhật Khối 10 mới
+                </div>
+                <div style={{ fontSize: "12.5px", color: "#1e3a8a", lineHeight: 1.5 }}>
+                  • 20 lớp Khối 12 cũ: Đưa vào danh sách cựu học sinh / cựu đoàn viên tốt nghiệp.<br />
+                  • 19 lớp Khối 11 cũ: Tự động đôn lên Khối 12 mới (12A1 ➜ 12E19).<br />
+                  • 19 lớp Khối 10 cũ: Tự động đôn lên Khối 11 mới (11A1 ➜ 11E19).<br />
+                  • Nạp danh sách 19 lớp Khối 10 mới tuyển sinh và phân công GVCN mới.
+                </div>
+              </div>
+
+              <div style={{ background: "#fef3c7", border: "1px solid #fde047", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ fontWeight: "bold", color: "#854d0e", fontSize: "14px", marginBottom: "4px" }}>
+                  Bước 3: Khởi tạo bảng điểm thi đua Học kỳ I mới
+                </div>
+                <div style={{ fontSize: "12.5px", color: "#713f12", lineHeight: 1.5 }}>
+                  Khởi tạo bảng tự đánh giá 28 tiêu chí mới cho 58 Chi đoàn. Reset điểm thưởng CLB về 0. Giữ nguyên tài khoản để Chi đoàn và CLB kích hoạt nhiệm kỳ mới.
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRolloverModal(false);
+                  alert("✓ Đã ghi nhận quy trình kết chuyển! Tính năng kết chuyển tự động sẽ được kích hoạt vào tháng 08/2027.");
+                }}
+                style={{ flex: 2, padding: "10px", background: "#005baa", color: "#fff", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "14px" }}
+              >
+                Hiểu Rõ & Xác Nhận Quy Trình ➜
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRolloverModal(false)}
+                style={{ flex: 1, padding: "10px", background: "#f1f5f9", color: "#475569", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "14px" }}
+              >
+                Đóng
+              </button>
+            </div>
           </div>
         </div>
       )}
