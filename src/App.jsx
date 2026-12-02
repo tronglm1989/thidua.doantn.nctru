@@ -830,7 +830,7 @@ const DEFAULT_ACTIVITIES = [
     tinhChat: 'KHUYEN_KHICH',
     doiTuong: 'KHOI_10_11',
     cacLopChiDinh: [],
-    hanChot: '2026-12-18T17:00',
+    hanChot: '2026-12-02T18:00',
     thoiGianBatDau: '2026-12-22T08:00',
     thoiGianKetThuc: '2026-12-28T17:30',
     ngayCongBo: '2026-12-30',
@@ -998,14 +998,136 @@ const DEFAULT_ACTIVITY_RESULTS = {
 };
 
 
+// HÀM XÁC ĐỊNH TRẠNG THÁI & ĐẾM NGƯỢC THỜI GIAN THỰC CHO MỖI HOẠT ĐỘNG
+function getActivityDeadlineInfo(act, nowTs = Date.now()) {
+  if (!act) {
+    return {
+      statusType: 'CLOSED',
+      label: 'HOẠT ĐỘNG ĐÃ ĐÓNG',
+      shortLabel: 'Đã đóng',
+      color: '#ef4444',
+      bgColor: '#fee2e2',
+      badgeColor: '#b91c1c',
+      icon: '🔒',
+      isUrgent: false,
+      countdownText: 'Đã đóng cổng',
+      days: 0, hours: 0, minutes: 0, seconds: 0,
+      totalMsLeft: 0
+    };
+  }
+
+  if (act.isPastActivity || act.trangThai === 'da_tong_ket' || act.trangThai === 'da_ket_thuc' || act.trangThai === 'da_khoa_dk') {
+    return {
+      statusType: 'CLOSED',
+      label: 'HOẠT ĐỘNG ĐÃ ĐÓNG',
+      shortLabel: 'Đã đóng',
+      color: '#ef4444',
+      bgColor: '#fee2e2',
+      badgeColor: '#b91c1c',
+      icon: '🔒',
+      isUrgent: false,
+      countdownText: 'Đã đóng cổng đăng ký',
+      days: 0, hours: 0, minutes: 0, seconds: 0,
+      totalMsLeft: 0
+    };
+  }
+
+  const deadline = new Date(act.hanChot);
+  const diff = deadline.getTime() - nowTs;
+
+  if (isNaN(diff) || diff <= 0) {
+    return {
+      statusType: 'CLOSED',
+      label: 'HOẠT ĐỘNG ĐÃ ĐÓNG',
+      shortLabel: 'Đã đóng',
+      color: '#ef4444',
+      bgColor: '#fee2e2',
+      badgeColor: '#b91c1c',
+      icon: '🔒',
+      isUrgent: false,
+      countdownText: 'Đã hết hạn đăng ký',
+      days: 0, hours: 0, minutes: 0, seconds: 0,
+      totalMsLeft: 0
+    };
+  }
+
+  const totalHours = diff / (1000 * 60 * 60);
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  if (totalHours < 24) {
+    return {
+      statusType: 'EXPIRING_SOON',
+      label: 'HOẠT ĐỘNG SẮP ĐẾN HẠN (<24H)',
+      shortLabel: 'Sắp hết hạn (<24h)',
+      color: '#ea580c',
+      bgColor: '#ffedd5',
+      badgeColor: '#c2410c',
+      icon: '🔥',
+      isUrgent: true,
+      countdownText: `Còn ${hours.toString().padStart(2, '0')}g ${minutes.toString().padStart(2, '0')}p ${seconds.toString().padStart(2, '0')}s`,
+      days, hours, minutes, seconds,
+      totalMsLeft: diff
+    };
+  }
+
+  return {
+    statusType: 'OPEN',
+    label: 'HOẠT ĐỘNG ĐANG MỞ',
+    shortLabel: 'Đang mở',
+    color: '#16a34a',
+    bgColor: '#dcfce7',
+    badgeColor: '#15803d',
+    icon: '🟢',
+    isUrgent: false,
+    countdownText: `Còn ${days} ngày ${hours.toString().padStart(2, '0')} giờ ${minutes.toString().padStart(2, '0')} phút`,
+    days, hours, minutes, seconds,
+    totalMsLeft: diff
+  };
+}
+
 export default function App() {
   
+  // Đồng hồ thời gian thực cập nhật từng giây cho đếm ngược hoạt động
+  const [currentTime, setCurrentTime] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   // Quản lý Hoạt động & Phong trào
   const [activitiesList, setActivitiesList] = useState(DEFAULT_ACTIVITIES);
   const [timelineMonthFilter, setTimelineMonthFilter] = useState('12'); // '12' | '1' | 'all'
   const [timelineTypeFilter, setTimelineTypeFilter] = useState('all'); // 'all' | 'deadline' | 'event' | 'result'
   const [showContactModal, setShowContactModal] = useState(false);
-  const [contactTargetClass, setContactTargetClass] = useState(null);
+    const [contactTargetClass, setContactTargetClass] = useState(null);
+
+  // Thống kê tổng hợp số lượng hoạt động theo bộ 3 trạng thái
+  const activitySummaryStats = useMemo(() => {
+    let openCount = 0;
+    let expiringSoonCount = 0;
+    let closedCount = 0;
+
+    activitiesList.forEach(act => {
+      const info = getActivityDeadlineInfo(act, currentTime);
+      if (info.statusType === 'OPEN') openCount++;
+      else if (info.statusType === 'EXPIRING_SOON') expiringSoonCount++;
+      else closedCount++;
+    });
+
+    // Tìm hoạt động sắp hết hạn gần nhất còn đang mở
+    const activeActs = activitiesList
+      .map(act => ({ ...act, statusInfo: getActivityDeadlineInfo(act, currentTime) }))
+      .filter(act => act.statusInfo.statusType !== 'CLOSED')
+      .sort((a, b) => a.statusInfo.totalMsLeft - b.statusInfo.totalMsLeft);
+
+    const nearestExpiringAct = activeActs.length > 0 ? activeActs[0] : null;
+
+    return { openCount, expiringSoonCount, closedCount, nearestExpiringAct };
+  }, [activitiesList, currentTime]);
+
   const [activityRegistrations, setActivityRegistrations] = useState(DEFAULT_ACTIVITY_REGISTRATIONS);
   const [activityResults, setActivityResults] = useState(DEFAULT_ACTIVITY_RESULTS);
   const [selectedActId, setSelectedActId] = useState(1);
@@ -2847,11 +2969,11 @@ export default function App() {
       </header>
 
       {/* 2. HERO BANNER */}
-      <section style={{ background: 'linear-gradient(135deg, #005baa 0%, #0369a1 100%)', color: '#fff', padding: '40px 20px 50px', textAlign: 'center' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+      <section style={{ background: 'linear-gradient(135deg, #005baa 0%, #0369a1 100%)', color: '#fff', padding: '36px 20px 45px', textAlign: 'center' }}>
+        <div style={{ maxWidth: '960px', margin: '0 auto' }}>
           
           {/* Cặp Logo lớn trang trọng */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '24px', marginBottom: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '24px', marginBottom: '16px' }}>
             <div style={{ width: '74px', height: '74px', background: '#fff', borderRadius: '50%', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 15px rgba(0,0,0,0.25)' }}>
               <img 
                 src="/logo-doan.png" 
@@ -2870,23 +2992,120 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.18)', padding: '6px 18px', borderRadius: '20px', fontSize: '13px', marginBottom: '14px', letterSpacing: '0.5px' }}>
-            <span>{systemConfig.tenDotThiDua}</span>
-            <span>•</span>
-            <span style={{ color: systemConfig.daKhoaNopBai ? '#fca5a5' : '#86efac', fontWeight: 'bold' }}>
-              {systemConfig.daKhoaNopBai ? '🔒 ĐÃ KHÓA NỘP BÀI' : ('🟢 ĐANG MỞ NỘP BÀI (Hạn: ' + systemConfig.hanChotNop + ')')}
-            </span>
+          {/* BỘ CHỈ SỐ TRẠNG THÁI HOẠT ĐỘNG: ĐANG MỞ • SẮP ĐẾN HẠN (<24H) • ĐÃ ĐÓNG */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.18)', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold', letterSpacing: '0.5px' }}>
+              NĂM HỌC 2026 - 2027
+            </div>
+            
+            <div 
+              onClick={() => setActiveTab('activities')}
+              style={{ background: '#dcfce7', color: '#15803d', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 5px rgba(0,0,0,0.15)', cursor: 'pointer' }}
+              title="Nhấp để xem danh sách hoạt động đang mở"
+            >
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e' }}></span>
+              HOẠT ĐỘNG ĐANG MỞ ({activitySummaryStats.openCount})
+            </div>
+
+            <div 
+              onClick={() => setActiveTab('activities')}
+              style={{ 
+                background: activitySummaryStats.expiringSoonCount > 0 ? '#ffedd5' : 'rgba(255,255,255,0.15)', 
+                color: activitySummaryStats.expiringSoonCount > 0 ? '#c2410c' : '#fde047', 
+                border: activitySummaryStats.expiringSoonCount > 0 ? '1.5px solid #ea580c' : '1px solid rgba(255,255,255,0.2)',
+                padding: '6px 14px', 
+                borderRadius: '20px', 
+                fontSize: '12px', 
+                fontWeight: '800', 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '6px', 
+                boxShadow: activitySummaryStats.expiringSoonCount > 0 ? '0 2px 8px rgba(234,88,12,0.3)' : 'none',
+                cursor: 'pointer'
+              }}
+              title="Nhấp để xem hoạt động sắp hết hạn (<24h)"
+            >
+              <span>🔥</span>
+              HOẠT ĐỘNG SẮP ĐẾN HẠN ({activitySummaryStats.expiringSoonCount})
+            </div>
+
+            <div 
+              onClick={() => setActiveTab('activities')}
+              style={{ background: 'rgba(255,255,255,0.15)', color: '#e2e8f0', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+              title="Nhấp để xem hoạt động đã đóng"
+            >
+              <span>🔒</span>
+              HOẠT ĐỘNG ĐÃ ĐÓNG ({activitySummaryStats.closedCount})
+            </div>
           </div>
+
           <h1 style={{ fontSize: '30px', fontWeight: '800', margin: '0 0 10px', lineHeight: 1.25 }}>
             HỆ THỐNG ĐÁNH GIÁ THI ĐUA CHI ĐOÀN TRỰC TUYẾN
           </h1>
-          {/* Thông báo toàn trường của Đoàn trường */}
-          {systemConfig.thongBaoToanTruong && (
-            <div style={{ background: 'rgba(0,0,0,0.25)', borderLeft: '4px solid #fbbf24', padding: '10px 16px', borderRadius: '6px', margin: '14px auto 20px', maxWidth: '780px', textAlign: 'left', fontSize: '14px' }}>
-              <strong style={{ color: '#fbbf24' }}>📢 Thông báo Ban Thường Vụ:</strong> {systemConfig.thongBaoToanTruong}
+
+          {/* KHỐI ĐỒNG HỒ ĐẾM NGƯỢC NỔI BẬT ĐẾN THỜI HẠN ĐÓNG CỦA HOẠT ĐỘNG GẦN NHẤT */}
+          {activitySummaryStats.nearestExpiringAct && (
+            <div 
+              onClick={() => { setSelectedActId(activitySummaryStats.nearestExpiringAct.id); setActiveTab('activities'); }}
+              style={{ 
+                background: activitySummaryStats.nearestExpiringAct.statusInfo.statusType === 'EXPIRING_SOON' ? 'rgba(234, 88, 12, 0.35)' : 'rgba(0, 0, 0, 0.28)', 
+                border: activitySummaryStats.nearestExpiringAct.statusInfo.statusType === 'EXPIRING_SOON' ? '2px solid #fb923c' : '1px solid rgba(255,255,255,0.25)', 
+                borderRadius: '10px', 
+                padding: '12px 20px', 
+                margin: '16px auto 22px', 
+                maxWidth: '820px', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'space-between', 
+                flexWrap: 'wrap', 
+                gap: '12px',
+                cursor: 'pointer',
+                boxShadow: activitySummaryStats.nearestExpiringAct.statusInfo.statusType === 'EXPIRING_SOON' ? '0 4px 15px rgba(234,88,12,0.3)' : '0 2px 8px rgba(0,0,0,0.2)'
+              }}
+              title="Bấm vào để vào chi tiết hoạt động này ngay"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left' }}>
+                <span style={{ fontSize: '26px' }}>{activitySummaryStats.nearestExpiringAct.statusInfo.icon}</span>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ 
+                      fontSize: '11px', 
+                      textTransform: 'uppercase', 
+                      letterSpacing: '0.6px', 
+                      fontWeight: '800',
+                      color: activitySummaryStats.nearestExpiringAct.statusInfo.statusType === 'EXPIRING_SOON' ? '#fed7aa' : '#bae6fd' 
+                    }}>
+                      {activitySummaryStats.nearestExpiringAct.statusInfo.label}
+                    </span>
+                    <span style={{ 
+                      fontSize: '10px', 
+                      padding: '2px 8px', 
+                      borderRadius: '10px', 
+                      fontWeight: 'bold',
+                      background: activitySummaryStats.nearestExpiringAct.tinhChat === 'BAT_BUOC' ? '#ef4444' : '#10b981',
+                      color: '#fff'
+                    }}>
+                      {activitySummaryStats.nearestExpiringAct.tinhChat === 'BAT_BUOC' ? 'BẮT BUỘC 100% LỚP' : 'KHUYẾN KHÍCH'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#fff', marginTop: '2px' }}>
+                    {activitySummaryStats.nearestExpiringAct.ten}
+                  </div>
+                </div>
+              </div>
+
+              {/* Ô số đếm ngược thời gian thực */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: activitySummaryStats.nearestExpiringAct.statusInfo.statusType === 'EXPIRING_SOON' ? '#ea580c' : 'rgba(255,255,255,0.18)', padding: '6px 14px', borderRadius: '8px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#fff' }}>Đóng cổng sau:</span>
+                <span style={{ fontFamily: 'monospace', fontSize: '16px', fontWeight: '800', color: '#fef08a' }}>
+                  {activitySummaryStats.nearestExpiringAct.statusInfo.countdownText}
+                </span>
+                <span style={{ fontSize: '13px', marginLeft: '4px' }}>➜</span>
+              </div>
             </div>
           )}
-          <p style={{ fontSize: '16px', opacity: 0.9, margin: '0 0 24px' }}>
+
+          <p style={{ fontSize: '15px', opacity: 0.9, margin: '0 0 24px' }}>
             Chuyển đổi số toàn diện công tác chấm điểm, thẩm định minh chứng và vinh danh phong trào thanh niên trường THPT Nguyễn Công Trứ.
           </p>
 
@@ -3890,6 +4109,7 @@ export default function App() {
                 {activitiesList.map(act => {
                   const isSelected = selectedActId === act.id;
                   const isBatBuoc = act.tinhChat === 'BAT_BUOC';
+                  const statusInfo = getActivityDeadlineInfo(act, currentTime);
                   return (
                     <button
                       key={act.id}
@@ -3897,27 +4117,33 @@ export default function App() {
                       style={{
                         padding: '12px 18px',
                         borderRadius: '10px',
-                        border: isSelected ? '2px solid #005baa' : '1px solid #cbd5e1',
-                        background: isSelected ? '#eff6ff' : '#f8fafc',
+                        border: isSelected ? '2px solid #005baa' : (statusInfo.isUrgent ? '2px solid #ea580c' : '1px solid #cbd5e1'),
+                        background: isSelected ? '#eff6ff' : (statusInfo.isUrgent ? '#fff7ed' : '#f8fafc'),
                         textAlign: 'left',
                         cursor: 'pointer',
-                        minWidth: '240px',
-                        flexShrink: 0
+                        minWidth: '250px',
+                        flexShrink: 0,
+                        boxShadow: statusInfo.isUrgent ? '0 2px 8px rgba(234,88,12,0.15)' : 'none'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <span style={{ fontSize: '11px', fontWeight: 'bold', color: isSelected ? '#005baa' : '#64748b' }}>
                           {act.ma}
                         </span>
-                        <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', background: isBatBuoc ? '#fee2e2' : '#dcfce7', color: isBatBuoc ? '#b91c1c' : '#15803d' }}>
-                          {isBatBuoc ? 'Bắt buộc' : 'Khuyến khích'}
-                        </span>
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', background: isBatBuoc ? '#fee2e2' : '#dcfce7', color: isBatBuoc ? '#b91c1c' : '#15803d' }}>
+                            {isBatBuoc ? 'Bắt buộc' : 'Khuyến khích'}
+                          </span>
+                          <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', background: statusInfo.bgColor, color: statusInfo.color, border: `1px solid ${statusInfo.badgeColor}` }}>
+                            {statusInfo.icon} {statusInfo.shortLabel}
+                          </span>
+                        </div>
                       </div>
-                      <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#1e293b', lineHeight: 1.3, marginBottom: '4px' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#1e293b', lineHeight: 1.3, marginBottom: '6px' }}>
                         {act.ten.length > 40 ? act.ten.slice(0, 40) + '...' : act.ten}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748b' }}>
-                        Hạn: {act.hanChot.replace('T', ' ')}
+                      <div style={{ fontSize: '11px', color: statusInfo.isUrgent ? '#ea580c' : '#64748b', fontWeight: statusInfo.isUrgent ? 'bold' : 'normal', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span>⏳</span> {statusInfo.countdownText}
                       </div>
                     </button>
                   );
@@ -4014,9 +4240,100 @@ export default function App() {
                       <h3 style={{ margin: '0 0 10px', fontSize: '22px', color: '#1e293b', lineHeight: 1.3 }}>
                         {act.ten}
                       </h3>
-                      <p style={{ margin: '0 0 20px', color: '#475569', fontSize: '14px', lineHeight: 1.6 }}>
+                      <p style={{ margin: '0 0 16px', color: '#475569', fontSize: '14px', lineHeight: 1.6 }}>
                         {act.moTa}
                       </p>
+
+                      {/* ĐỒNG HỒ ĐẾM NGƯỢC THỜI GIAN THỰC ĐẾN THỜI HẠN ĐÓNG CỦA HOẠT ĐỘNG */}
+                      {(() => {
+                        const statusInfo = getActivityDeadlineInfo(act, currentTime);
+                        return (
+                          <div style={{
+                            background: statusInfo.statusType === 'EXPIRING_SOON' ? '#fff7ed' : (statusInfo.statusType === 'OPEN' ? '#f0fdf4' : '#f8fafc'),
+                            border: `2px solid ${statusInfo.statusType === 'EXPIRING_SOON' ? '#ea580c' : (statusInfo.statusType === 'OPEN' ? '#16a34a' : '#cbd5e1')}`,
+                            borderRadius: '12px',
+                            padding: '16px 20px',
+                            marginBottom: '20px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            gap: '15px',
+                            boxShadow: statusInfo.statusType === 'EXPIRING_SOON' ? '0 4px 15px rgba(234,88,12,0.18)' : '0 2px 6px rgba(0,0,0,0.04)'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                              <div style={{ 
+                                width: '48px', 
+                                height: '48px', 
+                                borderRadius: '50%', 
+                                background: statusInfo.statusType === 'EXPIRING_SOON' ? '#ffedd5' : (statusInfo.statusType === 'OPEN' ? '#dcfce7' : '#e2e8f0'), 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                justifyContent: 'center', 
+                                fontSize: '24px' 
+                              }}>
+                                {statusInfo.icon}
+                              </div>
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ fontSize: '13px', fontWeight: '800', color: statusInfo.color, letterSpacing: '0.5px' }}>
+                                    {statusInfo.label}
+                                  </span>
+                                  {statusInfo.statusType === 'EXPIRING_SOON' && (
+                                    <span style={{ background: '#ea580c', color: '#fff', fontSize: '10px', fontWeight: 'bold', padding: '2px 8px', borderRadius: '10px' }}>
+                                      CÒN DƯỚI 24 GIỜ
+                                    </span>
+                                  )}
+                                </div>
+                                <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>
+                                  {statusInfo.statusType === 'CLOSED'
+                                    ? 'Cổng đăng ký đã đóng. Các Chi đoàn không thể đăng ký thêm.'
+                                    : `Hạn chót đóng cổng: ${act.hanChot.replace('T', ' ')}`}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Khối các ô số đếm ngược thời gian thực */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              {statusInfo.statusType !== 'CLOSED' ? (
+                                <>
+                                  <div style={{ textAlign: 'center', background: '#fff', border: `1.5px solid ${statusInfo.badgeColor}`, borderRadius: '8px', padding: '8px 12px', minWidth: '55px', boxShadow: '0 2px 4px rgba(0,0,0,0.06)' }}>
+                                    <div style={{ fontSize: '20px', fontWeight: '800', color: statusInfo.color, fontFamily: 'monospace', lineHeight: 1 }}>
+                                      {statusInfo.days}
+                                    </div>
+                                    <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', marginTop: '3px' }}>NGÀY</div>
+                                  </div>
+                                  <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#64748b' }}>:</div>
+                                  <div style={{ textAlign: 'center', background: '#fff', border: `1.5px solid ${statusInfo.badgeColor}`, borderRadius: '8px', padding: '8px 12px', minWidth: '55px', boxShadow: '0 2px 4px rgba(0,0,0,0.06)' }}>
+                                    <div style={{ fontSize: '20px', fontWeight: '800', color: statusInfo.color, fontFamily: 'monospace', lineHeight: 1 }}>
+                                      {statusInfo.hours.toString().padStart(2, '0')}
+                                    </div>
+                                    <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', marginTop: '3px' }}>GIỜ</div>
+                                  </div>
+                                  <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#64748b' }}>:</div>
+                                  <div style={{ textAlign: 'center', background: '#fff', border: `1.5px solid ${statusInfo.badgeColor}`, borderRadius: '8px', padding: '8px 12px', minWidth: '55px', boxShadow: '0 2px 4px rgba(0,0,0,0.06)' }}>
+                                    <div style={{ fontSize: '20px', fontWeight: '800', color: statusInfo.color, fontFamily: 'monospace', lineHeight: 1 }}>
+                                      {statusInfo.minutes.toString().padStart(2, '0')}
+                                    </div>
+                                    <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', marginTop: '3px' }}>PHÚT</div>
+                                  </div>
+                                  <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#64748b' }}>:</div>
+                                  <div style={{ textAlign: 'center', background: '#fff', border: `1.5px solid ${statusInfo.badgeColor}`, borderRadius: '8px', padding: '8px 12px', minWidth: '55px', boxShadow: '0 2px 4px rgba(0,0,0,0.06)' }}>
+                                    <div style={{ fontSize: '20px', fontWeight: '800', color: statusInfo.color, fontFamily: 'monospace', lineHeight: 1 }}>
+                                      {statusInfo.seconds.toString().padStart(2, '0')}
+                                    </div>
+                                    <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', marginTop: '3px' }}>GIÂY</div>
+                                  </div>
+                                </>
+                              ) : (
+                                <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '8px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>🔒</span> CỔNG ĐĂNG KÝ ĐÃ ĐÓNG
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* 4 Mốc thời gian quan trọng */}
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
