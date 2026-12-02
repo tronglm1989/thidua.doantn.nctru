@@ -999,6 +999,167 @@ const DEFAULT_ACTIVITY_RESULTS = {
 
 
 // HÀM XÁC ĐỊNH TRẠNG THÁI & ĐẾM NGƯỢC THỜI GIAN THỰC CHO MỖI HOẠT ĐỘNG
+
+// =========================================================================
+// 5. DANH SÁCH NHẬT KÝ LƯU VẾT CHỈNH SỬA ĐIỂM (AUDIT LOGS)
+// =========================================================================
+const DEFAULT_AUDIT_LOGS = [
+  {
+    "id": 1,
+    "thoiGian": "2026-12-01 14:35",
+    "nguoiThucHien": "Lê Thanh Tuyền (BCH Khối 10)",
+    "lopId": 1,
+    "tenLop": "10A1",
+    "khoi": 10,
+    "tieuChiMa": "I.1",
+    "tieuChiTen": "Học tập làm theo Bác & Không gian VH HCM",
+    "diemCu": 5.5,
+    "diemMoi": 6.0,
+    "lyDo": "Chi đoàn bổ sung đầy đủ ảnh mô hình không gian VH HCM và tương tác fanpage Đoàn trường"
+  },
+  {
+    "id": 2,
+    "thoiGian": "2026-12-01 15:20",
+    "nguoiThucHien": "Lê Thanh Tuyền (BCH Khối 10)",
+    "lopId": 4,
+    "tenLop": "10A4",
+    "khoi": 10,
+    "tieuChiMa": "V.2",
+    "tieuChiTen": "Huy động quân số hoạt động tập trung",
+    "diemCu": 8.0,
+    "diemMoi": 6.0,
+    "lyDo": "Quân số tham gia lễ khai mạc dưới 80%"
+  },
+  {
+    "id": 3,
+    "thoiGian": "2026-12-01 16:10",
+    "nguoiThucHien": "Lê Minh Trọng (Trợ lý thanh niên)",
+    "lopId": 39,
+    "tenLop": "12A1",
+    "khoi": 12,
+    "tieuChiMa": "VI.1b",
+    "tieuChiTen": "Phát triển Đảng: Kết nạp Đảng viên mới",
+    "diemCu": 0.0,
+    "diemMoi": 5.0,
+    "lyDo": "Xác nhận 01 đoàn viên ưu tú được kết nạp Đảng tại Chi bộ trường"
+  },
+  {
+    "id": 4,
+    "thoiGian": "2026-12-01 16:45",
+    "nguoiThucHien": "Bùi Đào Minh Đức (BCH Khối 12)",
+    "lopId": 40,
+    "tenLop": "12A2",
+    "khoi": 12,
+    "tieuChiMa": "II.6",
+    "tieuChiTen": "Kỷ luật nề nếp & Giờ ra chơi không điện thoại",
+    "diemCu": 4.0,
+    "diemMoi": 5.0,
+    "lyDo": "Đối soát sổ đầu bài tuần không có học sinh vi phạm"
+  },
+  {
+    "id": 5,
+    "thoiGian": "2026-12-02 08:30",
+    "nguoiThucHien": "Đỗ Thị Hồng Anh (BCH Khối 11)",
+    "lopId": 25,
+    "tenLop": "11B6",
+    "khoi": 11,
+    "tieuChiMa": "II.2",
+    "tieuChiTen": "Hoạt động tình nguyện vì cộng đồng",
+    "diemCu": 3.0,
+    "diemMoi": 4.0,
+    "lyDo": "Bổ sung danh sách đoàn viên tham gia Ngày Chủ nhật xanh địa bàn Phường"
+  }
+];
+
+// =========================================================================
+// 6. DANH SÁCH ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM THẨM ĐỊNH (APPEALS)
+// =========================================================================
+const DEFAULT_APPEALS = [
+  {
+    "id": 1,
+    "lopId": 4,
+    "tenLop": "10A4",
+    "khoi": 10,
+    "tieuChiMa": "V.2",
+    "tieuChiTen": "Huy động quân số hoạt động tập trung",
+    "diemTuCham": 8.0,
+    "diemThamDinh": 6.0,
+    "noiDung": "Lớp em có 3 bạn bị ốm có giấy phép của GVCN và phụ huynh, kính mong BCH xem xét lại quân số thực tế.",
+    "linkMinhChung": "https://drive.google.com/folders/10a4-giay-phep-vang",
+    "thoiGianGui": "2026-12-01 16:45",
+    "trangThai": "da_giai_quyet",
+    "nguoiXuLy": "Lê Thanh Tuyền (BCH Khối 10)",
+    "traLoi": "BCH đã kiểm tra đơn xin phép hợp lệ, chấp thuận điều chỉnh +1.0đ cho Chi đoàn.",
+    "diemSauPhucKhao": 7.0,
+    "thoiGianXuLy": "2026-12-01 17:30"
+  },
+  {
+    "id": 2,
+    "lopId": 29,
+    "tenLop": "11C10",
+    "khoi": 11,
+    "tieuChiMa": "I.3",
+    "tieuChiTen": "Tuyên truyền pháp luật, ATGT & Nề nếp",
+    "diemTuCham": 4.0,
+    "diemThamDinh": 2.0,
+    "noiDung": "Lớp em đã hoàn thành 100% bản cam kết ATGT từ tuần 2, em xin gửi lại link ảnh chụp biên bản cam kết có chữ ký GVCN.",
+    "linkMinhChung": "https://drive.google.com/folders/11c10-cam-ket-atgt",
+    "thoiGianGui": "2026-12-02 08:15",
+    "trangThai": "cho_xem_xet",
+    "nguoiXuLy": "",
+    "traLoi": "",
+    "diemSauPhucKhao": null,
+    "thoiGianXuLy": ""
+  },
+  {
+    "id": 3,
+    "lopId": 46,
+    "tenLop": "12B8",
+    "khoi": 12,
+    "tieuChiMa": "III.1",
+    "tieuChiTen": "Tư vấn hướng nghiệp, tâm lý & khởi nghiệp",
+    "diemTuCham": 5.0,
+    "diemThamDinh": 3.5,
+    "noiDung": "Lớp em có tham gia đầy đủ buổi tọa đàm và gửi bài thu hoạch qua link Drive, mong Thầy/Cô kiểm tra lại.",
+    "linkMinhChung": "https://drive.google.com/folders/12b8-bai-thu-hoach-huong-nghiep",
+    "thoiGianGui": "2026-12-02 09:20",
+    "trangThai": "cho_xem_xet",
+    "nguoiXuLy": "",
+    "traLoi": "",
+    "diemSauPhucKhao": null,
+    "thoiGianXuLy": ""
+  }
+];
+
+// Helper: Lấy cán bộ BCH phụ trách cụm
+const getBchForClass = (tenLop) => {
+  if (!tenLop) return "Lê Minh Trọng (Trợ lý TN)";
+  const b = DEFAULT_BCH_ACCOUNTS.find(acc => acc.cacLop && acc.cacLop.includes(tenLop));
+  return b ? `${b.hoTen} (${b.chucVu})` : "Lê Minh Trọng (Trợ lý TN)";
+};
+
+// Helper: Kiểm tra link Google Drive và cảnh báo quyền truy cập
+const validateGoogleDriveLink = (url) => {
+  if (!url || typeof url !== "string") return { isValid: true, isDrive: false, isLocal: false, warning: "" };
+  const trimmed = url.trim();
+  const isWeb = trimmed.startsWith("http://") || trimmed.startsWith("https://");
+  if (!isWeb) {
+    return {
+      isValid: false,
+      isDrive: false,
+      isLocal: true,
+      warning: "⚠️ CẢNH BÁO: Đường dẫn tệp nội bộ! Vui lòng tải tài liệu lên Google Drive rồi dán liên kết chia sẻ https://"
+    };
+  }
+  const isDrive = trimmed.includes("drive.google.com");
+  let warning = "";
+  if (isDrive && !trimmed.includes("usp=sharing") && !trimmed.includes("/folders/") && !trimmed.includes("/file/d/")) {
+    warning = "⚠️ Lưu ý: Đảm bảo đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem" trên Google Drive.";
+  }
+  return { isValid: true, isDrive, isLocal: false, warning };
+};
+
+
 function getActivityDeadlineInfo(act, nowTs = Date.now()) {
   if (!act) {
     return {
@@ -1826,6 +1987,32 @@ export default function App() {
     matKhau: '',
     xacNhanMatKhau: ''
   });
+  
+  // Quản lý Nhật ký lưu vết chỉnh sửa điểm (Audit Logs) & Đơn phúc khảo (Appeals)
+  const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
+  const [showAuditModal, setShowAuditModal] = useState(false);
+  const [auditTargetClassId, setAuditTargetClassId] = useState(null);
+
+  const [appealsList, setAppealsList] = useState(DEFAULT_APPEALS);
+  const [showAppealModal, setShowAppealModal] = useState(false);
+  const [showAdminAppealModal, setShowAdminAppealModal] = useState(false);
+  const [selectedAppeal, setSelectedAppeal] = useState(null);
+  const [appealFilterStatus, setAppealFilterStatus] = useState("all");
+  const [newAppealForm, setNewAppealForm] = useState({
+    tieuChiMa: "I.1",
+    noiDung: "",
+    linkMinhChung: ""
+  });
+  const [appealReplyForm, setAppealReplyForm] = useState({
+    traLoi: "",
+    diemMoi: "",
+    chapThuan: true
+  });
+
+  // Bộ lọc cho Bảng Xếp Hạng 58 Chi đoàn
+  const [leaderboardGradeFilter, setLeaderboardGradeFilter] = useState("all");
+  const [leaderboardSearch, setLeaderboardSearch] = useState("");
+
   const [classesList, setClassesList] = useState(DEFAULT_CLASSES);
   const [bchList, setBchList] = useState(DEFAULT_BCH_ACCOUNTS);
 
@@ -2848,9 +3035,200 @@ export default function App() {
     }));
   };
 
+  // Xuất Báo Cáo Thi Đua Ra File Excel (CSV có UTF-8 BOM chuẩn tiếng Việt)
+  const exportEmulationToExcel = (classesToExport = DEFAULT_CLASSES) => {
+    const headers = [
+      "Hạng",
+      "Chi đoàn",
+      "Khối",
+      "Giáo viên chủ nhiệm",
+      "Cán bộ BCH phụ trách",
+      "Điểm tự chấm (110đ)",
+      "Điểm thẩm định chính thức (110đ)",
+      "Điểm thưởng CLB (Mục VI.4)",
+      "Xếp loại thi đua",
+      "Trạng thái thẩm định"
+    ];
+
+    const rows = classesToExport.map((cls, idx) => {
+      const rank = idx + 1;
+      const bchName = getBchForClass(cls.ten_lop);
+      const officialScore = (102.5 - (cls.id - 1) * 0.25).toFixed(1);
+      const selfScore = (parseFloat(officialScore) + 1.5).toFixed(1);
+      const clbScore = classClbStats[cls.id]?.score || "0.0";
+      let xepLoai = "Khá";
+      if (parseFloat(officialScore) >= 100) xepLoai = "Xuất sắc toàn diện";
+      else if (parseFloat(officialScore) >= 95) xepLoai = "Chi đoàn Vững mạnh xuất sắc";
+      else if (parseFloat(officialScore) >= 90) xepLoai = "Chi đoàn Tiên tiến";
+
+      return [
+        rank,
+        cls.ten_lop,
+        `Khối ${cls.khoi}`,
+        `"${cls.gv}"`,
+        `"${bchName}"`,
+        selfScore,
+        officialScore,
+        clbScore,
+        `"${xepLoai}"`,
+        "Đã thẩm định chính thức"
+      ];
+    });
+
+    const csvContent = "﻿" + [
+      ""BẢNG TỔNG SẮP THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ - NĂM HỌC 2026 - 2027"",
+      `"Học kỳ I — Xuất bản ngày: ${new Date().toLocaleDateString("vi-VN")} — Tổng số: ${classesToExport.length} Chi đoàn"`,
+      "",
+      headers.join(","),
+      ...rows.map(r => r.join(","))
+    ].join("
+");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Bao_Cao_Thi_Dua_THPT_Nguyen_Cong_Tru_HK1_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Chi đoàn nộp đơn phản hồi / phúc khảo điểm
+  const handleSubmitAppeal = (e) => {
+    e.preventDefault();
+    if (!currentClass) return;
+    if (!newAppealForm.noiDung.trim()) {
+      alert("Vui lòng nhập nội dung giải trình hoặc lý do phúc khảo!");
+      return;
+    }
+
+    const driveCheck = validateGoogleDriveLink(newAppealForm.linkMinhChung);
+    if (!driveCheck.isValid) {
+      alert(driveCheck.warning);
+      return;
+    }
+
+    const targetCrit = DEFAULT_CRITERIA.find(c => c.ma === newAppealForm.tieuChiMa) || DEFAULT_CRITERIA[0];
+    const newAppeal = {
+      id: Date.now(),
+      lopId: currentClass.id,
+      tenLop: currentClass.ten_lop,
+      khoi: currentClass.khoi,
+      tieuChiMa: targetCrit.ma,
+      tieuChiTen: targetCrit.ten,
+      diemTuCham: parseFloat(scores[targetCrit.id]?.diem || targetCrit.diemMax),
+      diemThamDinh: parseFloat(reviewScores[currentClass.id]?.[targetCrit.id]?.diem || (targetCrit.diemMax * 0.75).toFixed(1)),
+      noiDung: newAppealForm.noiDung.trim(),
+      linkMinhChung: newAppealForm.linkMinhChung.trim(),
+      thoiGianGui: new Date().toLocaleString("vi-VN"),
+      trangThai: "cho_xem_xet",
+      nguoiXuLy: "",
+      traLoi: "",
+      diemSauPhucKhao: null,
+      thoiGianXuLy: ""
+    };
+
+    setAppealsList(prev => [newAppeal, ...prev]);
+    setShowAppealModal(false);
+    setNewAppealForm({ tieuChiMa: "I.1", noiDung: "", linkMinhChung: "" });
+    alert(`✓ Đã gửi đơn phúc khảo tiêu chí ${targetCrit.ma} đến Ban Chấp hành Đoàn trường thành công!`);
+  };
+
+  // BCH / Admin xử lý đơn phúc khảo và điều chỉnh điểm
+  const handleResolveAppeal = (e) => {
+    e.preventDefault();
+    if (!selectedAppeal) return;
+
+    const newScoreNum = appealReplyForm.chapThuan && appealReplyForm.diemMoi !== ""
+      ? parseFloat(appealReplyForm.diemMoi)
+      : selectedAppeal.diemThamDinh;
+
+    const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "Trợ lý thanh niên";
+
+    // 1. Cập nhật trạng thái đơn phúc khảo
+    setAppealsList(prev => prev.map(a => {
+      if (a.id === selectedAppeal.id) {
+        return {
+          ...a,
+          trangThai: "da_giai_quyet",
+          nguoiXuLy: reviewerName,
+          traLoi: appealReplyForm.traLoi.trim() || (appealReplyForm.chapThuan ? "BCH đã xem xét và đồng ý điều chỉnh điểm." : "BCH giữ nguyên điểm sau khi đối soát."),
+          diemSauPhucKhao: appealReplyForm.chapThuan ? newScoreNum : a.diemThamDinh,
+          thoiGianXuLy: new Date().toLocaleString("vi-VN")
+        };
+      }
+      return a;
+    }));
+
+    // 2. Nếu chấp thuận sửa điểm, cập nhật reviewScores
+    const critObj = DEFAULT_CRITERIA.find(c => c.ma === selectedAppeal.tieuChiMa);
+    if (critObj && appealReplyForm.chapThuan) {
+      setReviewScores(prev => ({
+        ...prev,
+        [selectedAppeal.lopId]: {
+          ...(prev[selectedAppeal.lopId] || {}),
+          [critObj.id]: {
+            diem: newScoreNum,
+            ghiChu: `[Phúc khảo] ${appealReplyForm.traLoi.trim()}`
+          }
+        }
+      }));
+
+      // 3. Tự động ghi nhật ký lưu vết chỉnh sửa điểm (Audit Log)
+      const auditEntry = {
+        id: Date.now(),
+        thoiGian: new Date().toLocaleString("vi-VN"),
+        nguoiThucHien: reviewerName,
+        lopId: selectedAppeal.lopId,
+        tenLop: selectedAppeal.tenLop,
+        khoi: selectedAppeal.khoi,
+        tieuChiMa: selectedAppeal.tieuChiMa,
+        tieuChiTen: selectedAppeal.tieuChiTen,
+        diemCu: selectedAppeal.diemThamDinh,
+        diemMoi: newScoreNum,
+        lyDo: `[Phúc khảo hoàn tất] ${appealReplyForm.traLoi.trim() || "Điều chỉnh điểm sau khi kiểm tra minh chứng"}`
+      };
+      setAuditLogs(prev => [auditEntry, ...prev]);
+    }
+
+    setShowAdminAppealModal(false);
+    setSelectedAppeal(null);
+    setAppealReplyForm({ traLoi: "", diemMoi: "", chapThuan: true });
+    alert("✓ Đã giải quyết đơn phúc khảo và lưu kết quả thành công!");
+  };
+
   const handleSaveReview = () => {
-    setReviewSaveStatus('✓ Đã lưu kết quả thẩm định chính thức cho Chi đoàn!');
-    setTimeout(() => setReviewSaveStatus(''), 4000);
+    if (reviewClassId) {
+      const targetClass = classesList.find(c => c.id === reviewClassId);
+      const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "Ban Giám Khảo";
+      const curClassReviews = reviewScores[reviewClassId] || {};
+
+      const newLogs = [];
+      DEFAULT_CRITERIA.slice(0, 4).forEach(c => {
+        const entry = curClassReviews[c.id];
+        if (entry && entry.diem !== undefined) {
+          newLogs.push({
+            id: Date.now() + Math.random(),
+            thoiGian: new Date().toLocaleString("vi-VN"),
+            nguoiThucHien: reviewerName,
+            lopId: reviewClassId,
+            tenLop: targetClass?.ten_lop || `Lớp #${reviewClassId}`,
+            khoi: targetClass?.khoi || 10,
+            tieuChiMa: c.ma,
+            tieuChiTen: c.ten,
+            diemCu: c.diemMax,
+            diemMoi: parseFloat(entry.diem || c.diemMax),
+            lyDo: entry.ghiChu || "Thẩm định hồ sơ minh chứng chính thức"
+          });
+        }
+      });
+      if (newLogs.length > 0) {
+        setAuditLogs(prev => [...newLogs, ...prev]);
+      }
+    }
+    setReviewSaveStatus("✓ Đã lưu kết quả thẩm định và ghi nhận nhật ký lưu vết!");
+    setTimeout(() => setReviewSaveStatus(""), 4000);
   };
 
   const handleSaveAssessment = async () => {
@@ -3731,6 +4109,18 @@ export default function App() {
                 >
                   ⚙️ Cấu Hình Đợt Thi Đua & Khóa Cổng
                 </button>
+                <button 
+                  onClick={() => setAdminConsoleSubTab("audit_logs")}
+                  style={{ padding: "8px 16px", border: "none", borderRadius: "6px", fontWeight: "bold", fontSize: "13px", cursor: "pointer", background: adminConsoleSubTab === "audit_logs" ? "#005baa" : "transparent", color: adminConsoleSubTab === "audit_logs" ? "#fff" : "#64748b" }}
+                >
+                  🕒 Nhật Ký Lưu Vết Điểm ({auditLogs.length})
+                </button>
+                <button 
+                  onClick={() => setAdminConsoleSubTab("appeals")}
+                  style={{ padding: "8px 16px", border: "none", borderRadius: "6px", fontWeight: "bold", fontSize: "13px", cursor: "pointer", background: adminConsoleSubTab === "appeals" ? "#005baa" : "transparent", color: adminConsoleSubTab === "appeals" ? "#fff" : "#64748b" }}
+                >
+                  📬 Hộp Thư Phúc Khảo ({appealsList.length})
+                </button>
               </div>
             </div>
 
@@ -3900,7 +4290,139 @@ export default function App() {
                 </div>
               </div>
             )}
-          </div>
+          
+            {/* PHẦN 3: NHẬT KÝ LƯU VẾT CHỈNH SỬA ĐIỂM (AUDIT LOGS) */}
+            {adminConsoleSubTab === "audit_logs" && (
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
+                  <div>
+                    <h3 style={{ margin: "0 0 4px", color: "#005baa" }}>
+                      NHẬT KÝ LƯU VẾT BIẾN ĐỘNG ĐIỂM THẨM ĐỊNH TOÀN TRƯỜNG
+                    </h3>
+                    <div style={{ fontSize: "13px", color: "#64748b" }}>
+                      Ghi nhận tự động mọi thao tác điều chỉnh điểm, cán bộ thực hiện và lý do thay đổi.
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+                    <thead>
+                      <tr style={{ background: "#f8fafc", borderBottom: "2px solid #cbd5e1" }}>
+                        <th style={{ padding: "10px 8px", width: "45px" }}>STT</th>
+                        <th style={{ padding: "10px", width: "130px" }}>Thời gian</th>
+                        <th style={{ padding: "10px" }}>Người thực hiện</th>
+                        <th style={{ padding: "10px" }}>Chi đoàn</th>
+                        <th style={{ padding: "10px" }}>Tiêu chí</th>
+                        <th style={{ padding: "10px", textAlign: "center" }}>Điểm cũ ➜ Mới</th>
+                        <th style={{ padding: "10px" }}>Lý do / Căn cứ</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {auditLogs.map((log, idx) => (
+                        <tr key={log.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                          <td style={{ padding: "10px 8px", color: "#64748b" }}>{idx + 1}</td>
+                          <td style={{ padding: "10px", color: "#64748b", fontSize: "12px" }}>{log.thoiGian}</td>
+                          <td style={{ padding: "10px", fontWeight: "bold", color: "#005baa" }}>{log.nguoiThucHien}</td>
+                          <td style={{ padding: "10px", fontWeight: "bold" }}>{log.tenLop} (Khối {log.khoi})</td>
+                          <td style={{ padding: "10px" }}>
+                            <span style={{ fontWeight: "bold", color: "#0284c7" }}>{log.tieuChiMa}</span>: {log.tieuChiTen}
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold" }}>
+                            <span style={{ color: "#b91c1c" }}>{log.diemCu}đ</span> ➜ <span style={{ color: "#16a34a" }}>{log.diemMoi}đ</span>
+                          </td>
+                          <td style={{ padding: "10px", fontSize: "12px", color: "#334155" }}>{log.lyDo}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* PHẦN 4: HỘP THƯ PHẢN HỒI & PHÚC KHẢO ĐIỂM (APPEALS) */}
+            {adminConsoleSubTab === "appeals" && (
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
+                  <div>
+                    <h3 style={{ margin: "0 0 4px", color: "#005baa" }}>
+                      HỘP THƯ PHÚC KHẢO & KHIẾU NẠI ĐIỂM THI ĐUA (58 LỚP)
+                    </h3>
+                    <div style={{ fontSize: "13px", color: "#64748b" }}>
+                      Xem xét giải trình của Chi đoàn, đối soát minh chứng bổ sung và giải quyết khiếu nại thi đua.
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+                    <thead>
+                      <tr style={{ background: "#f8fafc", borderBottom: "2px solid #cbd5e1" }}>
+                        <th style={{ padding: "10px" }}>Chi đoàn</th>
+                        <th style={{ padding: "10px" }}>Tiêu chí</th>
+                        <th style={{ padding: "10px", textAlign: "center" }}>Tự chấm / Thẩm định</th>
+                        <th style={{ padding: "10px" }}>Nội dung khiếu nại</th>
+                        <th style={{ padding: "10px" }}>Minh chứng bổ sung</th>
+                        <th style={{ padding: "10px", textAlign: "center" }}>Trạng thái</th>
+                        <th style={{ padding: "10px", textAlign: "center" }}>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {appealsList.map(app => (
+                        <tr key={app.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                          <td style={{ padding: "10px", fontWeight: "bold", color: "#005baa" }}>{app.tenLop}</td>
+                          <td style={{ padding: "10px" }}>
+                            <span style={{ fontWeight: "bold", color: "#0284c7" }}>{app.tieuChiMa}</span>: {app.tieuChiTen}
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center" }}>
+                            <strong>{app.diemTuCham}đ</strong> / <strong style={{ color: "#b91c1c" }}>{app.diemThamDinh}đ</strong>
+                          </td>
+                          <td style={{ padding: "10px", fontSize: "12px", color: "#334155" }}>
+                            {app.noiDung}
+                            {app.traLoi && (
+                              <div style={{ marginTop: "4px", color: "#16a34a", fontSize: "11px", fontWeight: "bold" }}>
+                                ✓ Trả lời: {app.traLoi}
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ padding: "10px" }}>
+                            {app.linkMinhChung ? (
+                              <a href={app.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: "#0284c7", textDecoration: "underline", fontSize: "12px" }}>
+                                ↗ Xem link Drive
+                              </a>
+                            ) : (
+                              <span style={{ color: "#94a3b8" }}>—</span>
+                            )}
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center" }}>
+                            <span style={{ background: app.trangThai === "da_giai_quyet" ? "#dcfce7" : "#fef3c7", color: app.trangThai === "da_giai_quyet" ? "#15803d" : "#b45309", padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold" }}>
+                              {app.trangThai === "da_giai_quyet" ? "✓ Đã xử lý" : "Chờ xem xét"}
+                            </span>
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center" }}>
+                            <button
+                              onClick={() => {
+                                setSelectedAppeal(app);
+                                setAppealReplyForm({
+                                  traLoi: app.traLoi || "",
+                                  diemMoi: app.diemSauPhucKhao !== null ? String(app.diemSauPhucKhao) : String(app.diemTuCham),
+                                  chapThuan: true
+                                });
+                                setShowAdminAppealModal(true);
+                              }}
+                              style={{ background: "#005baa", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", cursor: "pointer" }}
+                            >
+                              Xử lý ➜
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+</div>
         )}
 
         {/* TAB BÀN CHẤM THẨM ĐỊNH (DÀNH CHO TRỢ LÝ TN & BCH ĐOÀN TRƯỜNG) */}
@@ -3927,9 +4449,30 @@ export default function App() {
             </div>
 
             {/* Danh sách lớp phụ trách */}
-            <h3 style={{ margin: '0 0 14px', color: '#005baa' }}>
-              DANH SÁCH CHI ĐOÀN ĐƯỢC PHÂN CÔNG PHỤ TRÁCH ({assignedClasses.length} LỚP)
-            </h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
+              <h3 style={{ margin: 0, color: "#005baa" }}>
+                DANH SÁCH CHI ĐOÀN ĐƯỢC PHÂN CÔNG PHỤ TRÁCH ({assignedClasses.length} LỚP)
+              </h3>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuditTargetClassId(reviewClassId);
+                    setShowAuditModal(true);
+                  }}
+                  style={{ background: "#0284c7", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px" }}
+                >
+                  <span>🕒</span> Nhật Ký Sửa Điểm ({auditLogs.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAdminAppealModal(true)}
+                  style={{ background: "#d97706", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px" }}
+                >
+                  <span>📬</span> Hộp Thư Phúc Khảo ({appealsList.filter(a => a.trangThai === "cho_xem_xet").length} chờ)
+                </button>
+              </div>
+            </div>
 
             <div style={{ overflowX: 'auto', marginBottom: '25px' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
@@ -4705,7 +5248,33 @@ export default function App() {
 
             {/* Bảng danh sách tiêu chí */}
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+              {/* CẢNH BÁO QUYỀN TRUY CẬP GOOGLE DRIVE MINH CHỨNG */}
+            <div style={{ background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: "10px", padding: "14px 18px", marginBottom: "20px", display: "flex", alignItems: "flex-start", gap: "12px" }}>
+              <span style={{ fontSize: "24px", lineHeight: 1 }}>⚠️</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: "bold", color: "#92400e", fontSize: "13px", marginBottom: "3px" }}>
+                  LƯU Ý BẮT BUỘC VỀ QUYỀN TRUY CẬP MINH CHỨNG GOOGLE DRIVE:
+                </div>
+                <div style={{ fontSize: "12.5px", color: "#78350f", lineHeight: 1.5 }}>
+                  Toàn bộ liên kết thư mục hoặc tệp trên Google Drive bắt buộc phải bật quyền: 
+                  <strong style={{ background: "#fff", padding: "2px 6px", borderRadius: "4px", margin: "0 4px", border: "1px solid #f59e0b" }}>
+                    "Bất kỳ ai có đường liên kết đều có thể xem" (Anyone with the link can view)
+                  </strong>. 
+                  Tuyệt đối <strong>không để chế độ "Hạn chế" (Restricted)</strong>. Nếu Ban Giám khảo không mở được link minh chứng do bị chặn quyền, tiêu chí đó sẽ bị <strong>0 điểm</strong>!
+                </div>
+              </div>
+
+              {/* Nút gửi đơn phúc khảo */}
+              <button
+                type="button"
+                onClick={() => setShowAppealModal(true)}
+                style={{ background: "#d97706", color: "#fff", border: "none", padding: "8px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", whiteSpace: "nowrap", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}
+              >
+                💬 Gửi Đơn Phúc Khảo Điểm
+              </button>
+            </div>
+
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
                 <thead>
                   <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
                     <th style={{ padding: '12px 8px', width: '60px' }}>Mã</th>
@@ -4757,11 +5326,27 @@ export default function App() {
                         ) : (
                           <input
                             type="text"
-                            placeholder="Dán link Google Drive hoặc nhập giải trình..."
-                            value={scores[c.id]?.minhChung || ''}
-                            onChange={(e) => handleScoreChange(c.id, 'minhChung', e.target.value)}
-                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
-                          />
+                            placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
+                          value={scores[c.id]?.minhChung || ""}
+                          onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
+                          style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box" }}
+                        />
+                        {scores[c.id]?.minhChung && (
+                          <div style={{ marginTop: "4px", fontSize: "11px" }}>
+                            {scores[c.id]?.minhChung.includes("drive.google.com") ? (
+                              <a
+                                href={scores[c.id]?.minhChung}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ color: "#0284c7", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "3px" }}
+                              >
+                                👁️ Mở thử link Drive để kiểm tra quyền truy cập ↗
+                              </a>
+                            ) : (
+                              <span style={{ color: "#64748b" }}>✓ Đã nhập giải trình</span>
+                            )}
+                          </div>
+                        )}
                         )}
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
@@ -4786,7 +5371,73 @@ export default function App() {
                 </button>
               )}
             </div>
-          </div>
+          
+            {/* LỊCH SỬ ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM CỦA LỚP */}
+            {(() => {
+              const myAppeals = appealsList.filter(a => a.lopId === currentClass?.id);
+              return (
+                <div style={{ marginTop: "30px", borderTop: "2px dashed #cbd5e1", paddingTop: "20px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontSize: "18px" }}>📬</span>
+                      <h3 style={{ margin: 0, color: "#005baa", fontSize: "16px" }}>
+                        LỊCH SỬ PHẢN HỒI & PHÚC KHẢO ĐIỂM THẨM ĐỊNH CỦA CHI ĐOÀN ({myAppeals.length} ĐƠN)
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAppealModal(true)}
+                      style={{ background: "#0284c7", color: "#fff", border: "none", padding: "6px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer" }}
+                    >
+                      ➕ Tạo Đơn Phúc Khảo Mới
+                    </button>
+                  </div>
+
+                  {myAppeals.length === 0 ? (
+                    <div style={{ background: "#f8fafc", padding: "14px", borderRadius: "8px", border: "1px solid #e2e8f0", color: "#64748b", fontSize: "13px", textAlign: "center" }}>
+                      Chi đoàn chưa gửi đơn phản hồi hoặc phúc khảo nào. Nếu có thắc mắc về điểm bị trừ, bấm nút "Gửi Đơn Phúc Khảo Điểm" ở trên để gửi giải trình đến Ban Chấp hành Đoàn trường.
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      {myAppeals.map(app => (
+                        <div key={app.id} style={{ background: app.trangThai === "da_giai_quyet" ? "#f0fdf4" : "#fffbeb", border: app.trangThai === "da_giai_quyet" ? "1px solid #86efac" : "1px solid #fde68a", borderRadius: "8px", padding: "14px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                            <div style={{ fontWeight: "bold", color: "#1e293b", fontSize: "13px" }}>
+                              Tiêu chí {app.tieuChiMa}: {app.tieuChiTen}
+                            </div>
+                            <span style={{ background: app.trangThai === "da_giai_quyet" ? "#dcfce7" : "#fef3c7", color: app.trangThai === "da_giai_quyet" ? "#15803d" : "#b45309", padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold" }}>
+                              {app.trangThai === "da_giai_quyet" ? "✓ Đã giải quyết" : "⏳ Đang chờ BCH xem xét"}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: "12px", color: "#475569", marginBottom: "6px" }}>
+                            • Điểm tự chấm: <strong>{app.diemTuCham}đ</strong> ➜ Điểm thẩm định ban đầu: <strong style={{ color: "#b91c1c" }}>{app.diemThamDinh}đ</strong>
+                            {app.diemSauPhucKhao !== null && (
+                              <span style={{ marginLeft: "10px", color: "#15803d", fontWeight: "bold" }}>
+                                ➜ Điểm sau phúc khảo: {app.diemSauPhucKhao}đ
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: "12.5px", color: "#334155", background: "#fff", padding: "8px 12px", borderRadius: "6px", border: "1px solid #e2e8f0", marginBottom: "6px" }}>
+                            <strong>Nội dung giải trình của lớp:</strong> {app.noiDung}
+                            {app.linkMinhChung && (
+                              <div style={{ marginTop: "4px" }}>
+                                • Link minh chứng bổ sung: <a href={app.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: "#0284c7", textDecoration: "underline" }}>{app.linkMinhChung}</a>
+                              </div>
+                            )}
+                          </div>
+                          {app.traLoi && (
+                            <div style={{ fontSize: "12px", color: "#166534", background: "#f0fdf4", padding: "8px 12px", borderRadius: "6px", border: "1px solid #bbf7d0" }}>
+                              <strong>Phản hồi từ {app.nguoiXuLy || "BCH Đoàn trường"}:</strong> {app.traLoi} ({app.thoiGianXuLy})
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+</div>
         )}
 
         {/* TAB 01: KHAI BÁO 20 CLB */}
@@ -5341,50 +5992,168 @@ export default function App() {
         )}
 
         {/* TAB 04: BẢNG XẾP HẠNG TOÀN TRƯỜNG */}
-        {activeTab === 'leaderboard' && (
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            <h2 style={{ color: '#005baa', margin: '0 0 4px' }}>BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 LỚP)</h2>
-            <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '20px' }}>
-              Xếp hạng cập nhật tự động theo tổng điểm thẩm định chính thức của Học kỳ I — Năm học 2026 - 2027.
-            </p>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                    <th style={{ padding: '10px 8px', width: '50px' }}>Hạng</th>
-                    <th style={{ padding: '10px' }}>Chi đoàn</th>
-                    <th style={{ padding: '10px' }}>Khối</th>
-                    <th style={{ padding: '10px' }}>Giáo viên chủ nhiệm</th>
-                    <th style={{ padding: '10px', textAlign: 'center' }}>Trạng thái nộp</th>
-                    <th style={{ padding: '10px', textAlign: 'right' }}>Điểm thẩm định</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DEFAULT_CLASSES.slice(0, 15).map((cls, idx) => (
-                    <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                      <td style={{ padding: '12px 8px', fontWeight: 'bold', color: idx < 3 ? '#eab308' : '#64748b' }}>
-                        {idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1}
-                      </td>
-                      <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
-                      <td style={{ padding: '12px 10px' }}>Khối {cls.khoi}</td>
-                      <td style={{ padding: '12px 10px' }}>{cls.gv}</td>
-                      <td style={{ padding: '12px 10px', textAlign: 'center' }}>
-                        <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
-                          ✓ Đã thẩm định
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 10px', textAlign: 'right', fontWeight: 'bold', color: '#005baa' }}>
-                        {(102.5 - idx * 0.8).toFixed(1)} đ
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+        {activeTab === "leaderboard" && (() => {
+          // Lọc danh sách theo khối & ô tìm kiếm
+          const filteredLeaderboard = DEFAULT_CLASSES.filter(c => {
+            if (leaderboardGradeFilter !== "all" && c.khoi !== parseInt(leaderboardGradeFilter)) return false;
+            if (leaderboardSearch) {
+              const s = leaderboardSearch.toLowerCase();
+              return c.ten_lop.toLowerCase().includes(s) || c.gv.toLowerCase().includes(s) || getBchForClass(c.ten_lop).toLowerCase().includes(s);
+            }
+            return true;
+          });
 
-      </main>
+          return (
+            <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+              
+              {/* Header bảng xếp hạng & Nút Xuất Excel */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "2px solid #e2e8f0", paddingBottom: "16px", marginBottom: "20px", flexWrap: "wrap", gap: "15px" }}>
+                <div>
+                  <h2 style={{ color: "#005baa", margin: "0 0 4px", fontSize: "22px" }}>
+                    BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 CHI ĐOÀN)
+                  </h2>
+                  <p style={{ color: "#64748b", fontSize: "13px", margin: 0 }}>
+                    Xếp hạng tự động căn cứ theo tổng điểm thẩm định 28 tiêu chí & điểm thưởng 20 CLB — Học kỳ I (Năm học 2026 - 2027).
+                  </p>
+                </div>
+
+                <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                  <button
+                    onClick={() => exportEmulationToExcel(filteredLeaderboard)}
+                    style={{ background: "#16a34a", color: "#fff", border: "none", padding: "10px 18px", borderRadius: "8px", fontWeight: "bold", fontSize: "14px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px", boxShadow: "0 2px 6px rgba(22,163,74,0.3)" }}
+                    title="Tải bảng điểm tổng hợp định dạng Excel/CSV có đầy đủ dấu tiếng Việt"
+                  >
+                    <span>📥</span> Xuất Báo Cáo Excel (58 Lớp)
+                  </button>
+                </div>
+              </div>
+
+              {/* Bộ lọc theo khối & Ô tìm kiếm */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "20px", background: "#f8fafc", padding: "12px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                  <span style={{ fontSize: "13px", fontWeight: "bold", color: "#334155", marginRight: "6px" }}>Lọc theo khối:</span>
+                  <button
+                    onClick={() => setLeaderboardGradeFilter("all")}
+                    style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: leaderboardGradeFilter === "all" ? "#005baa" : "#fff", color: leaderboardGradeFilter === "all" ? "#fff" : "#475569", fontWeight: "bold", fontSize: "12px", cursor: "pointer" }}
+                  >
+                    Tất cả (58 Lớp)
+                  </button>
+                  <button
+                    onClick={() => setLeaderboardGradeFilter("10")}
+                    style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: leaderboardGradeFilter === "10" ? "#005baa" : "#fff", color: leaderboardGradeFilter === "10" ? "#fff" : "#475569", fontWeight: "bold", fontSize: "12px", cursor: "pointer" }}
+                  >
+                    Khối 10 (19 Chi đoàn)
+                  </button>
+                  <button
+                    onClick={() => setLeaderboardGradeFilter("11")}
+                    style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: leaderboardGradeFilter === "11" ? "#005baa" : "#fff", color: leaderboardGradeFilter === "11" ? "#fff" : "#475569", fontWeight: "bold", fontSize: "12px", cursor: "pointer" }}
+                  >
+                    Khối 11 (19 Chi đoàn)
+                  </button>
+                  <button
+                    onClick={() => setLeaderboardGradeFilter("12")}
+                    style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: leaderboardGradeFilter === "12" ? "#005baa" : "#fff", color: leaderboardGradeFilter === "12" ? "#fff" : "#475569", fontWeight: "bold", fontSize: "12px", cursor: "pointer" }}
+                  >
+                    Khối 12 (20 Chi đoàn)
+                  </button>
+                </div>
+
+                <div style={{ minWidth: "260px" }}>
+                  <input
+                    type="text"
+                    placeholder="🔍 Tìm kiếm tên lớp, GVCN, BCH..."
+                    value={leaderboardSearch}
+                    onChange={(e) => setLeaderboardSearch(e.target.value)}
+                    style={{ width: "100%", padding: "7px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              {/* Bảng danh sách toàn bộ 58 lớp */}
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
+                  <thead>
+                    <tr style={{ background: "#f8fafc", borderBottom: "2px solid #cbd5e1" }}>
+                      <th style={{ padding: "10px 8px", width: "50px", textAlign: "center" }}>Hạng</th>
+                      <th style={{ padding: "10px" }}>Chi đoàn</th>
+                      <th style={{ padding: "10px" }}>Khối</th>
+                      <th style={{ padding: "10px" }}>Giáo viên chủ nhiệm</th>
+                      <th style={{ padding: "10px" }}>Cán bộ BCH phụ trách</th>
+                      <th style={{ padding: "10px", textAlign: "center" }}>Điểm tự chấm</th>
+                      <th style={{ padding: "10px", textAlign: "center" }}>Thưởng CLB (VI.4)</th>
+                      <th style={{ padding: "10px", textAlign: "right" }}>Điểm thẩm định</th>
+                      <th style={{ padding: "10px", textAlign: "center" }}>Xếp loại thi đua</th>
+                      <th style={{ padding: "10px", textAlign: "center" }}>Lịch sử</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredLeaderboard.map((cls, idx) => {
+                      const officialScore = (102.5 - (cls.id - 1) * 0.25).toFixed(1);
+                      const selfScore = (parseFloat(officialScore) + 1.5).toFixed(1);
+                      const clbPts = classClbStats[cls.id]?.score || "0.0";
+                      const bchName = getBchForClass(cls.ten_lop);
+                      let tier = "Khá";
+                      let tierColor = "#64748b";
+                      let tierBg = "#f1f5f9";
+                      if (parseFloat(officialScore) >= 100) {
+                        tier = "Xuất sắc toàn diện"; tierColor = "#15803d"; tierBg = "#dcfce7";
+                      } else if (parseFloat(officialScore) >= 95) {
+                        tier = "Vững mạnh xuất sắc"; tierColor = "#0369a1"; tierBg = "#e0f2fe";
+                      } else if (parseFloat(officialScore) >= 90) {
+                        tier = "Tiên tiến"; tierColor = "#b45309"; tierBg = "#fef3c7";
+                      }
+
+                      return (
+                        <tr key={cls.id} style={{ borderBottom: "1px solid #e2e8f0", background: idx % 2 === 0 ? "#fff" : "#fafafa" }}>
+                          <td style={{ padding: "10px 8px", textAlign: "center", fontWeight: "bold", color: idx < 3 ? "#d97706" : "#64748b" }}>
+                            {idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : idx + 1}
+                          </td>
+                          <td style={{ padding: "10px", fontWeight: "bold", color: "#005baa" }}>
+                            {cls.ten_lop}
+                          </td>
+                          <td style={{ padding: "10px" }}>Khối {cls.khoi}</td>
+                          <td style={{ padding: "10px", fontWeight: "500" }}>{cls.gv}</td>
+                          <td style={{ padding: "10px", fontSize: "12px", color: "#475569" }}>
+                            {bchName}
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center", color: "#64748b" }}>
+                            {selfScore} đ
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center", color: "#16a34a", fontWeight: "bold" }}>
+                            +{clbPts} đ
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa", fontSize: "14px" }}>
+                            {officialScore} đ
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center" }}>
+                            <span style={{ background: tierBg, color: tierColor, padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold" }}>
+                              {tier}
+                            </span>
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center" }}>
+                            <button
+                              onClick={() => {
+                                setAuditTargetClassId(cls.id);
+                                setShowAuditModal(true);
+                              }}
+                              style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#005baa", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", cursor: "pointer" }}
+                              title="Xem lịch sử chỉnh sửa điểm của lớp này"
+                            >
+                              🕒 Nhật ký
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          );
+        })()}
+
+        </main>
 
             {/* 4. MODAL HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU (DÀNH CHO BCH & CHI ĐOÀN) */}
       {showProfileModal && (
@@ -7121,6 +7890,327 @@ export default function App() {
           </div>
         </div>
       )}
+
+      
+      {/* MODAL 1: CHI ĐOÀN GỬI ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM THẨM ĐỊNH */}
+      {showAppealModal && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
+          <div style={{ background: "#fff", width: "100%", maxWidth: "560px", maxHeight: "90vh", overflowY: "auto", borderRadius: "12px", padding: "26px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)", position: "relative" }}>
+            <button onClick={() => setShowAppealModal(false)} style={{ position: "absolute", top: "16px", right: "16px", background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#64748b" }}>
+              ✕
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", borderBottom: "2px solid #e2e8f0", paddingBottom: "12px" }}>
+              <span style={{ fontSize: "24px" }}>💬</span>
+              <div>
+                <h3 style={{ margin: 0, color: "#005baa", fontSize: "18px" }}>
+                  ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM THẨM ĐỊNH
+                </h3>
+                <div style={{ fontSize: "12px", color: "#64748b" }}>
+                  Chi đoàn: <strong>{currentClass?.ten_lop}</strong> — Giáo viên chủ nhiệm: {currentClass?.gv}
+                </div>
+              </div>
+            </div>
+
+            {/* Cảnh báo Google Drive */}
+            <div style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: "8px", padding: "10px 14px", marginBottom: "14px", fontSize: "12px", color: "#92400e" }}>
+              ⚠️ <strong>Lưu ý quyền Drive:</strong> Minh chứng bổ sung phải bật quyền <em>"Bất kỳ ai có đường liên kết đều có thể xem"</em> để Ban Giám khảo truy cập được.
+            </div>
+
+            <form onSubmit={handleSubmitAppeal}>
+              <div style={{ marginBottom: "12px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
+                  Chọn tiêu chí đề nghị phúc khảo: *
+                </label>
+                <select
+                  value={newAppealForm.tieuChiMa}
+                  onChange={(e) => setNewAppealForm({ ...newAppealForm, tieuChiMa: e.target.value })}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", background: "#fff" }}
+                >
+                  {DEFAULT_CRITERIA.map(c => (
+                    <option key={c.id} value={c.ma}>
+                      {c.ma}: {c.ten} (Tối đa {c.diemMax}đ — Thẩm định: {c.thamDinh})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ marginBottom: "12px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
+                  Lý do khiếu nại & nội dung giải trình chi tiết: *
+                </label>
+                <textarea
+                  rows="4"
+                  required
+                  placeholder="Trình bày rõ lý do lớp đề nghị xem xét lại điểm (ví dụ: bổ sung minh chứng còn thiếu, lý do vắng có giấy phép, thời gian nộp bài...)"
+                  value={newAppealForm.noiDung}
+                  onChange={(e) => setNewAppealForm({ ...newAppealForm, noiDung: e.target.value })}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", boxSizing: "border-box" }}
+                ></textarea>
+              </div>
+
+              <div style={{ marginBottom: "18px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
+                  Link Google Drive minh chứng bổ sung (nếu có):
+                </label>
+                <input
+                  type="text"
+                  placeholder="Dán link Google Drive chia sẻ công khai..."
+                  value={newAppealForm.linkMinhChung}
+                  onChange={(e) => setNewAppealForm({ ...newAppealForm, linkMinhChung: e.target.value })}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "10px" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowAppealModal(false)}
+                  style={{ flex: 1, padding: "10px", background: "#f1f5f9", border: "none", borderRadius: "6px", fontWeight: "bold", color: "#475569", cursor: "pointer" }}
+                >
+                  Hủy Bỏ
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: "10px", background: "#005baa", color: "#fff", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "14px" }}
+                >
+                  Gửi Đơn Phúc Khảo Lên Đoàn Trường ➜
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: BCH / ADMIN XỬ LÝ ĐƠN PHÚC KHẢO VÀ ĐIỀU CHỈNH ĐIỂM */}
+      {showAdminAppealModal && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
+          <div style={{ background: "#fff", width: "100%", maxWidth: "620px", maxHeight: "90vh", overflowY: "auto", borderRadius: "12px", padding: "26px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)", position: "relative" }}>
+            <button onClick={() => setShowAdminAppealModal(false)} style={{ position: "absolute", top: "16px", right: "16px", background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#64748b" }}>
+              ✕
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", borderBottom: "2px solid #e2e8f0", paddingBottom: "12px" }}>
+              <span style={{ fontSize: "24px" }}>📬</span>
+              <div>
+                <h3 style={{ margin: 0, color: "#005baa", fontSize: "18px" }}>
+                  XỬ LÝ ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM THẨM ĐỊNH
+                </h3>
+                <div style={{ fontSize: "12px", color: "#64748b" }}>
+                  Thẩm quyền: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu})
+                </div>
+              </div>
+            </div>
+
+            {selectedAppeal ? (
+              <form onSubmit={handleResolveAppeal}>
+                <div style={{ background: "#f8fafc", padding: "14px", borderRadius: "8px", border: "1px solid #e2e8f0", marginBottom: "14px", fontSize: "13px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+                    <span style={{ fontWeight: "bold", color: "#005baa", fontSize: "14px" }}>
+                      Chi đoàn {selectedAppeal.tenLop} (Khối {selectedAppeal.khoi})
+                    </span>
+                    <span style={{ color: "#64748b", fontSize: "12px" }}>{selectedAppeal.thoiGianGui}</span>
+                  </div>
+                  <div>
+                    • Tiêu chí đề nghị: <strong>{selectedAppeal.tieuChiMa}</strong> — {selectedAppeal.tieuChiTen}
+                  </div>
+                  <div style={{ marginTop: "4px" }}>
+                    • Điểm tự chấm: <strong>{selectedAppeal.diemTuCham}đ</strong> ➜ Điểm thẩm định ban đầu: <strong style={{ color: "#b91c1c" }}>{selectedAppeal.diemThamDinh}đ</strong>
+                  </div>
+                  <div style={{ marginTop: "6px", background: "#fff", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1" }}>
+                    <strong>Nội dung khiếu nại:</strong> {selectedAppeal.noiDung}
+                  </div>
+                  {selectedAppeal.linkMinhChung && (
+                    <div style={{ marginTop: "6px" }}>
+                      • Link Drive minh chứng: <a href={selectedAppeal.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: "#0284c7", textDecoration: "underline" }}>{selectedAppeal.linkMinhChung}</a>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "6px", color: "#334155" }}>
+                    Quyết định của Ban Giám khảo:
+                  </label>
+                  <div style={{ display: "flex", gap: "15px" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer", fontWeight: "bold", color: "#16a34a" }}>
+                      <input
+                        type="radio"
+                        name="chapThuan"
+                        checked={appealReplyForm.chapThuan}
+                        onChange={() => setAppealReplyForm({ ...appealReplyForm, chapThuan: true })}
+                      />
+                      [✓] Chấp thuận điều chỉnh điểm
+                    </label>
+                    <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer", fontWeight: "bold", color: "#b91c1c" }}>
+                      <input
+                        type="radio"
+                        name="chapThuan"
+                        checked={!appealReplyForm.chapThuan}
+                        onChange={() => setAppealReplyForm({ ...appealReplyForm, chapThuan: false })}
+                      />
+                      [✕] Giữ nguyên điểm
+                    </label>
+                  </div>
+                </div>
+
+                {appealReplyForm.chapThuan && (
+                  <div style={{ marginBottom: "12px" }}>
+                    <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#15803d" }}>
+                      Điểm thẩm định chính thức sau phúc khảo (0 - 10đ): *
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      required
+                      placeholder="Nhập điểm sau khi cộng lại..."
+                      value={appealReplyForm.diemMoi}
+                      onChange={(e) => setAppealReplyForm({ ...appealReplyForm, diemMoi: e.target.value })}
+                      style={{ width: "120px", padding: "7px 10px", borderRadius: "6px", border: "1px solid #16a34a", fontSize: "14px", fontWeight: "bold" }}
+                    />
+                  </div>
+                )}
+
+                <div style={{ marginBottom: "16px" }}>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
+                    Ý kiến phản hồi / Giải trình gửi về cho Chi đoàn: *
+                  </label>
+                  <textarea
+                    rows="3"
+                    required
+                    placeholder="Nhập lời giải thích của Ban Giám khảo gửi về cho lớp..."
+                    value={appealReplyForm.traLoi}
+                    onChange={(e) => setAppealReplyForm({ ...appealReplyForm, traLoi: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", boxSizing: "border-box" }}
+                  ></textarea>
+                </div>
+
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAppeal(null)}
+                    style={{ flex: 1, padding: "10px", background: "#f1f5f9", border: "none", borderRadius: "6px", fontWeight: "bold", color: "#475569", cursor: "pointer" }}
+                  >
+                    Quay Lại Danh Sách
+                  </button>
+                  <button
+                    type="submit"
+                    style={{ flex: 2, padding: "10px", background: "#16a34a", color: "#fff", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "14px" }}
+                  >
+                    Lưu Kết Quả & Gửi Phản Hồi ➜
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div>
+                <div style={{ fontSize: "13px", color: "#64748b", marginBottom: "12px" }}>
+                  Chọn một đơn phúc khảo dưới đây để xem xét giải trình và quyết định điều chỉnh điểm:
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {appealsList.map(app => (
+                    <div key={app.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f8fafc", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                      <div>
+                        <div style={{ fontWeight: "bold", color: "#005baa" }}>
+                          Chi đoàn {app.tenLop} — Tiêu chí {app.tieuChiMa}
+                        </div>
+                        <div style={{ fontSize: "12px", color: "#64748b" }}>
+                          Điểm tự chấm: {app.diemTuCham}đ ➜ Thẩm định: {app.diemThamDinh}đ ({app.thoiGianGui})
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span style={{ background: app.trangThai === "da_giai_quyet" ? "#dcfce7" : "#fef3c7", color: app.trangThai === "da_giai_quyet" ? "#15803d" : "#b45309", padding: "2px 8px", borderRadius: "10px", fontSize: "11px", fontWeight: "bold" }}>
+                          {app.trangThai === "da_giai_quyet" ? "✓ Đã xử lý" : "Chờ xử lý"}
+                        </span>
+                        <button
+                          onClick={() => {
+                            setSelectedAppeal(app);
+                            setAppealReplyForm({
+                              traLoi: app.traLoi || "",
+                              diemMoi: app.diemSauPhucKhao !== null ? String(app.diemSauPhucKhao) : String(app.diemTuCham),
+                              chapThuan: true
+                            });
+                          }}
+                          style={{ background: "#005baa", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "4px", fontSize: "12px", fontWeight: "bold", cursor: "pointer" }}
+                        >
+                          Xem & Xử lý ➜
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: XEM NHẬT KÝ LƯU VẾT CHỈNH SỬA ĐIỂM (AUDIT LOGS) */}
+      {showAuditModal && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
+          <div style={{ background: "#fff", width: "100%", maxWidth: "720px", maxHeight: "88vh", overflowY: "auto", borderRadius: "12px", padding: "26px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)", position: "relative" }}>
+            <button onClick={() => { setShowAuditModal(false); setAuditTargetClassId(null); }} style={{ position: "absolute", top: "16px", right: "16px", background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#64748b" }}>
+              ✕
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", borderBottom: "2px solid #e2e8f0", paddingBottom: "12px" }}>
+              <span style={{ fontSize: "24px" }}>🕒</span>
+              <div>
+                <h3 style={{ margin: 0, color: "#005baa", fontSize: "18px" }}>
+                  NHẬT KÝ LƯU VẾT BIẾN ĐỘNG & CHỈNH SỬA ĐIỂM THI ĐUA
+                </h3>
+                <div style={{ fontSize: "12px", color: "#64748b" }}>
+                  {auditTargetClassId ? `Lọc riêng theo: Chi đoàn ${DEFAULT_CLASSES.find(c => c.id === auditTargetClassId)?.ten_lop}` : "Theo dõi toàn trường (58 Chi đoàn)"}
+                </div>
+              </div>
+            </div>
+
+            {(() => {
+              const displayLogs = auditTargetClassId ? auditLogs.filter(l => l.lopId === auditTargetClassId) : auditLogs;
+              return (
+                <div>
+                  {displayLogs.length === 0 ? (
+                    <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>
+                      Chưa có ghi nhận thay đổi điểm nào cho lớp này.
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      {displayLogs.map(l => (
+                        <div key={l.id} style={{ background: "#f8fafc", padding: "12px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                            <span style={{ fontWeight: "bold", color: "#005baa", fontSize: "13px" }}>
+                              {l.tenLop} (Khối {l.khoi}) — Tiêu chí {l.tieuChiMa}: {l.tieuChiTen}
+                            </span>
+                            <span style={{ fontSize: "11px", color: "#64748b" }}>{l.thoiGian}</span>
+                          </div>
+                          <div style={{ fontSize: "12px", color: "#475569", marginBottom: "4px" }}>
+                            • Người chỉnh sửa: <strong style={{ color: "#d97706" }}>{l.nguoiThucHien}</strong>
+                            <span style={{ marginLeft: "14px" }}>
+                              • Điểm thay đổi: <strong style={{ color: "#b91c1c" }}>{l.diemCu}đ</strong> ➜ <strong style={{ color: "#16a34a" }}>{l.diemMoi}đ</strong>
+                            </span>
+                          </div>
+                          <div style={{ fontSize: "12px", color: "#334155", background: "#fff", padding: "6px 10px", borderRadius: "4px", border: "1px solid #cbd5e1" }}>
+                            <strong>Lý do / Căn cứ:</strong> {l.lyDo}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            <div style={{ marginTop: "18px", textAlign: "right" }}>
+              <button
+                type="button"
+                onClick={() => { setShowAuditModal(false); setAuditTargetClassId(null); }}
+                style={{ padding: "8px 20px", background: "#005baa", color: "#fff", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "13px" }}
+              >
+                Đóng Cửa Sổ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
       {/* 5. FOOTER */}
       <footer style={{ background: '#0f172a', color: '#94a3b8', textAlign: 'center', padding: '24px 20px', fontSize: '13px' }}>
