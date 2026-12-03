@@ -1645,7 +1645,56 @@ export default function App() {
   };
 
   // Kiểm tra chi đoàn hiện tại có thuộc đối tượng tham gia không
-  const isCurrentClassEligible = (act) => {
+    // TÍNH TOÁN ĐỘNG 4 CHỈ SỐ KPI TIẾN ĐỘ TRÊN DASHBOARD
+  const dashboardKPIs = useMemo(() => {
+    const totalActs = (activitiesList || []).filter(a => !a.isPastActivity).length;
+    const batBuocCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'BAT_BUOC').length;
+    const khuyenKhichCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'KHUYEN_KHICH').length;
+
+    // Tính tổng lượt tham gia thực tế
+    let totalOpportunities = 0;
+    let totalSubmissions = 0;
+    (activitiesList || []).forEach(act => {
+      if (act.isPastActivity) return;
+      const eligible = getEligibleClasses(act);
+      totalOpportunities += eligible.length;
+      const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+      totalSubmissions += Object.keys(regs).filter(cid => eligible.some(c => String(c.id) === String(cid))).length;
+    });
+
+    const participationRate = totalOpportunities > 0 ? ((totalSubmissions / totalOpportunities) * 100).toFixed(1) : '0.0';
+
+    // Đếm số lớp tiên phong (đạt 100% hoạt động hoặc có điểm tự chấm đầy đủ)
+    let perfectClassesCount = 0;
+    if (totalActs > 0) {
+      DEFAULT_CLASSES.forEach(c => {
+        let joinedAll = true;
+        (activitiesList || []).forEach(act => {
+          if (act.isPastActivity) return;
+          const eligible = getEligibleClasses(act);
+          if (eligible.some(item => item.id === c.id)) {
+            const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+            if (!regs[c.id]) joinedAll = false;
+          }
+        });
+        if (joinedAll) perfectClassesCount += 1;
+      });
+    }
+
+    const laggingCount = (topLaggingClasses || []).length;
+
+    return {
+      totalActs,
+      batBuocCount,
+      khuyenKhichCount,
+      participationRate,
+      totalSubmissions,
+      perfectClassesCount,
+      laggingCount
+    };
+  }, [activitiesList, activityRegistrations, topLaggingClasses]);
+
+const isCurrentClassEligible = (act) => {
     if (!currentClass) return false;
     const eligibleList = getEligibleClasses(act);
     return eligibleList.some(c => c.id === currentClass.id);
@@ -4510,10 +4559,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <span style={{ fontSize: '20px' }}>🎯</span>
                 </div>
                 <div style={{ fontSize: '26px', fontWeight: '800', color: '#005baa' }}>
-                  04 <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>chương trình</span>
+                  {dashboardKPIs.totalActs < 10 ? `0${dashboardKPIs.totalActs}` : dashboardKPIs.totalActs} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>chương trình</span>
                 </div>
                 <div style={{ fontSize: '12px', color: '#475569', marginTop: '4px' }}>
-                  • <strong>02</strong> bắt buộc • <strong>02</strong> khuyến khích
+                  • <strong>{dashboardKPIs.batBuocCount < 10 ? `0${dashboardKPIs.batBuocCount}` : dashboardKPIs.batBuocCount}</strong> bắt buộc • <strong>{dashboardKPIs.khuyenKhichCount < 10 ? `0${dashboardKPIs.khuyenKhichCount}` : dashboardKPIs.khuyenKhichCount}</strong> khuyến khích
                 </div>
               </div>
 
@@ -4524,10 +4573,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <span style={{ fontSize: '20px' }}>📊</span>
                 </div>
                 <div style={{ fontSize: '26px', fontWeight: '800', color: '#16a34a' }}>
-                  87.5% <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>(182 lượt nộp)</span>
+                  {dashboardKPIs.participationRate}% <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>({dashboardKPIs.totalSubmissions} lượt nộp)</span>
                 </div>
                 <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '3px', marginTop: '8px', overflow: 'hidden' }}>
-                  <div style={{ width: '87.5%', height: '100%', background: '#16a34a' }}></div>
+                  <div style={{ width: `${Math.min(100, Math.max(0, parseFloat(dashboardKPIs.participationRate)))}%`, height: '100%', background: '#16a34a' }}></div>
                 </div>
               </div>
 
@@ -4538,10 +4587,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <span style={{ fontSize: '20px' }}>🏆</span>
                 </div>
                 <div style={{ fontSize: '26px', fontWeight: '800', color: '#0284c7' }}>
-                  43 / 58 <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>Chi đoàn</span>
+                  {dashboardKPIs.perfectClassesCount} / 58 <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>Chi đoàn</span>
                 </div>
                 <div style={{ fontSize: '12px', color: '#0284c7', marginTop: '4px', fontWeight: '500' }}>
-                  ✓ Đạt 74.1% hoàn thành mọi mốc
+                  {dashboardKPIs.totalActs === 0 ? '✓ Đang mở đợt thi đua năm học mới' : `✓ Đạt ${((dashboardKPIs.perfectClassesCount / 58) * 100).toFixed(1)}% hoàn thành mọi mốc`}
                 </div>
               </div>
 
@@ -4551,11 +4600,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Cần Đôn Đốc Tiến Độ</span>
                   <span style={{ fontSize: '20px' }}>⚠️</span>
                 </div>
-                <div style={{ fontSize: '26px', fontWeight: '800', color: '#ef4444' }}>
-                  15 <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>Chi đoàn</span>
+                <div style={{ fontSize: '26px', fontWeight: '800', color: dashboardKPIs.laggingCount > 0 ? '#ef4444' : '#16a34a' }}>
+                  {dashboardKPIs.laggingCount < 10 ? `0${dashboardKPIs.laggingCount}` : dashboardKPIs.laggingCount} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>Chi đoàn</span>
                 </div>
-                <div style={{ fontSize: '12px', color: '#b91c1c', marginTop: '4px', fontWeight: '500' }}>
-                  • 05 lớp chậm • 10 lớp sắp đến hạn
+                <div style={{ fontSize: '12px', color: dashboardKPIs.laggingCount > 0 ? '#b91c1c' : '#15803d', marginTop: '4px', fontWeight: '500' }}>
+                  {dashboardKPIs.laggingCount > 0 ? `• ${dashboardKPIs.laggingCount} lớp cần nhắc nhở hạn chót` : '✓ 100% lớp đúng tiến độ'}
                 </div>
               </div>
 
@@ -4612,6 +4661,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </div>
 
               {/* Lưới thẻ Top gương mặt xuất sắc toàn diện */}
+              {schoolHonoredRankings.length === 0 ? (
+                <div style={{ background: '#fffbeb', border: '1.5px dashed #fcd34d', borderRadius: '12px', padding: '30px 20px', textAlign: 'center', color: '#92400e' }}>
+                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>🌟</div>
+                  <div style={{ fontSize: '15px', fontWeight: 'bold' }}>
+                    Chưa có học sinh được vinh danh trong đợt này
+                  </div>
+                  <div style={{ fontSize: '12.5px', marginTop: '4px', color: '#b45309' }}>
+                    Danh sách gương mặt tiêu biểu cấp trường sẽ tự động hiển thị tại đây khi các Chi đoàn gửi đề cử hàng tháng.
+                  </div>
+                </div>
+              ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
                 {schoolHonoredRankings.slice(0, 3).map((item, idx) => (
                   <div
@@ -4667,6 +4727,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
                 ))}
               </div>
+              )}
             </div>
 
 
