@@ -2165,6 +2165,7 @@ const isCurrentClassEligible = (act) => {
   const [clbSessions, setClbSessions] = useState(DEFAULT_CLB_SESSIONS);
   const [clbSubTab, setClbSubTab] = useState('info'); // 'members' | 'sessions' | 'quality'
   const [adminSelectedClbId, setAdminSelectedClbId] = useState(1);
+  const [clbViewingId, setClbViewingId] = useState(null); // Cho phép CLB bấm xem tham khảo CLB khác
   const [clbAuthMode, setClbAuthMode] = useState('login'); // 'login' | 'register'
   const [clbSelectedId, setClbSelectedId] = useState('1');
   const [clbLoginPass, setClbLoginPass] = useState('');
@@ -2202,12 +2203,14 @@ const isCurrentClassEligible = (act) => {
     danhGia: ''
   });
 
-  const activeClubTarget = useMemo(() => {
-    const targetId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
-    return clbList.find(c => c.id === targetId) || clbList[0];
-  }, [userRole, currentClb, adminSelectedClbId, clbList]);
-
   const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin', 'clb'
+
+  const activeClubTarget = useMemo(() => {
+    const targetId = userRole === 'clb' 
+      ? (clbViewingId || currentClb?.id || 1) 
+      : adminSelectedClbId;
+    return clbList.find(c => c.id === targetId) || clbList[0];
+  }, [userRole, currentClb, clbViewingId, adminSelectedClbId, clbList]);
   const [currentClass, setCurrentClass] = useState(null);
   const [bchProfile, setBchProfile] = useState(null);
   const [reviewClassId, setReviewClassId] = useState(null);
@@ -3411,6 +3414,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const activeClb = savedAuth ? { ...targetClb, ...savedAuth } : targetClb;
       setUserRole('clb');
       setCurrentClb(activeClb);
+      setClbViewingId(null);
       setShowLoginModal(false);
       setActiveTab('clubs');
     } else {
@@ -3856,6 +3860,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setCurrentClass(null);
     setBchProfile(null);
     setCurrentClb(null);
+    setClbViewingId(null);
     setActiveTab('home');
   };
 
@@ -7265,8 +7270,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
         {/* TAB 01: KHAI BÁO 20 CLB */}
         {activeTab === 'clubs' && (() => {
-          const activeClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
+          const activeClbId = userRole === 'clb' 
+            ? (clbViewingId || currentClb?.id || 1) 
+            : adminSelectedClbId;
           const activeClb = clbList.find(c => c.id === activeClbId) || clbList[0];
+          const isMyOwnClub = userRole === 'clb' && currentClb?.id === activeClb.id;
+          const isViewingOtherClub = userRole === 'clb' && clbViewingId && clbViewingId !== currentClb?.id;
           
           const clubMembersList = clbMembers.filter(m => m.clbId === activeClubTarget.id);
           const filteredClubMembers = clubMembersList.filter(m => {
@@ -7298,8 +7307,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '18px' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ background: userRole === 'clb' ? '#10b981' : '#005baa', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
-                        {userRole === 'clb' ? '★ BÀN LÀM VIỆC CHỦ NHIỆM CLB' : (userRole === 'admin' ? '★ TRUNG TÂM ĐIỀU HÀNH 20 CLB' : '★ THÔNG TIN 20 CLB')}
+                      <span style={{ background: isViewingOtherClub ? '#d97706' : (userRole === 'clb' ? '#10b981' : '#005baa'), color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                        {isViewingOtherClub 
+                          ? `👁️ ĐANG XEM THAM KHẢO CLB KHÁC (CHẾ ĐỘ XEM)` 
+                          : (userRole === 'clb' ? `★ BÀN LÀM VIỆC CHỦ NHIỆM CLB (${currentClb?.ten})` : (userRole === 'admin' ? '★ TRUNG TÂM ĐIỀU HÀNH 20 CLB' : '★ THÔNG TIN 20 CLB'))}
                       </span>
                       <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>
                         {userRole === 'chidoan' 
@@ -7332,27 +7343,45 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     </div>
                   )}
 
-                  {/* Nút hành động nhanh của Chủ nhiệm CLB */}
+                  {/* Nút hành động nhanh của Chủ nhiệm CLB (Chỉ hiện khi đang xem CLB của mình) */}
                   {userRole === 'clb' && (
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
-                        onClick={() => setShowAddMemberModal(true)}
-                        style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                      >
-                        <span>➕</span> Thêm thành viên
-                      </button>
-                      <button
-                        onClick={() => {
-                          setNewSessionForm(prev => ({
-                            ...prev,
-                            diaDiem: activeClubTarget.diaDiemMacDinh || prev.diaDiem || 'Phòng sinh hoạt CLB / Khuôn viên trường'
-                          }));
-                          setShowAddSessionModal(true);
-                        }}
-                        style={{ background: '#10b981', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                      >
-                        <span>📅</span> Đăng ký lịch tuần
-                      </button>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      {isViewingOtherClub && (
+                        <button
+                          type="button"
+                          onClick={() => setClbViewingId(null)}
+                          style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                        >
+                          <span>↩️</span> Quay về CLB của tôi ({currentClb?.ten})
+                        </button>
+                      )}
+                      {isMyOwnClub && (
+                        <>
+                          <button
+                            onClick={() => setShowAddMemberModal(true)}
+                            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <span>➕</span> Thêm thành viên
+                          </button>
+                          <button
+                            onClick={() => {
+                              setNewSessionForm(prev => ({
+                                ...prev,
+                                diaDiem: activeClb.diaDiemMacDinh || prev.diaDiem || 'Phòng sinh hoạt CLB / Khuôn viên trường'
+                              }));
+                              setShowAddSessionModal(true);
+                            }}
+                            style={{ background: '#10b981', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <span>📅</span> Đăng ký lịch tuần
+                          </button>
+                        </>
+                      )}
+                      {isViewingOtherClub && (
+                        <span style={{ fontSize: '12px', color: '#92400e', background: '#fef3c7', padding: '6px 10px', borderRadius: '6px', border: '1px solid #fde68a', fontWeight: '500' }}>
+                          🔒 Đang ở chế độ xem giao lưu (Khóa sửa dữ liệu)
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -7409,7 +7438,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         </div>
                       </div>
 
-                      {(userRole === 'clb' || userRole === 'admin') && (
+                      {(isMyOwnClub || userRole === 'admin') && (
                         <button
                           type="button"
                           onClick={() => {
@@ -7516,8 +7545,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           DANH BẠ NHẬN DIỆN 20 CÂU LẠC BỘ TRƯỜNG THPT NGUYỄN CÔNG TRỨ
                         </h4>
                       </div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>
-                        Nhấp vào thẻ CLB bất kỳ để xem nhanh hồ sơ và nhân sự
+                      <div style={{ fontSize: '12px', color: '#0369a1', fontWeight: '500' }}>
+                        💡 Nhấp vào thẻ CLB bất kỳ để xem tham khảo hồ sơ, nhân sự và lịch sinh hoạt
                       </div>
                     </div>
 
@@ -7528,20 +7557,33 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         return (
                           <div
                             key={c.id}
-                            onClick={() => { if (userRole === 'admin') setAdminSelectedClbId(c.id); }}
+                            onClick={() => {
+                              if (userRole === 'admin') {
+                                setAdminSelectedClbId(c.id);
+                              } else if (userRole === 'clb') {
+                                setClbViewingId(c.id);
+                              }
+                            }}
+                            title={userRole === 'clb' && c.id !== currentClb?.id ? `Nhấp để xem tham khảo hoạt động & hồ sơ của CLB ${c.ten}` : 'CLB đang chọn'}
                             style={{
-                              border: isCurrent ? '2px solid #005baa' : '1px solid #e2e8f0',
+                              border: isCurrent ? '2.5px solid #005baa' : '1px solid #e2e8f0',
                               borderRadius: '10px',
                               padding: '14px',
-                              background: isCurrent ? '#f0fdf4' : '#f8fafc',
+                              background: isCurrent ? '#eff6ff' : '#f8fafc',
                               display: 'flex',
                               alignItems: 'center',
                               gap: '12px',
-                              cursor: userRole === 'admin' ? 'pointer' : 'default',
+                              cursor: 'pointer',
                               transition: 'all 0.2s ease',
-                              boxShadow: isCurrent ? '0 2px 8px rgba(0,91,170,0.15)' : 'none'
+                              boxShadow: isCurrent ? '0 3px 10px rgba(0,91,170,0.2)' : 'none',
+                              position: 'relative'
                             }}
                           >
+                            {userRole === 'clb' && c.id === currentClb?.id && (
+                              <span style={{ position: 'absolute', top: '-8px', right: '10px', background: '#16a34a', color: '#fff', fontSize: '10px', fontWeight: 'bold', padding: '2px 8px', borderRadius: '10px', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
+                                CLB CỦA BẠN
+                              </span>
+                            )}
                             <div style={{ width: '46px', height: '46px', borderRadius: '50%', background: '#fff', border: '1.5px solid #0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
                               <img src={c.logo || '/logo-truong.png'} alt={c.ten} onError={(e) => { e.currentTarget.src = '/logo-truong.png'; }} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                             </div>
@@ -7579,7 +7621,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         </div>
                       </div>
 
-                      {(userRole === 'clb' || userRole === 'admin') && (
+                      {(isMyOwnClub || userRole === 'admin') && (
                         <button
                           type="button"
                           onClick={() => {
@@ -7749,7 +7791,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           />
                         </label>
 
-                        {(userRole === 'clb' || userRole === 'admin') && (
+                        {(isMyOwnClub || userRole === 'admin') && (
                           <button
                             onClick={() => setShowAddMemberModal(true)}
                             style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
@@ -7881,7 +7923,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                     Tích cực
                                   </span>
                                 </td>
-                                {(userRole === 'clb' || userRole === 'admin') && (
+                                {(isMyOwnClub || userRole === 'admin') && (
                                   <td style={{ padding: '10px', textAlign: 'center' }}>
                                     <button
                                       onClick={() => handleDeleteMember(m.id)}
@@ -7914,7 +7956,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         Ghi nhận thời gian, địa điểm, nội dung chuyên môn và điểm danh quân số để phục vụ đánh giá chất lượng CLB.
                       </div>
                     </div>
-                    {(userRole === 'clb' || userRole === 'admin') && (
+                    {(isMyOwnClub || userRole === 'admin') && (
                       <button
                         onClick={() => setShowAddSessionModal(true)}
                         style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
@@ -7975,7 +8017,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           )}
 
                           <div style={{ display: 'flex', gap: '8px' }}>
-                            {(userRole === 'clb' || userRole === 'admin') && (
+                            {(isMyOwnClub || userRole === 'admin') && (
                               <button
                                 onClick={() => handleOpenReportModal(sess)}
                                 style={{ flex: 1, padding: '7px 10px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
