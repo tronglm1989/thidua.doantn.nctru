@@ -4343,7 +4343,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             ) : (
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button 
-                  onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('register'); setShowLoginModal(true); }}
+                  onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }}
                   style={{ background: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.4)', color: '#fff', padding: '8px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '13px' }}
                 >
                   Kích hoạt tài khoản
@@ -5259,7 +5259,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <button
                       type="button"
-                      onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('register'); setShowLoginModal(true); }}
+                      onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }}
                       style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
                     >
                       Kích hoạt lần đầu ➜
@@ -10715,53 +10715,33 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             </div>
 
             <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '19px', textAlign: 'center' }}>
-              {loginRoleTab === 'admin' ? (adminAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CÁN BỘ BCH' : 'ĐĂNG NHẬP BAN TỔ CHỨC') : loginRoleTab === 'clb' ? (clbAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CÂU LẠC BỘ' : 'ĐĂNG NHẬP CÂU LẠC BỘ') : (chidoanAuthMode === 'register' ? 'KÍCH HOẠT TÀI KHOẢN CHI ĐOÀN' : 'ĐĂNG NHẬP CHI ĐOÀN')}
+              {loginRoleTab === 'admin' ? 'ĐĂNG NHẬP BAN TỔ CHỨC / BCH' : loginRoleTab === 'clb' ? 'ĐĂNG NHẬP CÂU LẠC BỘ' : 'ĐĂNG NHẬP CHI ĐOÀN'}
             </h3>
 
             {/* Thanh chuyển vai trò chính: Chi đoàn vs Ban Tổ chức */}
-            <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px', marginBottom: '16px', gap: '4px' }}>
+            <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px', marginBottom: '18px', gap: '4px' }}>
               <button
                 type="button"
                 onClick={() => { setLoginRoleTab('chidoan'); setLoginError(''); }}
-                style={{ flex: 1, padding: '8px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: loginRoleTab === 'chidoan' ? '#fff' : 'transparent', color: loginRoleTab === 'chidoan' ? '#005baa' : '#64748b', boxShadow: loginRoleTab === 'chidoan' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
+                style={{ flex: 1, padding: '9px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: loginRoleTab === 'chidoan' ? '#fff' : 'transparent', color: loginRoleTab === 'chidoan' ? '#005baa' : '#64748b', boxShadow: loginRoleTab === 'chidoan' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
               >
                 Chi đoàn (58 Lớp)
               </button>
               <button
                 type="button"
                 onClick={() => { setLoginRoleTab('admin'); setLoginError(''); }}
-                style={{ flex: 1, padding: '8px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: loginRoleTab === 'admin' ? '#fff' : 'transparent', color: loginRoleTab === 'admin' ? '#005baa' : '#64748b', boxShadow: loginRoleTab === 'admin' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
+                style={{ flex: 1, padding: '9px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: loginRoleTab === 'admin' ? '#fff' : 'transparent', color: loginRoleTab === 'admin' ? '#005baa' : '#64748b', boxShadow: loginRoleTab === 'admin' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
               >
                 Ban Tổ Chức / BCH
               </button>
               <button
                 type="button"
                 onClick={() => { setLoginRoleTab('clb'); setLoginError(''); }}
-                style={{ flex: 1, padding: '8px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: loginRoleTab === 'clb' ? '#fff' : 'transparent', color: loginRoleTab === 'clb' ? '#10b981' : '#64748b', boxShadow: loginRoleTab === 'clb' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
+                style={{ flex: 1, padding: '9px 4px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: loginRoleTab === 'clb' ? '#fff' : 'transparent', color: loginRoleTab === 'clb' ? '#10b981' : '#64748b', boxShadow: loginRoleTab === 'clb' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
               >
                 Câu Lạc Bộ (20 CLB)
               </button>
             </div>
-
-            {/* Thanh chuyển đổi phụ trong Chi đoàn: Đăng nhập vs Kích hoạt lần đầu */}
-            {loginRoleTab === 'chidoan' && (
-              <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '18px' }}>
-                <button
-                  type="button"
-                  onClick={() => { setChidoanAuthMode('login'); setLoginError(''); }}
-                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: chidoanAuthMode === 'login' ? '2px solid #005baa' : '2px solid transparent', background: 'transparent', color: chidoanAuthMode === 'login' ? '#005baa' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Đăng nhập
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setChidoanAuthMode('register'); setLoginError(''); }}
-                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: chidoanAuthMode === 'register' ? '2px solid #0284c7' : '2px solid transparent', background: 'transparent', color: chidoanAuthMode === 'register' ? '#0284c7' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Kích hoạt lần đầu (Tự đặt pass)
-                </button>
-              </div>
-            )}
 
             {loginError && (
               <div style={{ background: '#fee2e2', border: '1px solid #ef4444', color: '#b91c1c', padding: '8px 12px', borderRadius: '6px', fontSize: '13px', marginBottom: '14px', lineHeight: 1.4 }}>
@@ -10769,113 +10749,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </div>
             )}
 
-            {/* LUỒNG 1: KÍCH HOẠT TÀI KHOẢN LẦN ĐẦU (CHỌN LỚP CÓ SẴN + TỰ KHAI EMAIL & MẬT KHẨU) */}
-            {loginRoleTab === 'chidoan' && chidoanAuthMode === 'register' && (
-              <form onSubmit={handleRegisterAccount}>
-                <div style={{ marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn của bạn:</label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học:</span>
-                      <select
-                        value={selectedAcademicYear}
-                        onChange={(e) => setSelectedAcademicYear(e.target.value)}
-                        style={{ padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '11px', background: '#f8fafc', fontWeight: 'bold', color: '#005baa' }}
-                      >
-                        {ACADEMIC_YEARS.map(y => (
-                          <option key={y.id} value={y.id}>{y.id}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <select
-                    value={regData.classId}
-                    onChange={(e) => setRegData({ ...regData, classId: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
-                  >
-                    <optgroup label="Khối 10 (19 Chi đoàn)">
-                      {DEFAULT_CLASSES.filter(c => c.khoi === 10).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Khối 11 (19 Chi đoàn)">
-                      {DEFAULT_CLASSES.filter(c => c.khoi === 11).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Khối 12 (20 Chi đoàn)">
-                      {DEFAULT_CLASSES.filter(c => c.khoi === 12).map(c => (
-                        <option key={c.id} value={c.id}>{c.ten_lop} — Năm học {selectedAcademicYear}</option>
-                      ))}
-                    </optgroup>
-                  </select>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên hệ Chi đoàn / Bí thư:</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="ví dụ: chidoan10a1@gmail.com"
-                    value={regData.email}
-                    onChange={(e) => setRegData({ ...regData, email: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Dùng để nhận thông báo thẩm định và cấp lại mật khẩu</div>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên người đại diện (Bí thư/Lớp trưởng):</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="ví dụ: Nguyễn Văn An - Bí thư"
-                    value={regData.hoTen}
-                    onChange={(e) => setRegData({ ...regData, hoTen: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thiết lập Mật khẩu:</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Ít nhất 6 ký tự"
-                      value={regData.matKhau}
-                      onChange={(e) => setRegData({ ...regData, matKhau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Nhập lại Mật khẩu:</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Khớp mật khẩu"
-                      value={regData.xacNhanMatKhau}
-                      onChange={(e) => setRegData({ ...regData, xacNhanMatKhau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  style={{ width: '100%', padding: '10px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
-                >
-                  Kích Hoạt & Vào Cổng Thi Đua ➜
-                </button>
-              </form>
-            )}
-
-            {/* LUỒNG 2: ĐĂNG NHẬP CHO CHI ĐOÀN */}
-            {loginRoleTab === 'chidoan' && chidoanAuthMode === 'login' && (
+            {/* LUỒNG 1: ĐĂNG NHẬP CHO CHI ĐOÀN (58 LỚP) */}
+            {loginRoleTab === 'chidoan' && (
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn:</label>
+                    <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn của bạn:</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học:</span>
                       <select
@@ -10915,20 +10794,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <div style={{ marginBottom: '18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                     <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu Chi đoàn:</label>
-                    <span 
-                      onClick={() => setChidoanAuthMode('register')}
-                      style={{ fontSize: '12px', color: '#0284c7', cursor: 'pointer', fontWeight: '500' }}
-                    >
-                      Chưa có pass? Kích hoạt ngay
-                    </span>
+                    <span style={{ fontSize: '12px', color: '#64748b' }}>Mật khẩu Đoàn trường cấp</span>
                   </div>
                   <input
                     type="password"
-                    placeholder="Nhập mật khẩu đã thiết lập..."
+                    placeholder="Nhập mật khẩu Đoàn trường cấp (hoặc đã đổi)..."
                     value={loginPass}
                     onChange={(e) => setLoginPass(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
                   />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                    💡 <em>Sau khi đăng nhập, Chi đoàn có thể bấm vào tên lớp ở góc trên bên phải để cập nhật thông tin và tự đổi mật khẩu mới.</em>
+                  </div>
                 </div>
 
                 <button
@@ -10940,127 +10817,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </form>
             )}
 
-            {/* Thanh chuyển đổi phụ trong Ban Tổ chức: Đăng nhập vs Kích hoạt lần đầu */}
+            {/* LUỒNG 2: ĐĂNG NHẬP BAN TỔ CHỨC / CÁN BỘ BCH */}
             {loginRoleTab === 'admin' && (
-              <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '18px' }}>
-                <button
-                  type="button"
-                  onClick={() => { setAdminAuthMode('login'); setLoginError(''); }}
-                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: adminAuthMode === 'login' ? '2px solid #005baa' : '2px solid transparent', background: 'transparent', color: adminAuthMode === 'login' ? '#005baa' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Đăng Nhập Cán Bộ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setAdminAuthMode('register'); setLoginError(''); }}
-                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: adminAuthMode === 'register' ? '2px solid #0284c7' : '2px solid transparent', background: 'transparent', color: adminAuthMode === 'register' ? '#0284c7' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Kích Hoạt Lần Đầu
-                </button>
-              </div>
-            )}
-
-            {/* LUỒNG 3A: KÍCH HOẠT TÀI KHOẢN CÁN BỘ BCH / TRỢ LÝ LẦN ĐẦU */}
-            {loginRoleTab === 'admin' && adminAuthMode === 'register' && (
-              <form onSubmit={handleRegisterBCHAccount}>
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chọn Cán bộ / Ủy viên BCH:</label>
-                  <select
-                    value={bchRegData.username}
-                    onChange={(e) => setBchRegData({ ...bchRegData, username: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
-                  >
-                    <optgroup label="Trợ lý thanh niên & Quản trị">
-                      {bchList.filter(b => b.vaiTro === 'tro_ly').map(b => (
-                        <option key={b.username} value={b.username}>★ {b.hoTen} ({b.chucVu}) — Toàn trường</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="BCH Đoàn trường phụ trách Khối 10">
-                      {bchList.filter(b => b.cacLop && b.cacLop[0] && b.cacLop[0].startsWith('10')).map(b => (
-                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — Lớp: {(b.cacLop || []).join(', ')}</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="BCH Đoàn trường phụ trách Khối 11">
-                      {bchList.filter(b => b.cacLop && b.cacLop[0] && b.cacLop[0].startsWith('11')).map(b => (
-                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — Lớp: {(b.cacLop || []).join(', ')}</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="BCH Đoàn trường phụ trách Khối 12">
-                      {bchList.filter(b => b.cacLop && b.cacLop[0] && b.cacLop[0].startsWith('12')).map(b => (
-                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — Lớp: {(b.cacLop || []).join(', ')}</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Phụ trách Câu Lạc Bộ">
-                      {bchList.filter(b => b.vaiTro === 'bch_clb').map(b => (
-                        <option key={b.username} value={b.username}>{b.hoTen} ({b.chucVu}) — 20 Câu lạc bộ</option>
-                      ))}
-                    </optgroup>
-                  </select>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên kết cán bộ (Bắt buộc):</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="ví dụ: leminhtrong@thptnct.edu.vn"
-                    value={bchRegData.email}
-                    onChange={(e) => setBchRegData({ ...bchRegData, email: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Dùng để đăng nhập và khôi phục mật khẩu tài khoản BCH</div>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại liên hệ (Zalo):</label>
-                  <input
-                    type="tel"
-                    placeholder="ví dụ: 0908xxxxxx"
-                    value={bchRegData.sdt}
-                    onChange={(e) => setBchRegData({ ...bchRegData, sdt: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thiết lập Mật khẩu mới:</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Ít nhất 6 ký tự"
-                      value={bchRegData.matKhau}
-                      onChange={(e) => setBchRegData({ ...bchRegData, matKhau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Nhập lại Mật khẩu:</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Khớp mật khẩu"
-                      value={bchRegData.xacNhanMatKhau}
-                      onChange={(e) => setBchRegData({ ...bchRegData, xacNhanMatKhau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  style={{ width: '100%', padding: '10px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
-                >
-                  Kích Hoạt Tài Khoản BCH ➜
-                </button>
-              </form>
-            )}
-
-            {/* LUỒNG 3B: ĐĂNG NHẬP BAN TỔ CHỨC / GIÁM KHẢO */}
-            {loginRoleTab === 'admin' && adminAuthMode === 'login' && (
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Tên đăng nhập hoặc Email:</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Tên đăng nhập hoặc Email cán bộ:</label>
                   <input
                     type="text"
                     placeholder="Nhập tên đăng nhập hoặc email cán bộ..."
@@ -11073,12 +10834,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <div style={{ marginBottom: '18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                     <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu:</label>
-                    <span 
-                      onClick={() => setAdminAuthMode('register')}
-                      style={{ fontSize: '12px', color: '#0284c7', cursor: 'pointer', fontWeight: '500' }}
-                    >
-                      Chưa có pass? Kích hoạt ngay
-                    </span>
+                    <span style={{ fontSize: '12px', color: '#64748b' }}>Mật khẩu Đoàn trường cấp</span>
                   </div>
                   <input
                     type="password"
@@ -11087,6 +10843,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     onChange={(e) => setAdminPass(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
                   />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                    💡 <em>Sau khi đăng nhập, cán bộ có thể bấm vào tên ở góc trên để cập nhật SĐT, Email và tự đổi mật khẩu mới.</em>
+                  </div>
                 </div>
 
                 <button
@@ -11098,27 +10857,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </form>
             )}
 
-            {/* LUỒNG 4: CHỦ NHIỆM 20 CÂU LẠC BỘ */}
+            {/* LUỒNG 3: CHỦ NHIỆM 20 CÂU LẠC BỘ */}
             {loginRoleTab === 'clb' && (
-              <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '18px' }}>
-                <button
-                  type="button"
-                  onClick={() => { setClbAuthMode('login'); setLoginError(''); }}
-                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: clbAuthMode === 'login' ? '2px solid #10b981' : '2px solid transparent', background: 'transparent', color: clbAuthMode === 'login' ? '#10b981' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Đăng nhập CLB
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setClbAuthMode('register'); setLoginError(''); }}
-                  style={{ flex: 1, padding: '8px', border: 'none', borderBottom: clbAuthMode === 'register' ? '2px solid #0284c7' : '2px solid transparent', background: 'transparent', color: clbAuthMode === 'register' ? '#0284c7' : '#64748b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Kích hoạt lần đầu (Tự đặt pass)
-                </button>
-              </div>
-            )}
-
-            {loginRoleTab === 'clb' && clbAuthMode === 'login' && (
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Chọn Câu lạc bộ:</label>
@@ -11137,21 +10877,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
                 <div style={{ marginBottom: '18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu:</label>
-                    <span 
-                      onClick={() => setClbAuthMode('register')}
-                      style={{ fontSize: '12px', color: '#0284c7', cursor: 'pointer', fontWeight: '500' }}
-                    >
-                      Chưa có pass? Kích hoạt ngay
-                    </span>
+                    <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu Câu Lạc Bộ:</label>
+                    <span style={{ fontSize: '12px', color: '#64748b' }}>Mật khẩu Đoàn trường cấp</span>
                   </div>
                   <input
                     type="password"
-                    placeholder="Mặc định: NCT@<mã clb> hoặc mật khẩu đã đổi..."
+                    placeholder="Nhập mật khẩu CLB Đoàn trường cấp (hoặc đã đổi)..."
                     value={clbLoginPass}
                     onChange={(e) => setClbLoginPass(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
                   />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                    💡 <em>Chủ nhiệm CLB sau khi đăng nhập có thể cập nhật thông tin BCN và tự đổi mật khẩu mới.</em>
+                  </div>
                 </div>
 
                 <button
@@ -11163,85 +10901,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </form>
             )}
 
-            {loginRoleTab === 'clb' && clbAuthMode === 'register' && (
-              <form onSubmit={handleRegisterClbAccount}>
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chọn Câu Lạc Bộ:</label>
-                  <select
-                    value={clbRegData.clbId}
-                    onChange={(e) => setClbRegData({ ...clbRegData, clbId: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
-                  >
-                    {clbList.map(c => (
-                      <option key={c.id} value={c.id}>
-                        #{c.id}. {c.ten} — Lĩnh vực: {c.linhVuc}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên hệ CLB: *</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="ví dụ: clb.eng@gmail.com"
-                    value={clbRegData.email}
-                    onChange={(e) => setClbRegData({ ...clbRegData, email: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại (Zalo liên hệ):</label>
-                  <input
-                    type="tel"
-                    placeholder="Số điện thoại..."
-                    value={clbRegData.sdt}
-                    onChange={(e) => setClbRegData({ ...clbRegData, sdt: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Mật khẩu mới:</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Ít nhất 6 ký tự"
-                      value={clbRegData.matKhau}
-                      onChange={(e) => setClbRegData({ ...clbRegData, matKhau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Nhập lại mật khẩu:</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Khớp mật khẩu"
-                      value={clbRegData.xacNhanMatKhau}
-                      onChange={(e) => setClbRegData({ ...clbRegData, xacNhanMatKhau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  style={{ width: '100%', padding: '10px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
-                >
-                  Kích Hoạt Tài Khoản CLB ➜
-                </button>
-              </form>
-            )}
-
           </div>
         </div>
       )}
 
-      
       {/* MODAL 1: CHI ĐOÀN GỬI ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM THẨM ĐỊNH */}
       {showAppealModal && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
