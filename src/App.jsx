@@ -68,26 +68,26 @@ const DEFAULT_CLASSES = [
 
 // 2. DANH MỤC 20 CÂU LẠC BỘ TRƯỜNG THPT NGUYỄN CÔNG TRỨ (CHI TIẾT & TÀI KHOẢN CHỦ NHIỆM)
 const DEFAULT_CLB_DETAILS = [
-  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: '0903112201', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/eng', bcnMembers: [{"id": 1, "hoTen": "Trần Gia Hân", "chucVu": "Chủ nhiệm CLB", "lop": "12A1", "sdt": "091001001", "email": "eng1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Lê Minh Khoa", "chucVu": "Phó Chủ nhiệm chuyên môn", "lop": "11A1", "sdt": "091001002", "email": "eng2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Nguyễn Bảo Ngọc", "chucVu": "Trưởng ban Truyền thông", "lop": "10A1", "sdt": "091001003", "email": "eng3@thptnct.edu.vn"}], moTa: 'Phát triển năng lực tiếng Anh, debate học thuật, giao lưu quốc tế' },
-  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: '0903112202', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tranhbien', bcnMembers: [{"id": 1, "hoTen": "Nguyễn Đăng Khoa", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091002001", "email": "tranhbien1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Võ Khánh Vy", "chucVu": "Phó Chủ nhiệm", "lop": "12A1", "sdt": "091002002", "email": "tranhbien2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Bùi Minh Đức", "chucVu": "Trưởng ban Chuyên môn", "lop": "10A2", "sdt": "091002003", "email": "tranhbien3@thptnct.edu.vn"}], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề' },
-  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: '0903112203', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tienghan', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 3", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091003001", "email": "tienghan1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 3", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091003002", "email": "tienghan2@thptnct.edu.vn"}], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc' },
-  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: '0903112204', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tiengtrung', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 4", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091004001", "email": "tiengtrung1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 4", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091004002", "email": "tiengtrung2@thptnct.edu.vn"}], moTa: 'Khám phá văn hóa Hán ngữ, nghệ thuật thư pháp và đàm thoại' },
-  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: '0903112205', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/ktpl', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 5", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091005001", "email": "ktpl1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 5", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091005002", "email": "ktpl2@thptnct.edu.vn"}], moTa: 'Nâng cao hiểu biết pháp luật học đường, kiến thức kinh tế và tiêu dùng' },
-  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Khoa học kỹ thuật', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: '0903112206', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/robotics', bcnMembers: [{"id": 1, "hoTen": "Đặng Tuấn Kiệt", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091006001", "email": "robotics1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phan Hoàng Phúc", "chucVu": "Phó Chủ nhiệm Kỹ thuật", "lop": "11A2", "sdt": "091006002", "email": "robotics2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Trần Minh Triết", "chucVu": "Trưởng ban Lập trình", "lop": "10A1", "sdt": "091006003", "email": "robotics3@thptnct.edu.vn"}], moTa: 'Nghiên cứu lập trình, chế tạo robot, tham gia các giải STEM và KHKT' },
-  { id: 7, ma: 'ONGSANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & Trải nghiệm', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: '0903112207', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/ongsangtao', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 7", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091007001", "email": "ongsangtao1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 7", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091007002", "email": "ongsangtao2@thptnct.edu.vn"}], moTa: 'Phát huy ý tưởng khởi nghiệp, sáng chế đồ tái chế và dự án vì cộng đồng' },
-  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ thông tin', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: '0903112208', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tinhoc', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 8", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091008001", "email": "tinhoc1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 8", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091008002", "email": "tinhoc2@thptnct.edu.vn"}], moTa: 'Học thuật lập trình web, tin học trẻ, an toàn thông tin không gian mạng' },
-  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn hóa Nghệ thuật', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: '0903112209', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/dance', bcnMembers: [{"id": 1, "hoTen": "Nguyễn Yến Vy", "chucVu": "Chủ nhiệm CLB", "lop": "11B6", "sdt": "091009001", "email": "dance1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Trần Ngọc Linh", "chucVu": "Phó Chủ nhiệm Biên đạo", "lop": "12A1", "sdt": "091009002", "email": "dance2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Lê Hoàng Yến", "chucVu": "Trưởng ban Hậu cần", "lop": "10B5", "sdt": "091009003", "email": "dance3@thptnct.edu.vn"}], moTa: 'Vũ đạo hiện đại, Flashmob học đường, biểu diễn trong các ngày lễ lớn' },
-  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: '0903112210', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongchuyen', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 10", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091010001", "email": "bongchuyen1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 10", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091010002", "email": "bongchuyen2@thptnct.edu.vn"}], moTa: 'Tập luyện kỹ chiến thuật bóng chuyền, tổ chức giải đấu giao hữu' },
-  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: '0903112211', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongda', bcnMembers: [{"id": 1, "hoTen": "Trần Đình Trọng", "chucVu": "Chủ nhiệm CLB", "lop": "12A2", "sdt": "091011001", "email": "bongda1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Nguyễn Văn Toàn", "chucVu": "Phó Chủ nhiệm Đội trưởng", "lop": "11A1", "sdt": "091011002", "email": "bongda2@thptnct.edu.vn"}], moTa: 'Đội tuyển bóng đá nam học sinh, rèn thể lực và cọ xát giải cấp trường' },
-  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: '0903112212', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongro', bcnMembers: [{"id": 1, "hoTen": "Lâm Gia Huy", "chucVu": "Chủ nhiệm CLB", "lop": "12A1", "sdt": "091012001", "email": "bongro1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Đỗ Hoàng Quân", "chucVu": "Phó Chủ nhiệm", "lop": "11A2", "sdt": "091012002", "email": "bongro2@thptnct.edu.vn"}], moTa: 'Tập luyện bóng rổ 3x3, 5x5, thi đấu giao lưu giữa các khối lớp' },
-  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: '0903112213', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/caulong', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 13", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091013001", "email": "caulong1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 13", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091013002", "email": "caulong2@thptnct.edu.vn"}], moTa: 'Rèn luyện kỹ năng cầu lông đơn, đôi và giải phong trào học sinh' },
-  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể dục thể thao', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: '0903112214', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/co', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 14", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091014001", "email": "co1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 14", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091014002", "email": "co2@thptnct.edu.vn"}], moTa: 'Cờ vua, cờ tướng, phát triển tư duy chiến lược và thi đấu hội thao' },
-  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục thể thao', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: '0903112215', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/calisthenics', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 15", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091015001", "email": "calisthenics1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 15", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091015002", "email": "calisthenics2@thptnct.edu.vn"}], moTa: 'Rèn luyện thể hình bằng trọng lượng cơ thể, nâng cao sức bền' },
-  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Thể thao Nghệ thuật', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: '0903112216', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/cheerleading', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 16", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091016001", "email": "cheerleading1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 16", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091016002", "email": "cheerleading2@thptnct.edu.vn"}], moTa: 'Đội cổ vũ nghệ thuật, nhào lộn, cổ động tinh thần thi đua các sự kiện' },
-  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Kỹ thuật số', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: '0903112217', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/truyenthong', bcnMembers: [{"id": 1, "hoTen": "Huỳnh Khánh Ngọc", "chucVu": "Chủ nhiệm CLB", "lop": "12D11", "sdt": "091017001", "email": "truyenthong1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phạm Minh Quân", "chucVu": "Phó Chủ nhiệm Kỹ thuật ảnh", "lop": "11A1", "sdt": "091017002", "email": "truyenthong2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Võ Thảo Nguyên", "chucVu": "Trưởng ban Nội dung", "lop": "10A3", "sdt": "091017003", "email": "truyenthong3@thptnct.edu.vn"}], moTa: 'Phụ trách fanpage, chụp ảnh sự kiện, thiết kế ấn phẩm và viết tin bài' },
-  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh học đường', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: '0903112218', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/radio', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 18", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091018001", "email": "radio1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 18", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091018002", "email": "radio2@thptnct.edu.vn"}], moTa: 'Chương trình phát thanh giờ ra chơi, podcast học đường và âm nhạc' },
-  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Diễn xuất', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: '0903112219', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/kich', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 19", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091019001", "email": "kich1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 19", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091019002", "email": "kich2@thptnct.edu.vn"}], moTa: 'Sân khấu hóa tác phẩm văn học, kịch tuyên truyền phòng chống bạo lực' },
-  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: '0903112220', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/sol', bcnMembers: [{"id": 1, "hoTen": "Tạ Minh Nhật", "chucVu": "Chủ nhiệm CLB", "lop": "12D11", "sdt": "091020001", "email": "sol1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Trần Hoàng Phúc", "chucVu": "Phó Chủ nhiệm Nhạc trưởng", "lop": "11A1", "sdt": "091020002", "email": "sol2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Lê Bảo Hân", "chucVu": "Trưởng ban Thanh nhạc", "lop": "10A1", "sdt": "091020003", "email": "sol3@thptnct.edu.vn"}], moTa: 'Ban nhạc học đường, hòa âm phối khí, thanh nhạc và biểu diễn ca khúc thanh niên' }
+  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: '0903112201', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/eng', bcnMembers: [{"id": 1, "hoTen": "Trần Gia Hân", "chucVu": "Chủ nhiệm CLB", "lop": "12A1", "sdt": "091001001", "email": "eng1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Lê Minh Khoa", "chucVu": "Phó Chủ nhiệm chuyên môn", "lop": "11A1", "sdt": "091001002", "email": "eng2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Nguyễn Bảo Ngọc", "chucVu": "Trưởng ban Truyền thông", "lop": "10A1", "sdt": "091001003", "email": "eng3@thptnct.edu.vn"}], moTa: 'Phát triển năng lực tiếng Anh, debate học thuật, giao lưu quốc tế', gvHuongDan: 'Cô Trần Thị Lan Anh', toChuyenMon: 'Tổ Tiếng Anh', sdtGv: '0903881001', emailGv: 'lananh.eng@thptnct.edu.vn' },
+  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: '0903112202', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tranhbien', bcnMembers: [{"id": 1, "hoTen": "Nguyễn Đăng Khoa", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091002001", "email": "tranhbien1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Võ Khánh Vy", "chucVu": "Phó Chủ nhiệm", "lop": "12A1", "sdt": "091002002", "email": "tranhbien2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Bùi Minh Đức", "chucVu": "Trưởng ban Chuyên môn", "lop": "10A2", "sdt": "091002003", "email": "tranhbien3@thptnct.edu.vn"}], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề', gvHuongDan: 'Thầy Nguyễn Minh Tài', toChuyenMon: 'Tổ Ngữ văn', sdtGv: '0903881002', emailGv: 'minhtai.debate@thptnct.edu.vn' },
+  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: '0903112203', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tienghan', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 3", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091003001", "email": "tienghan1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 3", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091003002", "email": "tienghan2@thptnct.edu.vn"}], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc', gvHuongDan: 'Cô Nguyễn Thị Thu Thảo', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: '0903881003', emailGv: 'thuthao.korean@thptnct.edu.vn' },
+  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: '0903112204', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tiengtrung', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 4", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091004001", "email": "tiengtrung1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 4", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091004002", "email": "tiengtrung2@thptnct.edu.vn"}], moTa: 'Khám phá văn hóa Hán ngữ, nghệ thuật thư pháp và đàm thoại', gvHuongDan: 'Cô Hoàng Lê Thanh Trang', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: '0903881004', emailGv: 'thanhtrang.chinese@thptnct.edu.vn' },
+  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: '0903112205', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/ktpl', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 5", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091005001", "email": "ktpl1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 5", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091005002", "email": "ktpl2@thptnct.edu.vn"}], moTa: 'Nâng cao hiểu biết pháp luật học đường, kiến thức kinh tế và tiêu dùng', gvHuongDan: 'Cô Cao Thị Hồng Duyên', toChuyenMon: 'Tổ Kinh tế & Pháp luật', sdtGv: '0903881005', emailGv: 'hongduyen.ktpl@thptnct.edu.vn' },
+  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Khoa học kỹ thuật', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: '0903112206', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/robotics', bcnMembers: [{"id": 1, "hoTen": "Đặng Tuấn Kiệt", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091006001", "email": "robotics1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phan Hoàng Phúc", "chucVu": "Phó Chủ nhiệm Kỹ thuật", "lop": "11A2", "sdt": "091006002", "email": "robotics2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Trần Minh Triết", "chucVu": "Trưởng ban Lập trình", "lop": "10A1", "sdt": "091006003", "email": "robotics3@thptnct.edu.vn"}], moTa: 'Nghiên cứu lập trình, chế tạo robot, tham gia các giải STEM và KHKT', gvHuongDan: 'Thầy Lương Đoàn Đức Huy', toChuyenMon: 'Tổ Tin học - Kỹ thuật', sdtGv: '0903881006', emailGv: 'duchuy.stem@thptnct.edu.vn' },
+  { id: 7, ma: 'ONGSANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & Trải nghiệm', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: '0903112207', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/ongsangtao', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 7", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091007001", "email": "ongsangtao1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 7", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091007002", "email": "ongsangtao2@thptnct.edu.vn"}], moTa: 'Phát huy ý tưởng khởi nghiệp, sáng chế đồ tái chế và dự án vì cộng đồng', gvHuongDan: 'Cô Bùi Thị Thu Sương', toChuyenMon: 'Tổ Hóa học - Trải nghiệm', sdtGv: '0903881007', emailGv: 'thusuong.ong@thptnct.edu.vn' },
+  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ thông tin', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: '0903112208', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tinhoc', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 8", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091008001", "email": "tinhoc1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 8", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091008002", "email": "tinhoc2@thptnct.edu.vn"}], moTa: 'Học thuật lập trình web, tin học trẻ, an toàn thông tin không gian mạng', gvHuongDan: 'Thầy Kha Tấn Hỷ', toChuyenMon: 'Tổ Tin học', sdtGv: '0903881008', emailGv: 'tanhy.it@thptnct.edu.vn' },
+  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn hóa Nghệ thuật', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: '0903112209', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/dance', bcnMembers: [{"id": 1, "hoTen": "Nguyễn Yến Vy", "chucVu": "Chủ nhiệm CLB", "lop": "11B6", "sdt": "091009001", "email": "dance1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Trần Ngọc Linh", "chucVu": "Phó Chủ nhiệm Biên đạo", "lop": "12A1", "sdt": "091009002", "email": "dance2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Lê Hoàng Yến", "chucVu": "Trưởng ban Hậu cần", "lop": "10B5", "sdt": "091009003", "email": "dance3@thptnct.edu.vn"}], moTa: 'Vũ đạo hiện đại, Flashmob học đường, biểu diễn trong các ngày lễ lớn', gvHuongDan: 'Cô Hồ Lan Ngọc Anh', toChuyenMon: 'Tổ Thể dục - Nghệ thuật', sdtGv: '0903881009', emailGv: 'ngocanh.dance@thptnct.edu.vn' },
+  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: '0903112210', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongchuyen', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 10", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091010001", "email": "bongchuyen1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 10", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091010002", "email": "bongchuyen2@thptnct.edu.vn"}], moTa: 'Tập luyện kỹ chiến thuật bóng chuyền, tổ chức giải đấu giao hữu', gvHuongDan: 'Thầy Trịnh Công Trụ', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881010', emailGv: 'congtru.vball@thptnct.edu.vn' },
+  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: '0903112211', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongda', bcnMembers: [{"id": 1, "hoTen": "Trần Đình Trọng", "chucVu": "Chủ nhiệm CLB", "lop": "12A2", "sdt": "091011001", "email": "bongda1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Nguyễn Văn Toàn", "chucVu": "Phó Chủ nhiệm Đội trưởng", "lop": "11A1", "sdt": "091011002", "email": "bongda2@thptnct.edu.vn"}], moTa: 'Đội tuyển bóng đá nam học sinh, rèn thể lực và cọ xát giải cấp trường', gvHuongDan: 'Thầy Lý Đức Quang', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881011', emailGv: 'ducquang.badminton@thptnct.edu.vn' },
+  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: '0903112212', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongro', bcnMembers: [{"id": 1, "hoTen": "Lâm Gia Huy", "chucVu": "Chủ nhiệm CLB", "lop": "12A1", "sdt": "091012001", "email": "bongro1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Đỗ Hoàng Quân", "chucVu": "Phó Chủ nhiệm", "lop": "11A2", "sdt": "091012002", "email": "bongro2@thptnct.edu.vn"}], moTa: 'Tập luyện bóng rổ 3x3, 5x5, thi đấu giao lưu giữa các khối lớp', gvHuongDan: 'Thầy Trần Minh Phụng', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881012', emailGv: 'minhphung.tt@thptnct.edu.vn' },
+  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: '0903112213', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/caulong', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 13", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091013001", "email": "caulong1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 13", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091013002", "email": "caulong2@thptnct.edu.vn"}], moTa: 'Rèn luyện kỹ năng cầu lông đơn, đôi và giải phong trào học sinh', gvHuongDan: 'Thầy Chu Hoàng Phúc Thịnh', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881013', emailGv: 'phucthinh.soccer@thptnct.edu.vn' },
+  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể dục thể thao', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: '0903112214', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/co', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 14", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091014001", "email": "co1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 14", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091014002", "email": "co2@thptnct.edu.vn"}], moTa: 'Cờ vua, cờ tướng, phát triển tư duy chiến lược và thi đấu hội thao', gvHuongDan: 'Cô Nguyễn Thị Nga', toChuyenMon: 'Tổ Thể dục thể thao', sdtGv: '0903881014', emailGv: 'thinga.bball@thptnct.edu.vn' },
+  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục thể thao', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: '0903112215', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/calisthenics', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 15", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091015001", "email": "calisthenics1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 15", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091015002", "email": "calisthenics2@thptnct.edu.vn"}], moTa: 'Rèn luyện thể hình bằng trọng lượng cơ thể, nâng cao sức bền', gvHuongDan: 'Thầy Nguyễn Văn Trọng', toChuyenMon: 'Tổ GDTC - Quốc phòng', sdtGv: '0903881015', emailGv: 'vantrong.vovinam@thptnct.edu.vn' },
+  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Thể thao Nghệ thuật', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: '0903112216', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/cheerleading', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 16", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091016001", "email": "cheerleading1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 16", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091016002", "email": "cheerleading2@thptnct.edu.vn"}], moTa: 'Đội cổ vũ nghệ thuật, nhào lộn, cổ động tinh thần thi đua các sự kiện', gvHuongDan: 'Thầy Lê Minh Trọng', toChuyenMon: 'Ban Thường Vụ Đoàn trường', sdtGv: '0903881016', emailGv: 'leminhtrong.media@thptnct.edu.vn' },
+  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Kỹ thuật số', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: '0903112217', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/truyenthong', bcnMembers: [{"id": 1, "hoTen": "Huỳnh Khánh Ngọc", "chucVu": "Chủ nhiệm CLB", "lop": "12D11", "sdt": "091017001", "email": "truyenthong1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phạm Minh Quân", "chucVu": "Phó Chủ nhiệm Kỹ thuật ảnh", "lop": "11A1", "sdt": "091017002", "email": "truyenthong2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Võ Thảo Nguyên", "chucVu": "Trưởng ban Nội dung", "lop": "10A3", "sdt": "091017003", "email": "truyenthong3@thptnct.edu.vn"}], moTa: 'Phụ trách fanpage, chụp ảnh sự kiện, thiết kế ấn phẩm và viết tin bài', gvHuongDan: 'Cô Dương Ngọc Hoàng Yến', toChuyenMon: 'Tổ Mỹ thuật - Âm nhạc', sdtGv: '0903881017', emailGv: 'hoangyen.art@thptnct.edu.vn' },
+  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh học đường', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: '0903112218', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/radio', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 18", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091018001", "email": "radio1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 18", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091018002", "email": "radio2@thptnct.edu.vn"}], moTa: 'Chương trình phát thanh giờ ra chơi, podcast học đường và âm nhạc', gvHuongDan: 'Cô Chu Thị Thủy Tiên', toChuyenMon: 'Tổ Âm nhạc truyền thống', sdtGv: '0903881018', emailGv: 'thuytien.music@thptnct.edu.vn' },
+  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Diễn xuất', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: '0903112219', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/kich', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 19", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091019001", "email": "kich1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 19", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091019002", "email": "kich2@thptnct.edu.vn"}], moTa: 'Sân khấu hóa tác phẩm văn học, kịch tuyên truyền phòng chống bạo lực', gvHuongDan: 'Cô Đoàn Thị Thúy Kiều', toChuyenMon: 'Tổ Sinh học - Môi trường', sdtGv: '0903881019', emailGv: 'thuykieu.green@thptnct.edu.vn' },
+  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: '0903112220', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/sol', bcnMembers: [{"id": 1, "hoTen": "Tạ Minh Nhật", "chucVu": "Chủ nhiệm CLB", "lop": "12D11", "sdt": "091020001", "email": "sol1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Trần Hoàng Phúc", "chucVu": "Phó Chủ nhiệm Nhạc trưởng", "lop": "11A1", "sdt": "091020002", "email": "sol2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Lê Bảo Hân", "chucVu": "Trưởng ban Thanh nhạc", "lop": "10A1", "sdt": "091020003", "email": "sol3@thptnct.edu.vn"}], moTa: 'Ban nhạc học đường, hòa âm phối khí, thanh nhạc và biểu diễn ca khúc thanh niên', gvHuongDan: 'Cô Nguyễn Hồng Linh Vi', toChuyenMon: 'Tổ Ngữ văn - Thư viện', sdtGv: '0903881020', emailGv: 'linhvi.books@thptnct.edu.vn' }
 ];
 
 const DEFAULT_CLBS = DEFAULT_CLB_DETAILS.map(c => c.ten);
@@ -2118,6 +2118,54 @@ const DEFAULT_DIALOGUE_TOPICS = [
 ];
 
 // 7. DANH SÁCH Ý KIẾN ĐỐI THOẠI & PHẢN ÁNH CỦA HỌC SINH
+
+// CẤU HÌNH 2 ĐỢT ĐỐI THOẠI TRỰC TIẾP CHÍNH THỨC TRONG NĂM HỌC
+const DEFAULT_DIALOGUE_EVENTS = {
+  "HK1": {
+    "id": "event_hk1",
+    "dot": "HK1",
+    "ten": "Hội nghị Lãnh đạo nhà trường đối thoại với học sinh — Học kỳ I",
+    "namHoc": "2026-2027",
+    "thoiGian": "08:00 Thứ Bảy, ngày 14/11/2026",
+    "diaDiem": "Hội trường A — Trường THPT Nguyễn Công Trứ",
+    "thanhPhan": "Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường, Ban Đại diện CMHS",
+    "hanChot": "17:00 ngày 10/11/2026",
+    "soDaiBieuMoiLop": 2,
+    "trangThai": "da_dien_ra",
+    "ghiChu": "Tập trung lắng nghe vướng mắc đầu năm học, nề nếp, cơ sở vật chất và hoạt động học tập theo chương trình GDPT mới."
+  },
+  "HK2": {
+    "id": "event_hk2",
+    "dot": "HK2",
+    "ten": "Hội nghị Lãnh đạo nhà trường đối thoại với học sinh — Học kỳ II",
+    "namHoc": "2026-2027",
+    "thoiGian": "08:00 Thứ Bảy, ngày 27/03/2027",
+    "diaDiem": "Hội trường A — Trường THPT Nguyễn Công Trứ",
+    "thanhPhan": "Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường, GVCN 58 Chi đoàn",
+    "hanChot": "17:00 ngày 22/03/2027",
+    "soDaiBieuMoiLop": 2,
+    "trangThai": "dang_mo",
+    "ghiChu": "Chuẩn bị cho kỳ thi cuối năm, định hướng nghề nghiệp Khối 12 và tiếp thu sáng kiến đổi mới phong trào thanh niên trường học."
+  }
+};
+
+// DANH SÁCH ĐẠI BIỂU ĐẠI DIỆN 58 LỚP THAM GIA ĐỐI THOẠI TRỰC TIẾP
+const DEFAULT_DIALOGUE_DELEGATES = [
+  // Khối 10
+  { id: 1, dot: 'HK2', namHoc: '2026-2027', lopId: 1, tenLop: '10A1', khoi: 10, hoTen: 'Nguyễn Văn An', chucVuLop: 'Bí thư chi đoàn', gioiTinh: 'Nam', sdt: '0901234501', email: 'chidoan10a1@gmail.com', thoiGianDangKy: '2026-11-05 08:30', xacNhanThamGia: true, ghiChu: 'Đại diện chính thức' },
+  { id: 2, dot: 'HK2', namHoc: '2026-2027', lopId: 1, tenLop: '10A1', khoi: 10, hoTen: 'Trần Thị Bích Ngọc', chucVuLop: 'Lớp trưởng', gioiTinh: 'Nữ', sdt: '0901234502', email: 'ngoc.10a1@gmail.com', thoiGianDangKy: '2026-11-05 08:30', xacNhanThamGia: true, ghiChu: 'Đại diện chính thức' },
+  { id: 3, dot: 'HK2', namHoc: '2026-2027', lopId: 2, tenLop: '10A2', khoi: 10, hoTen: 'Lê Minh Trí', chucVuLop: 'Bí thư chi đoàn', gioiTinh: 'Nam', sdt: '0901234503', email: 'chidoan10a2@gmail.com', thoiGianDangKy: '2026-11-05 09:15', xacNhanThamGia: true, ghiChu: '' },
+  { id: 4, dot: 'HK2', namHoc: '2026-2027', lopId: 2, tenLop: '10A2', khoi: 10, hoTen: 'Phạm Thu Thảo', chucVuLop: 'Phó Bí thư', gioiTinh: 'Nữ', sdt: '0901234504', email: 'thao.10a2@gmail.com', thoiGianDangKy: '2026-11-05 09:15', xacNhanThamGia: true, ghiChu: '' },
+  { id: 5, dot: 'HK2', namHoc: '2026-2027', lopId: 3, tenLop: '10A3', khoi: 10, hoTen: 'Hoàng Quốc Đạt', chucVuLop: 'Bí thư chi đoàn', gioiTinh: 'Nam', sdt: '0901234505', email: 'chidoan10a3@gmail.com', thoiGianDangKy: '2026-11-05 10:00', xacNhanThamGia: true, ghiChu: '' },
+  { id: 6, dot: 'HK2', namHoc: '2026-2027', lopId: 3, tenLop: '10A3', khoi: 10, hoTen: 'Đỗ Thị Kim Oanh', chucVuLop: 'Lớp phó học tập', gioiTinh: 'Nữ', sdt: '0901234506', email: 'oanh.10a3@gmail.com', thoiGianDangKy: '2026-11-05 10:00', xacNhanThamGia: true, ghiChu: '' },
+  // Khối 11
+  { id: 7, dot: 'HK2', namHoc: '2026-2027', lopId: 20, tenLop: '11A1', khoi: 11, hoTen: 'Nguyễn Đăng Khoa', chucVuLop: 'Bí thư chi đoàn', gioiTinh: 'Nam', sdt: '0901234520', email: 'chidoan11a1@gmail.com', thoiGianDangKy: '2026-11-06 08:00', xacNhanThamGia: true, ghiChu: 'Đại biểu phát biểu trực tiếp' },
+  { id: 8, dot: 'HK2', namHoc: '2026-2027', lopId: 20, tenLop: '11A1', khoi: 11, hoTen: 'Vũ Hải Đăng', chucVuLop: 'Lớp trưởng', gioiTinh: 'Nam', sdt: '0901234521', email: 'dang.11a1@gmail.com', thoiGianDangKy: '2026-11-06 08:00', xacNhanThamGia: true, ghiChu: '' },
+  // Khối 12
+  { id: 9, dot: 'HK2', namHoc: '2026-2027', lopId: 39, tenLop: '12A1', khoi: 12, hoTen: 'Bùi Đào Minh Đức', chucVuLop: 'Ủy viên BCH / Bí thư', gioiTinh: 'Nam', sdt: '0901234539', email: 'chidoan12a1@gmail.com', thoiGianDangKy: '2026-11-06 09:30', xacNhanThamGia: true, ghiChu: 'Chủ trì tổ chức phiên thảo luận' },
+  { id: 10, dot: 'HK2', namHoc: '2026-2027', lopId: 39, tenLop: '12A1', khoi: 12, hoTen: 'Nguyễn Trần Bảo Trân', chucVuLop: 'Lớp trưởng / HS tiêu biểu', gioiTinh: 'Nữ', sdt: '0901234540', email: 'baotran.12a1@gmail.com', thoiGianDangKy: '2026-11-06 09:30', xacNhanThamGia: true, ghiChu: 'Đại biểu đối thoại Khối 12' }
+];
+
 const DEFAULT_DIALOGUES = [
   {
     "id": 1,
@@ -3707,6 +3755,285 @@ export default function App() {
   const [dialogueTopicFilter, setDialogueTopicFilter] = useState('all');
   const [dialogueStatusFilter, setDialogueStatusFilter] = useState('all'); // 'all' | 'da_tra_loi' | 'dang_xu_ly' | 'cho_tiep_nhan'
   const [dialogueScopeTab, setDialogueScopeTab] = useState('all'); // 'all' | 'my_class' (chidoan) | 'rieng_tu' | 'cong_khai' (admin)
+
+  // =========================================================================
+  // STATE VÀ HANDLER BỔ SUNG CHO BẢN V27: CLB VÀ ĐỐI THOẠI TRỰC TIẾP
+  // =========================================================================
+  // 1. Quản lý 2 Đợt Đối thoại trực tiếp & Kênh thường xuyên
+  const [dialogueEvents, setDialogueEvents] = useState(DEFAULT_DIALOGUE_EVENTS);
+  const [dialogueDelegates, setDialogueDelegates] = useState(DEFAULT_DIALOGUE_DELEGATES);
+  const [dialogueEventPeriod, setDialogueEventPeriod] = useState('HK2'); // 'HK1' | 'HK2' (cho phần đối thoại trực tiếp)
+  const [showConfigDialogueEventModal, setShowConfigDialogueEventModal] = useState(false);
+  const [dialogueEventForm, setDialogueEventForm] = useState({
+    dot: 'HK2',
+    ten: '',
+    thoiGian: '',
+    diaDiem: '',
+    thanhPhan: '',
+    hanChot: '',
+    soDaiBieuMoiLop: 2,
+    trangThai: 'dang_mo',
+    ghiChu: ''
+  });
+
+  // Modal cử đại biểu lớp tham gia đối thoại trực tiếp
+  const [showDelegateRegModal, setShowDelegateRegModal] = useState(false);
+  const [delegateRegList, setDelegateRegList] = useState([]);
+  const [delegateCsvPreview, setDelegateCsvPreview] = useState([]);
+
+  // Modal xác nhận tham gia
+  const [classConfirmedDialogue, setClassConfirmedDialogue] = useState({
+    'HK1': true,
+    'HK2': true
+  });
+
+  // Mở modal cấu hình sự kiện đối thoại (Dành cho Admin)
+  const handleOpenConfigEventModal = (dotKey) => {
+    const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey];
+    setDialogueEventForm({
+      dot: dotKey,
+      ten: ev.ten || '',
+      thoiGian: ev.thoiGian || '',
+      diaDiem: ev.diaDiem || '',
+      thanhPhan: ev.thanhPhan || '',
+      hanChot: ev.hanChot || '',
+      soDaiBieuMoiLop: ev.soDaiBieuMoiLop || 2,
+      trangThai: ev.trangThai || 'dang_mo',
+      ghiChu: ev.ghiChu || ''
+    });
+    setShowConfigDialogueEventModal(true);
+  };
+
+  // Lưu cấu hình sự kiện đối thoại
+  const handleSaveDialogueEventConfig = (e) => {
+    e.preventDefault();
+    setDialogueEvents(prev => ({
+      ...prev,
+      [dialogueEventForm.dot]: {
+        ...(prev[dialogueEventForm.dot] || {}),
+        ten: dialogueEventForm.ten.trim(),
+        thoiGian: dialogueEventForm.thoiGian.trim(),
+        diaDiem: dialogueEventForm.diaDiem.trim(),
+        thanhPhan: dialogueEventForm.thanhPhan.trim(),
+        hanChot: dialogueEventForm.hanChot.trim(),
+        soDaiBieuMoiLop: parseInt(dialogueEventForm.soDaiBieuMoiLop) || 2,
+        trangThai: dialogueEventForm.trangThai,
+        ghiChu: dialogueEventForm.ghiChu.trim()
+      }
+    }));
+    setShowConfigDialogueEventModal(false);
+    alert('✓ Đã cập nhật thông tin và quy chế Đợt đối thoại trực tiếp thành công!');
+  };
+
+  // Tải file mẫu danh sách đại biểu tham gia đối thoại (.csv)
+  const handleDownloadDelegateTemplate = (dotKey) => {
+    const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey];
+    const headers = [
+      "STT",
+      "Ho_Va_Ten",
+      "Chuc_Vu_Lop",
+      "Gioi_Tinh",
+      "So_Dien_Thoai",
+      "Email_Lien_He",
+      "Ghi_Chu"
+    ];
+    const sampleRows = [
+      ["1", "Nguyen Van An", "Bi thu chi doan", "Nam", "0901234567", "an.nguyen@gmail.com", "Dai bieu phat bieu"],
+      ["2", "Tran Thi Bich", "Lop truong", "Nu", "0901234568", "bich.tran@gmail.com", "Dai bieu tham du"]
+    ];
+
+    const csvContent = "\ufeff" + [
+      `"DANH SÁCH ĐẠI BIỂU ĐẠI DIỆN CHI ĐOÀN THAM DỰ ĐỐI THOẠI TRỰC TIẾP — ${ev.dot}"`,
+      `"Trường THPT Nguyễn Công Trứ — Đợt: ${ev.ten} — Số lượng yêu cầu: ${ev.soDaiBieuMoiLop} bạn/lớp"`,
+      "",
+      headers.join(","),
+      ...sampleRows.map(r => r.map(c => `"${c}"`).join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Mau_Danh_Sach_Dai_Bieu_Doi_Thoai_${dotKey}_THPT_NCT.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Đọc file CSV danh sách đại biểu nộp lên
+  const handleUploadDelegateCsv = (e, dotKey) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const content = event.target.result;
+        const lines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+        let count = 0;
+
+        lines.forEach((line, idx) => {
+          if (idx <= 2 && (line.includes('DANH SÁCH') || line.includes('Trường') || line.includes('STT'))) return;
+          if (line.includes('Ho_Va_Ten') || line.includes('STT')) return;
+          const cols = line.split(/[,\t]/).map(c => c.replace(/^["']|["']$/g, '').trim());
+          if (cols.length >= 3 && cols[1]) {
+            count += 1;
+            parsed.push({
+              id: Date.now() + count,
+              hoTen: cols[1],
+              chucVuLop: cols[2] || 'Đại biểu lớp',
+              gioiTinh: cols[3] || 'Nam',
+              sdt: cols[4] || '',
+              email: cols[5] || '',
+              ghiChu: cols[6] || ''
+            });
+          }
+        });
+
+        if (parsed.length > 0) {
+          setDelegateRegList(parsed);
+          setDelegateCsvPreview(parsed);
+          alert(`✓ Đã nhận diện thành công ${parsed.length} đại biểu từ file CSV của Chi đoàn! Vui lòng kiểm tra lại bảng danh sách và bấm Xác nhận nộp.`);
+        } else {
+          alert('⚠️ Không nhận diện được dữ liệu đại biểu từ file. Vui lòng tải file mẫu chuẩn của hệ thống để điền lại!');
+        }
+      } catch (err) {
+        alert('Lỗi đọc file CSV: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Mở modal cử đại biểu cho Chi đoàn
+  const handleOpenDelegateModal = (dotKey) => {
+    if (!currentClass) return;
+    const currentClassDelegates = dialogueDelegates.filter(d => d.dot === dotKey && (d.lopId === currentClass.id || d.tenLop === currentClass.ten_lop));
+    const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey];
+    const targetCount = ev.soDaiBieuMoiLop || 2;
+
+    if (currentClassDelegates.length > 0) {
+      setDelegateRegList(currentClassDelegates.map(d => ({ ...d })));
+    } else {
+      // Khởi tạo sẵn theo số lượng quy định
+      const initList = [];
+      for (let i = 1; i <= targetCount; i++) {
+        initList.push({
+          id: Date.now() + i,
+          hoTen: i === 1 ? (currentClass.hoTen || '') : '',
+          chucVuLop: i === 1 ? 'Bí thư chi đoàn' : (i === 2 ? 'Lớp trưởng' : 'Đoàn viên tiêu biểu'),
+          gioiTinh: 'Nam',
+          sdt: i === 1 ? (currentClass.sdt || '') : '',
+          email: i === 1 ? (currentClass.email || '') : '',
+          ghiChu: ''
+        });
+      }
+      setDelegateRegList(initList);
+    }
+    setDelegateCsvPreview([]);
+    setShowDelegateRegModal(true);
+  };
+
+  // Lưu danh sách đại biểu nộp lên
+  const handleSaveDelegates = (e, dotKey) => {
+    e.preventDefault();
+    if (!currentClass) return;
+
+    // Lọc ra các đại biểu có họ tên hợp lệ
+    const validDelegates = delegateRegList.filter(d => d.hoTen && d.hoTen.trim());
+    if (validDelegates.length === 0) {
+      alert('Vui lòng nhập họ và tên của ít nhất 01 đại biểu đại diện Chi đoàn!');
+      return;
+    }
+
+    const newDelegates = validDelegates.map((d, idx) => ({
+      id: d.id || (Date.now() + idx),
+      dot: dotKey,
+      namHoc: selectedAcademicYear,
+      lopId: currentClass.id,
+      tenLop: currentClass.ten_lop,
+      khoi: currentClass.khoi,
+      hoTen: d.hoTen.trim(),
+      chucVuLop: d.chucVuLop || 'Đại biểu lớp',
+      gioiTinh: d.gioiTinh || 'Nam',
+      sdt: d.sdt || '',
+      email: d.email || '',
+      thoiGianDangKy: new Date().toLocaleString('vi-VN'),
+      xacNhanThamGia: true,
+      ghiChu: d.ghiChu || ''
+    }));
+
+    // Cập nhật vào danh sách tổng
+    setDialogueDelegates(prev => {
+      // Xóa các đại biểu cũ của lớp trong đợt này
+      const filtered = prev.filter(d => !(d.dot === dotKey && (d.lopId === currentClass.id || d.tenLop === currentClass.ten_lop)));
+      return [...filtered, ...newDelegates];
+    });
+
+    // Cập nhật trạng thái xác nhận
+    setClassConfirmedDialogue(prev => ({
+      ...prev,
+      [dotKey]: true
+    }));
+
+    setShowDelegateRegModal(false);
+    alert(`✓ Đã nộp danh sách ${newDelegates.length} đại biểu đại diện Chi đoàn ${currentClass.ten_lop} tham dự phiên đối thoại trực tiếp thành công!`);
+  };
+
+  // Xuất báo cáo danh sách đại biểu 58 lớp ra Excel (Admin)
+  const handleExportDelegatesToExcel = (dotKey) => {
+    const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey];
+    const eventDelegates = dialogueDelegates.filter(d => d.dot === dotKey && (!d.namHoc || d.namHoc === selectedAcademicYear));
+
+    const headers = [
+      "STT",
+      "Chi đoàn",
+      "Khối",
+      "Họ và tên đại biểu",
+      "Giới tính",
+      "Chức vụ trong lớp",
+      "Số điện thoại (Zalo)",
+      "Email liên hệ",
+      "Thời gian nộp",
+      "Xác nhận tham gia",
+      "Ghi chú"
+    ];
+
+    const rows = eventDelegates.map((d, idx) => {
+      return [
+        idx + 1,
+        `"Chi đoàn ${d.tenLop}"`,
+        `"Khối ${d.khoi}"`,
+        `"${d.hoTen}"`,
+        d.gioiTinh || 'Nam',
+        `"${d.chucVuLop || 'Đại biểu'}"`,
+        `"${d.sdt || ''}"`,
+        `"${d.email || ''}"`,
+        `"${d.thoiGianDangKy || ''}"`,
+        d.xacNhanThamGia ? "ĐÃ XÁC NHẬN" : "Chưa xác nhận",
+        `"${(d.ghiChu || '').replace(/"/g, '""')}"`
+      ];
+    });
+
+    const csvContent = "\ufeff" + [
+      `"BÁO CÁO DANH SÁCH ĐẠI BIỂU 58 CHI ĐOÀN THAM DỰ ĐỐI THOẠI TRỰC TIẾP"`,
+      `"Đợt: ${ev.ten} — Thời gian: ${ev.thoiGian} — Địa điểm: ${ev.diaDiem}"`,
+      `"Trường THPT Nguyễn Công Trứ — Năm học ${selectedAcademicYear} — Xuất bản: ${new Date().toLocaleDateString('vi-VN')}"`,
+      "",
+      headers.join(","),
+      ...rows.map(r => r.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Danh_Sach_Dai_Bieu_Doi_Thoai_${dotKey}_THPT_NCT_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const [dialogueSearch, setDialogueSearch] = useState('');
   const [showNewDialogueModal, setShowNewDialogueModal] = useState(false);
   const [newDialogueForm, setNewDialogueForm] = useState({
@@ -4188,7 +4515,11 @@ export default function App() {
     fanpage: '',
     email: '',
     sdt: '',
-    moTa: ''
+    moTa: '',
+    gvHuongDan: '',
+    toChuyenMon: '',
+    sdtGv: '',
+    emailGv: ''
   });
   const [clbActivityRegData, setClbActivityRegData] = useState({
     soLuong: 20,
@@ -4623,7 +4954,11 @@ export default function App() {
       fanpage: editClbInfoForm.fanpage || target.fanpage || '',
       email: editClbInfoForm.email || target.email || '',
       sdt: editClbInfoForm.sdt || target.sdt || '',
-      moTa: editClbInfoForm.moTa || target.moTa || ''
+      moTa: editClbInfoForm.moTa || target.moTa || '',
+      gvHuongDan: editClbInfoForm.gvHuongDan || target.gvHuongDan || '',
+      toChuyenMon: editClbInfoForm.toChuyenMon || target.toChuyenMon || '',
+      sdtGv: editClbInfoForm.sdtGv || target.sdtGv || '',
+      emailGv: editClbInfoForm.emailGv || target.emailGv || ''
     };
 
     setClbList(prev => prev.map(c => c.id === targetClbId ? updated : c));
@@ -9774,7 +10109,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               fanpage: activeClb.fanpage || '',
                               email: activeClb.email || '',
                               sdt: activeClb.sdt || '',
-                              moTa: activeClb.moTa || ''
+                              moTa: activeClb.moTa || '',
+                              gvHuongDan: activeClb.gvHuongDan || '',
+                              toChuyenMon: activeClb.toChuyenMon || '',
+                              sdtGv: activeClb.sdtGv || '',
+                              emailGv: activeClb.emailGv || ''
                             });
                             setShowEditClbInfoModal(true);
                           }}
@@ -9812,6 +10151,29 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#0284c7' }}>
                           {activeClb.sdt || 'Chưa cập nhật'}
                         </div>
+                      </div>
+                    </div>
+
+                    {/* KHỐI THÔNG TIN GIÁO VIÊN HƯỚNG DẪN / ĐỒNG HÀNH */}
+                    <div style={{ background: 'linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%)', border: '1.5px solid #93c5fd', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '20px' }}>👨‍🏫</span>
+                          <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#1e40af', textTransform: 'uppercase' }}>
+                            GIÁO VIÊN HƯỚNG DẪN & CỐ VẤN ĐỒNG HÀNH CLB:
+                          </span>
+                        </div>
+                        <span style={{ background: '#dbeafe', color: '#1e40af', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                          Cố vấn chuyên môn
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '14px', fontWeight: '700', color: '#005baa' }}>
+                        {activeClb.gvHuongDan || 'Chưa cập nhật giáo viên hướng dẫn'}
+                        {activeClb.toChuyenMon && <span style={{ fontWeight: 'normal', color: '#475569', marginLeft: '8px' }}>— {activeClb.toChuyenMon}</span>}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                        <span>📞 SĐT/Zalo: <strong>{activeClb.sdtGv || 'Chưa cập nhật'}</strong></span>
+                        <span>✉️ Email: <strong>{activeClb.emailGv || 'Chưa cập nhật'}</strong></span>
                       </div>
                     </div>
 
@@ -11419,32 +11781,43 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 {/* ========================================================================= */}
         {/* TAB 05: DIỄN ĐÀN LẮNG NGHE Ý KIẾN & ĐỐI THOẠI LÃNH ĐẠO NHÀ TRƯỜNG - HỌC SINH */}
         {/* ========================================================================= */}
+        {/* ========================================================================= */}
+        {/* TAB 05: DIỄN ĐÀN LẮNG NGHE TÂM TƯ & ĐỐI THOẠI LÃNH ĐẠO - HỌC SINH (BẢN V27) */}
+        {/* ========================================================================= */}
         {activeTab === 'dialogue' && (() => {
-          // Lọc danh sách ý kiến theo quyền và bộ lọc
+          // 1. Dữ liệu sự kiện của đợt hiện tại
+          const currentEv = dialogueEvents[dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2'] || DEFAULT_DIALOGUE_EVENTS[dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2'];
+          const isDirectEvent = dialoguePeriodFilter === 'HK1' || dialoguePeriodFilter === 'HK2';
+          
+          // Lọc danh sách đại biểu theo đợt được chọn
+          const currentPeriodDelegates = dialogueDelegates.filter(d => d.dot === (dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2') && (!d.namHoc || d.namHoc === selectedAcademicYear));
+          const myClassDelegates = userRole === 'chidoan' && currentClass 
+            ? currentPeriodDelegates.filter(d => d.lopId === currentClass.id || d.tenLop === currentClass.ten_lop) 
+            : [];
+          const uniqueConfirmedClassesCount = new Set(currentPeriodDelegates.map(d => d.tenLop)).size;
+
+          // 2. Lọc danh sách ý kiến theo quyền và bộ lọc
           const filteredDialogues = dialogueList.filter(item => {
-            // 1. Phân quyền xem ý kiến:
+            // Phân quyền xem ý kiến:
             if (userRole === 'admin') {
-              // Admin xem được TẤT CẢ các ý kiến
               if (dialogueScopeTab === 'rieng_tu' && item.phamViPhanHoi !== 'rieng_tu') return false;
               if (dialogueScopeTab === 'cong_khai' && item.phamViPhanHoi !== 'cong_khai') return false;
             } else if (userRole === 'chidoan' && currentClass) {
               const isMyClass = (item.lopId && item.lopId === currentClass.id) || (item.lopTen && item.lopTen === currentClass.ten_lop);
               const isPublic = item.phamViPhanHoi === 'cong_khai';
-              // Tài khoản lớp KHÔNG xem được ý kiến riêng tư của các lớp khác!
               if (!isMyClass && !isPublic) return false;
               if (dialogueScopeTab === 'my_class' && !isMyClass) return false;
             } else {
-              // Khách hoặc CLB: chỉ xem ý kiến công khai
               if (item.phamViPhanHoi !== 'cong_khai') return false;
             }
 
-            // 2. Bộ lọc đợt đối thoại
+            // Bộ lọc đợt đối thoại (HK1, HK2, thuong_xuyen)
             if (dialoguePeriodFilter !== 'all' && item.dot !== dialoguePeriodFilter) return false;
-            // 3. Bộ lọc chuyên đề
+            // Bộ lọc chuyên đề
             if (dialogueTopicFilter !== 'all' && item.chuDe !== dialogueTopicFilter) return false;
-            // 4. Bộ lọc trạng thái xử lý
+            // Bộ lọc trạng thái xử lý
             if (dialogueStatusFilter !== 'all' && item.trangThai !== dialogueStatusFilter) return false;
-            // 5. Ô tìm kiếm
+            // Ô tìm kiếm
             if (dialogueSearch) {
               const s = dialogueSearch.toLowerCase();
               return item.tieuDe.toLowerCase().includes(s) || item.noiDung.toLowerCase().includes(s) || (item.traLoi?.noiDungTraLoi || '').toLowerCase().includes(s) || (item.lopTen || '').toLowerCase().includes(s);
@@ -11453,23 +11826,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           });
 
           // Thống kê phân quyền
-          const myClassList = (userRole === 'chidoan' && currentClass)
-            ? dialogueList.filter(d => (d.lopId && d.lopId === currentClass.id) || (d.lopTen && d.lopTen === currentClass.ten_lop))
-            : [];
-          const publicDialoguesCount = dialogueList.filter(d => d.phamViPhanHoi === 'cong_khai').length;
-          const privateDialoguesCount = dialogueList.filter(d => d.phamViPhanHoi === 'rieng_tu').length;
-
-          const answeredCount = userRole === 'admin' 
-            ? dialogueList.filter(d => d.trangThai === 'da_tra_loi').length
-            : (userRole === 'chidoan' && currentClass 
-                ? myClassList.filter(d => d.trangThai === 'da_tra_loi').length
-                : dialogueList.filter(d => d.phamViPhanHoi === 'cong_khai' && d.trangThai === 'da_tra_loi').length);
-
-          const pendingCount = userRole === 'admin'
-            ? (dialogueList.length - answeredCount)
-            : (userRole === 'chidoan' && currentClass
-                ? (myClassList.length - answeredCount)
-                : (publicDialoguesCount - answeredCount));
+          const myClassCount = userRole === 'chidoan' && currentClass 
+            ? dialogueList.filter(d => (d.lopId === currentClass.id || d.lopTen === currentClass.ten_lop) && (dialoguePeriodFilter === 'all' || d.dot === dialoguePeriodFilter)).length 
+            : 0;
+          const answeredCount = filteredDialogues.filter(d => d.trangThai === 'da_tra_loi').length;
+          const pendingCount = filteredDialogues.length - answeredCount;
 
           return (
             <div style={{ marginBottom: '35px' }}>
@@ -11495,131 +11856,266 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
 
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                    {/* NÚT XUẤT BÁO CÁO: CHỈ ADMIN MỚI CÓ QUYỀN */}
-                    {userRole === 'admin' ? (
+                    {/* Nút gửi ý kiến mới */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewDialogueForm(prev => ({
+                          ...prev,
+                          dot: dialoguePeriodFilter === 'all' ? 'thuong_xuyen' : dialoguePeriodFilter
+                        }));
+                        setShowNewDialogueModal(true);
+                      }}
+                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                    >
+                      <span>➕</span> Gửi Ý Kiến / Nguyện Vọng
+                    </button>
+
+                    {/* Nút xuất báo cáo dành riêng cho Admin */}
+                    {userRole === 'admin' && (
                       <button
                         type="button"
                         onClick={handleExportDialoguesToExcel}
                         style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
-                        title="Tải toàn bộ ý kiến 58 lớp định dạng Excel (Chỉ dành cho Ban Giám hiệu / Admin)"
+                        title="Tải toàn bộ báo cáo ý kiến đối thoại toàn trường (Bảo mật cho Admin)"
                       >
                         <span>📥</span> Xuất Báo Cáo Ý Kiến (Admin)
                       </button>
-                    ) : userRole === 'chidoan' && currentClass ? (
-                      <div style={{ background: '#e0f2fe', color: '#0369a1', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid #bae6fd' }}>
-                        <span>👤</span> Chi đoàn {currentClass.ten_lop} ({myClassList.length} ý kiến)
+                    )}
+                  </div>
+                </div>
+
+                {/* THANH CHUYỂN 3 PHÂN HỆ: ĐỢT 1 (HK1) • ĐỢT 2 (HK2) • KÊNH THƯỜNG XUYÊN 24/7 */}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px', marginBottom: '18px' }}>
+                  <button
+                    type="button"
+                    onClick={() => { setDialoguePeriodFilter('HK2'); }}
+                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK2' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK2' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'HK2' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
+                  >
+                    <span>🌸</span> 01. Đợt 2: Đối Thoại Trực Tiếp Học Kỳ II
+                    <span style={{ background: dialoguePeriodFilter === 'HK2' ? 'rgba(255,255,255,0.25)' : '#e2e8f0', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
+                      Đang mở
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { setDialoguePeriodFilter('HK1'); }}
+                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK1' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK1' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'HK1' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
+                  >
+                    <span>🍁</span> 02. Đợt 1: Đối Thoại Trực Tiếp Học Kỳ I
+                    <span style={{ background: dialoguePeriodFilter === 'HK1' ? 'rgba(255,255,255,0.25)' : '#e2e8f0', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
+                      Đã diễn ra
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { setDialoguePeriodFilter('thuong_xuyen'); }}
+                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'thuong_xuyen' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'thuong_xuyen' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'thuong_xuyen' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
+                  >
+                    <span>🔄</span> 03. Kênh Phản Ánh Thường Xuyên (24/7)
+                    <span style={{ background: dialoguePeriodFilter === 'thuong_xuyen' ? 'rgba(255,255,255,0.25)' : '#e2e8f0', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
+                      Cấp bách
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { setDialoguePeriodFilter('all'); }}
+                    style={{ padding: '9px 16px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'all' ? '#0284c7' : '#f1f5f9', color: dialoguePeriodFilter === 'all' ? '#fff' : '#475569' }}
+                  >
+                    Tất cả ý kiến ({dialogueList.length})
+                  </button>
+                </div>
+
+                {/* KHỐI BANNER THÔNG TIN HOẠT ĐỘNG ĐỐI THOẠI TRỰC TIẾP (KHI CHỌN HK1 HOẶC HK2) */}
+                {isDirectEvent && (
+                  <div style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%)', border: '1.5px solid #0284c7', borderRadius: '10px', padding: '20px', marginBottom: '22px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px', marginBottom: '14px' }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                          <span style={{ background: currentEv.trangThai === 'dang_mo' ? '#16a34a' : '#64748b', color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                            {currentEv.trangThai === 'dang_mo' ? '🟢 ĐANG MỞ ĐĂNG KÝ ĐẠI BIỂU & NHẬN Ý KIẾN' : '⚪ ĐÃ HOÀN TẤT PHIÊN ĐỐI THOẠI'}
+                          </span>
+                          <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa' }}>
+                            {currentEv.dot === 'HK1' ? 'HỌC KỲ I' : 'HỌC KỲ II'}
+                          </span>
+                        </div>
+                        <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '19px', fontWeight: '800' }}>
+                          {currentEv.ten}
+                        </h3>
+                        <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+                          • 🕒 Thời gian: <strong>{currentEv.thoiGian}</strong><br />
+                          • 📍 Địa điểm: <strong>{currentEv.diaDiem}</strong><br />
+                          • 🏛️ Thành phần chủ trì: <strong>{currentEv.thanhPhan}</strong><br />
+                          • ⏳ Hạn chót đăng ký đại biểu & nộp ý kiến: <strong style={{ color: '#b91c1c' }}>{currentEv.hanChot}</strong><br />
+                          • 👥 Quy định số lượng đại biểu: <strong style={{ color: '#005baa' }}>{currentEv.soDaiBieuMoiLop} đại biểu / Chi đoàn</strong> (Bí thư & Lớp trưởng hoặc ĐVTN tiêu biểu).
+                        </div>
                       </div>
-                    ) : null}
 
-                    {/* NÚT GỬI Ý KIẾN MỚI */}
-                    <button
-                      type="button"
-                      onClick={() => setShowNewDialogueModal(true)}
-                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
-                    >
-                      <span>➕</span> Gửi Ý Kiến / Đóng Góp Mới
-                    </button>
-                  </div>
-                </div>
+                      {/* Các nút thao tác nghiệp vụ cho Đợt đối thoại */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '220px' }}>
+                        {userRole === 'admin' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenConfigEventModal(currentEv.dot)}
+                              style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
+                            >
+                              ⚙️ Thiết Lập Lịch & Quy Chế
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleExportDelegatesToExcel(currentEv.dot)}
+                              style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
+                            >
+                              📥 Xuất DS Đại Biểu 58 Lớp
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadDelegateTemplate(currentEv.dot)}
+                              style={{ background: '#f8fafc', color: '#0284c7', border: '1px solid #0284c7', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
+                            >
+                              📥 Tải Mẫu File Đại Biểu (.csv)
+                            </button>
+                          </>
+                        ) : userRole === 'chidoan' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDelegateModal(currentEv.dot)}
+                              style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                            >
+                              <span>📋</span> Cử & Nộp DS Đại Biểu Lớp ({myClassDelegates.length > 0 ? `${myClassDelegates.length} bạn` : 'Chưa nộp'})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadDelegateTemplate(currentEv.dot)}
+                              style={{ background: '#fff', color: '#005baa', border: '1px solid #005baa', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
+                            >
+                              📥 Tải File Mẫu (.csv)
+                            </button>
+                            <label style={{ background: '#f0fdf4', color: '#166534', border: '1px dashed #16a34a', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', textAlign: 'center' }}>
+                              <span>📁</span> Nộp File DS Đại Biểu (.csv)
+                              <input type="file" accept=".csv" onChange={(e) => { handleUploadDelegateCsv(e, currentEv.dot); handleOpenDelegateModal(currentEv.dot); }} style={{ display: 'none' }} />
+                            </label>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
 
-                {/* THANH TAB PHÂN LOẠI QUYỀN XEM Ý KIẾN */}
-                {userRole === 'chidoan' && currentClass ? (
-                  <div style={{ display: 'flex', gap: '8px', background: '#f8fafc', padding: '6px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
-                    <button
-                      type="button"
-                      onClick={() => setDialogueScopeTab('all')}
-                      style={{ flex: 1, padding: '9px 14px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialogueScopeTab === 'all' ? '#005baa' : 'transparent', color: dialogueScopeTab === 'all' ? '#fff' : '#475569', boxShadow: dialogueScopeTab === 'all' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
-                    >
-                      🌐 Tất Cả Ý Kiến Công Khai Toàn Trường ({publicDialoguesCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDialogueScopeTab('my_class')}
-                      style={{ flex: 1, padding: '9px 14px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialogueScopeTab === 'my_class' ? '#005baa' : 'transparent', color: dialogueScopeTab === 'my_class' ? '#fff' : '#475569', boxShadow: dialogueScopeTab === 'my_class' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}
-                    >
-                      📌 Ý Kiến & Phản Hồi Riêng Của Chi Đoàn {currentClass.ten_lop} ({myClassList.length})
-                    </button>
-                  </div>
-                ) : userRole === 'admin' ? (
-                  <div style={{ display: 'flex', gap: '8px', background: '#f8fafc', padding: '6px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
-                    <button
-                      type="button"
-                      onClick={() => setDialogueScopeTab('all')}
-                      style={{ flex: 1, padding: '8px 12px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialogueScopeTab === 'all' ? '#005baa' : 'transparent', color: dialogueScopeTab === 'all' ? '#fff' : '#475569' }}
-                    >
-                      📁 Tất Cả Ý Kiến Toàn Trường ({dialogueList.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDialogueScopeTab('cong_khai')}
-                      style={{ flex: 1, padding: '8px 12px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialogueScopeTab === 'cong_khai' ? '#005baa' : 'transparent', color: dialogueScopeTab === 'cong_khai' ? '#fff' : '#475569' }}
-                    >
-                      📢 Ý Kiến Công Khai ({publicDialoguesCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDialogueScopeTab('rieng_tu')}
-                      style={{ flex: 1, padding: '8px 12px', borderRadius: '6px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialogueScopeTab === 'rieng_tu' ? '#005baa' : 'transparent', color: dialogueScopeTab === 'rieng_tu' ? '#fff' : '#475569' }}
-                    >
-                      🔒 Trả Lời Riêng Từng Lớp ({privateDialoguesCount})
-                    </button>
-                  </div>
-                ) : null}
+                    {/* Khối 3 chỉ số tiến độ đối thoại trực tiếp */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', borderTop: '1px solid #cbd5e1', paddingTop: '12px' }}>
+                      <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Chi đoàn đã cử đại biểu</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#005baa' }}>
+                          {uniqueConfirmedClassesCount} / 58 <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#64748b' }}>lớp ({Math.round((uniqueConfirmedClassesCount / 58) * 100)}%)</span>
+                        </div>
+                      </div>
 
-                {/* 3 Thẻ thống kê tiến độ giải đáp */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '18px' }}>
-                  <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>
-                      {userRole === 'admin' ? 'Tổng Số Ý Kiến Tiếp Nhận' : (userRole === 'chidoan' && currentClass ? `Ý Kiến Của Lớp ${currentClass.ten_lop}` : 'Ý Kiến Công Khai')}
-                    </div>
-                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#005baa', marginTop: '2px' }}>
-                      {userRole === 'admin' ? dialogueList.length : (userRole === 'chidoan' && currentClass ? myClassList.length : publicDialoguesCount)} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#64748b' }}>đóng góp</span>
-                    </div>
-                  </div>
-                  <div style={{ background: '#f0fdf4', padding: '12px 16px', borderRadius: '8px', border: '1px solid #86efac' }}>
-                    <div style={{ fontSize: '12px', color: '#166534', fontWeight: 'bold' }}>Đã Có Ý Kiến Phản Hồi Từ BGH</div>
-                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#15803d', marginTop: '2px' }}>
-                      {answeredCount} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#166534' }}>giải đáp</span>
-                    </div>
-                  </div>
-                  <div style={{ background: '#fffbeb', padding: '12px 16px', borderRadius: '8px', border: '1px solid #fde047' }}>
-                    <div style={{ fontSize: '12px', color: '#854d0e', fontWeight: 'bold' }}>Đang Xử Lý & Chuyển Bộ Phận</div>
-                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#d97706', marginTop: '2px' }}>
-                      {pendingCount} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#854d0e' }}>ý kiến</span>
+                      <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Tổng số đại biểu chính thức</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#16a34a' }}>
+                          {currentPeriodDelegates.length} <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#64748b' }}>học sinh toàn trường</span>
+                        </div>
+                      </div>
+
+                      <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Tình trạng lớp bạn ({currentClass?.ten_lop || 'Chưa đăng nhập'})</div>
+                        <div style={{ fontSize: '14px', fontWeight: 'bold', color: myClassDelegates.length > 0 ? '#15803d' : '#b45309', marginTop: '4px' }}>
+                          {myClassDelegates.length > 0 ? `✓ Đã cử ${myClassDelegates.length} đại biểu tham dự` : '⚠️ Chưa nộp danh sách đại biểu'}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
 
-                {/* Bộ lọc theo 2 đợt đối thoại & thường xuyên */}
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px', marginBottom: '16px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setDialoguePeriodFilter('all')}
-                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'all' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'all' ? '#fff' : '#475569' }}
-                  >
-                    Tất cả các đợt ({dialogueList.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDialoguePeriodFilter('HK1')}
-                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK1' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK1' ? '#fff' : '#475569' }}
-                  >
-                    🍁 Đợt 1: Đối thoại Học Kỳ I (Tháng 10 - 11)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDialoguePeriodFilter('HK2')}
-                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK2' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK2' ? '#fff' : '#475569' }}
-                  >
-                    🌸 Đợt 2: Đối thoại Học Kỳ II (Tháng 3 - 4)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDialoguePeriodFilter('thuong_xuyen')}
-                    style={{ padding: '7px 16px', borderRadius: '20px', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', background: dialoguePeriodFilter === 'thuong_xuyen' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'thuong_xuyen' ? '#fff' : '#475569' }}
-                  >
-                    🔄 Kênh phản ánh thường xuyên
-                  </button>
+                {/* KHỐI GIỚI THIỆU KÊNH PHẢN ÁNH THƯỜNG XUYÊN 24/7 (KHI CHỌN THUONG_XUYEN) */}
+                {dialoguePeriodFilter === 'thuong_xuyen' && (
+                  <div style={{ background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '18px 20px', marginBottom: '22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span style={{ fontSize: '32px' }}>🚨</span>
+                      <div>
+                        <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '15px' }}>
+                          KÊNH TIẾP NHẬN PHẢN ÁNH & Ý KIẾN CẤP BÁCH THƯỜNG XUYÊN (24/7)
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#78350f', marginTop: '3px' }}>
+                          Tiếp nhận liên tục xuyên suốt năm học các phản ánh về cơ sở vật chất (máy chiếu, điều hòa, bóng đèn, quạt mát, nước uống, nhà vệ sinh...), các vấn đề an ninh trật tự và kiến nghị phát sinh hàng ngày để bộ phận chuyên trách xử lý ngay.
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewDialogueForm(prev => ({
+                          ...prev,
+                          dot: 'thuong_xuyen',
+                          chuDe: 'co_so_vat_chat'
+                        }));
+                        setShowNewDialogueModal(true);
+                      }}
+                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <span>⚡</span> Gửi Phản Ánh Cấp Bách
+                    </button>
+                  </div>
+                )}
+
+                {/* THANH CHUYỂN TAB XEM PHÂN QUYỀN (DÀNH CHO CHI ĐOÀN VÀ ADMIN) */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#475569' }}>Xem danh sách:</span>
+                    {userRole === 'admin' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setDialogueScopeTab('all')}
+                          style={{ padding: '5px 12px', borderRadius: '4px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dialogueScopeTab === 'all' ? '#005baa' : '#f1f5f9', color: dialogueScopeTab === 'all' ? '#fff' : '#475569' }}
+                        >
+                          Tất cả ý kiến ({dialogueList.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDialogueScopeTab('rieng_tu')}
+                          style={{ padding: '5px 12px', borderRadius: '4px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dialogueScopeTab === 'rieng_tu' ? '#d97706' : '#f1f5f9', color: dialogueScopeTab === 'rieng_tu' ? '#fff' : '#475569' }}
+                        >
+                          🔒 Trả lời riêng từng lớp
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDialogueScopeTab('cong_khai')}
+                          style={{ padding: '5px 12px', borderRadius: '4px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dialogueScopeTab === 'cong_khai' ? '#16a34a' : '#f1f5f9', color: dialogueScopeTab === 'cong_khai' ? '#fff' : '#475569' }}
+                        >
+                          🌐 Công khai toàn trường
+                        </button>
+                      </>
+                    ) : userRole === 'chidoan' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setDialogueScopeTab('all')}
+                          style={{ padding: '5px 12px', borderRadius: '4px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dialogueScopeTab === 'all' ? '#005baa' : '#f1f5f9', color: dialogueScopeTab === 'all' ? '#fff' : '#475569' }}
+                        >
+                          🌐 Ý Kiến Chung Toàn Trường
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDialogueScopeTab('my_class')}
+                          style={{ padding: '5px 12px', borderRadius: '4px', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', background: dialogueScopeTab === 'my_class' ? '#0284c7' : '#f1f5f9', color: dialogueScopeTab === 'my_class' ? '#fff' : '#475569' }}
+                        >
+                          📌 Ý Kiến Của Lớp Bạn ({myClassCount})
+                        </button>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: '12px', color: '#64748b' }}>Chế độ xem công khai</span>
+                    )}
+                  </div>
+
+                  <div style={{ fontSize: '12px', color: '#64748b' }}>
+                    Hiển thị <strong>{filteredDialogues.length}</strong> ý kiến • <strong>{answeredCount}</strong> đã giải đáp • <strong>{pendingCount}</strong> đang xử lý
+                  </div>
                 </div>
 
                 {/* 7 Chuyên đề trọng tâm */}
@@ -11643,12 +12139,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   ))}
                 </div>
 
-                {/* Tìm kiếm & Trạng thái */}
+                {/* Ô Tìm kiếm & Trạng thái */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div style={{ flex: 1, minWidth: '260px' }}>
                     <input
                       type="text"
-                      placeholder="🔍 Tìm kiếm theo tiêu đề, nội dung ý kiến, câu trả lời của BGH, lớp..."
+                      placeholder="🔍 Tìm kiếm theo tiêu đề, nội dung ý kiến, câu trả lời của BGH, tên lớp..."
                       value={dialogueSearch}
                       onChange={(e) => setDialogueSearch(e.target.value)}
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
@@ -11690,6 +12186,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   {filteredDialogues.map(item => {
                     const topicObj = DEFAULT_DIALOGUE_TOPICS.find(t => t.id === item.chuDe) || DEFAULT_DIALOGUE_TOPICS[0];
                     const isMyOwnClass = userRole === 'chidoan' && currentClass && ((item.lopId && item.lopId === currentClass.id) || (item.lopTen && item.lopTen === currentClass.ten_lop));
+                    const isPrivateReply = item.phamViPhanHoi === 'rieng_tu';
 
                     return (
                       <div
@@ -11705,24 +12202,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         {/* Header của thẻ ý kiến */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            {/* Chuyên đề */}
                             <span style={{ background: '#f1f5f9', color: '#005baa', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <span>{topicObj.icon}</span> {item.chuDeTen}
                             </span>
-                            {/* Đợt */}
                             <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                              {item.dot === 'HK1' ? 'Đợt 1 (HK1)' : (item.dot === 'HK2' ? 'Đợt 2 (HK2)' : 'Phản ánh')}
+                              {item.dot === 'HK1' ? 'Đợt 1 (HK1)' : (item.dot === 'HK2' ? 'Đợt 2 (HK2)' : 'Phản ánh thường xuyên')}
                             </span>
-                            {/* Huy hiệu Danh tính */}
                             <span style={{ background: item.isAnonymous ? '#f3e8ff' : '#ecfdf5', color: item.isAnonymous ? '#7e22ce' : '#047857', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
                               {item.isAnonymous ? '🔒 Ẩn danh' : '👤 Công khai'}
                             </span>
-                            {/* Huy hiệu Phạm vi phản hồi */}
-                            <span style={{ background: item.phamViPhanHoi === 'rieng_tu' ? '#fee2e2' : '#dcfce7', color: item.phamViPhanHoi === 'rieng_tu' ? '#b91c1c' : '#15803d', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                              {item.phamViPhanHoi === 'rieng_tu' ? `🔒 Phản hồi riêng Chi đoàn ${item.lopTen}` : '🌐 Công khai toàn trường'}
+                            <span style={{ background: isPrivateReply ? '#fef3c7' : '#dcfce7', color: isPrivateReply ? '#b45309' : '#15803d', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              {isPrivateReply ? '🔒 Trả lời riêng cho lớp' : '🌐 Công khai toàn trường'}
                             </span>
                             {isMyOwnClass && (
-                              <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              <span style={{ background: '#005baa', color: '#fff', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
                                 ★ Ý kiến của lớp bạn
                               </span>
                             )}
@@ -11733,25 +12226,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               {item.trangThai === 'da_tra_loi' ? '✓ Đã có phản hồi từ BGH' : (item.trangThai === 'dang_xu_ly' ? '⏳ Đang xử lý' : 'Chờ tiếp nhận')}
                             </span>
 
-                            {/* CÁC THAO TÁC CỦA ADMIN: PHẢN HỒI, ĐỔI DANH TÍNH, ĐỔI PHẠM VI */}
+                            {/* CÁC THAO TÁC CỦA ADMIN: TRẢ LỜI, ĐỔI DANH TÍNH, ĐỔI PHẠM VI */}
                             {userRole === 'admin' && (
                               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleDialogueAnonymous(item.id)}
-                                  style={{ background: item.isAnonymous ? '#f3e8ff' : '#ecfdf5', color: item.isAnonymous ? '#7e22ce' : '#047857', border: '1px solid ' + (item.isAnonymous ? '#d8b4fe' : '#a7f3d0'), padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
-                                  title="Admin thay đổi chế độ: Bảo mật ẩn danh hoặc Công khai danh tính"
-                                >
-                                  {item.isAnonymous ? '👤 Bỏ ẩn danh' : '🔒 Đổi ẩn danh'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleDialogueScope(item.id)}
-                                  style={{ background: item.phamViPhanHoi === 'rieng_tu' ? '#fee2e2' : '#dcfce7', color: item.phamViPhanHoi === 'rieng_tu' ? '#b91c1c' : '#15803d', border: '1px solid ' + (item.phamViPhanHoi === 'rieng_tu' ? '#fca5a5' : '#86efac'), padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
-                                  title="Admin thay đổi phạm vi: Trả lời riêng lớp hoặc Công khai toàn trường"
-                                >
-                                  {item.phamViPhanHoi === 'rieng_tu' ? '🌐 Đổi công khai' : '🔒 Đổi trả lời riêng'}
-                                </button>
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -11761,14 +12238,29 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                       chucVu: item.traLoi?.chucVu || 'Ban Giám hiệu',
                                       noiDungTraLoi: item.traLoi?.noiDungTraLoi || '',
                                       phamViPhanHoi: item.phamViPhanHoi || 'cong_khai',
-                                      isAnonymous: Boolean(item.isAnonymous),
-                                      trangThai: item.trangThai || 'da_tra_loi'
+                                      isAnonymous: item.isAnonymous || false
                                     });
                                     setShowReplyDialogueModal(true);
                                   }}
                                   style={{ background: '#005baa', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
                                 >
-                                  ✏️ Phản hồi & Cài đặt
+                                  ✏️ Trả lời / Xử lý
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleAnonymous(item.id)}
+                                  style={{ background: item.isAnonymous ? '#ecfdf5' : '#f3e8ff', color: item.isAnonymous ? '#047857' : '#7e22ce', border: '1px solid #cbd5e1', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                                  title="Admin thay đổi danh tính ẩn danh/công khai cho học sinh"
+                                >
+                                  {item.isAnonymous ? '👤 Bỏ ẩn danh' : '🔒 Đổi sang ẩn danh'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleScope(item.id)}
+                                  style={{ background: item.phamViPhanHoi === 'rieng_tu' ? '#dcfce7' : '#fef3c7', color: item.phamViPhanHoi === 'rieng_tu' ? '#15803d' : '#b45309', border: '1px solid #cbd5e1', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                                  title="Admin chuyển đổi giữa công khai toàn trường và trả lời riêng cho lớp"
+                                >
+                                  {item.phamViPhanHoi === 'rieng_tu' ? '🌐 Chuyển công khai' : '🔒 Chuyển trả lời riêng'}
                                 </button>
                               </div>
                             )}
@@ -11780,20 +12272,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           {item.tieuDe}
                         </h4>
 
-                        {/* Thông tin người gửi & Thời gian */}
+                        {/* Thông tin người gửi & Thời gian (Admin thấy rõ gốc lớp) */}
                         <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '12px' }}>
-                          Được gửi bởi: <strong style={{ color: item.isAnonymous ? '#7e22ce' : '#005baa' }}>
-                            {item.isAnonymous ? (
-                              userRole === 'admin' 
-                                ? `🔒 Ẩn danh: Học sinh Khối ${item.khoi} (Gốc từ: Chi đoàn ${item.lopTen} — ${item.nguoiGuiGoc || item.nguoiGui})`
-                                : (isMyOwnClass
-                                    ? `🔒 Ẩn danh (Ý kiến của Chi đoàn lớp bạn: ${item.nguoiGuiGoc || currentClass?.ten_lop})`
-                                    : `🔒 Ẩn danh (Học sinh Khối ${item.khoi})`
-                                  )
-                            ) : (
-                              `👤 ${item.nguoiGui}`
-                            )}
-                          </strong> • {item.ngayGui}
+                          Được gửi bởi: <strong style={{ color: item.isAnonymous ? '#7e22ce' : '#005baa' }}>{item.nguoiGui}</strong>
+                          {userRole === 'admin' && item.isAnonymous && (
+                            <span style={{ color: '#b91c1c', marginLeft: '6px', fontWeight: 'normal' }}>
+                              (Gốc từ: <strong>{item.lopTen}</strong> — {item.nguoiGuiGoc || item.lopTen})
+                            </span>
+                          )}
+                          {' • '}{item.ngayGui}
                         </div>
 
                         {/* Nội dung ý kiến của học sinh */}
@@ -11803,19 +12290,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
                         {/* KHUNG CÂU TRẢ LỜI CỦA BAN GIÁM HIỆU */}
                         {item.traLoi && (
-                          <div style={{ background: item.phamViPhanHoi === 'rieng_tu' ? '#fdf2f8' : '#f0fdf4', border: `1.5px solid ${item.phamViPhanHoi === 'rieng_tu' ? '#f472b6' : '#86efac'}`, borderRadius: '8px', padding: '16px', marginTop: '12px' }}>
+                          <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '8px', padding: '16px', marginTop: '12px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span style={{ fontSize: '18px' }}>{item.phamViPhanHoi === 'rieng_tu' ? '🔒' : '🏛️'}</span>
-                                <span style={{ fontSize: '13px', fontWeight: 'bold', color: item.phamViPhanHoi === 'rieng_tu' ? '#9d174d' : '#166534', textTransform: 'uppercase' }}>
-                                  {item.phamViPhanHoi === 'rieng_tu' ? `Ý kiến phản hồi riêng cho Chi đoàn ${item.lopTen}:` : 'Ý kiến phản hồi chính thức của Lãnh đạo nhà trường:'}
+                                <span style={{ fontSize: '18px' }}>🏛️</span>
+                                <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#166534', textTransform: 'uppercase' }}>
+                                  Ý kiến phản hồi chính thức của Lãnh đạo nhà trường:
                                 </span>
                               </div>
-                              <div style={{ fontSize: '12px', color: item.phamViPhanHoi === 'rieng_tu' ? '#be185d' : '#15803d', fontWeight: '500' }}>
+                              <div style={{ fontSize: '12px', color: '#15803d', fontWeight: '500' }}>
                                 {item.traLoi.nguoiTraLoi} ({item.traLoi.chucVu}) • {item.traLoi.ngayTraLoi}
                               </div>
                             </div>
-                            <div style={{ fontSize: '13.5px', color: item.phamViPhanHoi === 'rieng_tu' ? '#831843' : '#14532d', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                            <div style={{ fontSize: '13.5px', color: '#14532d', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
                               {item.traLoi.noiDungTraLoi}
                             </div>
                           </div>
@@ -13937,17 +14424,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chức vụ trong BCN:</label>
-                  <select value={newBcnForm.chucVu} onChange={(e) => setNewBcnForm({ ...newBcnForm, chucVu: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
-                    <option value="Chủ nhiệm CLB">Chủ nhiệm CLB</option>
-                    <option value="Phó Chủ nhiệm chuyên môn">Phó Chủ nhiệm chuyên môn</option>
-                    <option value="Phó Chủ nhiệm phong trào">Phó Chủ nhiệm phong trào</option>
-                    <option value="Trưởng ban Truyền thông">Trưởng ban Truyền thông</option>
-                    <option value="Trưởng ban Kỹ thuật / Chuyên môn">Trưởng ban Kỹ thuật / Chuyên môn</option>
-                    <option value="Trưởng ban Hậu cần">Trưởng ban Hậu cần</option>
-                    <option value="Thủ quỹ CLB">Thủ quỹ CLB</option>
-                    <option value="Ủy viên Ban Chủ Nhiệm">Ủy viên Ban Chủ Nhiệm</option>
-                  </select>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chức vụ trong BCN (Tự khai báo): *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Chủ nhiệm, Đội trưởng, Trưởng ban Chuyên môn, Art Director..."
+                    value={newBcnForm.chucVu}
+                    onChange={(e) => setNewBcnForm({ ...newBcnForm, chucVu: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>CLB tự do định danh chức vụ phù hợp điều lệ</div>
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp:</label>
@@ -14022,6 +14508,33 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hotline / Số điện thoại:</label>
                   <input type="tel" placeholder="Số hotline liên hệ..." value={editClbInfoForm.sdt} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                </div>
+              </div>
+
+              {/* KHAI BÁO GIÁO VIÊN HƯỚNG DẪN / CỐ VẤN ĐỒNG HÀNH */}
+              <div style={{ background: '#eff6ff', padding: '12px', borderRadius: '8px', border: '1px solid #bfdbfe', marginBottom: '14px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e40af', marginBottom: '8px' }}>
+                  👨‍🏫 THÔNG TIN THẦY CÔ GIÁO VIÊN HƯỚNG DẪN / ĐỒNG HÀNH:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', marginBottom: '8px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Giáo viên hướng dẫn:</label>
+                    <input type="text" placeholder="Ví dụ: Cô Trần Thị Lan Anh" value={editClbInfoForm.gvHuongDan} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, gvHuongDan: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Tổ chuyên môn:</label>
+                    <input type="text" placeholder="Ví dụ: Tổ Tiếng Anh" value={editClbInfoForm.toChuyenMon} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, toChuyenMon: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>SĐT/Zalo GV hướng dẫn:</label>
+                    <input type="tel" placeholder="Số điện thoại..." value={editClbInfoForm.sdtGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdtGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Email GV hướng dẫn:</label>
+                    <input type="email" placeholder="Email giáo viên..." value={editClbInfoForm.emailGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, emailGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
                 </div>
               </div>
 
@@ -14603,6 +15116,326 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           </div>
         </div>
       )}
+
+      {/* ========================================================================= */}
+      {/* MODAL CẤU HÌNH ĐỢT ĐỐI THOẠI TRỰC TIẾP (DÀNH CHO ADMIN) */}
+      {/* ========================================================================= */}
+      {showConfigDialogueEventModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowConfigDialogueEventModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#005baa', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                ⚙️
+              </div>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  THIẾT LẬP KẾ HOẠCH ĐỐI THOẠI TRỰC TIẾP ({dialogueEventForm.dot === 'HK1' ? 'HỌC KỲ I' : 'HỌC KỲ II'})
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Ban Giám hiệu cấu hình ngày giờ, địa điểm và số lượng đại biểu yêu cầu mỗi Chi đoàn cử tham dự
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveDialogueEventConfig}>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Tên sự kiện đối thoại chính thức: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={dialogueEventForm.ten}
+                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, ten: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Thời gian diễn ra: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: 08:00 Thứ Bảy, 27/03/2027"
+                    value={dialogueEventForm.thoiGian}
+                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, thoiGian: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Địa điểm tổ chức: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Hội trường A"
+                    value={dialogueEventForm.diaDiem}
+                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, diaDiem: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Thành phần chủ trì đối thoại: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường"
+                  value={dialogueEventForm.thanhPhan}
+                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, thanhPhan: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Hạn chót đăng ký đại biểu & nộp ý kiến: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: 17:00 ngày 22/03/2027"
+                    value={dialogueEventForm.hanChot}
+                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, hanChot: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Số lượng đại biểu mỗi lớp: *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    required
+                    value={dialogueEventForm.soDaiBieuMoiLop}
+                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, soDaiBieuMoiLop: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Admin linh hoạt thiết lập 2, 3 hoặc nhiều bạn/lớp</div>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Trạng thái mở cổng đăng ký:
+                </label>
+                <select
+                  value={dialogueEventForm.trangThai}
+                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, trangThai: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                >
+                  <option value="dang_mo">🟢 Đang mở cho các lớp cử đại biểu & gửi ý kiến</option>
+                  <option value="da_dien_ra">⚪ Đã hoàn tất phiên đối thoại</option>
+                  <option value="chua_mo">🟡 Tạm khóa / Chưa mở đăng ký</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Nội dung trọng tâm & Lưu ý cho các Chi đoàn:
+                </label>
+                <textarea
+                  rows="3"
+                  placeholder="Ghi chú định hướng thảo luận cho các Chi đoàn..."
+                  value={dialogueEventForm.ghiChu}
+                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, ghiChu: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowConfigDialogueEventModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu & Kích Hoạt Kế Hoạch Đối Thoại ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL CỬ ĐẠI BIỂU LỚP THAM DỰ ĐỐI THOẠI TRỰC TIẾP (DÀNH CHO CHI ĐOÀN) */}
+      {/* ========================================================================= */}
+      {showDelegateRegModal && currentClass && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowDelegateRegModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#16a34a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
+                📋
+              </div>
+              <div>
+                <h3 style={{ margin: 0, color: '#166534', fontSize: '18px' }}>
+                  XÁC NHẬN THAM GIA & CỬ ĐẠI BIỂU ĐỐI THOẠI TRỰC TIẾP
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Chi đoàn <strong>{currentClass.ten_lop}</strong> — Đợt đối thoại: {dialoguePeriodFilter === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'}
+                </div>
+              </div>
+            </div>
+
+            {/* Thanh tải file mẫu và nộp file CSV */}
+            <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ fontSize: '12px', color: '#334155' }}>
+                💡 <strong>Gợi ý:</strong> Nhập trực tiếp vào bảng bên dưới hoặc tải file mẫu CSV để điền và nộp nhanh.
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadDelegateTemplate(dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')}
+                  style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  📥 Tải Mẫu CSV
+                </button>
+                <label style={{ background: '#16a34a', color: '#fff', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'inline-block' }}>
+                  📁 Nộp File CSV
+                  <input type="file" accept=".csv" onChange={(e) => handleUploadDelegateCsv(e, dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')} style={{ display: 'none' }} />
+                </label>
+              </div>
+            </div>
+
+            <form onSubmit={(e) => handleSaveDelegates(e, dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')}>
+              <div style={{ marginBottom: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>
+                    Danh sách đại biểu Chi đoàn cử tham dự ({delegateRegList.length} bạn):
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDelegateRegList(prev => [
+                        ...prev,
+                        { id: Date.now() + prev.length, hoTen: '', chucVuLop: 'Đoàn viên tiêu biểu', gioiTinh: 'Nam', sdt: '', email: '', ghiChu: '' }
+                      ]);
+                    }}
+                    style={{ background: '#f1f5f9', color: '#005baa', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                  >
+                    ➕ Thêm đại biểu
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {delegateRegList.map((del, idx) => (
+                    <div key={del.id || idx} style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #cbd5e1', position: 'relative' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa' }}>
+                          Đại biểu #{idx + 1}
+                        </span>
+                        {delegateRegList.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setDelegateRegList(delegateRegList.filter((_, i) => i !== idx))}
+                            style={{ background: 'none', border: 'none', color: '#ef4444', fontSize: '12px', cursor: 'pointer', fontWeight: 'bold' }}
+                          >
+                            ✕ Xóa
+                          </button>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: '10px', marginBottom: '8px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Họ và tên đại biểu: *</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="Họ và tên..."
+                            value={del.hoTen}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, hoTen: val } : item));
+                            }}
+                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Chức vụ trong lớp:</label>
+                          <input
+                            type="text"
+                            placeholder="Bí thư, Lớp trưởng..."
+                            value={del.chucVuLop}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, chucVuLop: val } : item));
+                            }}
+                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Giới tính:</label>
+                          <select
+                            value={del.gioiTinh}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, gioiTinh: val } : item));
+                            }}
+                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff', boxSizing: 'border-box' }}
+                          >
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Số điện thoại (Zalo nhận tin nhắn nhắc):</label>
+                          <input
+                            type="tel"
+                            placeholder="Số điện thoại..."
+                            value={del.sdt}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, sdt: val } : item));
+                            }}
+                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Ghi chú / Đăng ký phát biểu:</label>
+                          <input
+                            type="text"
+                            placeholder="Ví dụ: Đăng ký phát biểu mảng CSVC"
+                            value={del.ghiChu}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, ghiChu: val } : item));
+                            }}
+                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowDelegateRegModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#16a34a', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Xác Nhận & Nộp Danh Sách Đại Biểu ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+
 {showHs3totModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
           <div style={{ background: '#fff', width: '100%', maxWidth: '720px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
