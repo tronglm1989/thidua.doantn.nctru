@@ -6861,20 +6861,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }} onClick={() => setActiveTab('home')}>
             {/* Cặp Logo Đoàn và Logo Trường */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{ width: '42px', height: '42px', background: '#fff', borderRadius: '50%', padding: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
+              <div style={{ width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <img 
                   src="/logo-doan.png" 
                   alt="Logo Đoàn TNCS Hồ Chí Minh" 
                   onError={(e) => { e.currentTarget.style.display = 'none'; }} 
-                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} 
+                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))' }} 
                 />
               </div>
-              <div style={{ width: '42px', height: '42px', background: '#fff', borderRadius: '50%', padding: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
+              <div style={{ width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <img 
                   src="/logo-truong.png" 
                   alt="Logo Trường THPT Nguyễn Công Trứ" 
                   onError={(e) => { e.currentTarget.style.display = 'none'; }} 
-                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} 
+                  style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))' }} 
                 />
               </div>
             </div>
@@ -6980,22 +6980,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       <section style={{ background: 'linear-gradient(135deg, #005baa 0%, #0369a1 100%)', color: '#fff', padding: '36px 20px 45px', textAlign: 'center' }}>
         <div style={{ maxWidth: '960px', margin: '0 auto' }}>
           
-          {/* Cặp Logo lớn trang trọng */}
+          {/* Cặp Logo lớn trang trọng (Không nền trắng) */}
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '24px', marginBottom: '16px' }}>
-            <div style={{ width: '74px', height: '74px', background: '#fff', borderRadius: '50%', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 15px rgba(0,0,0,0.25)' }}>
+            <div style={{ width: '74px', height: '74px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img 
                 src="/logo-doan.png" 
                 alt="Logo Đoàn Thanh niên" 
                 onError={(e) => { e.currentTarget.style.display = 'none'; }} 
-                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} 
+                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.35))' }} 
               />
             </div>
-            <div style={{ width: '74px', height: '74px', background: '#fff', borderRadius: '50%', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 15px rgba(0,0,0,0.25)' }}>
+            <div style={{ width: '74px', height: '74px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img 
                 src="/logo-truong.png" 
                 alt="Logo Trường THPT Nguyễn Công Trứ" 
                 onError={(e) => { e.currentTarget.style.display = 'none'; }} 
-                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} 
+                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.35))' }} 
               />
             </div>
           </div>
@@ -12842,13 +12842,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               ✕
             </button>
 
-            {/* Cặp Logo trong Modal */}
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-              <div style={{ width: '42px', height: '42px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '50%', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src="/logo-doan.png" alt="Logo Đoàn" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+            {/* Cặp Logo trong Modal (Không nền trắng) */}
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
+              <div style={{ width: '46px', height: '46px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src="/logo-doan.png" alt="Logo Đoàn" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.15))' }} />
               </div>
-              <div style={{ width: '42px', height: '42px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '50%', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src="/logo-truong.png" alt="Logo Trường" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+              <div style={{ width: '46px', height: '46px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src="/logo-truong.png" alt="Logo Trường" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.15))' }} />
               </div>
             </div>
 
