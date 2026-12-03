@@ -68,26 +68,26 @@ const DEFAULT_CLASSES = [
 
 // 2. DANH MỤC 20 CÂU LẠC BỘ CHÍNH THỨC TRƯỜNG THPT NGUYỄN CÔNG TRỨ (THEO VĂN BẢN ĐOÀN TRƯỜNG)
 const DEFAULT_CLB_DETAILS = [
-  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ & Học thuật', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Ngoại ngữ, debate tiếng Anh, giao lưu quốc tế', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tiếng Anh', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Học tập Hán ngữ và tìm hiểu văn hóa phương Đông', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật & Pháp luật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tìm hiểu pháp luật học đường, kiến thức kinh tế và phiên tòa giả định', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ KTPL', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Công nghệ & STEM', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Thiết kế, chế tạo và lập trình robot điều khiển, tham gia các hội thi STEM', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Vật lý - Tin học', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 7, ma: 'ONG_SANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & KHKT', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Không gian sáng tạo khoa học kỹ thuật, ý tưởng khởi nghiệp và bảo vệ môi trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Hóa học - Sinh học', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ & Lập trình', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Lập trình thuật toán, thiết kế đồ họa, kỹ năng tin học văn phòng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tin học', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn nghệ & Vũ đạo', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Vũ đạo hiện đại, hiphop, K-Pop cover, biểu diễn sự kiện nhà trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục Thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện kỹ thuật bóng chuyền nam nữ, giao hữu thể thao', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục Thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện bóng đá sân 5 và sân 7, đại diện trường thi đấu giải Hội khỏe Phù Đổng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục Thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát triển thể chất, kỹ năng bóng rổ 3x3 và 5x5 học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục Thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện phản xạ, thể lực và thi đấu cầu lông đơn/đôi học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể thao trí tuệ', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'CLB Cờ vua và Cờ tướng, rèn luyện chiến thuật và tư duy logic', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Toán', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục Thể thao & Thể lực', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện thể hình thể lực đường phố với trọng lượng cơ thể, nâng cao sức khỏe học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Nghệ thuật & Cổ động', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Đội cổ động nghệ thuật, nhào lộn, tháp người và vũ đạo cổ vũ các sự kiện thể thao', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Đa phương tiện', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Chụp ảnh, quay phim, biên tập bài viết và quản trị kênh truyền thông Đoàn trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh & Báo chí', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát thanh giờ ra chơi, podcast học đường, lan tỏa thông điệp tích cực', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Nghệ thuật', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Diễn xuất kịch nói, dàn dựng tiểu phẩm tuyên truyền giáo dục pháp luật và đời sống học đường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '' },
-  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Văn nghệ & Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'CLB Âm nhạc SOL (NCT Music), biểu diễn nhạc cụ, ban nhạc acoustic và thanh nhạc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Âm nhạc - Mỹ thuật', sdtGv: 'Chưa cập nhật', emailGv: '' }
+  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ & Học thuật', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Ngoại ngữ, debate tiếng Anh, giao lưu quốc tế', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tiếng Anh', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Học tập Hán ngữ và tìm hiểu văn hóa phương Đông', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật & Pháp luật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tìm hiểu pháp luật học đường, kiến thức kinh tế và phiên tòa giả định', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ KTPL', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Công nghệ & STEM', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Thiết kế, chế tạo và lập trình robot điều khiển, tham gia các hội thi STEM', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Vật lý - Tin học', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 7, ma: 'ONG_SANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & KHKT', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Không gian sáng tạo khoa học kỹ thuật, ý tưởng khởi nghiệp và bảo vệ môi trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Hóa học - Sinh học', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ & Lập trình', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Lập trình thuật toán, thiết kế đồ họa, kỹ năng tin học văn phòng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tin học', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn nghệ & Vũ đạo', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Vũ đạo hiện đại, hiphop, K-Pop cover, biểu diễn sự kiện nhà trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục Thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện kỹ thuật bóng chuyền nam nữ, giao hữu thể thao', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục Thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện bóng đá sân 5 và sân 7, đại diện trường thi đấu giải Hội khỏe Phù Đổng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục Thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát triển thể chất, kỹ năng bóng rổ 3x3 và 5x5 học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục Thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện phản xạ, thể lực và thi đấu cầu lông đơn/đôi học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể thao trí tuệ', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'CLB Cờ vua và Cờ tướng, rèn luyện chiến thuật và tư duy logic', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Toán', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục Thể thao & Thể lực', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện thể hình thể lực đường phố với trọng lượng cơ thể, nâng cao sức khỏe học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Nghệ thuật & Cổ động', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Đội cổ động nghệ thuật, nhào lộn, tháp người và vũ đạo cổ vũ các sự kiện thể thao', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Đa phương tiện', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Chụp ảnh, quay phim, biên tập bài viết và quản trị kênh truyền thông Đoàn trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh & Báo chí', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát thanh giờ ra chơi, podcast học đường, lan tỏa thông điệp tích cực', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Nghệ thuật', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Diễn xuất kịch nói, dàn dựng tiểu phẩm tuyên truyền giáo dục pháp luật và đời sống học đường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
+  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Văn nghệ & Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'CLB Âm nhạc SOL (NCT Music), biểu diễn nhạc cụ, ban nhạc acoustic và thanh nhạc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Âm nhạc - Mỹ thuật', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' }
 ];
 
 const DEFAULT_CLBS = DEFAULT_CLB_DETAILS.map(c => c.ten);
@@ -1489,6 +1489,7 @@ export default function App() {
     email: '',
     sdt: '',
     moTa: '',
+    diaDiemMacDinh: '',
     gvHuongDan: '',
     toChuyenMon: '',
     sdtGv: '',
@@ -1863,6 +1864,7 @@ const isCurrentClassEligible = (act) => {
       email: editClbInfoForm.email || target.email || '',
       sdt: editClbInfoForm.sdt || target.sdt || '',
       moTa: editClbInfoForm.moTa || target.moTa || '',
+      diaDiemMacDinh: editClbInfoForm.diaDiemMacDinh || target.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường',
       gvHuongDan: editClbInfoForm.gvHuongDan || target.gvHuongDan || '',
       toChuyenMon: editClbInfoForm.toChuyenMon || target.toChuyenMon || '',
       sdtGv: editClbInfoForm.sdtGv || target.sdtGv || '',
@@ -2185,10 +2187,10 @@ const isCurrentClassEligible = (act) => {
   });
   const [showAddSessionModal, setShowAddSessionModal] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
-    tuanThu: 16,
-    ngay: '2026-12-12',
-    gio: '15:30 - 17:00',
-    diaDiem: 'Sân bóng rổ trường THPT Nguyễn Công Trứ',
+    ngay: new Date().toISOString().slice(0, 10),
+    gioBatDau: '15:30',
+    gioKetThuc: '17:00',
+    diaDiem: '',
     noiDung: ''
   });
   const [showReportSessionModal, setShowReportSessionModal] = useState(false);
@@ -3453,15 +3455,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     e.preventDefault();
     if (!newSessionForm.noiDung.trim()) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
-    const activeMembersCount = clbMembers.filter(m => m.clbId === targetClbId).length || 25;
+    const activeMembersCount = clbMembers.filter(m => m.clbId === targetClbId).length || 0;
+
+    const khungGio = (newSessionForm.gioBatDau && newSessionForm.gioKetThuc)
+      ? `${newSessionForm.gioBatDau} - ${newSessionForm.gioKetThuc}`
+      : (newSessionForm.gioBatDau || newSessionForm.gioKetThuc || '15:30 - 17:00');
 
     const newSess = {
       id: Date.now(),
       clbId: targetClbId,
-      tuanThu: parseInt(newSessionForm.tuanThu) || 16,
+      tuanThu: 'Tuần này',
       ngay: newSessionForm.ngay,
-      gio: newSessionForm.gio,
-      diaDiem: newSessionForm.diaDiem,
+      gio: khungGio,
+      diaDiem: newSessionForm.diaDiem.trim() || (currentClb?.diaDiemMacDinh || 'Phòng sinh hoạt CLB'),
       noiDung: newSessionForm.noiDung.trim(),
       coMat: activeMembersCount,
       tongSo: activeMembersCount,
@@ -3472,8 +3478,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     setClbSessions(prev => [newSess, ...prev]);
     setShowAddSessionModal(false);
-    setNewSessionForm({ tuanThu: 16, ngay: '2026-12-12', gio: '15:30 - 17:00', diaDiem: 'Sân bóng rổ trường THPT Nguyễn Công Trứ', noiDung: '' });
-    alert(`✓ Đã đăng ký lịch sinh hoạt Tuần ${newSess.tuanThu} thành công!`);
+    setNewSessionForm({
+      ngay: new Date().toISOString().slice(0, 10),
+      gioBatDau: '15:30',
+      gioKetThuc: '17:00',
+      diaDiem: currentClb?.diaDiemMacDinh || '',
+      noiDung: ''
+    });
+    alert(`✓ Đã đăng ký lịch sinh hoạt ngày ${newSess.ngay} (${khungGio}) thành công!`);
   };
 
   // CLB: Mở modal báo cáo buổi sinh hoạt
@@ -4652,15 +4664,28 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   Bảng Xếp Hạng 58 Lớp
                 </button>
-                <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  20 Câu Lạc Bộ & Điểm Cộng VI.4
-                </button>
-                <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  🌟 Học Sinh Tiêu Biểu
-                </button>
-                <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : 'transparent', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                  💬 Đối Thoại & Ý Kiến ({dialogueList.length})
-                </button>
+
+                {/* CÁC TAB CHUYÊN TRÁCH CHỈ HIỂN THỊ CHO LÃNH ĐẠO ĐOÀN TRƯỜNG / TRỢ LÝ / CÁN BỘ PHỤ TRÁCH CLB */}
+                {/* 1. Tab 20 CLB: Chỉ hiển thị cho Super Admin, Thường trực Đoàn và Cán bộ chuyên trách CLB */}
+                {(isSuperAdmin || bchProfile?.vaiTro === 'thuong_truc_doan' || bchProfile?.vaiTro === 'bch_clb') && (
+                  <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                    20 Câu Lạc Bộ & Điểm Cộng VI.4
+                  </button>
+                )}
+
+                {/* 2. Tab Học sinh tiêu biểu & Khen thưởng: Chỉ hiển thị cho Super Admin và Thường trực Đoàn trường */}
+                {(isSuperAdmin || bchProfile?.vaiTro === 'thuong_truc_doan') && (
+                  <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                    🌟 Học Sinh Tiêu Biểu & Khen Thưởng
+                  </button>
+                )}
+
+                {/* 3. Tab Diễn đàn đối thoại: Chỉ hiển thị cho Super Admin (Trợ lý thanh niên) */}
+                {isSuperAdmin && (
+                  <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : 'transparent', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    💬 Đối Thoại & Ý Kiến ({dialogueList.length})
+                  </button>
+                )}
               </>
             ) : userRole === 'clb' ? (
               <>
@@ -7312,7 +7337,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         <span>➕</span> Thêm thành viên
                       </button>
                       <button
-                        onClick={() => setShowAddSessionModal(true)}
+                        onClick={() => {
+                          setNewSessionForm(prev => ({
+                            ...prev,
+                            diaDiem: activeClb.diaDiemMacDinh || prev.diaDiem || 'Phòng sinh hoạt CLB / Khuôn viên trường'
+                          }));
+                          setShowAddSessionModal(true);
+                        }}
                         style={{ background: '#10b981', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                       >
                         <span>📅</span> Đăng ký lịch tuần
@@ -7383,6 +7414,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               email: activeClb.email || '',
                               sdt: activeClb.sdt || '',
                               moTa: activeClb.moTa || '',
+                              diaDiemMacDinh: activeClb.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường',
                               gvHuongDan: activeClb.gvHuongDan || '',
                               toChuyenMon: activeClb.toChuyenMon || '',
                               sdtGv: activeClb.sdtGv || '',
@@ -7450,11 +7482,23 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       </div>
                     </div>
 
-                    <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '6px' }}>🎯 TÔN CHỈ, MỤC TIÊU & GIỚI THIỆU HOẠT ĐỘNG:</div>
-                      <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
-                        {activeClb.moTa || 'Chưa có thông tin giới thiệu.'}
-                      </p>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+                      <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '6px' }}>🎯 TÔN CHỈ & MỤC TIÊU HOẠT ĐỘNG:</div>
+                        <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+                          {activeClb.moTa || 'Chưa có thông tin giới thiệu.'}
+                        </p>
+                      </div>
+
+                      <div style={{ background: '#f0fdf4', padding: '14px', borderRadius: '8px', border: '1.5px solid #86efac' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', marginBottom: '6px' }}>📍 ĐỊA ĐIỂM SINH HOẠT CỐ ĐỊNH / MẶC ĐỊNH:</div>
+                        <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#15803d' }}>
+                          {activeClb.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}
+                        </div>
+                        <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
+                          ✓ Tự động điền làm địa điểm mặc định khi đăng ký lịch tuần (vẫn được sửa khi đổi địa điểm).
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -7967,15 +8011,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       </p>
                     </div>
 
-                    {(userRole === 'clb' || userRole === 'admin') && (
-                      <button
-                        type="button"
-                        onClick={() => setShowAddSessionModal(true)}
-                        style={{ background: '#fbbf24', color: '#000', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.15)' }}
-                      >
-                        📝 Báo Cáo Sinh Hoạt Tuần Mới
-                      </button>
-                    )}
+
                   </div>
 
                   {/* BẢNG THEO DÕI TIẾN TRÌNH SINH HOẠT 20 CLB */}
@@ -8000,9 +8036,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         <tbody>
                           {clbList.map((c, idx) => {
                             const cMembers = clbMembers.filter(m => m.clbId === c.id);
-                            const totalMem = cMembers.length || 28;
+                            const cSessionsList = clbSessions.filter(s => s.clbId === c.id);
+                            const latestSession = cSessionsList[0] || null;
                             const isOdd = idx % 2 === 0;
-                            const isRestWeek = idx === 4 || idx === 13;
                             return (
                               <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0', background: isOdd ? '#fff' : '#fcfcfc' }}>
                                 <td style={{ padding: '10px 8px', color: '#64748b' }}>{idx + 1}</td>
@@ -8011,22 +8047,28 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                   <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>Mã: {c.ma}</div>
                                 </td>
                                 <td style={{ padding: '10px', color: '#475569' }}>{c.linhVuc}</td>
-                                <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold' }}>
-                                  {totalMem} bạn
+                                <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: cMembers.length > 0 ? '#005baa' : '#64748b' }}>
+                                  {cMembers.length} bạn
                                 </td>
                                 <td style={{ padding: '10px', textAlign: 'center' }}>
-                                  Tuần 12 (Học kỳ I)
+                                  {latestSession ? `Tuần ${latestSession.tuanThu || '—'} (${latestSession.ngay})` : <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Chưa có lịch sinh hoạt</span>}
                                 </td>
-                                <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: isRestWeek ? '#64748b' : '#16a34a' }}>
-                                  {isRestWeek ? '—' : `${Math.round(totalMem * 0.85)} / ${totalMem}`}
+                                <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: latestSession?.coMat ? '#16a34a' : '#64748b' }}>
+                                  {latestSession ? `${latestSession.coMat || 0} / ${latestSession.tongSo || cMembers.length || 0}` : '—'}
                                 </td>
                                 <td style={{ padding: '10px', textAlign: 'center' }}>
-                                  <span style={{ background: isRestWeek ? '#f1f5f9' : '#f0fdf4', color: isRestWeek ? '#475569' : '#16a34a', border: isRestWeek ? '1px solid #cbd5e1' : '1px solid #86efac', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                                    {isRestWeek ? '⚪ Tuần nghỉ sinh hoạt' : '🟢 Có sinh hoạt'}
-                                  </span>
+                                  {latestSession ? (
+                                    <span style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #86efac', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                      🟢 Đã đăng ký ({latestSession.gio || '15:30 - 17:00'})
+                                    </span>
+                                  ) : (
+                                    <span style={{ background: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0', padding: '3px 8px', borderRadius: '4px', fontSize: '11px' }}>
+                                      ⚪ Chưa đăng ký tuần này
+                                    </span>
+                                  )}
                                 </td>
-                                <td style={{ padding: '10px', fontSize: '12px', color: '#475569' }}>
-                                  {isRestWeek ? 'Nghỉ ôn thi kiểm tra giữa kỳ' : 'Phòng đa năng / Sân cờ'}
+                                <td style={{ padding: '10px', fontSize: '12px', color: '#334155' }}>
+                                  {latestSession?.diaDiem || c.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}
                                 </td>
                               </tr>
                             );
@@ -10908,6 +10950,112 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       )}
 
       
+            {/* MODAL CHỈNH SỬA THÔNG TIN CÂU LẠC BỘ */}
+      {showEditClbInfoModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '520px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
+            <button type="button" onClick={() => setShowEditClbInfoModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '18px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px' }}>
+              ✏️ CẬP NHẬT THÔNG TIN CÂU LẠC BỘ
+            </h3>
+
+            <form onSubmit={handleSaveClbInfo}>
+              {/* Tải ảnh Logo trực tiếp từ máy tính hoặc dán URL */}
+              <div style={{ marginBottom: '14px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', border: '2px solid #0284c7', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', flexShrink: 0 }}>
+                    <img src={editClbInfoForm.logo || '/logo-truong.png'} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={(e) => { e.currentTarget.src = '/logo-truong.png'; }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                      📁 Tải ảnh Logo từ máy tính / điện thoại:
+                    </label>
+                    <input type="file" accept="image/*" onChange={handleLogoFileUpload} style={{ fontSize: '12px' }} />
+                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Hỗ trợ file PNG, JPG, WebP (tự động chuyển Base64 an toàn)</div>
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', marginBottom: '2px', color: '#64748b' }}>Hoặc dán đường dẫn ảnh trực tuyến (URL):</label>
+                  <input type="text" placeholder="/logo-truong.png hoặc link ảnh online..." value={editClbInfoForm.logo} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, logo: e.target.value })} style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }} />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa chỉ Fanpage chính thức của CLB (URL):</label>
+                <input type="text" placeholder="Đường dẫn Fanpage..." value={editClbInfoForm.fanpage} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, fanpage: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên hệ CLB:</label>
+                  <input type="text" placeholder="Email liên hệ..." value={editClbInfoForm.email} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, email: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hotline / Số điện thoại:</label>
+                  <input type="tel" placeholder="Số hotline liên hệ..." value={editClbInfoForm.sdt} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                </div>
+              </div>
+
+              {/* ĐỊA ĐIỂM SINH HOẠT CỐ ĐỊNH / MẶC ĐỊNH */}
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#166534' }}>
+                  📍 Địa điểm sinh hoạt cố định / mặc định của CLB: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Phòng đa năng Khu B, Sân bóng rổ, Sân cờ, Phòng Tin học 1..."
+                  value={editClbInfoForm.diaDiemMacDinh || ''}
+                  onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, diaDiemMacDinh: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #86efac', fontSize: '13px', boxSizing: 'border-box', background: '#f0fdf4', fontWeight: 'bold', color: '#15803d' }}
+                />
+                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                  Địa điểm này sẽ tự động điền sẵn khi CLB mở form đăng ký lịch sinh hoạt tuần mới.
+                </div>
+              </div>
+
+              {/* KHAI BÁO GIÁO VIÊN HƯỚNG DẪN / CỐ VẤN ĐỒNG HÀNH */}
+              <div style={{ background: '#eff6ff', padding: '12px', borderRadius: '8px', border: '1px solid #bfdbfe', marginBottom: '14px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e40af', marginBottom: '8px' }}>
+                  👨‍🏫 THÔNG TIN THẦY CÔ GIÁO VIÊN HƯỚNG DẪN / ĐỒNG HÀNH:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', marginBottom: '8px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Giáo viên hướng dẫn:</label>
+                    <input type="text" placeholder="Ví dụ: Cô Trần Thị Lan Anh" value={editClbInfoForm.gvHuongDan} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, gvHuongDan: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Tổ chuyên môn:</label>
+                    <input type="text" placeholder="Ví dụ: Tổ Tiếng Anh" value={editClbInfoForm.toChuyenMon} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, toChuyenMon: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>SĐT/Zalo GV hướng dẫn:</label>
+                    <input type="tel" placeholder="Số điện thoại..." value={editClbInfoForm.sdtGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdtGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Email GV hướng dẫn:</label>
+                    <input type="email" placeholder="Email giáo viên..." value={editClbInfoForm.emailGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, emailGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tôn chỉ, mục tiêu & Giới thiệu hoạt động:</label>
+                <textarea rows="3" placeholder="Mô tả mục tiêu, định hướng và hoạt động chuyên môn của CLB..." value={editClbInfoForm.moTa} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, moTa: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowEditClbInfoModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#0284c7', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu Thay Đổi Thông Tin CLB ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* MODAL THÊM THÀNH VIÊN CLB */}
       {showAddMemberModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
@@ -10965,67 +11113,90 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       {/* MODAL ĐĂNG KÝ LỊCH SINH HOẠT TUẦN */}
       {showAddSessionModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
-          <div style={{ background: '#fff', width: '100%', maxWidth: '460px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '480px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
             <button onClick={() => setShowAddSessionModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
             <h3 style={{ margin: '0 0 14px', color: '#005baa', fontSize: '18px' }}>
               📅 ĐĂNG KÝ LỊCH SINH HOẠT TUẦN
             </h3>
             <form onSubmit={handleAddSessionSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '10px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tuần thứ: *</label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    max="35"
-                    value={newSessionForm.tuanThu}
-                    onChange={(e) => setNewSessionForm({ ...newSessionForm, tuanThu: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày sinh hoạt: *</label>
+                <input
+                  type="date"
+                  required
+                  value={newSessionForm.ngay}
+                  onChange={(e) => setNewSessionForm({ ...newSessionForm, ngay: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              {/* BỘ CHỌN GIỜ BẮT ĐẦU VÀ KẾT THÚC LINH HOẠT TRÊN ĐỒNG HỒ */}
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Khung giờ sinh hoạt (Nhấp chọn giờ linh hoạt): *
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>⏰ Giờ bắt đầu:</label>
+                    <input
+                      type="time"
+                      required
+                      value={newSessionForm.gioBatDau || '15:30'}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, gioBatDau: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>🏁 Giờ kết thúc:</label>
+                    <input
+                      type="time"
+                      required
+                      value={newSessionForm.gioKetThuc || '17:00'}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, gioKetThuc: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#16a34a' }}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày sinh hoạt: *</label>
-                  <input
-                    type="date"
-                    required
-                    value={newSessionForm.ngay}
-                    onChange={(e) => setNewSessionForm({ ...newSessionForm, ngay: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '4px' }}>
+                  Khung giờ dự kiến: <strong>{newSessionForm.gioBatDau || '15:30'} ➜ {newSessionForm.gioKetThuc || '17:00'}</strong>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Khung giờ:</label>
-                  <input
-                    type="text"
-                    placeholder="ví dụ: 15:30 - 17:00"
-                    value={newSessionForm.gio}
-                    onChange={(e) => setNewSessionForm({ ...newSessionForm, gio: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+              {/* ĐỊA ĐIỂM SINH HOẠT - MẶC ĐỊNH LẤY TỪ HỒ SƠ CLB, CHO PHÉP SỬA */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534' }}>
+                    📍 Địa điểm tổ chức: *
+                  </label>
+                  {activeClb?.diaDiemMacDinh && (
+                    <button
+                      type="button"
+                      onClick={() => setNewSessionForm(prev => ({ ...prev, diaDiem: activeClb.diaDiemMacDinh }))}
+                      style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}
+                    >
+                      Dùng địa điểm mặc định CLB
+                    </button>
+                  )}
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa điểm tổ chức: *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Sân bóng, Hội trường..."
-                    value={newSessionForm.diaDiem}
-                    onChange={(e) => setNewSessionForm({ ...newSessionForm, diaDiem: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Phòng đa năng Khu B, Sân bóng rổ, Sân cờ..."
+                  value={newSessionForm.diaDiem}
+                  onChange={(e) => setNewSessionForm({ ...newSessionForm, diaDiem: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                  Mặc định: <em>{activeClb?.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}</em>. CLB có thể nhập thay thế nếu tuần này đổi địa điểm.
                 </div>
               </div>
 
               <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chủ đề / Nội dung trọng tâm buổi tập: *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chủ đề / Nội dung trọng tâm buổi sinh hoạt: *</label>
                 <textarea
                   rows="3"
                   required
-                  placeholder="Kế hoạch chi tiết của buổi sinh hoạt..."
+                  placeholder="Kế hoạch chi tiết của buổi sinh hoạt chuyên môn..."
                   value={newSessionForm.noiDung}
                   onChange={(e) => setNewSessionForm({ ...newSessionForm, noiDung: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
