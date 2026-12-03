@@ -1341,6 +1341,10 @@ export default function App() {
   }, []);
 
   // Quản lý Hoạt động & Phong trào
+    // Trạng thái tự chấm điểm của chi đoàn (Đưa lên đầu để tránh TDZ error)
+  const [scores, setScores] = useState({});
+  const [saveStatus, setSaveStatus] = useState('');
+
   const [activitiesList, setActivitiesList] = useState([...DEFAULT_ACTIVITIES, ...DEFAULT_ACTIVITIES_2025_2026]);
   const [selectedAcademicYear, setSelectedAcademicYear] = useState('2026-2027');
   const [showRolloverModal, setShowRolloverModal] = useState(false);
@@ -2827,8 +2831,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const [adminSearchText, setAdminSearchText] = useState('');
 
   // Trạng thái tự chấm điểm của chi đoàn
-  const [scores, setScores] = useState({});
-  const [saveStatus, setSaveStatus] = useState('');
+  
 
   // Form Đăng nhập
   const [selectedClassId, setSelectedClassId] = useState('1');
