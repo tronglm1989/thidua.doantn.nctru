@@ -629,32 +629,33 @@ const DEFAULT_DIALOGUE_EVENTS = {
   "HK1": {
     "id": "event_hk1",
     "dot": "HK1",
-    "ten": "Hội nghị Lãnh đạo nhà trường đối thoại với học sinh — Học kỳ I",
+    "ten": "Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ I",
     "namHoc": "2026-2027",
-    "thoiGian": "08:00 Thứ Bảy, ngày 14/11/2026",
+    "coLichChinhThuc": false,
+    "thoiGian": "Chưa có lịch chính thức (Sẽ thông báo khi ban hành kế hoạch)",
     "diaDiem": "Hội trường A — Trường THPT Nguyễn Công Trứ",
-    "thanhPhan": "Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường, Ban Đại diện CMHS",
-    "hanChot": "17:00 ngày 10/11/2026",
+    "thanhPhan": "Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường",
+    "hanChot": "Theo thông báo kế hoạch của Đoàn trường",
     "soDaiBieuMoiLop": 2,
-    "trangThai": "da_dien_ra",
+    "trangThai": "chua_mo",
     "ghiChu": "Tập trung lắng nghe vướng mắc đầu năm học, nề nếp, cơ sở vật chất và hoạt động học tập theo chương trình GDPT mới."
   },
   "HK2": {
     "id": "event_hk2",
     "dot": "HK2",
-    "ten": "Hội nghị Lãnh đạo nhà trường đối thoại với học sinh — Học kỳ II",
+    "ten": "Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ II",
     "namHoc": "2026-2027",
-    "thoiGian": "08:00 Thứ Bảy, ngày 27/03/2027",
+    "coLichChinhThuc": false,
+    "thoiGian": "Chưa có lịch chính thức (Sẽ thông báo khi ban hành kế hoạch)",
     "diaDiem": "Hội trường A — Trường THPT Nguyễn Công Trứ",
-    "thanhPhan": "Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường, GVCN 58 Chi đoàn",
-    "hanChot": "17:00 ngày 22/03/2027",
+    "thanhPhan": "Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường",
+    "hanChot": "Theo thông báo kế hoạch của Đoàn trường",
     "soDaiBieuMoiLop": 2,
-    "trangThai": "dang_mo",
+    "trangThai": "chua_mo",
     "ghiChu": "Chuẩn bị cho kỳ thi cuối năm, định hướng nghề nghiệp Khối 12 và tiếp thu sáng kiến đổi mới phong trào thanh niên trường học."
   }
 };
 
-// DANH SÁCH ĐẠI BIỂU ĐẠI DIỆN 58 LỚP THAM GIA ĐỐI THOẠI TRỰC TIẾP
 const DEFAULT_DIALOGUE_DELEGATES = [];
 
 const DEFAULT_DIALOGUES = [];
@@ -707,16 +708,18 @@ export default function App() {
 
   // Mở modal cấu hình sự kiện đối thoại (Dành cho Admin)
   const handleOpenConfigEventModal = (dotKey) => {
-    const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey];
+    const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey] || {};
+    const hasScheduled = Boolean(ev.coLichChinhThuc || (ev.thoiGian && !ev.thoiGian.includes('Chưa có lịch')));
     setDialogueEventForm({
       dot: dotKey,
-      ten: ev.ten || '',
-      thoiGian: ev.thoiGian || '',
-      diaDiem: ev.diaDiem || '',
-      thanhPhan: ev.thanhPhan || '',
-      hanChot: ev.hanChot || '',
+      ten: ev.ten || (dotKey === 'HK1' ? 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ I' : 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ II'),
+      coLichChinhThuc: hasScheduled,
+      thoiGian: hasScheduled ? (ev.thoiGian || '') : '',
+      diaDiem: ev.diaDiem || 'Hội trường A — Trường THPT Nguyễn Công Trứ',
+      thanhPhan: ev.thanhPhan || 'Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường',
+      hanChot: hasScheduled ? (ev.hanChot || '') : '',
       soDaiBieuMoiLop: ev.soDaiBieuMoiLop || 2,
-      trangThai: ev.trangThai || 'dang_mo',
+      trangThai: ev.trangThai || 'chua_mo',
       ghiChu: ev.ghiChu || ''
     });
     setShowConfigDialogueEventModal(true);
@@ -725,25 +728,35 @@ export default function App() {
   // Lưu cấu hình sự kiện đối thoại
   const handleSaveDialogueEventConfig = (e) => {
     e.preventDefault();
+    const isScheduled = Boolean(dialogueEventForm.coLichChinhThuc);
+    const timeDisplay = isScheduled && dialogueEventForm.thoiGian.trim() 
+      ? dialogueEventForm.thoiGian.trim() 
+      : 'Chưa có lịch chính thức (Sẽ thông báo khi ban hành kế hoạch)';
+    const deadlineDisplay = isScheduled && dialogueEventForm.hanChot.trim() 
+      ? dialogueEventForm.hanChot.trim() 
+      : 'Theo thông báo kế hoạch của Đoàn trường';
+    const venueDisplay = dialogueEventForm.diaDiem.trim() || 'Hội trường A — Trường THPT Nguyễn Công Trứ';
+    const leadersDisplay = dialogueEventForm.thanhPhan.trim() || 'Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường';
+
     setDialogueEvents(prev => ({
       ...prev,
       [dialogueEventForm.dot]: {
         ...(prev[dialogueEventForm.dot] || {}),
-        ten: dialogueEventForm.ten.trim(),
-        thoiGian: dialogueEventForm.thoiGian.trim(),
-        diaDiem: dialogueEventForm.diaDiem.trim(),
-        thanhPhan: dialogueEventForm.thanhPhan.trim(),
-        hanChot: dialogueEventForm.hanChot.trim(),
+        ten: dialogueEventForm.ten.trim() || (dialogueEventForm.dot === 'HK1' ? 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ I' : 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ II'),
+        coLichChinhThuc: isScheduled,
+        thoiGian: timeDisplay,
+        diaDiem: venueDisplay,
+        thanhPhan: leadersDisplay,
+        hanChot: deadlineDisplay,
         soDaiBieuMoiLop: parseInt(dialogueEventForm.soDaiBieuMoiLop) || 2,
         trangThai: dialogueEventForm.trangThai,
         ghiChu: dialogueEventForm.ghiChu.trim()
       }
     }));
     setShowConfigDialogueEventModal(false);
-    alert('✓ Đã cập nhật thông tin và quy chế Đợt đối thoại trực tiếp thành công!');
+    alert(`✓ Đã cập nhật trạng thái đợt đối thoại ${dialogueEventForm.dot === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} thành công!`);
   };
 
-  // Tải file mẫu danh sách đại biểu tham gia đối thoại (.csv)
   const handleDownloadDelegateTemplate = (dotKey) => {
     const ev = dialogueEvents[dotKey] || DEFAULT_DIALOGUE_EVENTS[dotKey];
     const headers = [
@@ -1160,7 +1173,15 @@ export default function App() {
   // Gửi ý kiến đối thoại mới
   const handleSubmitDialogue = (e) => {
     e.preventDefault();
-    if (!newDialogueForm.tieuDe.trim() || !newDialogueForm.noiDung.trim()) return;
+    if (!newDialogueForm.tieuDe.trim() || !newDialogueForm.noiDung.trim()) {
+      alert('Vui lòng nhập đầy đủ tiêu đề và nội dung ý kiến phản ánh!');
+      return;
+    }
+
+    if (newDialogueForm.dot !== 'thuong_xuyen' && dialogueEvents[newDialogueForm.dot]?.trangThai !== 'dang_mo') {
+      alert(`⚠️ Đợt đối thoại ${newDialogueForm.dot === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} hiện chưa mở tiếp nhận ý kiến. Chi đoàn vui lòng chọn gửi qua "Kênh phản ánh thường xuyên (24/7)"!`);
+      return;
+    }
 
     const topicObj = DEFAULT_DIALOGUE_TOPICS.find(t => t.id === newDialogueForm.chuDe) || DEFAULT_DIALOGUE_TOPICS[0];
     const rawSender = newDialogueForm.nguoiGui.trim() || (userRole === 'chidoan' && currentClass ? `Chi đoàn ${currentClass.ten_lop}` : 'Đoàn viên học sinh');
@@ -1184,25 +1205,27 @@ export default function App() {
       khoi: userRole === 'chidoan' && currentClass ? currentClass.khoi : 10,
       ngayGui: new Date().toLocaleString('vi-VN'),
       trangThai: 'cho_tiep_nhan',
-      phamViPhanHoi: 'cong_khai', // Mặc định, Admin sẽ tùy chỉnh khi phản hồi
+      phamViPhanHoi: 'cong_khai',
       traLoi: null
     };
 
     setDialogueList(prev => [newObj, ...prev]);
     setShowNewDialogueModal(false);
     setNewDialogueForm({
-      dot: 'HK1',
-      chuDe: 'hoc_tap',
+      dot: 'thuong_xuyen',
+      chuDe: 'co_so_vat_chat',
       tieuDe: '',
       noiDung: '',
       isAnonymous: false,
       nguoiGui: '',
       linkMinhChung: ''
     });
-    alert('✓ Đã gửi ý kiến đóng góp thành công! Ban Giám hiệu và Đoàn trường sẽ tổng hợp xem xét và phản hồi trong phiên đối thoại.');
+    alert(newDialogueForm.dot === 'thuong_xuyen'
+      ? '✓ Đã gửi phản ánh thường xuyên thành công! Bộ phận chuyên trách sẽ tiếp nhận và xử lý sớm nhất.'
+      : `✓ Đã gửi ý kiến đóng góp cho Đợt đối thoại ${newDialogueForm.dot === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} thành công! Ban Giám hiệu sẽ tổng hợp giải đáp trong phiên đối thoại.`
+    );
   };
 
-  // Ban Giám hiệu / Admin trả lời ý kiến đối thoại & Tùy chỉnh phạm vi/danh tính
   const handleReplyDialogue = (e) => {
     e.preventDefault();
     if (!selectedDialogueForReply || !replyDialogueForm.noiDungTraLoi.trim()) return;
@@ -9012,20 +9035,65 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
 
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                    {/* Nút gửi ý kiến mới */}
+                    {/* Nút 1: Gửi phản ánh thường xuyên 24/7 (Luôn mở) */}
                     <button
                       type="button"
                       onClick={() => {
-                        setNewDialogueForm(prev => ({
-                          ...prev,
-                          dot: dialoguePeriodFilter === 'all' ? 'thuong_xuyen' : dialoguePeriodFilter
-                        }));
+                        setNewDialogueForm({
+                          dot: 'thuong_xuyen',
+                          chuDe: 'co_so_vat_chat',
+                          tieuDe: '',
+                          noiDung: '',
+                          isAnonymous: false,
+                          nguoiGui: '',
+                          linkMinhChung: ''
+                        });
                         setShowNewDialogueModal(true);
                       }}
-                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(217,119,6,0.3)' }}
                     >
-                      <span>➕</span> Gửi Ý Kiến / Nguyện Vọng
+                      <span>⚡</span> Gửi Phản Ánh Thường Xuyên (24/7)
                     </button>
+
+                    {/* Nút 2: Gửi ý kiến đợt đối thoại định kỳ (Chỉ khi Admin mở) */}
+                    {isDirectEvent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (currentEv.trangThai === 'dang_mo') {
+                            setNewDialogueForm({
+                              dot: currentEv.dot,
+                              chuDe: 'hoc_tap',
+                              tieuDe: '',
+                              noiDung: '',
+                              isAnonymous: false,
+                              nguoiGui: '',
+                              linkMinhChung: ''
+                            });
+                            setShowNewDialogueModal(true);
+                          } else {
+                            alert(`⚠️ Đợt đối thoại trực tiếp ${currentEv.dot === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} hiện chưa mở tiếp nhận ý kiến. Chi đoàn có thể gửi phản ánh ngay qua Kênh thường xuyên (24/7)!`);
+                          }
+                        }}
+                        style={{ 
+                          background: currentEv.trangThai === 'dang_mo' ? '#005baa' : '#f1f5f9', 
+                          color: currentEv.trangThai === 'dang_mo' ? '#fff' : '#64748b', 
+                          border: currentEv.trangThai === 'dang_mo' ? 'none' : '1px solid #cbd5e1', 
+                          padding: '9px 16px', 
+                          borderRadius: '8px', 
+                          fontWeight: 'bold', 
+                          fontSize: '13px', 
+                          cursor: 'pointer', 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          gap: '6px', 
+                          boxShadow: currentEv.trangThai === 'dang_mo' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' 
+                        }}
+                      >
+                        <span>{currentEv.trangThai === 'dang_mo' ? '➕' : '🔒'}</span> 
+                        {currentEv.trangThai === 'dang_mo' ? `Đóng Góp Ý Kiến Đợt ${currentEv.dot === 'HK1' ? 'HK I' : 'HK II'}` : `Đợt ${currentEv.dot === 'HK1' ? 'HK I' : 'HK II'} Chưa Mở`}
+                      </button>
+                    )}
 
                     {/* Nút xuất báo cáo dành riêng cho Admin */}
                     {userRole === 'admin' && (
@@ -9041,16 +9109,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
                 </div>
 
-                {/* THANH CHUYỂN 3 PHÂN HỆ: ĐỢT 1 (HK1) • ĐỢT 2 (HK2) • KÊNH THƯỜNG XUYÊN 24/7 */}
+                {/* THANH CHUYỂN 3 PHÂN HỆ: KÊNH THƯỜNG XUYÊN 24/7 • ĐỢT 1 (HK1) • ĐỢT 2 (HK2) */}
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px', marginBottom: '18px' }}>
                   <button
                     type="button"
-                    onClick={() => { setDialoguePeriodFilter('HK2'); }}
-                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK2' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK2' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'HK2' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
+                    onClick={() => { setDialoguePeriodFilter('thuong_xuyen'); }}
+                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'thuong_xuyen' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'thuong_xuyen' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'thuong_xuyen' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
                   >
-                    <span>🌸</span> 01. Đợt 2: Đối Thoại Trực Tiếp Học Kỳ II
-                    <span style={{ background: dialoguePeriodFilter === 'HK2' ? 'rgba(255,255,255,0.25)' : '#e2e8f0', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
-                      Đang mở
+                    <span>🔄</span> 01. Kênh Phản Ánh Thường Xuyên (24/7)
+                    <span style={{ background: dialoguePeriodFilter === 'thuong_xuyen' ? 'rgba(255,255,255,0.25)' : '#dcfce7', color: dialoguePeriodFilter === 'thuong_xuyen' ? '#fff' : '#15803d', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
+                      🟢 Luôn mở
                     </span>
                   </button>
 
@@ -9060,19 +9128,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK1' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK1' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'HK1' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
                   >
                     <span>🍁</span> 02. Đợt 1: Đối Thoại Trực Tiếp Học Kỳ I
-                    <span style={{ background: dialoguePeriodFilter === 'HK1' ? 'rgba(255,255,255,0.25)' : '#e2e8f0', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
-                      Đã diễn ra
+                    <span style={{ 
+                      background: dialogueEvents['HK1']?.trangThai === 'dang_mo' ? (dialoguePeriodFilter === 'HK1' ? 'rgba(255,255,255,0.25)' : '#dcfce7') : (dialoguePeriodFilter === 'HK1' ? 'rgba(255,255,255,0.25)' : '#e2e8f0'), 
+                      color: dialogueEvents['HK1']?.trangThai === 'dang_mo' ? (dialoguePeriodFilter === 'HK1' ? '#fff' : '#15803d') : (dialoguePeriodFilter === 'HK1' ? '#fff' : '#64748b'), 
+                      padding: '2px 7px', borderRadius: '10px', fontSize: '11px' 
+                    }}>
+                      {dialogueEvents['HK1']?.trangThai === 'dang_mo' ? '🟢 Đang mở' : (dialogueEvents['HK1']?.trangThai === 'da_khoa' ? '🔴 Đã khóa' : (dialogueEvents['HK1']?.trangThai === 'da_dien_ra' ? '⚪ Đã diễn ra' : '🟡 Chưa mở'))}
                     </span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => { setDialoguePeriodFilter('thuong_xuyen'); }}
-                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'thuong_xuyen' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'thuong_xuyen' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'thuong_xuyen' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
+                    onClick={() => { setDialoguePeriodFilter('HK2'); }}
+                    style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: dialoguePeriodFilter === 'HK2' ? '#005baa' : '#f1f5f9', color: dialoguePeriodFilter === 'HK2' ? '#fff' : '#475569', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: dialoguePeriodFilter === 'HK2' ? '0 2px 8px rgba(0,91,170,0.3)' : 'none' }}
                   >
-                    <span>🔄</span> 03. Kênh Phản Ánh Thường Xuyên (24/7)
-                    <span style={{ background: dialoguePeriodFilter === 'thuong_xuyen' ? 'rgba(255,255,255,0.25)' : '#e2e8f0', padding: '2px 7px', borderRadius: '10px', fontSize: '11px' }}>
-                      Cấp bách
+                    <span>🌸</span> 03. Đợt 2: Đối Thoại Trực Tiếp Học Kỳ II
+                    <span style={{ 
+                      background: dialogueEvents['HK2']?.trangThai === 'dang_mo' ? (dialoguePeriodFilter === 'HK2' ? 'rgba(255,255,255,0.25)' : '#dcfce7') : (dialoguePeriodFilter === 'HK2' ? 'rgba(255,255,255,0.25)' : '#e2e8f0'), 
+                      color: dialogueEvents['HK2']?.trangThai === 'dang_mo' ? (dialoguePeriodFilter === 'HK2' ? '#fff' : '#15803d') : (dialoguePeriodFilter === 'HK2' ? '#fff' : '#64748b'), 
+                      padding: '2px 7px', borderRadius: '10px', fontSize: '11px' 
+                    }}>
+                      {dialogueEvents['HK2']?.trangThai === 'dang_mo' ? '🟢 Đang mở' : (dialogueEvents['HK2']?.trangThai === 'da_khoa' ? '🔴 Đã khóa' : (dialogueEvents['HK2']?.trangThai === 'da_dien_ra' ? '⚪ Đã diễn ra' : '🟡 Chưa mở'))}
                     </span>
                   </button>
 
@@ -9087,12 +9163,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
                 {/* KHỐI BANNER THÔNG TIN HOẠT ĐỘNG ĐỐI THOẠI TRỰC TIẾP (KHI CHỌN HK1 HOẶC HK2) */}
                 {isDirectEvent && (
-                  <div style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%)', border: '1.5px solid #0284c7', borderRadius: '10px', padding: '20px', marginBottom: '22px' }}>
+                  <div style={{ background: currentEv.trangThai === 'dang_mo' ? 'linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%)' : '#f8fafc', border: currentEv.trangThai === 'dang_mo' ? '1.5px solid #0284c7' : '1px solid #cbd5e1', borderRadius: '10px', padding: '20px', marginBottom: '22px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px', marginBottom: '14px' }}>
-                      <div>
+                      <div style={{ flex: 1, minWidth: '280px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                          <span style={{ background: currentEv.trangThai === 'dang_mo' ? '#16a34a' : '#64748b', color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
-                            {currentEv.trangThai === 'dang_mo' ? '🟢 ĐANG MỞ ĐĂNG KÝ ĐẠI BIỂU & NHẬN Ý KIẾN' : '⚪ ĐÃ HOÀN TẤT PHIÊN ĐỐI THOẠI'}
+                          <span style={{ 
+                            background: currentEv.trangThai === 'dang_mo' ? '#16a34a' : (currentEv.trangThai === 'da_khoa' ? '#ef4444' : (currentEv.trangThai === 'da_dien_ra' ? '#64748b' : '#eab308')), 
+                            color: currentEv.trangThai === 'chua_mo' ? '#713f12' : '#fff', 
+                            padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' 
+                          }}>
+                            {currentEv.trangThai === 'dang_mo' ? '🟢 ĐANG MỞ TIẾP NHẬN Ý KIẾN & CỬ ĐẠI BIỂU' : (currentEv.trangThai === 'da_khoa' ? '🔴 ĐÃ KHÓA SỔ TIẾP NHẬN Ý KIẾN' : (currentEv.trangThai === 'da_dien_ra' ? '⚪ ĐÃ HOÀN TẤT PHIÊN ĐỐI THOẠI' : '🟡 CHƯA MỞ TIẾP NHẬN Ý KIẾN (KẾ HOẠCH DỰ KIẾN)'))}
                           </span>
                           <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa' }}>
                             {currentEv.dot === 'HK1' ? 'HỌC KỲ I' : 'HỌC KỲ II'}
@@ -9105,9 +9185,34 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           • 🕒 Thời gian: <strong>{currentEv.thoiGian}</strong><br />
                           • 📍 Địa điểm: <strong>{currentEv.diaDiem}</strong><br />
                           • 🏛️ Thành phần chủ trì: <strong>{currentEv.thanhPhan}</strong><br />
-                          • ⏳ Hạn chót đăng ký đại biểu & nộp ý kiến: <strong style={{ color: '#b91c1c' }}>{currentEv.hanChot}</strong><br />
-                          • 👥 Quy định số lượng đại biểu: <strong style={{ color: '#005baa' }}>{currentEv.soDaiBieuMoiLop} đại biểu / Chi đoàn</strong> (Bí thư & Lớp trưởng hoặc ĐVTN tiêu biểu).
+                          • ⏳ Hạn chót nộp ý kiến & cử ĐB: <strong style={{ color: currentEv.trangThai === 'dang_mo' ? '#b91c1c' : '#64748b' }}>{currentEv.hanChot}</strong><br />
+                          • 👥 Quy định đại biểu: <strong style={{ color: '#005baa' }}>{currentEv.soDaiBieuMoiLop} đại biểu / Chi đoàn</strong> (Bí thư & Lớp trưởng hoặc ĐVTN tiêu biểu).
                         </div>
+
+                        {currentEv.trangThai !== 'dang_mo' && userRole === 'chidoan' && (
+                          <div style={{ marginTop: '12px', padding: '10px 14px', background: '#fff', borderRadius: '8px', border: '1px solid #fed7aa', fontSize: '12.5px', color: '#9a3412', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                            <span>ℹ️ Đợt đối thoại này hiện chưa mở tiếp nhận ý kiến. Chi đoàn có thể gửi phản ánh qua Kênh thường xuyên (24/7).</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDialoguePeriodFilter('thuong_xuyen');
+                                setNewDialogueForm({
+                                  dot: 'thuong_xuyen',
+                                  chuDe: 'co_so_vat_chat',
+                                  tieuDe: '',
+                                  noiDung: '',
+                                  isAnonymous: false,
+                                  nguoiGui: '',
+                                  linkMinhChung: ''
+                                });
+                                setShowNewDialogueModal(true);
+                              }}
+                              style={{ background: '#d97706', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontWeight: 'bold', fontSize: '11.5px', cursor: 'pointer' }}
+                            >
+                              Gửi Phản Ánh Thường Xuyên ➜
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       {/* Các nút thao tác nghiệp vụ cho Đợt đối thoại */}
@@ -9119,7 +9224,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               onClick={() => handleOpenConfigEventModal(currentEv.dot)}
                               style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
                             >
-                              ⚙️ Thiết Lập Lịch & Quy Chế
+                              ⚙️ Thiết Lập Kế Hoạch & Lịch Đối Thoại
                             </button>
                             <button
                               type="button"
@@ -9138,24 +9243,62 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           </>
                         ) : userRole === 'chidoan' ? (
                           <>
+                            {currentEv.trangThai === 'dang_mo' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setNewDialogueForm({
+                                    dot: currentEv.dot,
+                                    chuDe: 'hoc_tap',
+                                    tieuDe: '',
+                                    noiDung: '',
+                                    isAnonymous: false,
+                                    nguoiGui: '',
+                                    linkMinhChung: ''
+                                  });
+                                  setShowNewDialogueModal(true);
+                                }}
+                                style={{ background: '#005baa', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                              >
+                                <span>➕</span> Gửi Ý Kiến Đóng Góp ({currentEv.dot === 'HK1' ? 'HK I' : 'HK II'})
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => handleOpenDelegateModal(currentEv.dot)}
-                              style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                              onClick={() => {
+                                if (currentEv.trangThai === 'dang_mo') {
+                                  handleOpenDelegateModal(currentEv.dot);
+                                } else {
+                                  alert('⚠️ Đợt đối thoại này hiện chưa mở cổng tiếp nhận danh sách cử đại biểu.');
+                                }
+                              }}
+                              style={{ 
+                                background: currentEv.trangThai === 'dang_mo' ? '#16a34a' : '#f1f5f9', 
+                                color: currentEv.trangThai === 'dang_mo' ? '#fff' : '#64748b', 
+                                border: currentEv.trangThai === 'dang_mo' ? 'none' : '1px solid #cbd5e1', 
+                                padding: '10px 16px', 
+                                borderRadius: '6px', 
+                                fontWeight: 'bold', 
+                                fontSize: '13px', 
+                                cursor: currentEv.trangThai === 'dang_mo' ? 'pointer' : 'not-allowed', 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '6px', 
+                                justifyContent: 'center', 
+                                boxShadow: currentEv.trangThai === 'dang_mo' ? '0 2px 6px rgba(22,163,74,0.3)' : 'none' 
+                              }}
                             >
                               <span>📋</span> Cử & Nộp DS Đại Biểu Lớp ({myClassDelegates.length > 0 ? `${myClassDelegates.length} bạn` : 'Chưa nộp'})
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadDelegateTemplate(currentEv.dot)}
-                              style={{ background: '#fff', color: '#005baa', border: '1px solid #005baa', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
-                            >
-                              📥 Tải File Mẫu (.csv)
-                            </button>
-                            <label style={{ background: '#f0fdf4', color: '#166534', border: '1px dashed #16a34a', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', textAlign: 'center' }}>
-                              <span>📁</span> Nộp File DS Đại Biểu (.csv)
-                              <input type="file" accept=".csv" onChange={(e) => { handleUploadDelegateCsv(e, currentEv.dot); handleOpenDelegateModal(currentEv.dot); }} style={{ display: 'none' }} />
-                            </label>
+                            {currentEv.trangThai === 'dang_mo' && (
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadDelegateTemplate(currentEv.dot)}
+                                style={{ background: '#fff', color: '#005baa', border: '1px solid #005baa', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
+                              >
+                                📥 Tải File Mẫu (.csv)
+                              </button>
+                            )}
                           </>
                         ) : null}
                       </div>
@@ -9197,7 +9340,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           KÊNH TIẾP NHẬN PHẢN ÁNH & Ý KIẾN CẤP BÁCH THƯỜNG XUYÊN (24/7)
                         </div>
                         <div style={{ fontSize: '12.5px', color: '#78350f', marginTop: '3px' }}>
-                          Tiếp nhận liên tục xuyên suốt năm học các phản ánh về cơ sở vật chất (máy chiếu, điều hòa, bóng đèn, quạt mát, nước uống, nhà vệ sinh...), các vấn đề an ninh trật tự và kiến nghị phát sinh hàng ngày để bộ phận chuyên trách xử lý ngay.
+                          Tiếp nhận liên tục 24/7 xuyên suốt năm học các phản ánh về cơ sở vật chất (máy chiếu, điều hòa, quạt mát, bóng đèn, vệ sinh...), an ninh trật tự, an toàn học đường và kiến nghị cấp bách để bộ phận chuyên trách xử lý kịp thời.
                         </div>
                       </div>
                     </div>
@@ -9205,21 +9348,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     <button
                       type="button"
                       onClick={() => {
-                        setNewDialogueForm(prev => ({
-                          ...prev,
+                        setNewDialogueForm({
                           dot: 'thuong_xuyen',
-                          chuDe: 'co_so_vat_chat'
-                        }));
+                          chuDe: 'co_so_vat_chat',
+                          tieuDe: '',
+                          noiDung: '',
+                          isAnonymous: false,
+                          nguoiGui: '',
+                          linkMinhChung: ''
+                        });
                         setShowNewDialogueModal(true);
                       }}
-                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(217,119,6,0.3)' }}
                     >
-                      <span>⚡</span> Gửi Phản Ánh Cấp Bách
+                      <span>⚡</span> Gửi Phản Ánh Cấp Bách (24/7)
                     </button>
                   </div>
                 )}
-
-                {/* THANH CHUYỂN TAB XEM PHÂN QUYỀN (DÀNH CHO CHI ĐOÀN VÀ ADMIN) */}
+{/* THANH CHUYỂN TAB XEM PHÂN QUYỀN (DÀNH CHO CHI ĐOÀN VÀ ADMIN) */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '16px' }}>
                   <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                     <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#475569' }}>Xem danh sách:</span>
@@ -11784,19 +11930,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       {/* ========================================================================= */}
       {showNewDialogueModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
-          <div style={{ background: '#fff', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '600px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
             <button type="button" onClick={() => setShowNewDialogueModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-                💬
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: newDialogueForm.dot === 'thuong_xuyen' ? '#d97706' : '#005baa', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.15)' }}>
+                {newDialogueForm.dot === 'thuong_xuyen' ? '⚡' : '💬'}
               </div>
               <div>
-                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
-                  GỬI TÂM TƯ, NGUYỆN VỌNG & Ý KIẾN ĐỐI THOẠI
+                <h3 style={{ margin: 0, color: newDialogueForm.dot === 'thuong_xuyen' ? '#b45309' : '#005baa', fontSize: '18px' }}>
+                  {newDialogueForm.dot === 'thuong_xuyen' ? 'GỬI PHẢN ÁNH & KIẾN NGHỊ THƯỜNG XUYÊN (24/7)' : `ĐÓNG GÓP Ý KIẾN ĐỢT ĐỐI THOẠI TRỰC TIẾP (${newDialogueForm.dot === 'HK1' ? 'HỌC KỲ I' : 'HỌC KỲ II'})`}
                 </h3>
                 <div style={{ fontSize: '12px', color: '#64748b' }}>
-                  Gửi trực tiếp đến Lãnh đạo nhà trường (Ban Giám hiệu & Đoàn trường THPT Nguyễn Công Trứ)
+                  {newDialogueForm.dot === 'thuong_xuyen' ? 'Tiếp nhận liên tục các phản ánh về CSVC, nề nếp, an toàn học đường 24/7' : 'Phiếu ý kiến đóng góp chính thức phục vụ Hội nghị đối thoại với Lãnh đạo nhà trường'}
                 </div>
               </div>
             </div>
@@ -11805,16 +11951,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Chọn Đợt đối thoại: *
+                    Chọn Kênh / Đợt gửi ý kiến: *
                   </label>
                   <select
                     value={newDialogueForm.dot}
-                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, dot: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                    onChange={(e) => setNewDialogueForm(prev => ({ ...prev, dot: e.target.value }))}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: '500' }}
                   >
-                    <option value="HK1">🍁 Đợt 1: Đối thoại Học Kỳ I</option>
-                    <option value="HK2">🌸 Đợt 2: Đối thoại Học Kỳ II</option>
-                    <option value="thuong_xuyen">🔄 Kênh phản ánh thường xuyên</option>
+                    <option value="thuong_xuyen">🔄 Kênh phản ánh thường xuyên (Luôn mở 24/7)</option>
+                    <option value="HK1">🍁 Đợt 1: Đối thoại Học Kỳ I {dialogueEvents['HK1']?.trangThai === 'dang_mo' ? '(🟢 Đang mở)' : '(🔒 Chưa mở)'}</option>
+                    <option value="HK2">🌸 Đợt 2: Đối thoại Học Kỳ II {dialogueEvents['HK2']?.trangThai === 'dang_mo' ? '(🟢 Đang mở)' : '(🔒 Chưa mở)'}</option>
                   </select>
                 </div>
 
@@ -11824,7 +11970,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </label>
                   <select
                     value={newDialogueForm.chuDe}
-                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, chuDe: e.target.value })}
+                    onChange={(e) => setNewDialogueForm(prev => ({ ...prev, chuDe: e.target.value }))}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
                   >
                     {DEFAULT_DIALOGUE_TOPICS.map(t => (
@@ -11834,6 +11980,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               </div>
 
+              {/* Thông báo nếu chọn đợt định kỳ nhưng chưa mở */}
+              {newDialogueForm.dot !== 'thuong_xuyen' && dialogueEvents[newDialogueForm.dot]?.trangThai !== 'dang_mo' && (
+                <div style={{ marginBottom: '14px', padding: '12px 14px', background: '#fef2f2', border: '1.5px solid #fecaca', borderRadius: '8px', fontSize: '12.5px', color: '#b91c1c' }}>
+                  <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
+                    ⚠️ Đợt đối thoại {newDialogueForm.dot === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} hiện chưa mở tiếp nhận ý kiến!
+                  </div>
+                  <div>
+                    Đoàn trường và Ban Giám hiệu đang trong giai đoạn xây dựng kế hoạch hoặc đã hoàn tất hội nghị. Chi đoàn vui lòng chuyển sang <strong>Kênh phản ánh thường xuyên (24/7)</strong> để gửi ý kiến ngay:
+                  </div>
+                  <div style={{ marginTop: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setNewDialogueForm(prev => ({ ...prev, dot: 'thuong_xuyen' }))}
+                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      Chuyển Sang Kênh Thường Xuyên (24/7) Ngay ➜
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Tiêu đề ý kiến / tóm tắt vấn đề: *
@@ -11841,24 +12008,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <input
                   type="text"
                   required
-                  placeholder="Ví dụ: Đề xuất bổ sung thùng rác phân loại hành lang Khu B..."
-                  value={newDialogueForm.tieuDe}
-                  onChange={(e) => setNewDialogueForm({ ...newDialogueForm, tieuDe: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  placeholder="Ví dụ: Đề xuất bổ sung quạt mát phòng học, nâng cấp máy chiếu..."
+                  value={newDialogueForm.tieuDe || ''}
+                  onChange={(e) => setNewDialogueForm(prev => ({ ...prev, tieuDe: e.target.value }))}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ marginBottom: '12px' }}>
+              <div style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                  Nội dung chi tiết tâm tư, nguyện vọng hoặc đề xuất giải pháp: *
+                  Nội dung chi tiết tâm tư, nguyện vọng hoặc kiến nghị giải pháp: *
                 </label>
                 <textarea
-                  rows="4"
+                  rows="5"
                   required
-                  placeholder="Trình bày cụ thể sự việc, tình trạng thực tế và ý kiến đề xuất giải pháp của bạn hoặc tập thể lớp gửi đến thầy cô..."
-                  value={newDialogueForm.noiDung}
-                  onChange={(e) => setNewDialogueForm({ ...newDialogueForm, noiDung: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  placeholder="Trình bày cụ thể tình trạng thực tế, vị trí (dãy phòng, hành lang, sân trường...) và đề xuất giải pháp của Chi đoàn gửi đến Ban Giám hiệu và Đoàn trường..."
+                  value={newDialogueForm.noiDung || ''}
+                  onChange={(e) => setNewDialogueForm(prev => ({ ...prev, noiDung: e.target.value }))}
+                  style={{ width: '100%', minHeight: '130px', padding: '10px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box', lineHeight: 1.5, fontFamily: 'inherit', color: '#1e293b', resize: 'vertical' }}
                 ></textarea>
               </div>
 
@@ -11867,14 +12034,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'bold', color: '#1e293b', fontSize: '13px' }}>
                   <input
                     type="checkbox"
-                    checked={newDialogueForm.isAnonymous}
-                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, isAnonymous: e.target.checked })}
+                    checked={Boolean(newDialogueForm.isAnonymous)}
+                    onChange={(e) => setNewDialogueForm(prev => ({ ...prev, isAnonymous: e.target.checked }))}
                     style={{ width: '16px', height: '16px' }}
                   />
                   <span>🔒 Gửi dưới hình thức ẨN DANH (Bảo mật 100% danh tính học sinh)</span>
                 </label>
                 <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px', marginLeft: '24px' }}>
-                  Khi chọn ẩn danh, hệ thống chỉ hiển thị thông tin khối lớp của bạn để tiện phân loại thống kê. Thầy cô Ban Giám hiệu hoàn toàn lắng nghe nội dung mà không ảnh hưởng bất kỳ điều gì đến bạn.
+                  Khi chọn ẩn danh, hệ thống chỉ hiển thị thông tin khối lớp để phân loại thống kê. Ban Giám hiệu hoàn toàn lắng nghe nội dung mà không ảnh hưởng bất kỳ điều gì đến bạn.
                 </div>
 
                 {!newDialogueForm.isAnonymous && (
@@ -11882,9 +12049,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     <label style={{ display: 'block', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>Họ và tên hoặc Đơn vị gửi (Tùy chọn):</label>
                     <input
                       type="text"
-                      placeholder="Ví dụ: Nguyễn Văn An - 11A1 hoặc Tập thể Chi đoàn 12A1"
-                      value={newDialogueForm.nguoiGui}
-                      onChange={(e) => setNewDialogueForm({ ...newDialogueForm, nguoiGui: e.target.value })}
+                      placeholder="Ví dụ: Tập thể Chi đoàn 10A1 hoặc Nguyễn Văn A"
+                      value={newDialogueForm.nguoiGui || ''}
+                      onChange={(e) => setNewDialogueForm(prev => ({ ...prev, nguoiGui: e.target.value }))}
                       style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
                     />
                   </div>
@@ -11893,19 +12060,30 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" onClick={() => setShowNewDialogueModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
-                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Gửi Ý Kiến Đến Ban Giám Hiệu ➜</button>
+                <button 
+                  type="submit" 
+                  disabled={newDialogueForm.dot !== 'thuong_xuyen' && dialogueEvents[newDialogueForm.dot]?.trangThai !== 'dang_mo'}
+                  style={{ 
+                    flex: 2, 
+                    padding: '10px', 
+                    background: (newDialogueForm.dot !== 'thuong_xuyen' && dialogueEvents[newDialogueForm.dot]?.trangThai !== 'dang_mo') ? '#94a3b8' : '#005baa', 
+                    border: 'none', 
+                    borderRadius: '6px', 
+                    fontWeight: 'bold', 
+                    color: '#fff', 
+                    fontSize: '14px', 
+                    cursor: (newDialogueForm.dot !== 'thuong_xuyen' && dialogueEvents[newDialogueForm.dot]?.trangThai !== 'dang_mo') ? 'not-allowed' : 'pointer',
+                    boxShadow: (newDialogueForm.dot !== 'thuong_xuyen' && dialogueEvents[newDialogueForm.dot]?.trangThai !== 'dang_mo') ? 'none' : '0 2px 6px rgba(0,91,170,0.3)'
+                  }}
+                >
+                  Gửi Ý Kiến Đến Ban Giám Hiệu ➜
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* MODAL TRẢ LỜI Ý KIẾN ĐỐI THOẠI (DÀNH CHO BAN GIÁM HIỆU / ADMIN) */}
-      {/* ========================================================================= */}
-            {/* ========================================================================= */}
-      {/* MODAL TRẢ LỜI Ý KIẾN ĐỐI THOẠI & THIẾT LẬP QUYỀN (BAN GIÁM HIỆU / ADMIN) */}
-      {/* ========================================================================= */}
       {showReplyDialogueModal && selectedDialogueForReply && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
           <div style={{ background: '#fff', width: '100%', maxWidth: '620px', maxHeight: '92vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
@@ -12078,11 +12256,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       {/* ========================================================================= */}
       {showConfigDialogueEventModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
-          <div style={{ background: '#fff', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
             <button type="button" onClick={() => setShowConfigDialogueEventModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#005baa', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#005baa', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
                 ⚙️
               </div>
               <div>
@@ -12090,141 +12268,175 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   THIẾT LẬP KẾ HOẠCH ĐỐI THOẠI TRỰC TIẾP ({dialogueEventForm.dot === 'HK1' ? 'HỌC KỲ I' : 'HỌC KỲ II'})
                 </h3>
                 <div style={{ fontSize: '12px', color: '#64748b' }}>
-                  Ban Giám hiệu cấu hình ngày giờ, địa điểm và số lượng đại biểu yêu cầu mỗi Chi đoàn cử tham dự
+                  Linh hoạt quản lý trạng thái mở/khóa nhận ý kiến, chỉ tiêu đại biểu và lịch trình tổ chức
                 </div>
               </div>
             </div>
 
             <form onSubmit={handleSaveDialogueEventConfig}>
-              <div style={{ marginBottom: '12px' }}>
+              {/* PHẦN 1: CÔNG TẮC TRẠNG THÁI MỞ / KHÓA NHẬN Ý KIẾN */}
+              <div style={{ marginBottom: '16px', background: '#f8fafc', padding: '14px', borderRadius: '10px', border: '1.5px solid #cbd5e1' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px', color: '#005baa' }}>
+                  1. Trạng thái đợt đối thoại (Công tắc mở/khóa tiếp nhận):
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '8px', border: dialogueEventForm.trangThai === 'chua_mo' ? '2px solid #eab308' : '1px solid #e2e8f0', background: dialogueEventForm.trangThai === 'chua_mo' ? '#fefce8' : '#fff', cursor: 'pointer' }}>
+                    <input type="radio" name="eventStatus" value="chua_mo" checked={dialogueEventForm.trangThai === 'chua_mo'} onChange={() => setDialogueEventForm(prev => ({ ...prev, trangThai: 'chua_mo' }))} />
+                    <div>
+                      <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#a16207' }}>🟡 Chưa mở / Đang lập KH</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Chi đoàn chưa gửi ý kiến đợt này</div>
+                    </div>
+                  </label>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '8px', border: dialogueEventForm.trangThai === 'dang_mo' ? '2px solid #16a34a' : '1px solid #e2e8f0', background: dialogueEventForm.trangThai === 'dang_mo' ? '#f0fdf4' : '#fff', cursor: 'pointer' }}>
+                    <input type="radio" name="eventStatus" value="dang_mo" checked={dialogueEventForm.trangThai === 'dang_mo'} onChange={() => setDialogueEventForm(prev => ({ ...prev, trangThai: 'dang_mo' }))} />
+                    <div>
+                      <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#15803d' }}>🟢 Đang mở nhận ý kiến</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Cho phép 58 lớp nộp ý kiến & cử ĐB</div>
+                    </div>
+                  </label>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '8px', border: dialogueEventForm.trangThai === 'da_khoa' ? '2px solid #ef4444' : '1px solid #e2e8f0', background: dialogueEventForm.trangThai === 'da_khoa' ? '#fef2f2' : '#fff', cursor: 'pointer' }}>
+                    <input type="radio" name="eventStatus" value="da_khoa" checked={dialogueEventForm.trangThai === 'da_khoa'} onChange={() => setDialogueEventForm(prev => ({ ...prev, trangThai: 'da_khoa' }))} />
+                    <div>
+                      <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#b91c1c' }}>🔴 Đã khóa sổ nhận ý kiến</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Dừng nhận để tổng hợp báo cáo BGH</div>
+                    </div>
+                  </label>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '8px', border: dialogueEventForm.trangThai === 'da_dien_ra' ? '2px solid #64748b' : '1px solid #e2e8f0', background: dialogueEventForm.trangThai === 'da_dien_ra' ? '#f1f5f9' : '#fff', cursor: 'pointer' }}>
+                    <input type="radio" name="eventStatus" value="da_dien_ra" checked={dialogueEventForm.trangThai === 'da_dien_ra'} onChange={() => setDialogueEventForm(prev => ({ ...prev, trangThai: 'da_dien_ra' }))} />
+                    <div>
+                      <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#475569' }}>⚪ Đã hoàn tất hội nghị</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Lưu trữ dữ liệu đối thoại</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              {/* TÊN SỰ KIỆN */}
+              <div style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                  Tên sự kiện đối thoại chính thức: *
+                  Tên sự kiện đối thoại chính thức:
                 </label>
                 <input
                   type="text"
-                  required
-                  value={dialogueEventForm.ten}
-                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, ten: e.target.value })}
+                  value={dialogueEventForm.ten || ''}
+                  onChange={(e) => setDialogueEventForm(prev => ({ ...prev, ten: e.target.value }))}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Thời gian diễn ra: *
-                  </label>
+              {/* PHẦN 2: THIẾT LẬP LỊCH TRÌNH LINH HOẠT (KHÔNG BẮT BUỘC NHẬP TAY) */}
+              <div style={{ marginBottom: '14px', background: '#fff', padding: '14px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'bold', color: '#1e293b', fontSize: '13px', marginBottom: '8px' }}>
                   <input
-                    type="text"
-                    required
-                    placeholder="Ví dụ: 08:00 Thứ Bảy, 27/03/2027"
-                    value={dialogueEventForm.thoiGian}
-                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, thoiGian: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    type="checkbox"
+                    checked={Boolean(dialogueEventForm.coLichChinhThuc)}
+                    onChange={(e) => setDialogueEventForm(prev => ({ ...prev, coLichChinhThuc: e.target.checked }))}
+                    style={{ width: '16px', height: '16px' }}
                   />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Địa điểm tổ chức: *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ví dụ: Hội trường A"
-                    value={dialogueEventForm.diaDiem}
-                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, diaDiem: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                  Thành phần chủ trì đối thoại: *
+                  <span>🗓️ Đã có ngày giờ tổ chức và hạn chót cụ thể (Tích chọn để thiết lập)</span>
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ví dụ: Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường"
-                  value={dialogueEventForm.thanhPhan}
-                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, thanhPhan: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                />
+
+                {!dialogueEventForm.coLichChinhThuc ? (
+                  <div style={{ fontSize: '12px', color: '#64748b', background: '#f8fafc', padding: '10px 12px', borderRadius: '6px', border: '1px dashed #cbd5e1' }}>
+                    ℹ️ Chưa có kế hoạch cụ thể: Hệ thống sẽ tự động hiển thị trạng thái <em>"Chưa có lịch chính thức (Sẽ thông báo khi ban hành kế hoạch)"</em> trên giao diện học sinh. Admin không bắt buộc phải nhập gì thêm!
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '10px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                        Thời gian diễn ra hội nghị:
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ví dụ: 08:00 Thứ Bảy ngày 15/11..."
+                        value={dialogueEventForm.thoiGian || ''}
+                        onChange={(e) => setDialogueEventForm(prev => ({ ...prev, thoiGian: e.target.value }))}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                        Hạn chót nộp ý kiến & cử ĐB:
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ví dụ: 17:00 ngày 10/11..."
+                        value={dialogueEventForm.hanChot || ''}
+                        onChange={(e) => setDialogueEventForm(prev => ({ ...prev, hanChot: e.target.value }))}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
+              {/* PHẦN 3: ĐỊA ĐIỂM, THÀNH PHẦN & CHỈ TIÊU ĐẠI BIỂU */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Hạn chót đăng ký đại biểu & nộp ý kiến: *
+                    Địa điểm tổ chức:
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="Ví dụ: 17:00 ngày 22/03/2027"
-                    value={dialogueEventForm.hanChot}
-                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, hanChot: e.target.value })}
+                    value={dialogueEventForm.diaDiem || ''}
+                    onChange={(e) => setDialogueEventForm(prev => ({ ...prev, diaDiem: e.target.value }))}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Số lượng đại biểu mỗi lớp: *
+                    Số lượng đại biểu mỗi lớp:
                   </label>
                   <input
                     type="number"
                     min="1"
                     max="10"
-                    required
-                    value={dialogueEventForm.soDaiBieuMoiLop}
-                    onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, soDaiBieuMoiLop: e.target.value })}
+                    value={dialogueEventForm.soDaiBieuMoiLop || 2}
+                    onChange={(e) => setDialogueEventForm(prev => ({ ...prev, soDaiBieuMoiLop: e.target.value }))}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Admin linh hoạt thiết lập 2, 3 hoặc nhiều bạn/lớp</div>
                 </div>
               </div>
 
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                  Trạng thái mở cổng đăng ký:
+                  Thành phần chủ trì đối thoại:
                 </label>
-                <select
-                  value={dialogueEventForm.trangThai}
-                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, trangThai: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
-                >
-                  <option value="dang_mo">🟢 Đang mở cho các lớp cử đại biểu & gửi ý kiến</option>
-                  <option value="da_dien_ra">⚪ Đã hoàn tất phiên đối thoại</option>
-                  <option value="chua_mo">🟡 Tạm khóa / Chưa mở đăng ký</option>
-                </select>
+                <input
+                  type="text"
+                  value={dialogueEventForm.thanhPhan || ''}
+                  onChange={(e) => setDialogueEventForm(prev => ({ ...prev, thanhPhan: e.target.value }))}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
               </div>
 
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                  Nội dung trọng tâm & Lưu ý cho các Chi đoàn:
+                  Nội dung trọng tâm & Lưu ý cho các Chi đoàn (Tùy chọn):
                 </label>
                 <textarea
-                  rows="3"
+                  rows="2"
                   placeholder="Ghi chú định hướng thảo luận cho các Chi đoàn..."
-                  value={dialogueEventForm.ghiChu}
-                  onChange={(e) => setDialogueEventForm({ ...dialogueEventForm, ghiChu: e.target.value })}
+                  value={dialogueEventForm.ghiChu || ''}
+                  onChange={(e) => setDialogueEventForm(prev => ({ ...prev, ghiChu: e.target.value }))}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                 ></textarea>
               </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" onClick={() => setShowConfigDialogueEventModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
-                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu & Kích Hoạt Kế Hoạch Đối Thoại ➜</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}>Lưu & Áp Dụng Cấu Hình ➜</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* MODAL CỬ ĐẠI BIỂU LỚP THAM DỰ ĐỐI THOẠI TRỰC TIẾP (DÀNH CHO CHI ĐOÀN) */}
-      {/* ========================================================================= */}
       {showDelegateRegModal && currentClass && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
           <div style={{ background: '#fff', width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
