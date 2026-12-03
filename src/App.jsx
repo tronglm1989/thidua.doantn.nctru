@@ -2202,6 +2202,11 @@ const isCurrentClassEligible = (act) => {
     danhGia: ''
   });
 
+  const activeClubTarget = useMemo(() => {
+    const targetId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
+    return clbList.find(c => c.id === targetId) || clbList[0];
+  }, [userRole, currentClb, adminSelectedClbId, clbList]);
+
   const [userRole, setUserRole] = useState(null); // null, 'chidoan', 'admin', 'clb'
   const [currentClass, setCurrentClass] = useState(null);
   const [bchProfile, setBchProfile] = useState(null);
@@ -7263,7 +7268,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const activeClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
           const activeClb = clbList.find(c => c.id === activeClbId) || clbList[0];
           
-          const clubMembersList = clbMembers.filter(m => m.clbId === activeClb.id);
+          const clubMembersList = clbMembers.filter(m => m.clbId === activeClubTarget.id);
           const filteredClubMembers = clubMembersList.filter(m => {
             if (clbMemberRoleFilter !== 'all' && m.vaiTro !== clbMemberRoleFilter) return false;
             if (clbMemberSearch) {
@@ -7340,7 +7345,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         onClick={() => {
                           setNewSessionForm(prev => ({
                             ...prev,
-                            diaDiem: activeClb.diaDiemMacDinh || prev.diaDiem || 'Phòng sinh hoạt CLB / Khuôn viên trường'
+                            diaDiem: activeClubTarget.diaDiemMacDinh || prev.diaDiem || 'Phòng sinh hoạt CLB / Khuôn viên trường'
                           }));
                           setShowAddSessionModal(true);
                         }}
@@ -7414,7 +7419,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               email: activeClb.email || '',
                               sdt: activeClb.sdt || '',
                               moTa: activeClb.moTa || '',
-                              diaDiemMacDinh: activeClb.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường',
+                              diaDiemMacDinh: activeClubTarget.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường',
                               gvHuongDan: activeClb.gvHuongDan || '',
                               toChuyenMon: activeClb.toChuyenMon || '',
                               sdtGv: activeClb.sdtGv || '',
@@ -7493,7 +7498,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       <div style={{ background: '#f0fdf4', padding: '14px', borderRadius: '8px', border: '1.5px solid #86efac' }}>
                         <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', marginBottom: '6px' }}>📍 ĐỊA ĐIỂM SINH HOẠT CỐ ĐỊNH / MẶC ĐỊNH:</div>
                         <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#15803d' }}>
-                          {activeClb.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}
+                          {activeClubTarget.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}
                         </div>
                         <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
                           ✓ Tự động điền làm địa điểm mặc định khi đăng ký lịch tuần (vẫn được sửa khi đổi địa điểm).
@@ -11168,10 +11173,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534' }}>
                     📍 Địa điểm tổ chức: *
                   </label>
-                  {activeClb?.diaDiemMacDinh && (
+                  {activeClubTarget?.diaDiemMacDinh && (
                     <button
                       type="button"
-                      onClick={() => setNewSessionForm(prev => ({ ...prev, diaDiem: activeClb.diaDiemMacDinh }))}
+                      onClick={() => setNewSessionForm(prev => ({ ...prev, diaDiem: activeClubTarget.diaDiemMacDinh }))}
                       style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}
                     >
                       Dùng địa điểm mặc định CLB
@@ -11187,7 +11192,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                 />
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                  Mặc định: <em>{activeClb?.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}</em>. CLB có thể nhập thay thế nếu tuần này đổi địa điểm.
+                  Mặc định: <em>{activeClubTarget?.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}</em>. CLB có thể nhập thay thế nếu tuần này đổi địa điểm.
                 </div>
               </div>
 
@@ -12097,7 +12102,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Chọn thành viên trong CLB để bổ nhiệm: *
                 </label>
-                {clbMembers.filter(m => m.clbId === activeClb.id).length === 0 ? (
+                {clbMembers.filter(m => m.clbId === activeClubTarget.id).length === 0 ? (
                   <div style={{ color: '#b91c1c', fontSize: '12px', padding: '8px', background: '#fef2f2', borderRadius: '6px' }}>
                     ⚠️ CLB chưa có thành viên nào! Vui lòng thêm học sinh vào danh sách thành viên CLB trước khi bổ nhiệm vào Ban Chủ nhiệm.
                   </div>
@@ -12105,7 +12110,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <select
                     value={newBcnForm.hoTen}
                     onChange={(e) => {
-                      const selectedMem = clbMembers.find(m => m.clbId === activeClb.id && m.hoTen === e.target.value);
+                      const selectedMem = clbMembers.find(m => m.clbId === activeClubTarget.id && m.hoTen === e.target.value);
                       setNewBcnForm({
                         ...newBcnForm,
                         hoTen: e.target.value,
@@ -12115,7 +12120,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
                   >
                     <option value="">-- Chọn thành viên CLB --</option>
-                    {clbMembers.filter(m => m.clbId === activeClb.id).map(m => (
+                    {clbMembers.filter(m => m.clbId === activeClubTarget.id).map(m => (
                       <option key={m.id} value={m.hoTen}>{m.hoTen} — Chi đoàn {m.tenLop}</option>
                     ))}
                   </select>
@@ -12158,7 +12163,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" onClick={() => setShowAddBcnModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
-                <button type="submit" disabled={clbMembers.filter(m => m.clbId === activeClb.id).length === 0} style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu Bổ Nhiệm ➜</button>
+                <button type="submit" disabled={clbMembers.filter(m => m.clbId === activeClubTarget.id).length === 0} style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu Bổ Nhiệm ➜</button>
               </div>
             </form>
           </div>
