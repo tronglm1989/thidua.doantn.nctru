@@ -4364,18 +4364,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </button>
               </div>
             ) : (
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button 
-                  onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }}
-                  style={{ background: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.4)', color: '#fff', padding: '8px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '13px' }}
-                >
-                  Kích hoạt tài khoản
-                </button>
+              <div>
                 <button 
                   onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }} 
-                  style={{ background: '#fbbf24', border: 'none', color: '#000', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}
+                  style={{ background: '#fbbf24', border: 'none', color: '#000', padding: '9px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13.5px', boxShadow: '0 2px 6px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  Đăng nhập ➜
+                  <span>🔐</span> Đăng nhập Hệ thống ➜
                 </button>
               </div>
             )}
@@ -5268,31 +5262,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
               </div>
 
-              {/* Hướng dẫn kích hoạt nếu chưa đăng nhập */}
+              {/* Banner đăng nhập dành cho Chi đoàn & Cán bộ */}
               {!userRole && (
-                <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
+                <div style={{ background: 'linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%)', border: '1.5px solid #bfdbfe', borderRadius: '12px', padding: '22px 26px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px', boxShadow: '0 4px 12px rgba(0,91,170,0.06)' }}>
                   <div>
                     <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px' }}>
-                      Kích hoạt tài khoản Chi đoàn & Thiết lập mật khẩu riêng
+                      Cổng Thông Tin & Đánh Giá Thi Đua Chi Đoàn THPT Nguyễn Công Trứ
                     </h3>
-                    <p style={{ margin: 0, color: '#475569', fontSize: '14px' }}>
-                      Mỗi Chi đoàn chọn lớp có sẵn, tự khai báo email, số điện thoại đại diện và thiết lập mật khẩu riêng để bảo mật dữ liệu tự đánh giá.
+                    <p style={{ margin: 0, color: '#475569', fontSize: '13.5px', lineHeight: 1.5 }}>
+                      Đăng nhập bằng tài khoản và mật khẩu do Đoàn trường cấp để tiến hành tự chấm điểm 28 tiêu chí, đăng ký hoạt động phong trào và cử đại biểu đối thoại.
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px' }}>
+                  <div>
                     <button
                       type="button"
                       onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }}
-                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '11px 24px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px', boxShadow: '0 2px 6px rgba(0,91,170,0.25)', display: 'flex', alignItems: 'center', gap: '8px' }}
                     >
-                      Kích hoạt lần đầu ➜
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }}
-                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '10px 22px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
-                    >
-                      Đăng nhập Cổng thi đua ➜
+                      <span>🔐</span> Đăng nhập Cổng thi đua ➜
                     </button>
                   </div>
                 </div>
@@ -12344,31 +12331,77 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     ℹ️ Chưa có kế hoạch cụ thể: Hệ thống sẽ tự động hiển thị trạng thái <em>"Chưa có lịch chính thức (Sẽ thông báo khi ban hành kế hoạch)"</em> trên giao diện học sinh. Admin không bắt buộc phải nhập gì thêm!
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '10px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                        Thời gian diễn ra hội nghị:
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginTop: '12px' }}>
+                    <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#005baa' }}>
+                        🗓️ 1. Chọn ngày giờ diễn ra hội nghị:
                       </label>
                       <input
-                        type="text"
-                        placeholder="Ví dụ: 08:00 Thứ Bảy ngày 15/11..."
-                        value={dialogueEventForm.thoiGian || ''}
-                        onChange={(e) => setDialogueEventForm(prev => ({ ...prev, thoiGian: e.target.value }))}
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                        type="datetime-local"
+                        value={dialogueEventForm.thoiGianRaw || ''}
+                        onChange={(e) => {
+                          const rawVal = e.target.value;
+                          let formatted = '';
+                          if (rawVal) {
+                            const d = new Date(rawVal);
+                            if (!isNaN(d.getTime())) {
+                              const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+                              const thu = daysOfWeek[d.getDay()];
+                              const gio = String(d.getHours()).padStart(2, '0');
+                              const phut = String(d.getMinutes()).padStart(2, '0');
+                              const ngay = String(d.getDate()).padStart(2, '0');
+                              const thang = String(d.getMonth() + 1).padStart(2, '0');
+                              const nam = d.getFullYear();
+                              formatted = `${gio}:${phut} ${thu}, ngày ${ngay}/${thang}/${nam}`;
+                            }
+                          }
+                          setDialogueEventForm(prev => ({
+                            ...prev,
+                            thoiGianRaw: rawVal,
+                            thoiGian: formatted || rawVal
+                          }));
+                        }}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1.5px solid #0284c7', fontSize: '13px', background: '#fff', boxSizing: 'border-box', cursor: 'pointer' }}
                       />
+                      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px', lineHeight: 1.4 }}>
+                        Hiển thị văn bản: <strong style={{ color: '#005baa' }}>{dialogueEventForm.thoiGian || '(Chưa chọn trên lịch)'}</strong>
+                      </div>
                     </div>
 
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                        Hạn chót nộp ý kiến & cử ĐB:
+                    <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#b91c1c' }}>
+                        ⏳ 2. Chọn hạn chót nộp ý kiến & cử đại biểu:
                       </label>
                       <input
-                        type="text"
-                        placeholder="Ví dụ: 17:00 ngày 10/11..."
-                        value={dialogueEventForm.hanChot || ''}
-                        onChange={(e) => setDialogueEventForm(prev => ({ ...prev, hanChot: e.target.value }))}
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                        type="datetime-local"
+                        value={dialogueEventForm.hanChotRaw || ''}
+                        onChange={(e) => {
+                          const rawVal = e.target.value;
+                          let formatted = '';
+                          if (rawVal) {
+                            const d = new Date(rawVal);
+                            if (!isNaN(d.getTime())) {
+                              const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+                              const thu = daysOfWeek[d.getDay()];
+                              const gio = String(d.getHours()).padStart(2, '0');
+                              const phut = String(d.getMinutes()).padStart(2, '0');
+                              const ngay = String(d.getDate()).padStart(2, '0');
+                              const thang = String(d.getMonth() + 1).padStart(2, '0');
+                              const nam = d.getFullYear();
+                              formatted = `${gio}:${phut} ${thu}, ngày ${ngay}/${thang}/${nam}`;
+                            }
+                          }
+                          setDialogueEventForm(prev => ({
+                            ...prev,
+                            hanChotRaw: rawVal,
+                            hanChot: formatted || rawVal
+                          }));
+                        }}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1.5px solid #ef4444', fontSize: '13px', background: '#fff', boxSizing: 'border-box', cursor: 'pointer' }}
                       />
+                      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px', lineHeight: 1.4 }}>
+                        Hiển thị văn bản: <strong style={{ color: '#b91c1c' }}>{dialogueEventForm.hanChot || '(Chưa chọn trên lịch)'}</strong>
+                      </div>
                     </div>
                   </div>
                 )}
