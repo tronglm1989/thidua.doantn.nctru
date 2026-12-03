@@ -68,26 +68,26 @@ const DEFAULT_CLASSES = [
 
 // 2. DANH MỤC 20 CÂU LẠC BỘ TRƯỜNG THPT NGUYỄN CÔNG TRỨ (CHI TIẾT & TÀI KHOẢN CHỦ NHIỆM)
 const DEFAULT_CLB_DETAILS = [
-  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: '0903112201', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/eng', bcnMembers: [{"id": 1, "hoTen": "Trần Gia Hân", "chucVu": "Chủ nhiệm CLB", "lop": "12A1", "sdt": "091001001", "email": "eng1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Lê Minh Khoa", "chucVu": "Phó Chủ nhiệm chuyên môn", "lop": "11A1", "sdt": "091001002", "email": "eng2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Nguyễn Bảo Ngọc", "chucVu": "Trưởng ban Truyền thông", "lop": "10A1", "sdt": "091001003", "email": "eng3@thptnct.edu.vn"}], moTa: 'Phát triển năng lực tiếng Anh, debate học thuật, giao lưu quốc tế', gvHuongDan: 'Cô Trần Thị Lan Anh', toChuyenMon: 'Tổ Tiếng Anh', sdtGv: '0903881001', emailGv: 'lananh.eng@thptnct.edu.vn' },
-  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: '0903112202', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tranhbien', bcnMembers: [{"id": 1, "hoTen": "Nguyễn Đăng Khoa", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091002001", "email": "tranhbien1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Võ Khánh Vy", "chucVu": "Phó Chủ nhiệm", "lop": "12A1", "sdt": "091002002", "email": "tranhbien2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Bùi Minh Đức", "chucVu": "Trưởng ban Chuyên môn", "lop": "10A2", "sdt": "091002003", "email": "tranhbien3@thptnct.edu.vn"}], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề', gvHuongDan: 'Thầy Nguyễn Minh Tài', toChuyenMon: 'Tổ Ngữ văn', sdtGv: '0903881002', emailGv: 'minhtai.debate@thptnct.edu.vn' },
-  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: '0903112203', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tienghan', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 3", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091003001", "email": "tienghan1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 3", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091003002", "email": "tienghan2@thptnct.edu.vn"}], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc', gvHuongDan: 'Cô Nguyễn Thị Thu Thảo', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: '0903881003', emailGv: 'thuthao.korean@thptnct.edu.vn' },
-  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: '0903112204', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tiengtrung', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 4", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091004001", "email": "tiengtrung1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 4", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091004002", "email": "tiengtrung2@thptnct.edu.vn"}], moTa: 'Khám phá văn hóa Hán ngữ, nghệ thuật thư pháp và đàm thoại', gvHuongDan: 'Cô Hoàng Lê Thanh Trang', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: '0903881004', emailGv: 'thanhtrang.chinese@thptnct.edu.vn' },
-  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: '0903112205', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/ktpl', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 5", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091005001", "email": "ktpl1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 5", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091005002", "email": "ktpl2@thptnct.edu.vn"}], moTa: 'Nâng cao hiểu biết pháp luật học đường, kiến thức kinh tế và tiêu dùng', gvHuongDan: 'Cô Cao Thị Hồng Duyên', toChuyenMon: 'Tổ Kinh tế & Pháp luật', sdtGv: '0903881005', emailGv: 'hongduyen.ktpl@thptnct.edu.vn' },
-  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Khoa học kỹ thuật', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: '0903112206', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/robotics', bcnMembers: [{"id": 1, "hoTen": "Đặng Tuấn Kiệt", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091006001", "email": "robotics1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phan Hoàng Phúc", "chucVu": "Phó Chủ nhiệm Kỹ thuật", "lop": "11A2", "sdt": "091006002", "email": "robotics2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Trần Minh Triết", "chucVu": "Trưởng ban Lập trình", "lop": "10A1", "sdt": "091006003", "email": "robotics3@thptnct.edu.vn"}], moTa: 'Nghiên cứu lập trình, chế tạo robot, tham gia các giải STEM và KHKT', gvHuongDan: 'Thầy Lương Đoàn Đức Huy', toChuyenMon: 'Tổ Tin học - Kỹ thuật', sdtGv: '0903881006', emailGv: 'duchuy.stem@thptnct.edu.vn' },
-  { id: 7, ma: 'ONGSANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & Trải nghiệm', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: '0903112207', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/ongsangtao', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 7", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091007001", "email": "ongsangtao1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 7", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091007002", "email": "ongsangtao2@thptnct.edu.vn"}], moTa: 'Phát huy ý tưởng khởi nghiệp, sáng chế đồ tái chế và dự án vì cộng đồng', gvHuongDan: 'Cô Bùi Thị Thu Sương', toChuyenMon: 'Tổ Hóa học - Trải nghiệm', sdtGv: '0903881007', emailGv: 'thusuong.ong@thptnct.edu.vn' },
-  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ thông tin', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: '0903112208', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/tinhoc', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 8", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091008001", "email": "tinhoc1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 8", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091008002", "email": "tinhoc2@thptnct.edu.vn"}], moTa: 'Học thuật lập trình web, tin học trẻ, an toàn thông tin không gian mạng', gvHuongDan: 'Thầy Kha Tấn Hỷ', toChuyenMon: 'Tổ Tin học', sdtGv: '0903881008', emailGv: 'tanhy.it@thptnct.edu.vn' },
-  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn hóa Nghệ thuật', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: '0903112209', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/dance', bcnMembers: [{"id": 1, "hoTen": "Nguyễn Yến Vy", "chucVu": "Chủ nhiệm CLB", "lop": "11B6", "sdt": "091009001", "email": "dance1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Trần Ngọc Linh", "chucVu": "Phó Chủ nhiệm Biên đạo", "lop": "12A1", "sdt": "091009002", "email": "dance2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Lê Hoàng Yến", "chucVu": "Trưởng ban Hậu cần", "lop": "10B5", "sdt": "091009003", "email": "dance3@thptnct.edu.vn"}], moTa: 'Vũ đạo hiện đại, Flashmob học đường, biểu diễn trong các ngày lễ lớn', gvHuongDan: 'Cô Hồ Lan Ngọc Anh', toChuyenMon: 'Tổ Thể dục - Nghệ thuật', sdtGv: '0903881009', emailGv: 'ngocanh.dance@thptnct.edu.vn' },
-  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: '0903112210', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongchuyen', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 10", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091010001", "email": "bongchuyen1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 10", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091010002", "email": "bongchuyen2@thptnct.edu.vn"}], moTa: 'Tập luyện kỹ chiến thuật bóng chuyền, tổ chức giải đấu giao hữu', gvHuongDan: 'Thầy Trịnh Công Trụ', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881010', emailGv: 'congtru.vball@thptnct.edu.vn' },
-  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: '0903112211', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongda', bcnMembers: [{"id": 1, "hoTen": "Trần Đình Trọng", "chucVu": "Chủ nhiệm CLB", "lop": "12A2", "sdt": "091011001", "email": "bongda1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Nguyễn Văn Toàn", "chucVu": "Phó Chủ nhiệm Đội trưởng", "lop": "11A1", "sdt": "091011002", "email": "bongda2@thptnct.edu.vn"}], moTa: 'Đội tuyển bóng đá nam học sinh, rèn thể lực và cọ xát giải cấp trường', gvHuongDan: 'Thầy Lý Đức Quang', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881011', emailGv: 'ducquang.badminton@thptnct.edu.vn' },
-  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: '0903112212', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/bongro', bcnMembers: [{"id": 1, "hoTen": "Lâm Gia Huy", "chucVu": "Chủ nhiệm CLB", "lop": "12A1", "sdt": "091012001", "email": "bongro1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Đỗ Hoàng Quân", "chucVu": "Phó Chủ nhiệm", "lop": "11A2", "sdt": "091012002", "email": "bongro2@thptnct.edu.vn"}], moTa: 'Tập luyện bóng rổ 3x3, 5x5, thi đấu giao lưu giữa các khối lớp', gvHuongDan: 'Thầy Trần Minh Phụng', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881012', emailGv: 'minhphung.tt@thptnct.edu.vn' },
-  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: '0903112213', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/caulong', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 13", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091013001", "email": "caulong1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 13", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091013002", "email": "caulong2@thptnct.edu.vn"}], moTa: 'Rèn luyện kỹ năng cầu lông đơn, đôi và giải phong trào học sinh', gvHuongDan: 'Thầy Chu Hoàng Phúc Thịnh', toChuyenMon: 'Tổ Giáo dục thể chất', sdtGv: '0903881013', emailGv: 'phucthinh.soccer@thptnct.edu.vn' },
-  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể dục thể thao', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: '0903112214', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/co', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 14", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091014001", "email": "co1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 14", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091014002", "email": "co2@thptnct.edu.vn"}], moTa: 'Cờ vua, cờ tướng, phát triển tư duy chiến lược và thi đấu hội thao', gvHuongDan: 'Cô Nguyễn Thị Nga', toChuyenMon: 'Tổ Thể dục thể thao', sdtGv: '0903881014', emailGv: 'thinga.bball@thptnct.edu.vn' },
-  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục thể thao', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: '0903112215', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/calisthenics', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 15", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091015001", "email": "calisthenics1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 15", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091015002", "email": "calisthenics2@thptnct.edu.vn"}], moTa: 'Rèn luyện thể hình bằng trọng lượng cơ thể, nâng cao sức bền', gvHuongDan: 'Thầy Nguyễn Văn Trọng', toChuyenMon: 'Tổ GDTC - Quốc phòng', sdtGv: '0903881015', emailGv: 'vantrong.vovinam@thptnct.edu.vn' },
-  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Thể thao Nghệ thuật', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: '0903112216', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/cheerleading', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 16", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091016001", "email": "cheerleading1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 16", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091016002", "email": "cheerleading2@thptnct.edu.vn"}], moTa: 'Đội cổ vũ nghệ thuật, nhào lộn, cổ động tinh thần thi đua các sự kiện', gvHuongDan: 'Thầy Lê Minh Trọng', toChuyenMon: 'Ban Thường Vụ Đoàn trường', sdtGv: '0903881016', emailGv: 'leminhtrong.media@thptnct.edu.vn' },
-  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Kỹ thuật số', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: '0903112217', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/truyenthong', bcnMembers: [{"id": 1, "hoTen": "Huỳnh Khánh Ngọc", "chucVu": "Chủ nhiệm CLB", "lop": "12D11", "sdt": "091017001", "email": "truyenthong1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phạm Minh Quân", "chucVu": "Phó Chủ nhiệm Kỹ thuật ảnh", "lop": "11A1", "sdt": "091017002", "email": "truyenthong2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Võ Thảo Nguyên", "chucVu": "Trưởng ban Nội dung", "lop": "10A3", "sdt": "091017003", "email": "truyenthong3@thptnct.edu.vn"}], moTa: 'Phụ trách fanpage, chụp ảnh sự kiện, thiết kế ấn phẩm và viết tin bài', gvHuongDan: 'Cô Dương Ngọc Hoàng Yến', toChuyenMon: 'Tổ Mỹ thuật - Âm nhạc', sdtGv: '0903881017', emailGv: 'hoangyen.art@thptnct.edu.vn' },
-  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh học đường', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: '0903112218', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/radio', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 18", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091018001", "email": "radio1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 18", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091018002", "email": "radio2@thptnct.edu.vn"}], moTa: 'Chương trình phát thanh giờ ra chơi, podcast học đường và âm nhạc', gvHuongDan: 'Cô Chu Thị Thủy Tiên', toChuyenMon: 'Tổ Âm nhạc truyền thống', sdtGv: '0903881018', emailGv: 'thuytien.music@thptnct.edu.vn' },
-  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Diễn xuất', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: '0903112219', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/kich', bcnMembers: [{"id": 1, "hoTen": "Chủ nhiệm CLB 19", "chucVu": "Chủ nhiệm CLB", "lop": "11A1", "sdt": "091019001", "email": "kich1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Phó Chủ nhiệm CLB 19", "chucVu": "Phó Chủ nhiệm", "lop": "10A1", "sdt": "091019002", "email": "kich2@thptnct.edu.vn"}], moTa: 'Sân khấu hóa tác phẩm văn học, kịch tuyên truyền phòng chống bạo lực', gvHuongDan: 'Cô Đoàn Thị Thúy Kiều', toChuyenMon: 'Tổ Sinh học - Môi trường', sdtGv: '0903881019', emailGv: 'thuykieu.green@thptnct.edu.vn' },
-  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: '0903112220', logo: '/logo-truong.png', fanpage: 'https://thptnct.edu.vn/clb/sol', bcnMembers: [{"id": 1, "hoTen": "Tạ Minh Nhật", "chucVu": "Chủ nhiệm CLB", "lop": "12D11", "sdt": "091020001", "email": "sol1@thptnct.edu.vn"}, {"id": 2, "hoTen": "Trần Hoàng Phúc", "chucVu": "Phó Chủ nhiệm Nhạc trưởng", "lop": "11A1", "sdt": "091020002", "email": "sol2@thptnct.edu.vn"}, {"id": 3, "hoTen": "Lê Bảo Hân", "chucVu": "Trưởng ban Thanh nhạc", "lop": "10A1", "sdt": "091020003", "email": "sol3@thptnct.edu.vn"}], moTa: 'Ban nhạc học đường, hòa âm phối khí, thanh nhạc và biểu diễn ca khúc thanh niên', gvHuongDan: 'Cô Nguyễn Hồng Linh Vi', toChuyenMon: 'Tổ Ngữ văn - Thư viện', sdtGv: '0903881020', emailGv: 'linhvi.books@thptnct.edu.vn' }
+  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát triển năng lực tiếng Anh, debate học thuật, giao lưu quốc tế', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tiếng Anh', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Học tập Hán ngữ và tìm hiểu văn hóa phương Đông', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tìm hiểu pháp luật học đường, kiến thức kinh tế và phiên tòa giả định', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ KTPL', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 6, ma: 'KHTN', ten: 'Khoa học tự nhiên & STEM', linhVuc: 'Học thuật & STEM', username: 'clb.stem', matKhau: 'NCT@stem', email: 'stem.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Nghiên cứu khoa học kỹ thuật, chế tạo robot và thí nghiệm vui', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Vật lý - Hóa học - Sinh học', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 7, ma: 'TIN', ten: 'Tin học & Lập trình (NCT Coder)', linhVuc: 'Công nghệ & Lập trình', username: 'clb.coder', matKhau: 'NCT@coder', email: 'coder.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Lập trình thuật toán, phát triển phần mềm, an toàn thông tin', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tin học', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 8, ma: 'VAN', ten: 'Văn học & Sáng tác', linhVuc: 'Nghệ thuật & Sáng tác', username: 'clb.vanhoc', matKhau: 'NCT@vanhoc', email: 'vanhoc.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Sáng tác văn thơ, diễn đàn bình luận văn học và sách hay', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 9, ma: 'LICHSU', ten: 'Lịch sử & Di sản văn hóa', linhVuc: 'Học thuật & Truyền thống', username: 'clb.lichsu', matKhau: 'NCT@lichsu', email: 'lichsu.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tìm hiểu lịch sử dân tộc, tham quan bảo tàng, di tích lịch sử', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Lịch sử', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 10, ma: 'DIALY', ten: 'Địa lý & Môi trường xanh', linhVuc: 'Học thuật & Môi trường', username: 'clb.dialy', matKhau: 'NCT@dialy', email: 'dialy.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Khám phá thiên nhiên, dự án tái chế rác và bảo vệ môi trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Địa lý', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 11, ma: 'BONGDA', ten: 'Bóng đá nam & nữ', linhVuc: 'Thể dục Thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện thể lực, thi đấu giao hữu và đào tạo đội tuyển trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ (NCT Basketball)', linhVuc: 'Thể dục Thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát triển thể chất, kỹ năng thi đấu bóng rổ chuyên nghiệp', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục Thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện kỹ thuật cầu lông, tổ chức giải đấu nội bộ trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 14, ma: 'COVUA', ten: 'Cờ vua – Cờ tướng', linhVuc: 'Thể thao trí tuệ', username: 'clb.covua', matKhau: 'NCT@covua', email: 'covua.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện tư duy chiến thuật, phản xạ trí tuệ qua các ván cờ', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Toán', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 15, ma: 'VO', ten: 'Võ thuật & Tự vệ', linhVuc: 'Thể dục Thể thao & Kỹ năng', username: 'clb.vothuat', matKhau: 'NCT@vothuat', email: 'vothuat.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện Taekwondo, Vovinam, kỹ năng tự vệ cho học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 16, ma: 'AMNHAC', ten: 'Âm nhạc & Ban nhạc (NCT Melody)', linhVuc: 'Văn nghệ & Nghệ thuật', username: 'clb.amnhac', matKhau: 'NCT@amnhac', email: 'amnhac.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Biểu diễn nhạc cụ, thanh nhạc, phụ trách văn nghệ các sự kiện lớn', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Âm nhạc - Mỹ thuật', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 17, ma: 'DANVU', ten: 'Nhảy hiện đại & Dân vũ', linhVuc: 'Văn nghệ & Vũ đạo', username: 'clb.danvu', matKhau: 'NCT@danvu', email: 'danvu.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Vũ đạo hiện đại, Flashmob truyền thống, biểu diễn chào mừng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 18, ma: 'KICH', ten: 'Kịch nghệ & Điện ảnh trẻ', linhVuc: 'Nghệ thuật & Sân khấu', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Diễn xuất sân khấu, dàn dựng tiểu phẩm kịch tuyên truyền pháp luật', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 19, ma: 'MYTHUAT', ten: 'Mỹ thuật & Thiết kế đồ họa', linhVuc: 'Mỹ thuật & Sáng tạo', username: 'clb.mythuat', matKhau: 'NCT@mythuat', email: 'mythuat.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Vẽ tranh cổ động, thiết kế poster, trang trí hội trại truyền thống', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Mỹ thuật', sdtGv: 'Chưa cập nhật', emailGv: '' },
+  { id: 20, ma: 'NHIEPANH', ten: 'Nhiếp ảnh & Truyền thông trẻ', linhVuc: 'Truyền thông & Đa phương tiện', username: 'clb.media', matKhau: 'NCT@media', email: 'media.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Chụp ảnh sự kiện trường, quay phóng sự, biên tập video và quản trị fanpage', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '' }
 ];
 
 const DEFAULT_CLBS = DEFAULT_CLB_DETAILS.map(c => c.ten);
@@ -1343,6 +1343,18 @@ export default function App() {
   // Quản lý Hoạt động & Phong trào
     // Trạng thái tự chấm điểm của chi đoàn (Đưa lên đầu để tránh TDZ error)
   const [scores, setScores] = useState({});
+  const [movementPrizesList, setMovementPrizesList] = useState([]);
+  const [movementPrizeScores, setMovementPrizeScores] = useState({});
+  const [showPrizeModal, setShowPrizeModal] = useState(false);
+  const [newPrizeForm, setNewPrizeForm] = useState({
+    tenPhongTrao: '',
+    capGiai: 'truong',
+    hangGiai: 'nhat',
+    lopId: 1,
+    ngayQuyetDinh: new Date().toISOString().slice(0, 10),
+    soQuyetDinh: '',
+    minhChung: ''
+  });
   const [saveStatus, setSaveStatus] = useState('');
 
   const [activitiesList, setActivitiesList] = useState([...DEFAULT_ACTIVITIES, ...DEFAULT_ACTIVITIES_2025_2026]);
@@ -3875,7 +3887,6 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const getClassEmulationData = (cls, idx, academicYear) => {
     const bchName = getBchForClass(cls.ten_lop);
     if (academicYear === '2025-2026') {
-      // Dữ liệu lưu trữ năm 2025 - 2026: 12D11 xếp thứ 1 (104.5đ), 12A2 xếp thứ 2 (103.8đ), 11A1 xếp thứ 3 (102.5đ)
       const offset = ((cls.id * 11) % 58);
       const scoreVal = cls.id === 49 ? 104.5 : (cls.id === 40 ? 103.8 : (cls.id === 20 ? 102.5 : Math.max(88.0, 101.5 - offset * 0.23)));
       const officialScore = scoreVal.toFixed(1);
@@ -3885,7 +3896,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       if (scoreVal >= 102.0) xepLoai = 'Xuất sắc toàn diện';
       else if (scoreVal >= 96.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
       else if (scoreVal < 90.0) xepLoai = 'Khá';
-      return { officialScore, selfScore, clbScore, xepLoai, bchName, rank: idx + 1 };
+      return { officialScore, selfScore, clbScore, prizeScore: '0.0', xepLoai, bchName, rank: idx + 1 };
     } else if (academicYear === '2024-2025') {
       const offset = ((cls.id * 17) % 56);
       const scoreVal = cls.id === 40 ? 103.5 : (cls.id === 39 ? 102.8 : Math.max(87.5, 101.0 - offset * 0.24));
@@ -3895,17 +3906,53 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       let xepLoai = 'Chi đoàn Tiên tiến';
       if (scoreVal >= 102.0) xepLoai = 'Xuất sắc toàn diện';
       else if (scoreVal >= 95.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
-      return { officialScore, selfScore, clbScore, xepLoai, bchName, rank: idx + 1 };
+      return { officialScore, selfScore, clbScore, prizeScore: '0.0', xepLoai, bchName, rank: idx + 1 };
     } else {
-      // Năm học 2026 - 2027 (Hiện tại)
-      const officialScore = (102.5 - (cls.id - 1) * 0.25).toFixed(1);
-      const selfScore = (parseFloat(officialScore) + 1.5).toFixed(1);
+      // Năm học 2026 - 2027 (Tính toán hoàn toàn động từ điểm tự chấm, thẩm định & điểm thưởng phong trào)
+      const clsScores = scores[cls.id] || {};
+      let selfTot = 0;
+      let hasSelf = false;
+      Object.keys(clsScores).forEach(k => {
+        const val = clsScores[k];
+        if (typeof val === 'number' && val > 0) {
+          selfTot += val;
+          hasSelf = true;
+        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
+          selfTot += val.diem;
+          hasSelf = true;
+        }
+      });
+
+      const clsReviews = reviewScores[cls.id] || {};
+      let reviewTot = 0;
+      let hasReview = false;
+      Object.keys(clsReviews).forEach(k => {
+        const val = clsReviews[k];
+        if (typeof val === 'number' && val > 0) {
+          reviewTot += val;
+          hasReview = true;
+        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
+          reviewTot += val.diem;
+          hasReview = true;
+        }
+      });
+
       const clbScore = classClbStats[cls.id]?.score || '0.0';
-      let xepLoai = 'Khá';
-      if (parseFloat(officialScore) >= 100) xepLoai = 'Xuất sắc toàn diện';
-      else if (parseFloat(officialScore) >= 95) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
-      else if (parseFloat(officialScore) >= 90) xepLoai = 'Chi đoàn Tiên tiến';
-      return { officialScore, selfScore, clbScore, xepLoai, bchName, rank: idx + 1 };
+      const prizeScore = (movementPrizeScores && movementPrizeScores[cls.id]) || 0;
+
+      let baseScore = hasReview ? reviewTot : (hasSelf ? selfTot : 0);
+      let finalScore = baseScore > 0 ? (baseScore + parseFloat(clbScore) + prizeScore) : 0;
+
+      const officialScore = finalScore > 0 ? finalScore.toFixed(1) : '0.0';
+      const selfScore = hasSelf ? selfTot.toFixed(1) : '—';
+
+      let xepLoai = 'Chưa xếp loại';
+      if (finalScore >= 100) xepLoai = 'Xuất sắc toàn diện';
+      else if (finalScore >= 95) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
+      else if (finalScore >= 90) xepLoai = 'Chi đoàn Tiên tiến';
+      else if (finalScore > 0) xepLoai = 'Khá';
+
+      return { officialScore, selfScore, clbScore, prizeScore: prizeScore.toFixed(1), xepLoai, bchName, rank: idx + 1, hasEvaluated: finalScore > 0 };
     }
   };
 
@@ -4119,6 +4166,75 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
+
+  const PRIZE_SCORE_RATES = {
+    truong: { nhat: 0.5, nhi: 0.3, ba: 0.1, khuyen_khich: 0.1, label: 'Cấp Trường' },
+    phuong: { nhat: 0.7, nhi: 0.5, ba: 0.2, khuyen_khich: 0.2, label: 'Cấp Phường' },
+    thanh_pho: { nhat: 1.5, nhi: 1.0, ba: 0.5, khuyen_khich: 0.5, label: 'Cấp Thành Phố' },
+    khu_vuc: { nhat: 1.5, nhi: 1.0, ba: 0.5, khuyen_khich: 0.5, label: 'Cấp Khu Vực' },
+    quoc_gia: { nhat: 1.5, nhi: 1.0, ba: 0.5, khuyen_khich: 0.5, label: 'Cấp Quốc Gia' },
+    quoc_te: { nhat: 1.5, nhi: 1.0, ba: 0.5, khuyen_khich: 0.5, label: 'Cấp Quốc Tế' }
+  };
+
+  const handleAwardPrizeSubmit = (e) => {
+    e.preventDefault();
+    const capInfo = PRIZE_SCORE_RATES[newPrizeForm.capGiai] || PRIZE_SCORE_RATES.truong;
+    const diemCong = capInfo[newPrizeForm.hangGiai] || 0.1;
+    const targetCls = DEFAULT_CLASSES.find(c => c.id === parseInt(newPrizeForm.lopId, 10));
+
+    const prizeRecord = {
+      id: Date.now(),
+      tenPhongTrao: newPrizeForm.tenPhongTrao,
+      capGiai: newPrizeForm.capGiai,
+      capGiaiLabel: capInfo.label,
+      hangGiai: newPrizeForm.hangGiai,
+      hangGiaiLabel: newPrizeForm.hangGiai === 'nhat' ? '🥇 Giải Nhất' : (newPrizeForm.hangGiai === 'nhi' ? '🥈 Giải Nhì' : (newPrizeForm.hangGiai === 'ba' ? '🥉 Giải Ba' : '🎖️ Khuyến Khích')),
+      lopId: targetCls ? targetCls.id : 1,
+      tenLop: targetCls ? targetCls.ten_lop : '10A1',
+      khoi: targetCls ? targetCls.khoi : 10,
+      diemCong: diemCong,
+      ngayQuyetDinh: newPrizeForm.ngayQuyetDinh,
+      soQuyetDinh: newPrizeForm.soQuyetDinh || 'Đang cập nhật',
+      minhChung: newPrizeForm.minhChung || '',
+      nguoiXacNhan: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Ban Chấp Hành Đoàn trường'
+    };
+
+    setMovementPrizesList(prev => [prizeRecord, ...prev]);
+
+    setMovementPrizeScores(prev => {
+      const curScore = prev[prizeRecord.lopId] || 0;
+      const newScore = Math.min(10.0, curScore + diemCong);
+      return {
+        ...prev,
+        [prizeRecord.lopId]: newScore
+      };
+    });
+
+    setAuditLogs(prev => [{
+      id: Date.now() + 1,
+      thoiGian: new Date().toLocaleString('vi-VN'),
+      nguoiThucHien: prizeRecord.nguoiXacNhan,
+      lopId: prizeRecord.lopId,
+      tenLop: prizeRecord.tenLop,
+      khoi: prizeRecord.khoi,
+      tieuChiMa: 'VI.6',
+      tieuChiTen: 'Thành tích giải thưởng phong trào',
+      diemCu: 0,
+      diemMoi: diemCong,
+      lyDo: `Xác nhận đạt ${prizeRecord.hangGiaiLabel} (${prizeRecord.capGiaiLabel}): ${prizeRecord.tenPhongTrao}`
+    }, ...prev]);
+
+    setShowPrizeModal(false);
+    setNewPrizeForm({
+      tenPhongTrao: '',
+      capGiai: 'truong',
+      hangGiai: 'nhat',
+      lopId: 1,
+      ngayQuyetDinh: new Date().toISOString().slice(0, 10),
+      soQuyetDinh: '',
+      minhChung: ''
+    });
+  };
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#1e293b', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
       
@@ -5911,6 +6027,85 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   >
                     <span>➕</span> Tạo Hoạt Động / Phong Trào Mới
                   </button>
+                )}
+              </div>
+
+              {/* KHỐI VINH DANH THÀNH TÍCH PHONG TRÀO CÁC CẤP & ĐIỂM THƯỞNG MỤC VI.6 */}
+              <div style={{ background: 'linear-gradient(135deg, #fefce8 0%, #fff 100%)', border: '1.5px solid #fef08a', borderRadius: '12px', padding: '20px 22px', marginBottom: '24px', boxShadow: '0 4px 12px rgba(234,179,8,0.08)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px', borderBottom: '1.5px solid #fef08a', paddingBottom: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ fontSize: '24px' }}>🏆</span>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#b45309', fontSize: '18px', fontWeight: '800' }}>
+                        BẢNG VINH DANH THÀNH TÍCH PHONG TRÀO CÁC CẤP (MỤC VI.6)
+                      </h3>
+                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                        Tôn vinh các Chi đoàn đạt giải thưởng: Cấp Trường, Cấp Phường, Cấp Thành Phố, Cấp Khu Vực, Cấp Quốc Gia & Cấp Quốc Tế.
+                      </div>
+                    </div>
+                  </div>
+
+                  {userRole === 'admin' && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPrizeModal(true)}
+                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(217,119,6,0.25)' }}
+                    >
+                      <span>🎖️</span> Trao Giải & Cộng Điểm Thưởng VI.6
+                    </button>
+                  )}
+                </div>
+
+                {movementPrizesList.length === 0 ? (
+                  <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: '10px', padding: '24px 20px', textAlign: 'center', color: '#64748b' }}>
+                    <div style={{ fontSize: '28px', marginBottom: '6px' }}>🌟</div>
+                    <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px' }}>
+                      Chưa có Chi đoàn nào được ghi nhận giải thưởng phong trào trong đợt này.
+                    </div>
+                    <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                      Khi Ban Chấp hành Đoàn trường xác nhận giải các hội thi lớn (Cấp trường, Phường, Thành phố, Quốc gia...), thành tích và điểm thưởng sẽ tự động vinh danh tại đây.
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+                    {movementPrizesList.map(pz => (
+                      <div
+                        key={pz.id}
+                        style={{
+                          background: '#fff',
+                          border: '1px solid #fed7aa',
+                          borderRadius: '10px',
+                          padding: '14px 16px',
+                          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '6px'
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                            {pz.capGiaiLabel}
+                          </span>
+                          <span style={{ fontWeight: '800', color: '#16a34a', fontSize: '13px' }}>
+                            +{pz.diemCong} đ (Mục VI.6)
+                          </span>
+                        </div>
+
+                        <div style={{ fontSize: '15px', fontWeight: '800', color: '#005baa' }}>
+                          {pz.hangGiaiLabel}: Chi đoàn {pz.tenLop}
+                        </div>
+
+                        <div style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
+                          {pz.tenPhongTrao}
+                        </div>
+
+                        <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px solid #f1f5f9', paddingTop: '6px' }}>
+                          <span>Ngày: {pz.ngayQuyetDinh}</span>
+                          <span>Số: {pz.soQuyetDinh}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
 
@@ -10868,7 +11063,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Tên đăng nhập hoặc Email:</label>
                   <input
                     type="text"
-                    placeholder="ví dụ: troly.leminhtrong hoặc email đã kích hoạt..."
+                    placeholder="Nhập tên đăng nhập hoặc email cán bộ..."
                     value={adminUser}
                     onChange={(e) => setAdminUser(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
@@ -11299,6 +11494,143 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       )}
 
       {/* MODAL 3: XEM NHẬT KÝ LƯU VẾT CHỈNH SỬA ĐIỂM (AUDIT LOGS) */}
+      {/* MODAL TRAO GIẢI THƯỞNG PHONG TRÀO CÁC CẤP & TỰ ĐỘNG CỘNG ĐIỂM VI.6 */}
+      {showPrizeModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)', position: 'relative' }}>
+            <button onClick={() => setShowPrizeModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <span style={{ fontSize: '24px' }}>🏆</span>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  XÁC NHẬN GIẢI THƯỞNG PHONG TRÀO & CỘNG ĐIỂM THƯỞNG
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Căn cứ Mục VI.6 Quy chế thi đua — Điểm thưởng sẽ tự động kết chuyển vào bảng điểm của Chi đoàn.
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleAwardPrizeSubmit}>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tên phong trào / Hội thi / Giải đấu: *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Hội trại truyền thống 9/1, Hội thao thanh niên, Cuộc thi Sáng tạo Robot..."
+                  value={newPrizeForm.tenPhongTrao}
+                  onChange={(e) => setNewPrizeForm({ ...newPrizeForm, tenPhongTrao: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Cấp bậc giải thưởng: *</label>
+                  <select
+                    value={newPrizeForm.capGiai}
+                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, capGiai: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  >
+                    <option value="truong">🏫 Cấp Trường (+0.1đ đến +0.5đ)</option>
+                    <option value="phuong">🏛️ Cấp Phường (+0.2đ đến +0.7đ)</option>
+                    <option value="thanh_pho">🏙️ Cấp Thành Phố (+0.5đ đến +1.5đ)</option>
+                    <option value="khu_vuc">🗺️ Cấp Khu Vực (+0.5đ đến +1.5đ)</option>
+                    <option value="quoc_gia">🇻🇳 Cấp Quốc Gia (+0.5đ đến +1.5đ)</option>
+                    <option value="quoc_te">🌐 Cấp Quốc Tế (+0.5đ đến +1.5đ)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hạng giải thưởng: *</label>
+                  <select
+                    value={newPrizeForm.hangGiai}
+                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, hangGiai: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  >
+                    <option value="nhat">🥇 Giải Nhất</option>
+                    <option value="nhi">🥈 Giải Nhì</option>
+                    <option value="ba">🥉 Giải Ba</option>
+                    <option value="khuyen_khich">🎖️ Giải Khuyến Khích / Chuyên đề</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn đạt giải: *</label>
+                  <select
+                    value={newPrizeForm.lopId}
+                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, lopId: parseInt(e.target.value, 10) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  >
+                    {DEFAULT_CLASSES.map(cls => (
+                      <option key={cls.id} value={cls.id}>Chi đoàn {cls.ten_lop} (Khối {cls.khoi} — {cls.gv})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày quyết định công nhận:</label>
+                  <input
+                    type="date"
+                    value={newPrizeForm.ngayQuyetDinh}
+                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, ngayQuyetDinh: e.target.value })}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số Quyết định / Văn bản khen thưởng:</label>
+                  <input
+                    type="text"
+                    placeholder="Ví dụ: QĐ-ĐTN-01/2026..."
+                    value={newPrizeForm.soQuyetDinh}
+                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, soQuyetDinh: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link minh chứng / Giấy khen (Google Drive):</label>
+                  <input
+                    type="url"
+                    placeholder="https://drive.google.com/..."
+                    value={newPrizeForm.minhChung}
+                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, minhChung: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '13px', color: '#166534' }}>
+                <strong>✓ Quy chuẩn cộng điểm:</strong> Chi đoàn sẽ được tự động cộng <strong>+{PRIZE_SCORE_RATES[newPrizeForm.capGiai]?.[newPrizeForm.hangGiai]} điểm</strong> vào tiêu chí <strong>VI.6</strong> và kết chuyển ngay vào Bảng xếp hạng 58 lớp.
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowPrizeModal(false)}
+                  style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '10px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}
+                >
+                  Xác Nhận & Kết Chuyển Điểm Thưởng ➜
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
       {showAuditModal && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
           <div style={{ background: "#fff", width: "100%", maxWidth: "720px", maxHeight: "88vh", overflowY: "auto", borderRadius: "12px", padding: "26px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)", position: "relative" }}>
