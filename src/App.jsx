@@ -428,68 +428,7 @@ const ACADEMIC_YEARS = [
   }
 ];
 
-const DEFAULT_ACTIVITIES_2025_2026 = [
-  {
-    id: 101,
-    ma: 'TRAI-91-2026',
-    ten: 'Hội Trại Truyền Thống 9/1 Năm Học 2025 - 2026 (Lưu trữ)',
-    loai: 'chinh_tri',
-    tinhChat: 'BAT_BUOC',
-    doiTuong: 'TOAN_TRUONG',
-    cacLopChiDinh: [],
-    hanChot: '2025-12-25T17:00',
-    thoiGianBatDau: '2026-01-08T07:00',
-    thoiGianKetThuc: '2026-01-09T18:00',
-    ngayCongBo: '2026-01-12',
-    diaDiem: 'Sân trường & Khuôn viên THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'II.2 (4.0đ) & V.2 (8.0đ)',
-    diemCong: 4.0,
-    moTa: 'Hoạt động truyền thống trọng tâm chào mừng Ngày 9/1 năm học 2025 - 2026. Đã tổng kết và kết chuyển điểm.',
-    trangThai: 'da_tong_ket',
-    isPastActivity: true,
-    namHoc: '2025-2026'
-  },
-  {
-    id: 102,
-    ma: 'VAN-NGHE-2011-2025',
-    ten: 'Hội Diễn Văn Nghệ Truyền Thống 20/11 Năm Học 2025 - 2026 (Lưu trữ)',
-    loai: 'van_the_my',
-    tinhChat: 'KHUYEN_KHICH',
-    doiTuong: 'TOAN_TRUONG',
-    cacLopChiDinh: [],
-    hanChot: '2025-11-10T17:00',
-    thoiGianBatDau: '2025-11-18T07:30',
-    thoiGianKetThuc: '2025-11-19T17:00',
-    ngayCongBo: '2025-11-20',
-    diaDiem: 'Hội trường lớn THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'III.2 & VI.5',
-    diemCong: 2.5,
-    moTa: 'Hội diễn văn nghệ tri ân thầy cô năm học 2025 - 2026. Giải Nhất thuộc về Chi đoàn 12D11.',
-    trangThai: 'da_tong_ket',
-    isPastActivity: true,
-    namHoc: '2025-2026'
-  },
-  {
-    id: 103,
-    ma: 'HOA-PHUONG-DO-2025',
-    ten: 'Chiến Dịch Tình Nguyện Hoa Phượng Đỏ Hè 2025 (Lưu trữ)',
-    loai: 'tinh_nguyen',
-    tinhChat: 'KHUYEN_KHICH',
-    doiTuong: 'TOAN_TRUONG',
-    cacLopChiDinh: [],
-    hanChot: '2025-06-15T17:00',
-    thoiGianBatDau: '2025-06-20T07:00',
-    thoiGianKetThuc: '2025-07-15T17:00',
-    ngayCongBo: '2025-07-20',
-    diaDiem: 'Địa bàn quận Gò Vấp và các xã xây dựng nông thôn mới',
-    tieuChiLienKet: 'II.2 (4.0đ)',
-    diemCong: 2.0,
-    moTa: 'Chiến dịch tình nguyện hè 2025 của học sinh THPT Nguyễn Công Trứ.',
-    trangThai: 'da_tong_ket',
-    isPastActivity: true,
-    namHoc: '2025-2026'
-  }
-];
+const DEFAULT_ACTIVITIES_2025_2026 = [];
 
 const DEFAULT_HONORED_STUDENTS_2025_2026 = [];
 
@@ -497,141 +436,7 @@ const DEFAULT_HS3TOT_APPLICATIONS = [];
 
 
 
-const DEFAULT_ACTIVITIES = [
-  {
-    id: 1,
-    ma: 'TRAI-91-2027',
-    ten: 'Hội Trại Truyền Thống 9/1 — Tự Hào Học Sinh Nguyễn Công Trứ',
-    loai: 'chinh_tri', // 'chinh_tri' | 'van_the_my' | 'hoc_thuat' | 'tinh_nguyen'
-    tinhChat: 'BAT_BUOC', // 'BAT_BUOC' (100% đối tượng) | 'KHUYEN_KHICH'
-    doiTuong: 'LOP_VA_CLB', // Cả Chi đoàn lớp và 20 Câu lạc bộ
-    cacLopChiDinh: [],
-    hanChot: '2026-12-25T17:00',
-    thoiGianBatDau: '2027-01-08T07:00',
-    thoiGianKetThuc: '2027-01-09T18:00',
-    ngayCongBo: '2027-01-12',
-    diaDiem: 'Sân trường & Khuôn viên THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'II.2 (4.0đ) & V.2 (8.0đ)',
-    diemCong: 4.0,
-    moTa: 'Hoạt động truyền thống trọng tâm chào mừng Ngày Truyền thống Học sinh - Sinh viên 9/1. Toàn bộ 58 Chi đoàn tham gia dựng lều trại, thi duyệt nghi thức Đoàn, liên hoan dân vũ và đêm hội lửa trại truyền thống.',
-    trangThai: 'dang_mo', // 'sap_mo' | 'dang_mo' | 'da_khoa_dk' | 'dang_dien_ra' | 'da_ket_thuc' | 'da_tong_ket'
-    isPastActivity: false
-  },
-  {
-    id: 2,
-    ma: 'HOI-THAO-2026',
-    ten: 'Giải Bóng Đá & Hội Thao Thể Dục Thể Thao Khối 10 & 11',
-    loai: 'van_the_my',
-    tinhChat: 'KHUYEN_KHICH',
-    doiTuong: 'KHOI_10_11',
-    cacLopChiDinh: [],
-    hanChot: '2026-12-02T18:00',
-    thoiGianBatDau: '2026-12-22T08:00',
-    thoiGianKetThuc: '2026-12-28T17:30',
-    ngayCongBo: '2026-12-30',
-    diaDiem: 'Sân thể thao đa năng THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'III.2 (5.0đ) & VI.5 (+Điểm thưởng giải)',
-    diemCong: 2.0,
-    moTa: 'Tạo sân chơi rèn luyện sức khỏe, tinh thần đồng đội cho học sinh Khối 10 và 11. Các Chi đoàn đăng ký đội bóng đá nam (7 người) và đội kéo co nam nữ phối hợp.',
-    trangThai: 'dang_mo',
-    isPastActivity: false
-  },
-  {
-    id: 3,
-    ma: 'HUONG-NGHIEP-12',
-    ten: 'Ngày Hội Tư Vấn Hướng Nghiệp & Tuyển Sinh Đại Học 2027 (Khối 12)',
-    loai: 'hoc_thuat',
-    tinhChat: 'BAT_BUOC',
-    doiTuong: 'KHOI_12',
-    cacLopChiDinh: [],
-    hanChot: '2026-12-20T17:00',
-    thoiGianBatDau: '2026-12-24T07:30',
-    thoiGianKetThuc: '2026-12-24T16:30',
-    ngayCongBo: '2026-12-25',
-    diaDiem: 'Hội trường lớn & Sảnh các gian hàng tư vấn',
-    tieuChiLienKet: 'III.1 (5.0đ)',
-    diemCong: 3.0,
-    moTa: '100% ĐVTN Khối 12 bắt buộc tham gia chuyên đề định hướng chọn ngành, chọn nghề và tiếp cận thông tin tuyển sinh trực tiếp từ hơn 20 trường Đại học uy tín.',
-    trangThai: 'dang_mo',
-    isPastActivity: false
-  },
-  {
-    id: 4,
-    ma: 'HOA-PHUONG-DO',
-    ten: 'Chiến Dịch Tình Nguyện Hoa Phượng Đỏ — Ngày Thứ Bảy Xanh',
-    loai: 'tinh_nguyen',
-    tinhChat: 'KHUYEN_KHICH',
-    doiTuong: 'TOAN_TRUONG',
-    cacLopChiDinh: [],
-    hanChot: '2026-11-28T17:00',
-    thoiGianBatDau: '2026-12-05T07:00',
-    thoiGianKetThuc: '2026-12-05T12:00',
-    ngayCongBo: '2026-12-07',
-    diaDiem: 'Địa bàn Phường và các tuyến hẻm văn minh',
-    tieuChiLienKet: 'II.2 & VI.5',
-    diemCong: 1.5,
-    moTa: 'Chi đoàn đăng ký đoàn viên tham gia dọn dẹp vệ sinh môi trường, xóa bảng quảng cáo sai quy định và thăm hỏi Mẹ Việt Nam Anh Hùng.',
-    trangThai: 'da_ket_thuc',
-    isPastActivity: false
-  },
-  {
-    id: 5,
-    ma: 'VAN-NGHE-2011',
-    ten: 'Hội Diễn Văn Nghệ Truyền Thống Tri Ân Thầy Cô 20/11 (Hoạt động quá khứ)',
-    loai: 'van_the_my',
-    tinhChat: 'KHUYEN_KHICH',
-    doiTuong: 'TOAN_TRUONG',
-    cacLopChiDinh: [],
-    hanChot: '2026-11-10T17:00',
-    thoiGianBatDau: '2026-11-18T07:30',
-    thoiGianKetThuc: '2026-11-19T17:00',
-    ngayCongBo: '2026-11-20',
-    diaDiem: 'Hội trường lớn THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'III.1 & VI.5 (Giải thưởng)',
-    diemCong: 2.5,
-    moTa: 'Hoạt động văn nghệ truyền thống chào mừng Ngày Nhà giáo Việt Nam 20/11. Hoạt động đã diễn ra trước khi có web và đã được Ban Tổ chức nhập bù thành tích, kết chuyển điểm thưởng.',
-    trangThai: 'da_tong_ket',
-    isPastActivity: true
-  },
-  {
-    id: 6,
-    ma: 'DAI-HOI-CHIDOAN',
-    ten: 'Đại Hội Chi Đoàn Nhiệm Kỳ 2026 - 2027 & Kiện Toàn BCH Lớp (Hoạt động quá khứ)',
-    loai: 'chinh_tri',
-    tinhChat: 'BAT_BUOC',
-    doiTuong: 'TOAN_TRUONG',
-    cacLopChiDinh: [],
-    hanChot: '2026-10-05T17:00',
-    thoiGianBatDau: '2026-10-10T07:30',
-    thoiGianKetThuc: '2026-10-15T17:00',
-    ngayCongBo: '2026-10-18',
-    diaDiem: 'Phòng học các Chi đoàn',
-    tieuChiLienKet: 'IV.1 & IV.2',
-    diemCong: 3.0,
-    moTa: 'Công tác tổ chức Đại hội Chi đoàn và nộp biên bản kiện toàn BCH Chi đoàn đầu năm học. Đã hoàn thành 100% 58 Chi đoàn.',
-    trangThai: 'da_tong_ket',
-    isPastActivity: true
-  },
-  {
-    id: 7,
-    ma: 'FESTIVAL-CLB-2027',
-    ten: 'Ngày Hội Tỏa Sáng Câu Lạc Bộ – Đội – Nhóm NCT 2027',
-    loai: 'van_the_my',
-    tinhChat: 'KHUYEN_KHICH',
-    doiTuong: 'CLB_ONLY',
-    cacLopChiDinh: [],
-    hanChot: '2026-12-28T17:00',
-    thoiGianBatDau: '2027-01-05T08:00',
-    thoiGianKetThuc: '2027-01-05T17:00',
-    ngayCongBo: '2027-01-07',
-    diaDiem: 'Sân trường & Khuôn viên THPT Nguyễn Công Trứ',
-    tieuChiLienKet: 'VI.4 (3.0đ) & VI.5 (+Điểm thưởng giải)',
-    diemCong: 2.5,
-    moTa: 'Sân chơi giao lưu văn hóa, trình diễn nghệ thuật, triển lãm sản phẩm STEM và ngày hội tuyển thành viên mới dành riêng cho 20 Câu lạc bộ của trường.',
-    trangThai: 'dang_mo',
-    isPastActivity: false
-  }
-];
+const DEFAULT_ACTIVITIES = [];
 
 // DỮ LIỆU ĐĂNG KÝ MẪU CỦA CÁC CHI ĐOÀN ĐỂ TIẾN ĐỘ TRỰC QUAN NGAY KHI MỞ TRANG
 const DEFAULT_ACTIVITY_REGISTRATIONS = {};
@@ -1646,180 +1451,99 @@ export default function App() {
 
     // DANH SÁCH MỐC THỜI GIAN & NHẮC VIỆC TRÊN TRỤC TIMELINE THÁNG
   const timelineMilestones = useMemo(() => {
-    return [
-      {
-        id: 'm1',
-        thoiGian: '2026-12-05 07:00',
-        ngayHienThi: '05/12/2026 (07:00)',
-        thang: '12',
-        loai: 'event',
-        loaiText: '🚩 Diễn ra hoạt động',
-        mauLoai: '#0284c7',
-        tieuDe: 'Chiến Dịch Hoa Phượng Đỏ — Ngày Thứ Bảy Xanh',
-        actId: 4,
-        tinhChat: 'KHUYEN_KHICH',
-        tinhChatText: '🟢 Khuyến khích (+Cộng điểm)',
-        doiTuong: 'Toàn trường (58 Chi đoàn)',
-        diaDiem: 'Địa bàn Phường và các tuyến hẻm văn minh',
-        nhiemVuChiDoan: 'Cử 10-15 đoàn viên tập trung tại sân trường lúc 06:45 mang theo dụng cụ vệ sinh.',
-        nhiemVuBCH: 'BCH phụ trách điểm danh quân số, chụp ảnh minh chứng hoạt động gửi về Trợ lý thanh niên.',
-        trangThai: 'da_qua',
-        badgeTrangThai: '✓ Đã diễn ra thành công'
-      },
-      {
-        id: 'm2',
-        thoiGian: '2026-12-07 17:00',
-        ngayHienThi: '07/12/2026 (17:00)',
-        thang: '12',
-        loai: 'result',
-        loaiText: '📢 Công bố kết quả',
-        mauLoai: '#16a34a',
-        tieuDe: 'Tổng kết & Vinh danh Ngày Thứ Bảy Xanh',
-        actId: 4,
-        tinhChat: 'KHUYEN_KHICH',
-        tinhChatText: '🟢 Khuyến khích',
-        doiTuong: 'Toàn trường (58 Chi đoàn)',
-        diaDiem: 'Bảng tin Đoàn trường & Cổng thi đua',
-        nhiemVuChiDoan: 'Kiểm tra điểm cộng mục II.2 và VI.5 đã được cập nhật vào bảng điểm của lớp.',
-        nhiemVuBCH: 'Trợ lý thanh niên duyệt điểm cộng cho các Chi đoàn hoàn thành xuất sắc nhiệm vụ.',
-        trangThai: 'da_qua',
-        badgeTrangThai: '✓ Đã cộng điểm thi đua'
-      },
-      {
-        id: 'm3',
-        thoiGian: '2026-12-18 17:00',
-        ngayHienThi: '18/12/2026 (17:00)',
-        thang: '12',
-        loai: 'deadline',
-        loaiText: '⏳ Hạn chót đăng ký',
-        mauLoai: '#dc2626',
-        tieuDe: 'Hội Thao Thể Dục Thể Thao Khối 10 & 11',
-        actId: 2,
-        tinhChat: 'KHUYEN_KHICH',
-        tinhChatText: '🟢 Khuyến khích (+Điểm thưởng giải)',
-        doiTuong: 'Khối 10 & 11 (38 Chi đoàn)',
-        diaDiem: 'Nộp trực tuyến qua Cổng Hoạt Động',
-        nhiemVuChiDoan: 'Nộp danh sách VĐV bóng đá nam (7 người) và đội kéo co nam nữ phối hợp.',
-        nhiemVuBCH: 'BCH Khối 10 và 11 kiểm tra danh sách đăng ký của các lớp trong cụm phụ trách.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '⏳ Còn 16 ngày'
-      },
-      {
-        id: 'm4',
-        thoiGian: '2026-12-20 17:00',
-        ngayHienThi: '20/12/2026 (17:00)',
-        thang: '12',
-        loai: 'deadline',
-        loaiText: '⏳ Hạn chót đăng ký (Bắt buộc)',
-        mauLoai: '#b91c1c',
-        tieuDe: 'Ngày Hội Hướng Nghiệp & Tuyển Sinh ĐH 2027 (Khối 12)',
-        actId: 3,
-        tinhChat: 'BAT_BUOC',
-        tinhChatText: '🔴 BẮT BUỘC 100% LỚP 12',
-        doiTuong: 'Chỉ Khối 12 (20 Chi đoàn)',
-        diaDiem: 'Nộp trực tuyến qua Cổng Hoạt Động',
-        nhiemVuChiDoan: '100% Chi đoàn Khối 12 nộp danh sách nguyện vọng và số lượng ĐVTN tham gia.',
-        nhiemVuBCH: 'BCH Khối 12 đôn đốc 20 lớp nộp đủ trước 17:00 ngày 20/12; lớp thiếu bị trừ điểm mục V.2.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '⏳ Còn 18 ngày'
-      },
-      {
-        id: 'm5',
-        thoiGian: '2026-12-22 08:00',
-        ngayHienThi: '22/12 - 28/12/2026',
-        thang: '12',
-        loai: 'event',
-        loaiText: '🚩 Khởi động thi đấu',
-        mauLoai: '#0284c7',
-        tieuDe: 'Khai mạc & Vòng loại Hội Thao TDTT Khối 10 & 11',
-        actId: 2,
-        tinhChat: 'KHUYEN_KHICH',
-        tinhChatText: '🟢 Khuyến khích',
-        doiTuong: 'Khối 10 & 11 (38 Chi đoàn)',
-        diaDiem: 'Sân thể thao đa năng THPT Nguyễn Công Trứ',
-        nhiemVuChiDoan: 'Đội tuyển có mặt trước 15 phút, trang phục thi đấu đúng quy định.',
-        nhiemVuBCH: 'Tổ trọng tài và cán bộ BCH điều hành các lượt trận vòng bảng.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '📅 Sắp diễn ra'
-      },
-      {
-        id: 'm6',
-        thoiGian: '2026-12-24 07:30',
-        ngayHienThi: '24/12/2026 (07:30 - 16:30)',
-        thang: '12',
-        loai: 'event',
-        loaiText: '🚩 Tổ chức chuyên đề',
-        mauLoai: '#0284c7',
-        tieuDe: 'Chương Trình Tư Vấn Hướng Nghiệp & Tuyển Sinh Khối 12',
-        actId: 3,
-        tinhChat: 'BAT_BUOC',
-        tinhChatText: '🔴 BẮT BUỘC 100%',
-        doiTuong: 'Khối 12 (20 Chi đoàn)',
-        diaDiem: 'Hội trường lớn & Sảnh gian hàng các trường ĐH',
-        nhiemVuChiDoan: '100% học sinh Khối 12 tham gia, mang theo sổ tay hướng nghiệp để ghi chép.',
-        nhiemVuBCH: 'Cán bộ BCH Khối 12 điểm danh đầu giờ và cuối giờ theo danh sách lớp.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '📅 Sắp diễn ra'
-      },
-      {
-        id: 'm7',
-        thoiGian: '2026-12-25 17:00',
-        ngayHienThi: '25/12/2026 (17:00)',
-        thang: '12',
-        loai: 'deadline',
-        loaiText: '⏳ HẠN CHÓT QUAN TRỌNG NHẤT',
-        mauLoai: '#991b1b',
-        tieuDe: 'Hạn Chót Nộp Hồ Sơ Hội Trại Truyền Thống 9/1 (Toàn trường)',
-        actId: 1,
-        tinhChat: 'BAT_BUOC',
-        tinhChatText: '🔴 BẮT BUỘC 100% (58 LỚP)',
-        doiTuong: 'Toàn trường (58 Chi đoàn)',
-        diaDiem: 'Nộp trực tuyến qua Cổng Hoạt Động',
-        nhiemVuChiDoan: 'Nộp bản thiết kế cổng trại, danh sách quân số 100% học sinh, đăng ký tiết mục dân vũ.',
-        nhiemVuBCH: 'Toàn bộ 12 cán bộ BCH phụ trách 12 cụm rà soát 100% lớp trong cụm, báo cáo danh sách trễ.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '🔥 Mốc trọng tâm'
-      },
-      {
-        id: 'm8',
-        thoiGian: '2027-01-08 07:00',
-        ngayHienThi: '08/01 - 09/01/2027',
-        thang: '1',
-        loai: 'event',
-        loaiText: '🚩 Đại lễ truyền thống',
-        mauLoai: '#005baa',
-        tieuDe: 'Chính Hội Trại Truyền Thống 9/1 — Tự Hào THPT Nguyễn Công Trứ',
-        actId: 1,
-        tinhChat: 'BAT_BUOC',
-        tinhChatText: '🔴 BẮT BUỘC TOÀN TRƯỜNG',
-        doiTuong: '58 Chi đoàn & 20 Câu lạc bộ',
-        diaDiem: 'Toàn bộ khuôn viên THPT Nguyễn Công Trứ',
-        nhiemVuChiDoan: 'Dựng trại, tham gia lễ diễu hành, thi nhảy dân vũ, đêm lửa trại truyền thống.',
-        nhiemVuBCH: 'Ban Chỉ đạo và Ban Tổ chức điều hành toàn bộ hội trại và các trạm trò chơi lớn.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '🎪 Sự kiện lớn nhất năm'
-      },
-      {
-        id: 'm9',
-        thoiGian: '2027-01-12 17:00',
-        ngayHienThi: '12/01/2027',
-        thang: '1',
-        loai: 'result',
-        loaiText: '🏆 Vinh danh & Tổng kết',
-        mauLoai: '#15803d',
-        tieuDe: 'Công Bố Giải Thưởng Hội Trại 9/1 & Chốt Điểm Thi Đua HK I',
-        actId: 1,
-        tinhChat: 'BAT_BUOC',
-        tinhChatText: '🔴 TỔNG KẾT HỌC KỲ I',
-        doiTuong: '58 Chi đoàn',
-        diaDiem: 'Cổng Thi Đua & Lễ Chào Cờ Đầu Tuần',
-        nhiemVuChiDoan: 'Xem thứ hạng chung cuộc của lớp trên Bảng tổng sắp thi đua toàn trường.',
-        nhiemVuBCH: 'Trợ lý thanh niên và BCH Đoàn trường chốt bảng xếp hạng chính thức Học kỳ I.',
-        trangThai: 'sap_toi',
-        badgeTrangThai: '🏆 Tổng kết HK I'
+    if (!activitiesList || activitiesList.length === 0) return [];
+    
+    const list = [];
+    activitiesList.forEach(act => {
+      if (act.isPastActivity) return;
+      
+      // Mốc hạn chót đăng ký
+      if (act.hanChot) {
+        const dt = new Date(act.hanChot);
+        const thang = !isNaN(dt.getTime()) ? String(dt.getMonth() + 1) : '';
+        const ngayFormat = !isNaN(dt.getTime()) 
+          ? `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()} (${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')})`
+          : act.hanChot;
+        list.push({
+          id: `dl_${act.id}`,
+          thoiGian: act.hanChot,
+          ngayHienThi: ngayFormat,
+          thang: thang,
+          loai: 'deadline',
+          loaiText: '⏳ Hạn chót đăng ký',
+          mauLoai: '#dc2626',
+          tieuDe: act.ten,
+          actId: act.id,
+          tinhChat: act.tinhChat,
+          tinhChatText: act.tinhChat === 'BAT_BUOC' ? '🔴 Bắt buộc 100%' : '🟢 Khuyến khích',
+          doiTuong: act.doiTuong === 'TOAN_TRUONG' ? 'Toàn trường (58 Chi đoàn)' : (act.doiTuong === 'LOP_VA_CLB' ? 'Chi đoàn lớp & 20 CLB' : act.doiTuong),
+          diaDiem: act.diaDiem || 'Cổng Hoạt Động Đoàn trường',
+          nhiemVuChiDoan: 'Nộp danh sách đăng ký tham gia trực tuyến trước thời hạn quy định.',
+          nhiemVuBCH: 'BCH phụ trách đôn đốc và thẩm tra danh sách đăng ký của các đơn vị.',
+          trangThai: new Date(act.hanChot) < new Date() ? 'da_qua' : 'sap_toi',
+          badgeTrangThai: new Date(act.hanChot) < new Date() ? '✓ Đã hết hạn' : '⏳ Đang mở nhận'
+        });
       }
-    ];
-  }, []);
+
+      // Mốc thời gian diễn ra
+      if (act.thoiGianBatDau) {
+        const dt = new Date(act.thoiGianBatDau);
+        const thang = !isNaN(dt.getTime()) ? String(dt.getMonth() + 1) : '';
+        const ngayFormat = !isNaN(dt.getTime()) 
+          ? `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()} (${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')})`
+          : act.thoiGianBatDau;
+        list.push({
+          id: `ev_${act.id}`,
+          thoiGian: act.thoiGianBatDau,
+          ngayHienThi: ngayFormat,
+          thang: thang,
+          loai: 'event',
+          loaiText: '🚩 Diễn ra hoạt động',
+          mauLoai: '#0284c7',
+          tieuDe: act.ten,
+          actId: act.id,
+          tinhChat: act.tinhChat,
+          tinhChatText: act.tinhChat === 'BAT_BUOC' ? '🔴 Bắt buộc' : '🟢 Khuyến khích',
+          doiTuong: act.doiTuong === 'TOAN_TRUONG' ? 'Toàn trường' : act.doiTuong,
+          diaDiem: act.diaDiem || 'Sân trường THPT Nguyễn Công Trứ',
+          nhiemVuChiDoan: 'Tham gia đúng giờ, chấp hành tốt kỷ luật và tác phong ĐVTN.',
+          nhiemVuBCH: 'Điều hành, điểm danh quân số và chấm điểm nền nếp tại chỗ.',
+          trangThai: new Date(act.thoiGianBatDau) < new Date() ? 'da_qua' : 'sap_toi',
+          badgeTrangThai: new Date(act.thoiGianBatDau) < new Date() ? '✓ Đã diễn ra' : '🚩 Sắp diễn ra'
+        });
+      }
+
+      // Mốc công bố kết quả
+      if (act.ngayCongBo) {
+        const dt = new Date(act.ngayCongBo);
+        const thang = !isNaN(dt.getTime()) ? String(dt.getMonth() + 1) : '';
+        const ngayFormat = !isNaN(dt.getTime()) 
+          ? `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`
+          : act.ngayCongBo;
+        list.push({
+          id: `res_${act.id}`,
+          thoiGian: act.ngayCongBo,
+          ngayHienThi: ngayFormat,
+          thang: thang,
+          loai: 'result',
+          loaiText: '📢 Công bố kết quả',
+          mauLoai: '#16a34a',
+          tieuDe: `Tổng kết & Vinh danh: ${act.ten}`,
+          actId: act.id,
+          tinhChat: act.tinhChat,
+          tinhChatText: '📢 Kết quả thi đua',
+          doiTuong: 'Các đơn vị tham gia',
+          diaDiem: 'Cổng thi đua & Bảng tin Đoàn trường',
+          nhiemVuChiDoan: 'Kiểm tra điểm thưởng và kết quả được cộng vào bảng điểm tổng hợp.',
+          nhiemVuBCH: 'Trợ lý thanh niên công bố điểm thi đua và trao thưởng.',
+          trangThai: new Date(act.ngayCongBo) < new Date() ? 'da_qua' : 'sap_toi',
+          badgeTrangThai: new Date(act.ngayCongBo) < new Date() ? '✓ Đã tổng kết' : '📢 Dự kiến'
+        });
+      }
+    });
+
+    return list.sort((a, b) => new Date(a.thoiGian) - new Date(b.thoiGian));
+  }, [activitiesList]);
 
   // LỌC DANH SÁCH MỐC TIMELINE THEO THÁNG VÀ LOẠI
   const filteredMilestones = useMemo(() => {
@@ -1832,108 +1556,75 @@ export default function App() {
 
   // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT (CHUẨN HÓA THEO GVCN.DOCX)
   const topActiveClasses = useMemo(() => {
-    const getGvcn = (className) => {
-      const found = DEFAULT_CLASSES.find(c => c.ten_lop === className);
-      return found ? found.gv : '';
-    };
-    return [
-      { hang: 1, id: 39, ten: '12A1', khoi: 12, gv: getGvcn('12A1'), soHoatDong: '6/6', tyLe: '100%', diem: '102.5', danhHieu: '★ Xuất Sắc Toàn Diện', thanhTich: '🥇 Giải Nhất Văn nghệ 20/11, Đại hội mẫu' },
-      { hang: 2, id: 20, ten: '11A1', khoi: 11, gv: getGvcn('11A1'), soHoatDong: '6/6', tyLe: '100%', diem: '101.7', danhHieu: '★ Tiên Phong Phong Trào', thanhTich: '🥇 Giải Nhất Báo tường, Tiên phong Hoa Phượng Đỏ' },
-      { hang: 3, id: 1, ten: '10A1', khoi: 10, gv: getGvcn('10A1'), soHoatDong: '6/6', tyLe: '100%', diem: '100.9', danhHieu: '★ Tiên Phong Khối 10', thanhTich: '🥈 Giải Nhì Văn nghệ, Đại hội Chi đoàn xuất sắc' },
-      { hang: 4, id: 25, ten: '11B6', khoi: 11, gv: getGvcn('11B6'), soHoatDong: '5/5', tyLe: '100%', diem: '100.1', danhHieu: '★ Năng Động Sáng Tạo', thanhTich: '🥈 Giải Nhì Hội thao, Tham gia 100% quân số' },
-      { hang: 5, id: 49, ten: '12D11', khoi: 12, gv: getGvcn('12D11'), soHoatDong: '5/5', tyLe: '100%', diem: '99.3', danhHieu: '★ Chi Đoàn Vững Mạnh', thanhTich: '🥉 Giải Ba Văn nghệ, Đạt danh hiệu Lớp Xanh' },
-      { hang: 6, id: 2, ten: '10A2', khoi: 10, gv: getGvcn('10A2'), soHoatDong: '5/5', tyLe: '100%', diem: '98.5', danhHieu: '★ Tích Cực Gương Mẫu', thanhTich: '🎖️ Khuyến Khích Văn nghệ, Nộp bài luôn trước hạn' },
-      { hang: 7, id: 21, ten: '11A2', khoi: 11, gv: getGvcn('11A2'), soHoatDong: '5/5', tyLe: '100%', diem: '97.7', danhHieu: '★ Tích Cực Gương Mẫu', thanhTich: 'Nộp bài đúng hạn, 100% tham gia Hoa Phượng Đỏ' },
-      { hang: 8, id: 40, ten: '12A2', khoi: 12, gv: getGvcn('12A2'), soHoatDong: '5/5', tyLe: '100%', diem: '96.9', danhHieu: '★ Chi Đoàn Kỷ Cương', thanhTich: 'Tiên phong hướng nghiệp, nề nếp tốt' },
-      { hang: 9, id: 5, ten: '10B5', khoi: 10, gv: getGvcn('10B5'), soHoatDong: '5/5', tyLe: '100%', diem: '96.1', danhHieu: '★ Chi Đoàn Đoàn Kết', thanhTich: 'Hoàn thành 100% chỉ tiêu đoàn vụ' },
-      { hang: 10, id: 27, ten: '11C8', khoi: 11, gv: getGvcn('11C8'), soHoatDong: '5/5', tyLe: '100%', diem: '95.3', danhHieu: '★ Chi Đoàn Tình Nguyện', thanhTich: 'Tích cực tham gia hoạt động tình nguyện' }
-    ];
-  }, []);
+    const list = [];
+    DEFAULT_CLASSES.forEach(c => {
+      const clsScores = scores[c.id];
+      if (!clsScores) return;
+      
+      let tongDiem = 0;
+      let hasScore = false;
+      Object.keys(clsScores).forEach(k => {
+        const val = clsScores[k];
+        if (typeof val === 'number' && val > 0) {
+          tongDiem += val;
+          hasScore = true;
+        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
+          tongDiem += val.diem;
+          hasScore = true;
+        }
+      });
+
+      if (hasScore && tongDiem > 0) {
+        list.push({
+          id: c.id,
+          ten: c.ten_lop,
+          khoi: c.khoi,
+          gv: c.gv,
+          soHoatDong: 'Đã cập nhật',
+          tyLe: '100%',
+          diem: tongDiem.toFixed(1),
+          danhHieu: tongDiem >= 100 ? '★ Xuất Sắc Toàn Diện' : (tongDiem >= 90 ? '★ Chi Đoàn Vững Mạnh' : '★ Tích Cực Gương Mẫu'),
+          thanhTich: `Tổng điểm tự chấm & thẩm định: ${tongDiem.toFixed(1)}đ`
+        });
+      }
+    });
+
+    list.sort((a, b) => parseFloat(b.diem) - parseFloat(a.diem));
+    return list.slice(0, 10).map((item, idx) => ({ ...item, hang: idx + 1 }));
+  }, [scores]);
 
   // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — CHUẨN HÓA GVCN.DOCX
   const topLaggingClasses = useMemo(() => {
-    const getGvcn = (className) => {
-      const found = DEFAULT_CLASSES.find(c => c.ten_lop === className);
-      return found ? found.gv : '';
-    };
-    return [
-      {
-        id: 4,
-        ten: '10A4',
-        khoi: 10,
-        gv: getGvcn('10A4'), // Nguyễn Thị Thu
-        bchPhuTrach: 'Lê Thanh Tuyền',
-        bchSdt: '0912.345.002',
-        bchCum: 'Cụm 10A1 - 10B5',
-        sdtBiThu: '0908.123.404',
-        emailLop: 'chidoan.10a4@thptnct.edu.vn',
-        nhiemVuCham: 'Chưa nộp đăng ký Hội trại 9/1 (Bắt buộc); Chưa nộp Tự đánh giá 28 tiêu chí',
-        tiendo: '2/4 nhiệm vụ (50%)',
-        mucDo: '🔴 Quá hạn / Cần nhắc nhở gấp',
-        mauMucDo: '#ef4444'
-      },
-      {
-        id: 29,
-        ten: '11C10',
-        khoi: 11,
-        gv: getGvcn('11C10'), // Nguyễn Thị Kim Ngân
-        bchPhuTrach: 'Đỗ Thị Hồng Anh',
-        bchSdt: '0912.345.007',
-        bchCum: 'Cụm 11B6 - 11C10',
-        sdtBiThu: '0908.123.429',
-        emailLop: 'chidoan.11c10@thptnct.edu.vn',
-        nhiemVuCham: 'Chưa nộp danh sách VĐV Hội thao Khối 10 & 11; Chưa nộp báo cáo tháng 11',
-        tiendo: '2/4 nhiệm vụ (50%)',
-        mucDo: '🔴 Chậm tiến độ 3 ngày',
-        mauMucDo: '#ef4444'
-      },
-      {
-        id: 46,
-        ten: '12B8',
-        khoi: 12,
-        gv: getGvcn('12B8'), // Nguyễn Quang Vũ
-        bchPhuTrach: 'Huỳnh Thanh Hiền',
-        bchSdt: '0912.345.011',
-        bchCum: 'Cụm 12A6 - 12C10',
-        sdtBiThu: '0908.123.446',
-        emailLop: 'chidoan.12b8@thptnct.edu.vn',
-        nhiemVuCham: 'Chưa đăng ký Ngày hội Hướng nghiệp & Tuyển sinh Khối 12 (Bắt buộc)',
-        tiendo: '3/5 nhiệm vụ (60%)',
-        mucDo: '🟡 Sắp hết hạn (Còn 2 ngày)',
-        mauMucDo: '#f59e0b'
-      },
-      {
-        id: 18,
-        ten: '10E18',
-        khoi: 10,
-        gv: getGvcn('10E18'), // Bùi Thị Thu Sương
-        bchPhuTrach: 'Chu Hoàng Phúc Thịnh',
-        bchSdt: '0912.345.005',
-        bchCum: 'Cụm 10H16 - 10E19',
-        sdtBiThu: '0908.123.418',
-        emailLop: 'chidoan.10e18@thptnct.edu.vn',
-        nhiemVuCham: 'Thiếu minh chứng Drive Hội trại 9/1; Chưa hoàn thiện hồ sơ nhận thức Đảng',
-        tiendo: '3/4 nhiệm vụ (75%)',
-        mucDo: '🟡 Cần bổ sung hồ sơ',
-        mauMucDo: '#f59e0b'
-      },
-      {
-        id: 52,
-        ten: '12D14',
-        khoi: 12,
-        gv: getGvcn('12D14'), // Lê Võ Tuyết Nhung
-        bchPhuTrach: 'Cao Thanh Lâm Tuyền',
-        bchSdt: '0912.345.012',
-        bchCum: 'Cụm 12D11 - 12D15',
-        sdtBiThu: '0908.123.452',
-        emailLop: 'chidoan.12d14@thptnct.edu.vn',
-        nhiemVuCham: 'Chưa nộp danh sách khảo sát nguyện vọng tuyển sinh ĐH; Chưa chốt quân số',
-        tiendo: '3/5 nhiệm vụ (60%)',
-        mucDo: '🟡 Cần đôn đốc trước hạn',
-        mauMucDo: '#f59e0b'
+    const list = [];
+    const now = new Date();
+    
+    (activitiesList || []).forEach(act => {
+      if (act.tinhChat === 'BAT_BUOC' && act.hanChot && new Date(act.hanChot) < now && !act.isPastActivity) {
+        const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+        DEFAULT_CLASSES.forEach(c => {
+          if (!regs[c.id]) {
+            list.push({
+              id: c.id,
+              ten: c.ten_lop,
+              khoi: c.khoi,
+              gv: c.gv,
+              bchPhuTrach: 'BCH Đoàn trường',
+              bchSdt: '0912.345.000',
+              bchCum: `Khối ${c.khoi}`,
+              sdtBiThu: 'Chưa cập nhật',
+              emailLop: `chidoan.${c.ten_lop.toLowerCase()}@thptnct.edu.vn`,
+              nhiemVuCham: `Chưa đăng ký hoạt động bắt buộc: ${act.ten}`,
+              tiendo: 'Chưa hoàn thành',
+              mucDo: '🔴 Quá hạn / Cần đôn đốc',
+              mauMucDo: '#ef4444'
+            });
+          }
+        });
       }
-    ];
-  }, []);
+    });
+
+    return list.slice(0, 5);
+  }, [activitiesList, activityRegistrations]);
 
   // // Lấy danh sách lớp đủ điều kiện tham gia hoạt động
   const getEligibleClasses = (act) => {
@@ -5038,8 +4729,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </div>
 
               {/* Danh sách các mốc Timeline */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {filteredMilestones.map((m) => {
+              {filteredMilestones.length === 0 ? (
+                <div style={{ background: '#f8fafc', padding: '36px 20px', borderRadius: '12px', border: '1.5px dashed #cbd5e1', textAlign: 'center', color: '#64748b' }}>
+                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>🗓️</div>
+                  <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#334155' }}>
+                    Chưa có mốc tiến độ hoạt động nào trong tháng
+                  </div>
+                  <div style={{ fontSize: '12.5px', marginTop: '4px' }}>
+                    Khi Ban Chấp hành Đoàn trường khởi tạo hoạt động mới, lịch trình và hạn chót đăng ký sẽ tự động hiển thị tại đây.
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {filteredMilestones.map((m) => {
                   const isDeadline = m.loai === 'deadline';
                   const isBatBuoc = m.tinhChat === 'BAT_BUOC';
                   return (
@@ -5133,6 +4835,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   );
                 })}
               </div>
+              )}
 
             </div>
 
@@ -5170,7 +4873,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       </tr>
                     </thead>
                     <tbody>
-                      {topActiveClasses.map((c) => (
+                      {topActiveClasses.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} style={{ padding: '36px 16px', textAlign: 'center', color: '#64748b', background: '#f8fafc' }}>
+                            <div style={{ fontSize: '28px', marginBottom: '8px' }}>📊</div>
+                            <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px' }}>
+                              Đang trong giai đoạn đầu kỳ thi đua năm học mới
+                            </div>
+                            <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                              Bảng xếp hạng Top 10 sẽ tự động cập nhật ngay khi các Chi đoàn nộp đánh giá thi đua và được thẩm định điểm.
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        topActiveClasses.map((c) => (
                         <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                           <td style={{ padding: '10px 6px', fontWeight: 'bold', color: c.hang === 1 ? '#eab308' : c.hang === 2 ? '#94a3b8' : c.hang === 3 ? '#b45309' : '#64748b' }}>
                             {c.hang === 1 ? '🥇 1' : c.hang === 2 ? '🥈 2' : c.hang === 3 ? '🥉 3' : c.hang}
@@ -5189,7 +4905,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             {c.diem} đ
                           </td>
                         </tr>
-                      ))}
+                      )))
+                      }
                     </tbody>
                   </table>
                 </div>
@@ -5215,7 +4932,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {topLaggingClasses.map((item, idx) => (
+                  {topLaggingClasses.length === 0 ? (
+                    <div style={{ padding: '24px 16px', borderRadius: '10px', background: '#f0fdf4', border: '1.5px solid #bbf7d0', textAlign: 'center', color: '#166534' }}>
+                      <div style={{ fontSize: '28px', marginBottom: '6px' }}>🎉</div>
+                      <div style={{ fontWeight: 'bold', fontSize: '14px' }}>
+                        100% Chi đoàn đảm bảo tốt tiến độ thi đua
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#15803d', marginTop: '4px' }}>
+                        Hiện tại không có Chi đoàn nào bị chậm trễ nhiệm vụ hay quá hạn đăng ký hoạt động.
+                      </div>
+                    </div>
+                  ) : (
+                    topLaggingClasses.map((item, idx) => (
                     <div
                       key={item.id}
                       style={{
@@ -5275,7 +5003,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         </button>
                       </div>
                     </div>
-                  ))}
+                  )))
+                  }
                 </div>
 
               </div>
