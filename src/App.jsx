@@ -4711,26 +4711,26 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </>
             ) : (
               <>
-                <button onClick={() => setActiveTab('home')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'home' ? '#005baa' : '#f1f5f9', color: activeTab === 'home' ? '#fff' : '#005baa', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'home' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                <button onClick={() => setActiveTab('home')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'home' ? '#005baa' : '#f1f5f9', color: activeTab === 'home' ? '#fff' : '#005baa', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'home' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
                   🏠 Dashboard & Tiến Độ
                 </button>
-                <button onClick={() => setActiveTab('activities')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'activities' ? '#005baa' : '#e0f2fe', color: activeTab === 'activities' ? '#fff' : '#0369a1', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'activities' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
-                  🎪 Đăng Ký Hoạt Động & Phong Trào
+                <button onClick={() => setActiveTab('activities')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'activities' ? '#005baa' : '#e0f2fe', color: activeTab === 'activities' ? '#fff' : '#0369a1', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'activities' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                  🎪 Đăng Ký Phong Trào
                 </button>
-                <button onClick={() => setActiveTab('scores')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'scores' ? '#005baa' : 'transparent', color: activeTab === 'scores' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  02. Tự Đánh Giá (28 Tiêu Chí)
+                <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  📋 01. Thành Viên 20 CLB (+Điểm VI.4)
                 </button>
-                <button onClick={() => setActiveTab('clubs')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'clubs' ? '#005baa' : 'transparent', color: activeTab === 'clubs' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  01. Thành Viên 20 CLB (+Điểm VI.4)
+                <button onClick={() => setActiveTab('scores')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'scores' ? '#005baa' : 'transparent', color: activeTab === 'scores' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  📝 02. Tự Đánh Giá (28 Tiêu Chí)
                 </button>
-                <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  03. Vinh Danh Học Sinh Tiêu Biểu & Khen Thưởng
+                <button onClick={() => setActiveTab('nominate')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'nominate' ? '#005baa' : 'transparent', color: activeTab === 'nominate' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  🎖️ 03. Vinh Danh & Khen Thưởng
                 </button>
-                <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
-                  04. Xem Bảng Xếp Hạng
+                <button onClick={() => setActiveTab('leaderboard')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'leaderboard' ? '#005baa' : 'transparent', color: activeTab === 'leaderboard' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
+                  📊 04. Bảng Xếp Hạng 58 Lớp
                 </button>
-                <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : 'transparent', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                  05. Diễn Đàn Đối Thoại
+                <button onClick={() => setActiveTab('dialogue')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'dialogue' ? '#005baa' : 'transparent', color: activeTab === 'dialogue' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  💬 05. Diễn Đàn Đối Thoại
                 </button>
               </>
             )}
@@ -4991,6 +4991,90 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             </div>
 
 
+
+            {/* LỊCH SINH HOẠT TUẦN CỦA 20 CÂU LẠC BỘ (CÔNG KHAI CHO TOÀN TRƯỜNG THEO DÕI) */}
+            <div style={{ background: '#fff', borderRadius: '12px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '30px', border: '1.5px solid #bfdbfe' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '2px solid #e2e8f0', paddingBottom: '14px', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', boxShadow: '0 2px 6px rgba(2,132,199,0.3)' }}>
+                    📅
+                  </div>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                        ✓ ĐÃ PHÊ DUYỆT BỞI TRỢ LÝ TN
+                      </span>
+                      <span style={{ fontSize: '12px', color: '#64748b' }}>Cập nhật theo tuần</span>
+                    </div>
+                    <h3 style={{ margin: '3px 0 0', color: '#005baa', fontSize: '18px', fontWeight: '800' }}>
+                      LỊCH SINH HOẠT & TẬP LUYỆN 20 CÂU LẠC BỘ (CÔNG KHAI TOÀN TRƯỜNG)
+                    </h3>
+                  </div>
+                </div>
+                <div style={{ fontSize: '12.5px', color: '#475569' }}>
+                  Dành cho ĐVTN, học sinh và phụ huynh theo dõi thời gian & địa điểm sinh hoạt
+                </div>
+              </div>
+
+              {(() => {
+                const approvedSessions = clbSessions.filter(s => s.trangThai === 'da_duyet');
+                if (approvedSessions.length === 0) {
+                  return (
+                    <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '10px', textAlign: 'center', border: '1px dashed #cbd5e1' }}>
+                      <span style={{ fontSize: '28px', display: 'block', marginBottom: '6px' }}>⏳</span>
+                      <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px' }}>
+                        Chưa có lịch sinh hoạt CLB nào được phê duyệt cho tuần này.
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '4px' }}>
+                        Sau khi Ban Chủ nhiệm 20 CLB đăng ký và được Thầy Trợ lý thanh niên thẩm định phê duyệt, lịch tập luyện, địa điểm và nội dung sinh hoạt sẽ tự động công khai tại đây.
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+                    {approvedSessions.map(sess => {
+                      const clubInfo = clbList.find(c => c.id === sess.clbId) || { ten: 'Câu Lạc Bộ', linhVuc: 'Học sinh', logo: '/logo-truong.png' };
+                      return (
+                        <div key={sess.id} style={{ background: '#f8fafc', borderRadius: '10px', padding: '16px', border: '1px solid #e2e8f0', borderLeft: '4px solid #10b981', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#fff', border: '1px solid #cbd5e1', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                  <img src={clubInfo.logo || '/logo-truong.png'} alt={clubInfo.ten} onError={(e) => { e.currentTarget.src = '/logo-truong.png'; }} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                </div>
+                                <div>
+                                  <div style={{ fontWeight: 'bold', fontSize: '13.5px', color: '#005baa' }}>{clubInfo.ten}</div>
+                                  <div style={{ fontSize: '11px', color: '#64748b' }}>{clubInfo.linhVuc}</div>
+                                </div>
+                              </div>
+                              <span style={{ background: '#dcfce7', color: '#166534', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                🟢 Có sinh hoạt
+                              </span>
+                            </div>
+
+                            <div style={{ fontSize: '12.5px', color: '#1e293b', background: '#fff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '8px' }}>
+                              <div style={{ marginBottom: '3px' }}>📅 <strong>Ngày:</strong> {sess.ngay} • ⏰ <strong>Giờ:</strong> {sess.gio}</div>
+                              <div>📍 <strong>Địa điểm:</strong> <span style={{ color: '#15803d', fontWeight: 'bold' }}>{sess.diaDiem}</span></div>
+                            </div>
+
+                            <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                              <strong>Chủ đề:</strong> {sess.noiDung}
+                            </div>
+                          </div>
+
+                          <div style={{ fontSize: '11px', color: '#64748b', borderTop: '1px solid #e2e8f0', paddingTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
+                            <span>Điểm danh dự kiến: <strong>{sess.coMat || sess.tongSo || 25} bạn</strong></span>
+                            <span style={{ color: '#005baa', fontWeight: 'bold' }}>THPT Nguyễn Công Trứ</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+            </div>
 
             {/* 4. TRỤC TIMELINE TIẾN ĐỘ CÁC HOẠT ĐỘNG TRIỂN KHAI TRONG THÁNG (TIMELINE HUB) */}
             <div style={{ background: '#fff', borderRadius: '14px', padding: '24px 26px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '30px' }}>
@@ -7343,45 +7427,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     </div>
                   )}
 
-                  {/* Nút hành động nhanh của Chủ nhiệm CLB (Chỉ hiện khi đang xem CLB của mình) */}
-                  {userRole === 'clb' && (
+                  {/* Trạng thái xem tham khảo CLB khác */}
+                  {userRole === 'clb' && isViewingOtherClub && (
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                      {isViewingOtherClub && (
-                        <button
-                          type="button"
-                          onClick={() => setClbViewingId(null)}
-                          style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
-                        >
-                          <span>↩️</span> Quay về CLB của tôi ({currentClb?.ten})
-                        </button>
-                      )}
-                      {isMyOwnClub && (
-                        <>
-                          <button
-                            onClick={() => setShowAddMemberModal(true)}
-                            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                          >
-                            <span>➕</span> Thêm thành viên
-                          </button>
-                          <button
-                            onClick={() => {
-                              setNewSessionForm(prev => ({
-                                ...prev,
-                                diaDiem: activeClb.diaDiemMacDinh || prev.diaDiem || 'Phòng sinh hoạt CLB / Khuôn viên trường'
-                              }));
-                              setShowAddSessionModal(true);
-                            }}
-                            style={{ background: '#10b981', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                          >
-                            <span>📅</span> Đăng ký lịch tuần
-                          </button>
-                        </>
-                      )}
-                      {isViewingOtherClub && (
-                        <span style={{ fontSize: '12px', color: '#92400e', background: '#fef3c7', padding: '6px 10px', borderRadius: '6px', border: '1px solid #fde68a', fontWeight: '500' }}>
-                          🔒 Đang ở chế độ xem giao lưu (Khóa sửa dữ liệu)
-                        </span>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setClbViewingId(null)}
+                        style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                      >
+                        <span>↩️</span> Quay về CLB của tôi ({currentClb?.ten})
+                      </button>
+                      <span style={{ fontSize: '12px', color: '#92400e', background: '#fef3c7', padding: '6px 10px', borderRadius: '6px', border: '1px solid #fde68a', fontWeight: '500' }}>
+                        🔒 Đang ở chế độ xem giao lưu (Khóa sửa dữ liệu)
+                      </span>
                     </div>
                   )}
                 </div>
@@ -7776,20 +7834,23 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           📥 Tải Mẫu DS (.csv)
                         </button>
 
-                        <label style={{ background: '#eff6ff', color: '#0284c7', border: '1px dashed #0284c7', padding: '8px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
-                          📁 Nộp File DS (.csv)
-                          <input
-                            type="file"
-                            accept=".csv"
-                            onChange={(e) => {
-                              const file = e.target.files && e.target.files[0];
-                              if (file) {
-                                alert(`✓ Đã nhận file danh sách thành viên: ${file.name}. Đã cập nhật thành công cho CLB ${activeClb.ten}!`);
-                              }
-                            }}
-                            style={{ display: 'none' }}
-                          />
-                        </label>
+                        {/* Chỉ Chủ nhiệm CLB sở tại hoặc Admin mới được nộp file hoặc thêm thành viên. Bí thư Chi đoàn chỉ có quyền xem đối soát */}
+                        {userRole !== 'chidoan' && (
+                          <label style={{ background: '#eff6ff', color: '#0284c7', border: '1px dashed #0284c7', padding: '8px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+                            📁 Nộp File DS (.csv)
+                            <input
+                              type="file"
+                              accept=".csv"
+                              onChange={(e) => {
+                                const file = e.target.files && e.target.files[0];
+                                if (file) {
+                                  alert(`✓ Đã nhận file danh sách thành viên: ${file.name}. Đã cập nhật thành công cho CLB ${activeClb.ten}!`);
+                                }
+                              }}
+                              style={{ display: 'none' }}
+                            />
+                          </label>
+                        )}
 
                         {(isMyOwnClub || userRole === 'admin') && (
                           <button
@@ -7798,6 +7859,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           >
                             ➕ Thêm thành viên
                           </button>
+                        )}
+
+                        {userRole === 'chidoan' && (
+                          <span style={{ fontSize: '12px', color: '#166534', background: '#dcfce7', padding: '6px 12px', borderRadius: '6px', border: '1px solid #bbf7d0', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            👁️ Chế độ tra cứu đối soát điểm VI.4 Chi đoàn
+                          </span>
                         )}
                       </div>
                     </div>
@@ -12912,6 +12979,322 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <button type="button" onClick={() => setShowHs3totAuditModal(false)} style={{ padding: '8px 20px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>Đóng cửa sổ</button>
                 </div>
               )}
+            </form>
+          </div>
+        </div>
+      )}
+
+
+
+      {/* MODAL NỘP HỒ SƠ VINH DANH HỌC SINH TIÊU BIỂU CẤP LỚP */}
+      {showHonoredModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '540px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowHonoredModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+              ✕
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <span style={{ fontSize: '26px' }}>🌟</span>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  {honoredForm.id ? 'CHỈNH SỬA HỒ SƠ VINH DANH' : 'NỘP HỒ SƠ VINH DANH HỌC SINH TIÊU BIỂU'}
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Bình chọn định kỳ cấp Chi đoàn — Căn cứ tích lũy xét chọn cấp trường
+                </div>
+              </div>
+            </div>
+
+            {honoredMsg.text && (
+              <div style={{ background: honoredMsg.type === 'error' ? '#fee2e2' : '#dcfce7', border: honoredMsg.type === 'error' ? '1px solid #ef4444' : '1px solid #86efac', color: honoredMsg.type === 'error' ? '#b91c1c' : '#15803d', padding: '8px 12px', borderRadius: '6px', fontSize: '13px', marginBottom: '14px' }}>
+                {honoredMsg.text}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitHonoredStudent}>
+              {/* Chọn tháng & Chi đoàn */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Tháng vinh danh: *
+                  </label>
+                  <select
+                    value={honoredForm.thang}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, thang: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
+                  >
+                    {[9, 10, 11, 12, 1, 2, 3, 4, 5].map(m => (
+                      <option key={m} value={m}>Tháng {m} (Năm học 2026 - 2027)</option>
+                    ))}
+                  </select>
+                  <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '2px' }}>✓ Cho phép bổ sung tháng cũ</div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Chi đoàn lớp: *
+                  </label>
+                  {userRole === 'chidoan' && currentClass ? (
+                    <input
+                      type="text"
+                      disabled
+                      value={`Chi đoàn ${currentClass.ten_lop}`}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f1f5f9', fontWeight: 'bold', color: '#005baa', boxSizing: 'border-box' }}
+                    />
+                  ) : (
+                    <select
+                      value={honoredForm.lopId}
+                      onChange={(e) => {
+                        const targetCls = DEFAULT_CLASSES.find(c => String(c.id) === e.target.value) || DEFAULT_CLASSES[0];
+                        setHonoredForm({ ...honoredForm, lopId: e.target.value, tenLop: targetCls.ten_lop, khoi: targetCls.khoi });
+                      }}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
+                    >
+                      {DEFAULT_CLASSES.map(c => (
+                        <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (Khối {c.khoi})</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              {/* Hạng mục vinh danh */}
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Hạng mục vinh danh tiêu biểu: *
+                </label>
+                <select
+                  value={honoredForm.danhMuc}
+                  onChange={(e) => setHonoredForm({ ...honoredForm, danhMuc: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold' }}
+                >
+                  {HONORED_CATEGORIES.map(cat => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.icon} {cat.ten}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Họ tên & Giới tính */}
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Họ và tên học sinh: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Nguyễn Văn An"
+                    value={honoredForm.hoTen}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, hoTen: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Giới tính:
+                  </label>
+                  <select
+                    value={honoredForm.gioiTinh}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, gioiTinh: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Ngày sinh & Ngày vào Đoàn */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Ngày sinh:
+                  </label>
+                  <input
+                    type="date"
+                    value={honoredForm.ngaySinh}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, ngaySinh: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>
+                      Ngày vào Đoàn:
+                    </label>
+                    <label style={{ fontSize: '11px', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <input
+                        type="checkbox"
+                        checked={honoredForm.chuaVaoDoan}
+                        onChange={(e) => setHonoredForm({ ...honoredForm, chuaVaoDoan: e.target.checked, ngayVaoDoan: e.target.checked ? '' : honoredForm.ngayVaoDoan })}
+                      />
+                      Chưa vào Đoàn
+                    </label>
+                  </div>
+                  <input
+                    type="date"
+                    disabled={honoredForm.chuaVaoDoan}
+                    value={honoredForm.ngayVaoDoan}
+                    onChange={(e) => setHonoredForm({ ...honoredForm, ngayVaoDoan: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', background: honoredForm.chuaVaoDoan ? '#f1f5f9' : '#fff' }}
+                  />
+                </div>
+              </div>
+
+              {/* Tóm tắt thành tích */}
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Tóm tắt ngắn gọn thành tích của học sinh: *
+                </label>
+                <textarea
+                  rows="3"
+                  required
+                  placeholder="Ghi rõ thành tích nổi bật trong tháng: Điểm số, xếp hạng, giải thưởng, việc tốt hoặc đóng góp tích cực cho phong trào..."
+                  value={honoredForm.thanhTich}
+                  onChange={(e) => setHonoredForm({ ...honoredForm, thanhTich: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowHonoredModal(false)}
+                  style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '10px', background: '#16a34a', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}
+                >
+                  Lưu & Xuất Bản Vinh Danh ➜
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL GỬI TÂM TƯ, NGUYỆN VỌNG & Ý KIẾN ĐỐI THOẠI */}
+      {showNewDialogueModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowNewDialogueModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                💬
+              </div>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  GỬI TÂM TƯ, NGUYỆN VỌNG & Ý KIẾN ĐỐI THOẠI
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Gửi trực tiếp đến Lãnh đạo nhà trường (Ban Giám hiệu & Đoàn trường THPT Nguyễn Công Trứ)
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmitDialogue}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Chọn Đợt đối thoại: *
+                  </label>
+                  <select
+                    value={newDialogueForm.dot}
+                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, dot: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="HK1">🍁 Đợt 1: Đối thoại Học Kỳ I</option>
+                    <option value="HK2">🌸 Đợt 2: Đối thoại Học Kỳ II</option>
+                    <option value="thuong_xuyen">🔄 Kênh phản ánh thường xuyên</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Nhóm chuyên đề đóng góp: *
+                  </label>
+                  <select
+                    value={newDialogueForm.chuDe}
+                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, chuDe: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  >
+                    {DEFAULT_DIALOGUE_TOPICS.map(t => (
+                      <option key={t.id} value={t.id}>{t.icon} {t.ten}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Tiêu đề ý kiến / tóm tắt vấn đề: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Đề xuất bổ sung thùng rác phân loại hành lang Khu B..."
+                  value={newDialogueForm.tieuDe}
+                  onChange={(e) => setNewDialogueForm({ ...newDialogueForm, tieuDe: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Nội dung chi tiết tâm tư, nguyện vọng hoặc đề xuất giải pháp: *
+                </label>
+                <textarea
+                  rows="4"
+                  required
+                  placeholder="Trình bày cụ thể sự việc, tình trạng thực tế và ý kiến đề xuất giải pháp của bạn hoặc tập thể lớp gửi đến thầy cô..."
+                  value={newDialogueForm.noiDung}
+                  onChange={(e) => setNewDialogueForm({ ...newDialogueForm, noiDung: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              {/* Tùy chọn ẩn danh / công khai */}
+              <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'bold', color: '#1e293b', fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={newDialogueForm.isAnonymous}
+                    onChange={(e) => setNewDialogueForm({ ...newDialogueForm, isAnonymous: e.target.checked })}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <span>🔒 Gửi dưới hình thức ẨN DANH (Bảo mật 100% danh tính học sinh)</span>
+                </label>
+                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px', marginLeft: '24px' }}>
+                  Khi chọn ẩn danh, hệ thống chỉ hiển thị thông tin khối lớp của bạn để tiện phân loại thống kê. Thầy cô Ban Giám hiệu hoàn toàn lắng nghe nội dung mà không ảnh hưởng bất kỳ điều gì đến bạn.
+                </div>
+
+                {!newDialogueForm.isAnonymous && (
+                  <div style={{ marginTop: '10px', marginLeft: '24px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>Họ và tên hoặc Đơn vị gửi (Tùy chọn):</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Nguyễn Văn An - 11A1 hoặc Tập thể Chi đoàn 12A1"
+                      value={newDialogueForm.nguoiGui}
+                      onChange={(e) => setNewDialogueForm({ ...newDialogueForm, nguoiGui: e.target.value })}
+                      style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowNewDialogueModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Gửi Ý Kiến Đến Ban Giám Hiệu ➜</button>
+              </div>
             </form>
           </div>
         </div>
