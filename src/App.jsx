@@ -5640,18 +5640,60 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 <tbody>
                   {assignedClasses.map((cls) => {
                     const isSelected = reviewClassId === cls.id;
+                    // Kiểm tra dữ liệu tự chấm thực tế của lớp
+                    const classScoresObj = scores[cls.id] || (currentClass && currentClass.id === cls.id ? scores : null);
+                    let tongDiemTuCham = 0;
+                    let coDiem = false;
+                    if (classScoresObj) {
+                      Object.keys(classScoresObj).forEach(k => {
+                        const val = classScoresObj[k];
+                        if (typeof val === 'number' && val > 0) {
+                          tongDiemTuCham += val;
+                          coDiem = true;
+                        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
+                          tongDiemTuCham += val.diem;
+                          coDiem = true;
+                        } else if (val && typeof val === 'object' && !isNaN(parseFloat(val.diem)) && parseFloat(val.diem) > 0) {
+                          tongDiemTuCham += parseFloat(val.diem);
+                          coDiem = true;
+                        }
+                      });
+                    }
+
+                    // Kiểm tra xem đã có thẩm định chưa
+                    const curClassReviews = reviewScores[cls.id] || {};
+                    let tongDiemThamDinh = 0;
+                    let daThamDinh = false;
+                    Object.keys(curClassReviews).forEach(k => {
+                      const entry = curClassReviews[k];
+                      if (entry && !isNaN(parseFloat(entry.diem))) {
+                        tongDiemThamDinh += parseFloat(entry.diem);
+                        daThamDinh = true;
+                      }
+                    });
+
                     return (
                       <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isSelected ? '#eff6ff' : 'transparent' }}>
                         <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
                         <td style={{ padding: '12px 10px' }}>Khối {cls.khoi}</td>
                         <td style={{ padding: '12px 10px' }}>{cls.gv}</td>
                         <td style={{ padding: '12px 10px', textAlign: 'center' }}>
-                          <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-                            ✓ Đã nộp minh chứng
-                          </span>
+                          {daThamDinh ? (
+                            <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                              ✓ Đã thẩm định ({tongDiemThamDinh.toFixed(1)}đ)
+                            </span>
+                          ) : coDiem ? (
+                            <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                              Đã nộp tự chấm (Chờ duyệt)
+                            </span>
+                          ) : (
+                            <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                              Chưa nộp tự đánh giá
+                            </span>
+                          )}
                         </td>
-                        <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: 'bold' }}>
-                          98.5 đ
+                        <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: 'bold', color: coDiem ? '#005baa' : '#94a3b8' }}>
+                          {coDiem ? `${tongDiemTuCham.toFixed(1)} đ` : '—'}
                         </td>
                         <td style={{ padding: '12px 10px', textAlign: 'center' }}>
                           <button
@@ -5667,7 +5709,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               fontSize: '13px'
                             }}
                           >
-                            {isSelected ? 'Đang thẩm định ▼' : 'Chấm thẩm định ➜'}
+                            {isSelected ? 'Đang thẩm định ▼' : (daThamDinh ? 'Sửa điểm thẩm định ➜' : 'Chấm thẩm định ➜')}
                           </button>
                         </td>
                       </tr>
@@ -5708,7 +5750,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       </tr>
                     </thead>
                     <tbody>
-                      {DEFAULT_CRITERIA.map((c) => (
+                      {DEFAULT_CRITERIA.map((c) => {
+                        const targetClassScores = scores[reviewClassId] || {};
+                        const classCriterion = targetClassScores[c.id];
+                        const selfScoreVal = classCriterion !== undefined ? (typeof classCriterion === 'object' ? classCriterion.diem : classCriterion) : null;
+                        const selfProofLink = classCriterion && typeof classCriterion === 'object' ? classCriterion.minhChung : null;
+
+                        return (
                         <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
                           <td style={{ padding: '10px 8px', fontWeight: 'bold', color: '#005baa' }}>{c.ma}</td>
                           <td style={{ padding: '10px 8px' }}>
@@ -5716,13 +5764,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             <div style={{ fontSize: '11px', color: '#64748b' }}>Phụ trách: {c.thamDinh}</div>
                           </td>
                           <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
-                          <td style={{ padding: '10px 8px', textAlign: 'center', color: '#0284c7', fontWeight: 'bold' }}>
-                            {c.diemMax}
+                          <td style={{ padding: '10px 8px', textAlign: 'center', color: selfScoreVal !== null ? '#0284c7' : '#94a3b8', fontWeight: 'bold' }}>
+                            {selfScoreVal !== null ? selfScoreVal : '—'}
                           </td>
                           <td style={{ padding: '10px 8px' }}>
-                            <span style={{ color: '#0284c7', textDecoration: 'underline', fontSize: '12px', cursor: 'pointer' }}>
-                              Xem link minh chứng chi đoàn ↗
-                            </span>
+                            {selfProofLink ? (
+                              <a href={selfProofLink} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline', fontSize: '12px', fontWeight: 'bold' }}>
+                                Xem link minh chứng chi đoàn ↗
+                              </a>
+                            ) : (
+                              <span style={{ color: '#94a3b8', fontSize: '12px', fontStyle: 'italic' }}>
+                                Chưa đính kèm link minh chứng
+                              </span>
+                            )}
                           </td>
                           <td style={{ padding: '10px 8px', textAlign: 'center' }}>
                             <input
@@ -5746,7 +5800,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             />
                           </td>
                         </tr>
-                      ))}
+                      );
+                      })}
                     </tbody>
                   </table>
                 </div>
