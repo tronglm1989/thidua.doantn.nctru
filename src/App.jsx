@@ -1396,7 +1396,17 @@ export default function App() {
   });
   const [saveStatus, setSaveStatus] = useState('');
 
-  const [activitiesList, setActivitiesList] = useState([...DEFAULT_ACTIVITIES, ...DEFAULT_ACTIVITIES_2025_2026]);
+  const [activitiesList, setActivitiesList] = useState(() => {
+    const local = localStorage.getItem('nct_activities_list_2026_2027');
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {}
+    }
+    return [...DEFAULT_ACTIVITIES, ...DEFAULT_ACTIVITIES_2025_2026];
+  });
+
   const [selectedAcademicYear, setSelectedAcademicYear] = useState('2026-2027');
   const [showRolloverModal, setShowRolloverModal] = useState(false);
   const isArchiveYear = selectedAcademicYear !== '2026-2027';
@@ -1429,8 +1439,79 @@ export default function App() {
     return { openCount, expiringSoonCount, closedCount, nearestExpiringAct };
   }, [activitiesList, currentTime]);
 
-  const [activityRegistrations, setActivityRegistrations] = useState(DEFAULT_ACTIVITY_REGISTRATIONS);
-  const [activityResults, setActivityResults] = useState(DEFAULT_ACTIVITY_RESULTS);
+  const [activityRegistrations, setActivityRegistrations] = useState(() => {
+    const local = localStorage.getItem('nct_activity_regs_2026_2027');
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch (e) {}
+    }
+    return DEFAULT_ACTIVITY_REGISTRATIONS;
+  });
+
+  const [activityResults, setActivityResults] = useState(() => {
+    const local = localStorage.getItem('nct_activity_results_2026_2027');
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch (e) {}
+    }
+    return DEFAULT_ACTIVITY_RESULTS;
+  });
+
+  // Tự động lưu bền vững vào localStorage khi có thay đổi hoạt động hoặc kết quả
+  useEffect(() => {
+    try {
+      localStorage.setItem('nct_activities_list_2026_2027', JSON.stringify(activitiesList));
+    } catch (e) {}
+  }, [activitiesList]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nct_activity_regs_2026_2027', JSON.stringify(activityRegistrations));
+    } catch (e) {}
+  }, [activityRegistrations]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nct_activity_results_2026_2027', JSON.stringify(activityResults));
+    } catch (e) {}
+  }, [activityResults]);
+
+  // Tự động tổng hợp điểm thưởng phong trào từ tất cả các hoạt động đã tổng kết cho từng lớp
+  const classActivityBonusStats = useMemo(() => {
+    const map = {};
+    DEFAULT_CLASSES.forEach(cls => {
+      map[cls.id] = { totalBonus: 0, activitiesCount: 0, details: [] };
+    });
+
+    Object.keys(activityResults).forEach(actId => {
+      const actObj = activitiesList.find(a => String(a.id) === String(actId));
+      const resForAct = activityResults[actId];
+      if (resForAct && typeof resForAct === 'object') {
+        Object.keys(resForAct).forEach(classId => {
+          const item = resForAct[classId];
+          if (item && item.thamGia) {
+            const pts = parseFloat(item.diemCong) || 0;
+            if (map[item.lopId]) {
+              map[item.lopId].totalBonus += pts;
+              map[item.lopId].activitiesCount += 1;
+              map[item.lopId].details.push({
+                actId,
+                actTen: actObj?.ten || 'Hoạt động phong trào',
+                giaiThuong: item.giaiThuong,
+                diemCong: pts
+              });
+            }
+          }
+        });
+      }
+    });
+
+    return map;
+  }, [activityResults, activitiesList]);
   const [selectedActId, setSelectedActId] = useState(1);
   const [showCreateActModal, setShowCreateActModal] = useState(false);
   const [showEditActModal, setShowEditActModal] = useState(false);
@@ -4076,9 +4157,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
       const clbScore = classClbStats[cls.id]?.score || '0.0';
       const prizeScore = (movementPrizeScores && movementPrizeScores[cls.id]) || 0;
+      const actBonusScore = classActivityBonusStats[cls.id]?.totalBonus || 0;
 
       let baseScore = hasReview ? reviewTot : (hasSelf ? selfTot : 0);
-      let finalScore = baseScore > 0 ? (baseScore + parseFloat(clbScore) + prizeScore) : 0;
+      let totalBonusAll = parseFloat(clbScore) + prizeScore + actBonusScore;
+      let finalScore = baseScore > 0 ? (baseScore + totalBonusAll) : 0;
 
       const officialScore = finalScore > 0 ? finalScore.toFixed(1) : '0.0';
       const selfScore = hasSelf ? selfTot.toFixed(1) : '—';
@@ -4089,7 +4172,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       else if (finalScore >= 90) xepLoai = 'Chi đoàn Tiên tiến';
       else if (finalScore > 0) xepLoai = 'Khá';
 
-      return { officialScore, selfScore, clbScore, prizeScore: prizeScore.toFixed(1), xepLoai, bchName, rank: idx + 1, hasEvaluated: finalScore > 0 };
+      return { officialScore, selfScore, clbScore, prizeScore: prizeScore.toFixed(1), actBonusScore: actBonusScore.toFixed(1), xepLoai, bchName, rank: idx + 1, hasEvaluated: finalScore > 0 };
     }
   };
 
@@ -4100,7 +4183,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const scoreB = parseFloat(getClassEmulationData(b, 0, selectedAcademicYear).officialScore);
       return scoreB - scoreA;
     });
-  }, [selectedAcademicYear, classClbStats]);
+  }, [selectedAcademicYear, classClbStats, classActivityBonusStats, scores, reviewScores, movementPrizeScores]);
 
 // Xuất Báo Cáo Thi Đua Ra File Excel (CSV có UTF-8 BOM chuẩn tiếng Việt)
   const exportEmulationToExcel = (classesToExport = sortedClassesByScore) => {
@@ -4113,6 +4196,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       "Điểm tự chấm (110đ)",
       "Điểm thẩm định chính thức (110đ)",
       "Điểm thưởng CLB (Mục VI.4)",
+      "Điểm thưởng Hoạt động phong trào",
       "Xếp loại thi đua",
       "Trạng thái thẩm định"
     ];
@@ -4128,6 +4212,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         data.selfScore,
         data.officialScore,
         data.clbScore,
+        data.actBonusScore || '0.0',
         `"${data.xepLoai}"`,
         selectedAcademicYear === '2026-2027' ? "Đã thẩm định chính thức" : "Đã tổng kết lưu trữ"
       ];
@@ -9314,7 +9399,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       <th style={{ padding: "10px" }}>Cán bộ BCH phụ trách</th>
                       <th style={{ padding: "10px", textAlign: "center" }}>Điểm tự chấm</th>
                       <th style={{ padding: "10px", textAlign: "center" }}>Thưởng CLB (VI.4)</th>
-                      <th style={{ padding: "10px", textAlign: "right" }}>Điểm thẩm định</th>
+                      <th style={{ padding: "10px", textAlign: "center" }}>Thưởng Hoạt Động</th>
+                      <th style={{ padding: "10px", textAlign: "right" }}>Tổng điểm thi đua</th>
                       <th style={{ padding: "10px", textAlign: "center" }}>Xếp loại thi đua</th>
                       <th style={{ padding: "10px", textAlign: "center" }}>Lịch sử</th>
                     </tr>
@@ -9355,6 +9441,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           </td>
                           <td style={{ padding: "10px", textAlign: "center", color: "#16a34a", fontWeight: "bold" }}>
                             +{clbPts} đ
+                          </td>
+                          <td style={{ padding: "10px", textAlign: "center", color: "#d97706", fontWeight: "bold" }}>
+                            +{data.actBonusScore || '0.0'} đ
                           </td>
                           <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa", fontSize: "14px" }}>
                             {officialScore} đ
