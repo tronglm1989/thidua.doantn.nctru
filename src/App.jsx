@@ -2676,6 +2676,9 @@ const isCurrentClassEligible = (act) => {
     } catch (e) {}
     return [];
   });
+  const [showTransferStudentModal, setShowTransferStudentModal] = useState(false);
+  const [transferStudentTarget, setTransferStudentTarget] = useState(null);
+  const [transferTargetClassId, setTransferTargetClassId] = useState(1);
   const [studentFilterGrade, setStudentFilterGrade] = useState('all');
   const [studentFilterClass, setStudentFilterClass] = useState('all');
   const [studentSearchQuery, setStudentSearchQuery] = useState('');
@@ -5048,19 +5051,124 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     } catch (err) {}
   };
 
-  // Xóa 1 học sinh khỏi danh sách gốc
+  // Mở modal chuyển lớp cho 1 học sinh
+  const handleOpenTransferStudent = (stu) => {
+    setTransferStudentTarget(stu);
+    const fallbackClass = DEFAULT_CLASSES.find(c => String(c.id) !== String(stu.lopId)) || DEFAULT_CLASSES[0];
+    setTransferTargetClassId(fallbackClass.id);
+    setShowTransferStudentModal(true);
+  };
+
+  // Chuyển lớp 1 chạm & tự động đồng bộ sang tất cả CLB đang tham gia
+  const handleTransferStudent = async (e) => {
+    e.preventDefault();
+    if (!transferStudentTarget) return;
+    const stu = transferStudentTarget;
+    const newCls = DEFAULT_CLASSES.find(c => String(c.id) === String(transferTargetClassId));
+    if (!newCls) return;
+    if (String(stu.lopId) === String(newCls.id)) {
+      alert('Học sinh hiện đang ở lớp này rồi!');
+      return;
+    }
+
+    const oldLopId = stu.lopId;
+    const oldTenLop = stu.tenLop;
+
+    // 1. Cập nhật lớp mới trong danh sách học sinh gốc
+    const updatedStudents = masterStudents.map(s =>
+      s.id === stu.id ? { ...s, lopId: newCls.id, tenLop: newCls.ten_lop } : s
+    );
+    setMasterStudents(updatedStudents);
+    try {
+      localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updatedStudents));
+    } catch (err) {}
+    syncClassOrgCountsFromStudents(updatedStudents, oldLopId);
+    syncClassOrgCountsFromStudents(updatedStudents, newCls.id);
+
+    try {
+      await supabase
+        .from('hoc_sinh_toan_truong')
+        .update({ lop_id: newCls.id, ten_lop: newCls.ten_lop })
+        .eq('id', String(stu.id));
+    } catch (err) {}
+
+    // 2. Tự động đồng bộ đổi tên lớp trong tất cả Câu lạc bộ mà học sinh này tham gia
+    const stuNameNorm = (stu.hoTen || '').trim().toLowerCase();
+    const affectedMembers = clbMembers.filter(
+      m => String(m.lopId) === String(oldLopId) && (m.hoTen || '').trim().toLowerCase() === stuNameNorm
+    );
+
+    if (affectedMembers.length > 0) {
+      const updatedClbMembers = clbMembers.map(m =>
+        String(m.lopId) === String(oldLopId) && (m.hoTen || '').trim().toLowerCase() === stuNameNorm
+          ? { ...m, lopId: newCls.id, tenLop: newCls.ten_lop }
+          : m
+      );
+      setClbMembers(updatedClbMembers);
+      try {
+        localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(updatedClbMembers));
+      } catch (err) {}
+
+      for (const mem of affectedMembers) {
+        try {
+          await supabase
+            .from('thanh_vien_clb')
+            .update({ lop_id: newCls.id, ten_lop: newCls.ten_lop })
+            .eq('id', String(mem.id));
+        } catch (err) {}
+      }
+    }
+
+    setShowTransferStudentModal(false);
+    setTransferStudentTarget(null);
+    alert(
+      `✓ Đã chuyển học sinh ${stu.hoTen} từ lớp ${oldTenLop} sang lớp ${newCls.ten_lop}!` +
+      (affectedMembers.length > 0
+        ? `\n✓ Đã tự động cập nhật lớp mới cho học sinh này tại ${affectedMembers.length} Câu lạc bộ đang tham gia.`
+        : '')
+    );
+  };
+
+  // Xóa 1 học sinh khỏi danh sách gốc (nghỉ học / chuyển trường đi) & tự động gỡ khỏi CLB
   const handleDeleteMasterStudent = async (studentId) => {
-    if (!window.confirm('Xác nhận xóa học sinh này khỏi danh sách lớp?')) return;
     const target = masterStudents.find(s => s.id === studentId);
+    if (!target) return;
+
+    const targetNameNorm = (target.hoTen || '').trim().toLowerCase();
+    const matchedClbMembers = clbMembers.filter(
+      m => String(m.lopId) === String(target.lopId) && (m.hoTen || '').trim().toLowerCase() === targetNameNorm
+    );
+
+    const confirmMsg = matchedClbMembers.length > 0
+      ? `Xác nhận xóa học sinh ${target.hoTen} (${target.tenLop}) khỏi danh sách trường (nghỉ học / chuyển trường đi)?\n\nHệ thống cũng sẽ TỰ ĐỘNG GỠ tên học sinh này khỏi ${matchedClbMembers.length} Câu lạc bộ đang tham gia để đảm bảo điểm thưởng Mục VI.4 chính xác.`
+      : `Xác nhận xóa học sinh ${target.hoTen} (${target.tenLop}) khỏi danh sách lớp?`;
+
+    if (!window.confirm(confirmMsg)) return;
+
     const updated = masterStudents.filter(s => s.id !== studentId);
     setMasterStudents(updated);
     try {
       localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
     } catch (err) {}
-    if (target) syncClassOrgCountsFromStudents(updated, target.lopId);
+    syncClassOrgCountsFromStudents(updated, target.lopId);
     try {
       await supabase.from('hoc_sinh_toan_truong').delete().eq('id', String(studentId));
     } catch (err) {}
+
+    // Tự động gỡ khỏi tất cả CLB nếu học sinh nghỉ học / chuyển trường đi
+    if (matchedClbMembers.length > 0) {
+      const removedIds = new Set(matchedClbMembers.map(m => String(m.id)));
+      const updatedClbMembers = clbMembers.filter(m => !removedIds.has(String(m.id)));
+      setClbMembers(updatedClbMembers);
+      try {
+        localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(updatedClbMembers));
+      } catch (err) {}
+      for (const mem of matchedClbMembers) {
+        try {
+          await supabase.from('thanh_vien_clb').delete().eq('id', String(mem.id));
+        } catch (err) {}
+      }
+    }
   };
 
   // CLB thêm hàng loạt học sinh đã tick từ Danh sách toàn trường (Lưu LocalStorage + Supabase)
@@ -8392,13 +8500,22 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                                   {stu.laDoanVien ? 'Đoàn viên' : 'Chưa kết nạp'}
                                 </label>
                               </td>
-                              <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                              <td style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenTransferStudent(stu)}
+                                  style={{ background: '#e0f2fe', color: '#0369a1', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer', fontWeight: 'bold', marginRight: '6px' }}
+                                  title="Chuyển lớp nội bộ (tự động cập nhật cả CLB)"
+                                >
+                                  🔄 Chuyển lớp
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteMasterStudent(stu.id)}
                                   style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer', fontWeight: 'bold' }}
+                                  title="Xóa học sinh nghỉ học / chuyển trường đi (tự động gỡ khỏi CLB)"
                                 >
-                                  Xóa
+                                  🗑️ Xóa
                                 </button>
                               </td>
                             </tr>
@@ -13789,6 +13906,67 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
           </div>
         );
       })()}
+
+      {showTransferStudentModal && transferStudentTarget && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1250, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '450px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setShowTransferStudentModal(false)}
+              style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+            >
+              ✕
+            </button>
+            <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>🔄</span> CHUYỂN LỚP HỌC SINH
+            </h3>
+            <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#64748b' }}>
+              Hệ thống sẽ tự động cập nhật sĩ số 2 lớp, giữ nguyên trạng thái Đoàn viên và đồng bộ lớp mới sang các Câu lạc bộ đang tham gia.
+            </p>
+
+            <form onSubmit={handleTransferStudent}>
+              <div style={{ marginBottom: '14px', background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '13px', lineHeight: 1.6 }}>
+                <div><span style={{ color: '#64748b' }}>Học sinh:</span> <strong>{transferStudentTarget.hoTen}</strong> {transferStudentTarget.maHs ? `(${transferStudentTarget.maHs})` : ''}</div>
+                <div><span style={{ color: '#64748b' }}>Lớp hiện tại:</span> <strong style={{ color: '#b91c1c' }}>{transferStudentTarget.tenLop}</strong></div>
+                <div><span style={{ color: '#64748b' }}>Đoàn viên:</span> <strong>{transferStudentTarget.laDoanVien ? '✓ Đã kết nạp' : 'Chưa kết nạp'}</strong></div>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#0369a1' }}>
+                  Chọn lớp chuyển đến: *
+                </label>
+                <select
+                  value={transferTargetClassId}
+                  onChange={(e) => setTransferTargetClassId(parseInt(e.target.value, 10))}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1.5px solid #0284c7', fontSize: '13.5px', fontWeight: 'bold', boxSizing: 'border-box' }}
+                >
+                  {DEFAULT_CLASSES.map(c => (
+                    <option key={c.id} value={c.id} disabled={String(c.id) === String(transferStudentTarget.lopId)}>
+                      {c.ten_lop} (Khối {c.khoi} — GVCN: {c.gv})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowTransferStudentModal(false)}
+                  style={{ background: '#f1f5f9', color: '#475569', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                >
+                  ✓ Xác Nhận Chuyển Lớp
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {showEditGvcnModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '20px' }}>
