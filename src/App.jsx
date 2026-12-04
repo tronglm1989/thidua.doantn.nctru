@@ -421,6 +421,58 @@ const ACADEMIC_YEARS = [
   }
 ];
 
+// =========================================================================
+// DANH MỤC 35 TUẦN HỌC CHUẨN NĂM HỌC 2026 - 2027 (THPT NGUYỄN CÔNG TRỨ)
+// HK1: 18 tuần (07/09/2026 - 10/01/2027, sơ kết 11/01 - 17/01/2027)
+// Nghỉ Tết Nguyên Đán: 01/02/2027 - 14/02/2027
+// HK2: 17 tuần (18/01/2027 - 30/05/2027)
+// =========================================================================
+const ACADEMIC_WEEKS_2026_2027 = [
+  // HỌC KỲ I (18 TUẦN THỰC HỌC)
+  { id: 'HK1-T01', soTuan: 1, hocKy: 'HK1', ten: 'Tuần 01', tuNgay: '07/09/2026', denNgay: '13/09/2026', startDate: '2026-09-07', endDate: '2026-09-13', ghiChu: 'Khai giảng & Ổn định nề nếp' },
+  { id: 'HK1-T02', soTuan: 2, hocKy: 'HK1', ten: 'Tuần 02', tuNgay: '14/09/2026', denNgay: '20/09/2026', startDate: '2026-09-14', endDate: '2026-09-20', ghiChu: '' },
+  { id: 'HK1-T03', soTuan: 3, hocKy: 'HK1', ten: 'Tuần 03', tuNgay: '21/09/2026', denNgay: '27/09/2026', startDate: '2026-09-21', endDate: '2026-09-27', ghiChu: '' },
+  { id: 'HK1-T04', soTuan: 4, hocKy: 'HK1', ten: 'Tuần 04', tuNgay: '28/09/2026', denNgay: '04/10/2026', startDate: '2026-09-28', endDate: '2026-10-04', ghiChu: '' },
+  { id: 'HK1-T05', soTuan: 5, hocKy: 'HK1', ten: 'Tuần 05', tuNgay: '05/10/2026', denNgay: '11/10/2026', startDate: '2026-10-05', endDate: '2026-10-11', ghiChu: '' },
+  { id: 'HK1-T06', soTuan: 6, hocKy: 'HK1', ten: 'Tuần 06', tuNgay: '12/10/2026', denNgay: '18/10/2026', startDate: '2026-10-12', endDate: '2026-10-18', ghiChu: '' },
+  { id: 'HK1-T07', soTuan: 7, hocKy: 'HK1', ten: 'Tuần 07', tuNgay: '19/10/2026', denNgay: '25/10/2026', startDate: '2026-10-19', endDate: '2026-10-25', ghiChu: '' },
+  { id: 'HK1-T08', soTuan: 8, hocKy: 'HK1', ten: 'Tuần 08', tuNgay: '26/10/2026', denNgay: '01/11/2026', startDate: '2026-10-26', endDate: '2026-11-01', ghiChu: '' },
+  { id: 'HK1-T09', soTuan: 9, hocKy: 'HK1', ten: 'Tuần 09', tuNgay: '02/11/2026', denNgay: '08/11/2026', startDate: '2026-11-02', endDate: '2026-11-08', ghiChu: '' },
+  { id: 'HK1-T10', soTuan: 10, hocKy: 'HK1', ten: 'Tuần 10', tuNgay: '09/11/2026', denNgay: '15/11/2026', startDate: '2026-11-09', endDate: '2026-11-15', ghiChu: 'Đợt thi đua chào mừng 20/11' },
+  { id: 'HK1-T11', soTuan: 11, hocKy: 'HK1', ten: 'Tuần 11', tuNgay: '16/11/2026', denNgay: '22/11/2026', startDate: '2026-11-16', endDate: '2026-11-22', ghiChu: 'Lễ Tri ân Thầy Cô 20/11' },
+  { id: 'HK1-T12', soTuan: 12, hocKy: 'HK1', ten: 'Tuần 12', tuNgay: '23/11/2026', denNgay: '29/11/2026', startDate: '2026-11-23', endDate: '2026-11-29', ghiChu: '' },
+  { id: 'HK1-T13', soTuan: 13, hocKy: 'HK1', ten: 'Tuần 13', tuNgay: '30/11/2026', denNgay: '06/12/2026', startDate: '2026-11-30', endDate: '2026-12-06', ghiChu: '' },
+  { id: 'HK1-T14', soTuan: 14, hocKy: 'HK1', ten: 'Tuần 14', tuNgay: '07/12/2026', denNgay: '13/12/2026', startDate: '2026-12-07', endDate: '2026-12-13', ghiChu: '' },
+  { id: 'HK1-T15', soTuan: 15, hocKy: 'HK1', ten: 'Tuần 15', tuNgay: '14/12/2026', denNgay: '20/12/2026', startDate: '2026-12-14', endDate: '2026-12-20', ghiChu: 'Ôn tập thi Học kỳ I' },
+  { id: 'HK1-T16', soTuan: 16, hocKy: 'HK1', ten: 'Tuần 16', tuNgay: '21/12/2026', denNgay: '27/12/2026', startDate: '2026-12-21', endDate: '2026-12-27', ghiChu: 'Kiểm tra tập trung Học kỳ I' },
+  { id: 'HK1-T17', soTuan: 17, hocKy: 'HK1', ten: 'Tuần 17', tuNgay: '28/12/2026', denNgay: '03/01/2027', startDate: '2026-12-28', endDate: '2027-01-03', ghiChu: 'Nghỉ Tết Dương Lịch 2027' },
+  { id: 'HK1-T18', soTuan: 18, hocKy: 'HK1', ten: 'Tuần 18', tuNgay: '04/01/2027', denNgay: '10/01/2027', startDate: '2027-01-04', endDate: '2027-01-10', ghiChu: 'Hoàn thành chương trình HK1' },
+  { id: 'HK1-DEM', soTuan: 18.5, hocKy: 'HK1_BUFFER', ten: 'Tuần Sơ Kết HK1', tuNgay: '11/01/2027', denNgay: '17/01/2027', startDate: '2027-01-11', endDate: '2027-01-17', ghiChu: 'Sơ kết HK1 (Trước 18/01/2027)', isBuffer: true },
+
+  // GIAI ĐOẠN NGHỈ TẾT NGUYÊN ĐÁN (ĐINH MÙI 2027)
+  { id: 'TET-2027', soTuan: 0, hocKy: 'TET', ten: 'Nghỉ Tết Nguyên Đán', tuNgay: '01/02/2027', denNgay: '14/02/2027', startDate: '2027-02-01', endDate: '2027-02-14', isHoliday: true, ghiChu: 'Nghỉ Tết Nguyên Đán theo quy định (2 tuần)' },
+
+  // HỌC KỲ II (17 TUẦN THỰC HỌC)
+  { id: 'HK2-T01', soTuan: 19, tuanHK2: 1, hocKy: 'HK2', ten: 'Tuần 19 (HK2-T01)', tuNgay: '18/01/2027', denNgay: '24/01/2027', startDate: '2027-01-18', endDate: '2027-01-24', ghiChu: 'Bắt đầu Học kỳ II' },
+  { id: 'HK2-T02', soTuan: 20, tuanHK2: 2, hocKy: 'HK2', ten: 'Tuần 20 (HK2-T02)', tuNgay: '25/01/2027', denNgay: '31/01/2027', startDate: '2027-01-25', endDate: '2027-01-31', ghiChu: 'Tuần giáp Tết Nguyên Đán' },
+  { id: 'HK2-T03', soTuan: 21, tuanHK2: 3, hocKy: 'HK2', ten: 'Tuần 21 (HK2-T03)', tuNgay: '15/02/2027', denNgay: '21/02/2027', startDate: '2027-02-15', endDate: '2027-02-21', ghiChu: 'Ổn định học tập sau Tết' },
+  { id: 'HK2-T04', soTuan: 22, tuanHK2: 4, hocKy: 'HK2', ten: 'Tuần 22 (HK2-T04)', tuNgay: '22/02/2027', denNgay: '28/02/2027', startDate: '2027-02-22', endDate: '2027-02-28', ghiChu: '' },
+  { id: 'HK2-T05', soTuan: 23, tuanHK2: 5, hocKy: 'HK2', ten: 'Tuần 23 (HK2-T05)', tuNgay: '01/03/2027', denNgay: '07/03/2027', startDate: '2027-03-01', endDate: '2027-03-07', ghiChu: 'Khởi động Tháng Thanh Niên' },
+  { id: 'HK2-T06', soTuan: 24, tuanHK2: 6, hocKy: 'HK2', ten: 'Tuần 24 (HK2-T06)', tuNgay: '08/03/2027', denNgay: '14/03/2027', startDate: '2027-03-08', endDate: '2027-03-14', ghiChu: 'Kỷ niệm Quốc tế Phụ nữ 8/3' },
+  { id: 'HK2-T07', soTuan: 25, tuanHK2: 7, hocKy: 'HK2', ten: 'Tuần 25 (HK2-T07)', tuNgay: '15/03/2027', denNgay: '21/03/2027', startDate: '2027-03-15', endDate: '2027-03-21', ghiChu: 'Chuẩn bị Ngày hội 26/3' },
+  { id: 'HK2-T08', soTuan: 26, tuanHK2: 8, hocKy: 'HK2', ten: 'Tuần 26 (HK2-T08)', tuNgay: '22/03/2027', denNgay: '28/03/2027', startDate: '2027-03-22', endDate: '2027-03-28', ghiChu: 'Ngày thành lập Đoàn 26/3 & Hội trại' },
+  { id: 'HK2-T09', soTuan: 27, tuanHK2: 9, hocKy: 'HK2', ten: 'Tuần 27 (HK2-T09)', tuNgay: '29/03/2027', denNgay: '04/04/2027', startDate: '2027-03-29', endDate: '2027-04-04', ghiChu: '' },
+  { id: 'HK2-T10', soTuan: 28, tuanHK2: 10, hocKy: 'HK2', ten: 'Tuần 28 (HK2-T10)', tuNgay: '05/04/2027', denNgay: '11/04/2027', startDate: '2027-04-05', endDate: '2027-04-11', ghiChu: '' },
+  { id: 'HK2-T11', soTuan: 29, tuanHK2: 11, hocKy: 'HK2', ten: 'Tuần 29 (HK2-T11)', tuNgay: '12/04/2027', denNgay: '18/04/2027', startDate: '2027-04-12', endDate: '2027-04-18', ghiChu: '' },
+  { id: 'HK2-T12', soTuan: 30, tuanHK2: 12, hocKy: 'HK2', ten: 'Tuần 30 (HK2-T12)', tuNgay: '19/04/2027', denNgay: '25/04/2027', startDate: '2027-04-19', endDate: '2027-04-25', ghiChu: 'Giỗ Tổ Hùng Vương' },
+  { id: 'HK2-T13', soTuan: 31, tuanHK2: 13, hocKy: 'HK2', ten: 'Tuần 31 (HK2-T13)', tuNgay: '26/04/2027', denNgay: '02/05/2027', startDate: '2027-04-26', endDate: '2027-05-02', ghiChu: 'Kỷ niệm 30/4 & 1/5' },
+  { id: 'HK2-T14', soTuan: 32, tuanHK2: 14, hocKy: 'HK2', ten: 'Tuần 32 (HK2-T14)', tuNgay: '03/05/2027', denNgay: '09/05/2027', startDate: '2027-05-03', endDate: '2027-05-09', ghiChu: 'Ôn tập kiểm tra cuối kỳ II' },
+  { id: 'HK2-T15', soTuan: 33, tuanHK2: 15, hocKy: 'HK2', ten: 'Tuần 33 (HK2-T15)', tuNgay: '10/05/2027', denNgay: '16/05/2027', startDate: '2027-05-10', endDate: '2027-05-16', ghiChu: 'Kiểm tra tập trung cuối kỳ II' },
+  { id: 'HK2-T16', soTuan: 34, tuanHK2: 16, hocKy: 'HK2', ten: 'Tuần 34 (HK2-T16)', tuNgay: '17/05/2027', denNgay: '23/05/2027', startDate: '2027-05-17', endDate: '2027-05-23', ghiChu: 'Chấm điểm thi đua & Tổng kết' },
+  { id: 'HK2-T17', soTuan: 35, tuanHK2: 17, hocKy: 'HK2', ten: 'Tuần 35 (HK2-T17)', tuNgay: '24/05/2027', denNgay: '30/05/2027', startDate: '2027-05-24', endDate: '2027-05-30', ghiChu: 'Lễ Bế giảng & Tổng kết Năm học' }
+];
+
+
 const DEFAULT_ACTIVITIES_2025_2026 = [];
 
 const DEFAULT_HONORED_STUDENTS_2025_2026 = [];
@@ -2238,18 +2290,38 @@ const isCurrentClassEligible = (act) => {
     );
 
     if (linkedCriterion && !linkedCriterion.ma.startsWith('VI.')) {
-      // Tiêu chí cơ bản (100đ): Đẩy điểm trực tiếp vào reviewScores của từng lớp tham gia
+      // Tiêu chí cơ bản (100đ): Đẩy điểm trực tiếp vào reviewScores của từng lớp tham gia (CỘNG DỒN TẤT CẢ HOẠT ĐỘNG THÀNH PHẦN)
       setReviewScores(prevReview => {
         const nextReview = { ...prevReview };
         Object.values(resultFormMap).forEach(item => {
           if (item.thamGia) {
             const classId = item.lopId;
-            const awardedScore = Math.min(linkedCriterion.diemMax, parseFloat(item.diemCong) || linkedCriterion.diemMax);
+            let totalAccumulated = parseFloat(item.diemCong) || 0;
+            const detailsList = [`${resultActTarget.ten} (+${totalAccumulated}đ)`];
+
+            // Quét các hoạt động khác đã tổng kết cũng gắn với tiêu chí này để CỘNG DỒN
+            Object.keys(activityResults).forEach(otherActId => {
+              if (String(otherActId) !== String(actId)) {
+                const otherAct = activitiesList.find(a => String(a.id) === String(otherActId));
+                if (otherAct && otherAct.tieuChiLienKet && (otherAct.tieuChiLienKet.includes(linkedCriterion.ma) || otherAct.tieuChiLienKet.startsWith(linkedCriterion.ma))) {
+                  const otherRes = activityResults[otherActId]?.[classId];
+                  if (otherRes && otherRes.thamGia) {
+                    const otherPts = parseFloat(otherRes.diemCong) || 0;
+                    totalAccumulated += otherPts;
+                    detailsList.push(`${otherAct.ten} (+${otherPts}đ)`);
+                  }
+                }
+              }
+            });
+
+            const finalCapped = Math.min(linkedCriterion.diemMax, totalAccumulated);
+            const detailNote = `✓ BCH nghiệm thu (${detailsList.length} HĐ): ` + detailsList.join(' + ');
+
             nextReview[classId] = {
               ...(nextReview[classId] || {}),
               [linkedCriterion.id]: {
-                diem: awardedScore,
-                ghiChu: `✓ BCH nghiệm thu hoàn thành từ: ${resultActTarget.ten} (${item.giaiThuong !== 'KhongGiai' ? item.giaiThuong : 'Đạt yêu cầu'})`
+                diem: finalCapped,
+                ghiChu: detailNote
               }
             };
           }
@@ -2293,6 +2365,204 @@ const isCurrentClassEligible = (act) => {
 
     // Quản lý 20 Câu lạc bộ & Điểm cộng VI.4
   const [currentClb, setCurrentClb] = useState(null);
+  
+  // =========================================================================
+  // STATE & HELPERS: QUẢN LÝ ĐIỂM KỶ LUẬT TUẦN & ĐIỂM HỌC TẬP (BAN QLHS)
+  // Thẩm quyền độc quyền: Trợ lý thanh niên (vaiTro === 'tro_ly')
+  // =========================================================================
+  const [disciplineWeeklyScores, setDisciplineWeeklyScores] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_discipline_weekly_scores_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch(e) {}
+    // Mẫu khởi tạo điểm kỷ luật tuần 1 & 2 để bảng nề nếp hiển thị trực quan
+    const init = {
+      'HK1-T01': { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} },
+      'HK1-T02': { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} }
+    };
+    DEFAULT_CLASSES.forEach(c => {
+      const basePts = c.id % 7 === 0 ? 94.0 : (c.id % 5 === 0 ? 96.5 : (c.id % 3 === 0 ? 98.0 : 100.0));
+      init['HK1-T01'].scores[c.id] = basePts;
+      init['HK1-T02'].scores[c.id] = Math.min(100.0, basePts + 1.0);
+    });
+    return init;
+  });
+
+  const [academicSemesterScores, setAcademicSemesterScores] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_academic_semester_scores_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch(e) {}
+    const init = { HK1: {}, HK2: {}, notesHK1: {}, notesHK2: {} };
+    DEFAULT_CLASSES.forEach(c => {
+      init.HK1[c.id] = c.id % 6 === 0 ? 92.0 : (c.id % 4 === 0 ? 94.5 : (c.id % 2 === 0 ? 96.0 : 98.0));
+      init.HK2[c.id] = Math.min(100.0, init.HK1[c.id] + 1.0);
+      init.notesHK1[c.id] = 'Hoàn thành tốt chỉ tiêu học tập HK1';
+      init.notesHK2[c.id] = 'Hoàn thành tốt chỉ tiêu học tập HK2';
+    });
+    return init;
+  });
+
+  const [selectedDisciplineWeek, setSelectedDisciplineWeek] = useState('HK1-T01');
+  const [disciplineSubTab, setDisciplineSubTab] = useState('discipline'); // 'discipline' | 'academic' | 'summary'
+  const [disciplineFilterGrade, setDisciplineFilterGrade] = useState('all');
+  const [academicTargetSemester, setAcademicTargetSemester] = useState('HK1'); // 'HK1' | 'HK2'
+  const [leaderboardPeriod, setLeaderboardPeriod] = useState('HK1'); // 'HK1' | 'HK2' | 'CANAM'
+  const [leaderboardMode, setLeaderboardMode] = useState('comprehensive'); // 'comprehensive' | 'movement' | 'discipline' | 'academic'
+
+  // Helper tính Điểm Kỷ luật Trung bình của lớp trong một học kỳ (Tự động bỏ qua các tuần nghỉ/không chấm)
+  const getClassDisciplineStats = (classId, semester = 'HK1') => {
+    const weeksOfSemester = ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === semester && !w.isHoliday && !w.isBuffer);
+    let totalScore = 0;
+    let countedWeeks = 0;
+    const weekDetails = [];
+
+    weeksOfSemester.forEach(w => {
+      const wData = disciplineWeeklyScores[w.id];
+      if (wData && wData.isSkipped) {
+        // Tuần bỏ qua không chấm
+        return;
+      }
+      if (wData && wData.scores && wData.scores[classId] !== undefined && wData.scores[classId] !== null && wData.scores[classId] !== '') {
+        const val = parseFloat(wData.scores[classId]);
+        if (!isNaN(val)) {
+          totalScore += val;
+          countedWeeks += 1;
+          weekDetails.push({ weekId: w.id, weekTen: w.ten, score: val, ghiChu: wData.ghiChu?.[classId] || '' });
+        }
+      }
+    });
+
+    const average = countedWeeks > 0 ? parseFloat((totalScore / countedWeeks).toFixed(1)) : 98.0;
+    return {
+      average,
+      countedWeeks,
+      totalWeeks: weeksOfSemester.length,
+      weekDetails
+    };
+  };
+
+  // Helper tính Điểm Kỷ luật Cả năm = (HK1 + HK2 * 2) / 3
+  const getClassDisciplineYearStats = (classId) => {
+    const stHK1 = getClassDisciplineStats(classId, 'HK1');
+    const stHK2 = getClassDisciplineStats(classId, 'HK2');
+    const yearAvg = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+    return {
+      yearAvg,
+      avgHK1: stHK1.average,
+      avgHK2: stHK2.average,
+      totalCounted: stHK1.countedWeeks + stHK2.countedWeeks
+    };
+  };
+
+  // Tự động tổng hợp và CỘNG DỒN điểm của tất cả hoạt động thuộc các tiêu chí cơ bản (Mục I - V) cho từng lớp
+  const classBaseCriteriaActivityStats = useMemo(() => {
+    const map = {};
+    DEFAULT_CLASSES.forEach(cls => {
+      map[cls.id] = {};
+    });
+
+    Object.keys(activityResults).forEach(actId => {
+      const actObj = activitiesList.find(a => String(a.id) === String(actId));
+      if (!actObj || !actObj.tieuChiLienKet) return;
+
+      const linkedCrit = DEFAULT_CRITERIA.find(c => 
+        !c.ma.startsWith('VI.') && (actObj.tieuChiLienKet.includes(c.ma) || actObj.tieuChiLienKet.startsWith(c.ma))
+      );
+      if (!linkedCrit) return;
+
+      const resForAct = activityResults[actId];
+      if (resForAct && typeof resForAct === 'object') {
+        Object.keys(resForAct).forEach(classId => {
+          const item = resForAct[classId];
+          if (item && item.thamGia) {
+            const pts = parseFloat(item.diemCong) || 0;
+            const cid = item.lopId;
+            if (!map[cid]) map[cid] = {};
+            if (!map[cid][linkedCrit.id]) {
+              map[cid][linkedCrit.id] = {
+                totalPoints: 0,
+                cappedPoints: 0,
+                criterion: linkedCrit,
+                details: []
+              };
+            }
+            map[cid][linkedCrit.id].totalPoints += pts;
+            map[cid][linkedCrit.id].cappedPoints = Math.min(linkedCrit.diemMax, map[cid][linkedCrit.id].totalPoints);
+            map[cid][linkedCrit.id].details.push({
+              actTen: actObj.ten,
+              pts: pts,
+              giaiThuong: item.giaiThuong
+            });
+          }
+        });
+      }
+    });
+
+    return map;
+  }, [activityResults, activitiesList]);
+
+  // CÔNG THỨC CHUẨN XẾP HẠNG THI ĐUA TOÀN DIỆN CỦA TRƯỜNG THPT NGUYỄN CÔNG TRỨ:
+  // - Điểm toàn diện HK = (Điểm Trật tự Kỷ luật x 3 + Điểm Học tập x 3 + Điểm phong trào) / 7
+  // - Điểm thi đua toàn diện cả năm = (Điểm HK1 + Điểm HK2 x 2) / 3
+  const getComprehensiveEmulationData = (cls, period = 'HK1') => {
+    const kyLuatStatsHK1 = getClassDisciplineStats(cls.id, 'HK1');
+    const kyLuatStatsHK2 = getClassDisciplineStats(cls.id, 'HK2');
+    const hocTapHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
+    const hocTapHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
+    const movementData = getClassEmulationData(cls, 0, '2026-2027');
+    const phongTraoHK1 = parseFloat(movementData.officialScore) || 90.0;
+    const phongTraoHK2 = phongTraoHK1; // Điểm phong trào HK2 căn cứ theo kết quả thẩm định
+
+    // Tính điểm HK1
+    const toanDienHK1 = parseFloat(((kyLuatStatsHK1.average * 3 + hocTapHK1 * 3 + phongTraoHK1) / 7).toFixed(2));
+    // Tính điểm HK2
+    const toanDienHK2 = parseFloat(((kyLuatStatsHK2.average * 3 + hocTapHK2 * 3 + phongTraoHK2) / 7).toFixed(2));
+    // Tính điểm Cả năm = (HK1 + HK2 * 2) / 3
+    const toanDienCaNam = parseFloat(((toanDienHK1 + toanDienHK2 * 2) / 3).toFixed(2));
+
+    const kyLuatAvgCaNam = parseFloat(((kyLuatStatsHK1.average + kyLuatStatsHK2.average * 2) / 3).toFixed(1));
+    const hocTapAvgCaNam = parseFloat(((hocTapHK1 + hocTapHK2 * 2) / 3).toFixed(1));
+    const phongTraoAvgCaNam = parseFloat(((phongTraoHK1 + phongTraoHK2 * 2) / 3).toFixed(1));
+
+    let activeScore = toanDienHK1;
+    let activeKyLuat = kyLuatStatsHK1.average;
+    let activeHocTap = hocTapHK1;
+    let activePhongTrao = phongTraoHK1;
+
+    if (period === 'HK2') {
+      activeScore = toanDienHK2;
+      activeKyLuat = kyLuatStatsHK2.average;
+      activeHocTap = hocTapHK2;
+      activePhongTrao = phongTraoHK2;
+    } else if (period === 'CANAM') {
+      activeScore = toanDienCaNam;
+      activeKyLuat = kyLuatAvgCaNam;
+      activeHocTap = hocTapAvgCaNam;
+      activePhongTrao = phongTraoAvgCaNam;
+    }
+
+    let xepLoai = 'Khá';
+    if (activeScore >= 95.0 && activeKyLuat >= 90.0) xepLoai = 'Xuất sắc toàn diện';
+    else if (activeScore >= 90.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
+    else if (activeScore >= 80.0) xepLoai = 'Chi đoàn Tiên tiến';
+
+    return {
+      period,
+      kyLuat: activeKyLuat.toFixed(1),
+      hocTap: activeHocTap.toFixed(1),
+      phongTrao: activePhongTrao.toFixed(1),
+      finalScore: activeScore.toFixed(2),
+      toanDienHK1: toanDienHK1.toFixed(2),
+      toanDienHK2: toanDienHK2.toFixed(2),
+      toanDienCaNam: toanDienCaNam.toFixed(2),
+      countedWeeks: period === 'HK2' ? kyLuatStatsHK2.countedWeeks : kyLuatStatsHK1.countedWeeks,
+      totalWeeks: period === 'HK2' ? kyLuatStatsHK2.totalWeeks : kyLuatStatsHK1.totalWeeks,
+      xepLoai,
+      bchName: movementData.bchName
+    };
+  };
+
   const [clbList, setClbList] = useState(() => {
     let savedClbs = null;
     try {
@@ -4621,40 +4891,48 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   }, [selectedAcademicYear, classClbStats, classActivityBonusStats, scores, reviewScores, movementPrizeScores]);
 
 // Xuất Báo Cáo Thi Đua Ra File Excel (CSV có UTF-8 BOM chuẩn tiếng Việt)
-  const exportEmulationToExcel = (classesToExport = sortedClassesByScore) => {
+  const exportEmulationToExcel = (classesToExport = sortedClassesByScore, period = leaderboardPeriod) => {
+    const periodLabel = period === 'CANAM' ? 'CẢ NĂM HỌC 2026 - 2027' : (period === 'HK2' ? 'HỌC KỲ II' : 'HỌC KỲ I');
     const headers = [
       "Hạng",
       "Chi đoàn",
       "Khối",
       "Giáo viên chủ nhiệm",
       "Cán bộ BCH phụ trách",
-      "Điểm tự chấm (110đ)",
-      "Điểm thẩm định chính thức (110đ)",
-      "Điểm thưởng CLB (Mục VI.4)",
-      "Điểm thưởng Hoạt động phong trào",
-      "Xếp loại thi đua",
-      "Trạng thái thẩm định"
+      "Điểm Kỷ luật nề nếp (x3)",
+      "Điểm Học tập (x3)",
+      "Điểm Phong trào Đoàn (x1)",
+      "ĐIỂM THI ĐUA TOÀN DIỆN",
+      "Xếp loại thi đua toàn diện",
+      "Công thức tính"
     ];
 
-    const rows = classesToExport.map((cls, idx) => {
-      const data = getClassEmulationData(cls, idx, selectedAcademicYear);
+    const sortedForExport = [...classesToExport].sort((a, b) => {
+      const sA = parseFloat(getComprehensiveEmulationData(a, period).finalScore);
+      const sB = parseFloat(getComprehensiveEmulationData(b, period).finalScore);
+      return sB - sA;
+    });
+
+    const rows = sortedForExport.map((cls, idx) => {
+      const comp = getComprehensiveEmulationData(cls, period);
       return [
         idx + 1,
         cls.ten_lop,
         `Khối ${cls.khoi}`,
         `"${cls.gv}"`,
-        `"${data.bchName}"`,
-        data.selfScore,
-        data.officialScore,
-        data.clbScore,
-        data.actBonusScore || '0.0',
-        `"${data.xepLoai}"`,
-        selectedAcademicYear === '2026-2027' ? "Đã thẩm định chính thức" : "Đã tổng kết lưu trữ"
+        `"${comp.bchName}"`,
+        comp.kyLuat,
+        comp.hocTap,
+        comp.phongTrao,
+        comp.finalScore,
+        `"${comp.xepLoai}"`,
+        period === 'CANAM' ? `"(Toàn diện HK1 + Toàn diện HK2 x 2) / 3"` : `"(Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7"`
       ];
     });
 
     const csvContent = "\ufeff" + [
-      `"BẢNG TỔNG SẮP THI ĐUA ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ - ${selectedAcademicYear.toUpperCase()}"`,
+      `"BẢNG TỔNG SẮP THI ĐUA TOÀN DIỆN TRƯỜNG THPT NGUYỄN CÔNG TRỨ — ${periodLabel}"`,
+      `"Công thức: Toàn diện HK = (Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7 | Toàn diện Cả năm = (HK1 + HK2 x 2) / 3"`,
       `"Xuất bản ngày: ${new Date().toLocaleDateString("vi-VN")} — Tổng số: ${classesToExport.length} Chi đoàn"`,
       "",
       headers.join(","),
@@ -4665,7 +4943,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `Bao_Cao_Thi_Dua_THPT_Nguyen_Cong_Tru_${selectedAcademicYear}_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `Bao_Cao_Thi_Dua_Toan_Dien_${period}_${new Date().toISOString().slice(0,10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -5188,9 +5466,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   🎪 Cổng Hoạt Động Đoàn & Phong Trào
                 </button>
                 {isSuperAdmin && (
-                  <button onClick={() => setActiveTab('admin_console')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'admin_console' ? '#005baa' : '#f1f5f9', color: activeTab === 'admin_console' ? '#fff' : '#005baa', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'admin_console' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
-                    ⚙️ Quản Trị Hệ Thống (Cấp Pass & Khóa Cổng)
-                  </button>
+                  <>
+                    <button onClick={() => setActiveTab('discipline_academic')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'discipline_academic' ? '#005baa' : '#f0fdf4', color: activeTab === 'discipline_academic' ? '#fff' : '#15803d', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: activeTab === 'discipline_academic' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                      🛡️ Kỷ Luật & Học Tập (Ban QLHS)
+                    </button>
+                    <button onClick={() => setActiveTab('admin_console')} style={{ flex: 1, padding: '10px 14px', borderRadius: '6px', border: 'none', background: activeTab === 'admin_console' ? '#005baa' : '#f1f5f9', color: activeTab === 'admin_console' ? '#fff' : '#005baa', fontWeight: 'bold', cursor: 'pointer', boxShadow: activeTab === 'admin_console' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none' }}>
+                      ⚙️ Quản Trị Hệ Thống (Cấp Pass & Khóa Cổng)
+                    </button>
+                  </>
                 )}
                 <button onClick={() => setActiveTab('review')} style={{ flex: 1, padding: '10px 15px', borderRadius: '6px', border: 'none', background: activeTab === 'review' ? '#005baa' : 'transparent', color: activeTab === 'review' ? '#fff' : '#475569', fontWeight: 'bold', cursor: 'pointer' }}>
                   ★ Bàn Thẩm Định Lớp Phụ Trách ({assignedClasses.length} lớp)
@@ -6056,7 +6339,656 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           </div>
         )}
 
-{/* TAB ADMIN CONSOLE (DÀNH CHO TRỢ LÝ THANH NIÊN & ADMIN TOÀN QUYỀN) */}
+
+        {/* ========================================================================= */}
+        {/* TAB ĐỘC QUYỀN TRỢ LÝ THANH NIÊN: QUẢN LÝ ĐIỂM KỶ LUẬT TUẦN & HỌC TẬP */}
+        {/* ========================================================================= */}
+        {activeTab === 'discipline_academic' && userRole === 'admin' && isSuperAdmin && (() => {
+          const currentWeekObj = ACADEMIC_WEEKS_2026_2027.find(w => w.id === selectedDisciplineWeek) || ACADEMIC_WEEKS_2026_2027[0];
+          const weekData = disciplineWeeklyScores[selectedDisciplineWeek] || { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} };
+          const isSkippedWeek = Boolean(weekData.isSkipped);
+
+          // Lọc danh sách lớp theo khối
+          const filteredClasses = DEFAULT_CLASSES.filter(c => {
+            if (disciplineFilterGrade !== 'all' && c.khoi !== parseInt(disciplineFilterGrade)) return false;
+            return true;
+          });
+
+          // Xử lý đổi điểm kỷ luật của 1 lớp
+          const handleDisciplineScoreChange = (classId, val) => {
+            setDisciplineWeeklyScores(prev => {
+              const prevW = prev[selectedDisciplineWeek] || { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} };
+              const updated = {
+                ...prev,
+                [selectedDisciplineWeek]: {
+                  ...prevW,
+                  scores: {
+                    ...(prevW.scores || {}),
+                    [classId]: val
+                  }
+                }
+              };
+              return updated;
+            });
+          };
+
+          // Xử lý đổi ghi chú vi phạm
+          const handleDisciplineNoteChange = (classId, val) => {
+            setDisciplineWeeklyScores(prev => {
+              const prevW = prev[selectedDisciplineWeek] || { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} };
+              const updated = {
+                ...prev,
+                [selectedDisciplineWeek]: {
+                  ...prevW,
+                  ghiChu: {
+                    ...(prevW.ghiChu || {}),
+                    [classId]: val
+                  }
+                }
+              };
+              return updated;
+            });
+          };
+
+          // Đặt tất cả 100 điểm
+          const handleSetAllDiscipline100 = () => {
+            setDisciplineWeeklyScores(prev => {
+              const prevW = prev[selectedDisciplineWeek] || { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} };
+              const newScores = { ...(prevW.scores || {}) };
+              DEFAULT_CLASSES.forEach(c => {
+                newScores[c.id] = 100.0;
+              });
+              const updated = {
+                ...prev,
+                [selectedDisciplineWeek]: {
+                  ...prevW,
+                  scores: newScores
+                }
+              };
+              try {
+                localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(updated));
+              } catch(e) {}
+              return updated;
+            });
+            alert(`✓ Đã điền nhanh 100.0 điểm kỷ luật cho toàn bộ 58 lớp trong ${currentWeekObj.ten}!`);
+          };
+
+          // Bật/Tắt bỏ qua tuần không chấm nề nếp
+          const handleToggleSkipWeek = () => {
+            const nextSkip = !isSkippedWeek;
+            let reason = weekData.lyDoBoQua;
+            if (nextSkip) {
+              const input = prompt('Nhập lý do không chấm nề nếp tuần này (ví dụ: Nghỉ Tết / Hội trại 26-3 / Ôn thi học kỳ tập trung):', weekData.lyDoBoQua || 'Tuần có nhiều ngày nghỉ / Hoạt động tập trung của trường');
+              if (input && input.trim()) reason = input.trim();
+            }
+            setDisciplineWeeklyScores(prev => {
+              const prevW = prev[selectedDisciplineWeek] || { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} };
+              const updated = {
+                ...prev,
+                [selectedDisciplineWeek]: {
+                  ...prevW,
+                  isSkipped: nextSkip,
+                  lyDoBoQua: reason
+                }
+              };
+              try {
+                localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(updated));
+              } catch(e) {}
+              return updated;
+            });
+            alert(nextSkip 
+              ? `✓ Đã BỎ QUA tuần ${currentWeekObj.ten}! Điểm trung bình học kỳ của 58 lớp sẽ tự động loại trừ tuần này.` 
+              : `✓ Đã MỞ LẠI việc chấm điểm nề nếp cho tuần ${currentWeekObj.ten}!`);
+          };
+
+          // Lưu điểm tuần
+          const handleSaveWeeklyDiscipline = () => {
+            try {
+              localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(disciplineWeeklyScores));
+            } catch(e) {}
+            alert(`✓ Đã lưu thành công dữ liệu Kỷ luật nề nếp ${currentWeekObj.ten} (${currentWeekObj.tuNgay} - ${currentWeekObj.denNgay}) vào hệ thống!`);
+          };
+
+          // Xuất file CSV mẫu
+          const handleExportDisciplineCsvTemplate = () => {
+            const headers = ['STT', 'Ma_Lop', 'Ten_Chi_Doan', 'Khoi', 'Giao_Vien_Chu_Nhiem', 'Diem_Ky_Luat_100', 'Ghi_Chu_Vi_Pham'];
+            const rows = DEFAULT_CLASSES.map((c, idx) => {
+              const curScore = weekData.scores?.[c.id] !== undefined ? weekData.scores[c.id] : 100.0;
+              const curNote = weekData.ghiChu?.[c.id] || '';
+              return [idx + 1, c.id, c.ten_lop, c.khoi, `"${c.gv}"`, curScore, `"${curNote}"`];
+            });
+            const csvContent = "\ufeff" + [
+              `"BẢNG ĐIỂM TRẬT TỰ KỶ LUẬT TUẦN - BAN QUẢN LÝ HỌC SINH"`,
+              `"Tuần: ${currentWeekObj.ten} (${currentWeekObj.tuNgay} - ${currentWeekObj.denNgay}) — Năm học 2026 - 2027"`,
+              "",
+              headers.join(","),
+              ...rows.map(r => r.join(","))
+            ].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Bang_Diem_Ky_Luat_${selectedDisciplineWeek}.csv`;
+            link.click();
+          };
+
+          // Nhập file CSV điểm tuần
+          const handleUploadDisciplineCsv = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+              try {
+                const text = evt.target.result;
+                const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+                const newScores = { ...(weekData.scores || {}) };
+                const newNotes = { ...(weekData.ghiChu || {}) };
+                let importedCount = 0;
+
+                for (let i = 0; i < lines.length; i++) {
+                  const line = lines[i];
+                  if (line.includes('STT') || line.includes('Ma_Lop') || line.includes('BẢNG ĐIỂM')) continue;
+                  const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+                  if (cols.length >= 6) {
+                    const classIdOrName = cols[1] || cols[2];
+                    const targetCls = DEFAULT_CLASSES.find(c => String(c.id) === String(classIdOrName) || c.ten_lop.toLowerCase() === classIdOrName.toLowerCase());
+                    if (targetCls) {
+                      const scoreVal = parseFloat(cols[5]);
+                      if (!isNaN(scoreVal)) {
+                        newScores[targetCls.id] = Math.max(0, Math.min(100.0, scoreVal));
+                        if (cols[6]) newNotes[targetCls.id] = cols[6];
+                        importedCount += 1;
+                      }
+                    }
+                  }
+                }
+
+                setDisciplineWeeklyScores(prev => {
+                  const prevW = prev[selectedDisciplineWeek] || { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} };
+                  const updated = {
+                    ...prev,
+                    [selectedDisciplineWeek]: {
+                      ...prevW,
+                      scores: newScores,
+                      ghiChu: newNotes
+                    }
+                  };
+                  try {
+                    localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(updated));
+                  } catch(e) {}
+                  return updated;
+                });
+                alert(`✓ Đã nạp thành công điểm kỷ luật cho ${importedCount} Chi đoàn từ file CSV!`);
+              } catch(err) {
+                alert('Lỗi đọc file CSV: ' + err.message);
+              }
+            };
+            reader.readAsText(file, 'utf-8');
+          };
+
+          // Xử lý đổi điểm học tập
+          const handleAcademicScoreChange = (classId, val) => {
+            setAcademicSemesterScores(prev => {
+              const sem = academicTargetSemester;
+              const nextSemScores = { ...(prev[sem] || {}), [classId]: val };
+              return {
+                ...prev,
+                [sem]: nextSemScores
+              };
+            });
+          };
+
+          const handleAcademicNoteChange = (classId, val) => {
+            setAcademicSemesterScores(prev => {
+              const semNoteKey = academicTargetSemester === 'HK1' ? 'notesHK1' : 'notesHK2';
+              const nextNotes = { ...(prev[semNoteKey] || {}), [classId]: val };
+              return {
+                ...prev,
+                [semNoteKey]: nextNotes
+              };
+            });
+          };
+
+          const handleSetAllAcademic = (pts) => {
+            setAcademicSemesterScores(prev => {
+              const sem = academicTargetSemester;
+              const nextSemScores = { ...(prev[sem] || {}) };
+              DEFAULT_CLASSES.forEach(c => {
+                nextSemScores[c.id] = pts;
+              });
+              const updated = {
+                ...prev,
+                [sem]: nextSemScores
+              };
+              try {
+                localStorage.setItem('nct_academic_semester_scores_2026_2027', JSON.stringify(updated));
+              } catch(e) {}
+              return updated;
+            });
+            alert(`✓ Đã gán nhanh ${pts} điểm học tập cho 58 lớp trong ${academicTargetSemester === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'}!`);
+          };
+
+          const handleSaveAcademic = () => {
+            try {
+              localStorage.setItem('nct_academic_semester_scores_2026_2027', JSON.stringify(academicSemesterScores));
+            } catch(e) {}
+            alert(`✓ Đã lưu thành công Bảng điểm Học tập ${academicTargetSemester === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} cho 58 Chi đoàn!`);
+          };
+
+          return (
+            <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '30px' }}>
+              {/* Header */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ background: '#16a34a', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                      ★ QUYỀN HẠN ĐỘC QUYỀN TRỢ LÝ THANH NIÊN
+                    </span>
+                    <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>
+                      🛡️ QUẢN LÝ ĐIỂM TRẬT TỰ KỶ LUẬT TUẦN & HỌC TẬP (BAN QLHS)
+                    </h2>
+                  </div>
+                  <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '13px' }}>
+                    Ghi nhận nề nếp hàng tuần từ Giám thị (Ban QLHS) và điểm học tập học kỳ để tính Điểm Thi Đua Toàn Diện: <strong>(Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7</strong>.
+                  </p>
+                </div>
+
+                {/* Sub tabs: discipline | academic | summary */}
+                <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px', flexWrap: 'wrap', gap: '4px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setDisciplineSubTab('discipline')}
+                    style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: disciplineSubTab === 'discipline' ? '#005baa' : 'transparent', color: disciplineSubTab === 'discipline' ? '#fff' : '#475569' }}
+                  >
+                    🛡️ 01. Nhập Kỷ Luật Tuần
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDisciplineSubTab('academic')}
+                    style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: disciplineSubTab === 'academic' ? '#005baa' : 'transparent', color: disciplineSubTab === 'academic' ? '#fff' : '#475569' }}
+                  >
+                    📚 02. Nhập Học Tập Học Kỳ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDisciplineSubTab('summary')}
+                    style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: disciplineSubTab === 'summary' ? '#005baa' : 'transparent', color: disciplineSubTab === 'summary' ? '#fff' : '#475569' }}
+                  >
+                    📊 03. Tổng Hợp Toàn Trường (58 Lớp)
+                  </button>
+                </div>
+              </div>
+
+              {/* PHÂN HỆ 1: NHẬP ĐIỂM KỶ LUẬT TUẦN */}
+              {disciplineSubTab === 'discipline' && (
+                <div>
+                  {/* Hộp chọn tuần & công cụ */}
+                  <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        <label style={{ fontSize: '13.5px', fontWeight: 'bold', color: '#005baa' }}>
+                          📅 Chọn Tuần Học:
+                        </label>
+                        <select
+                          value={selectedDisciplineWeek}
+                          onChange={(e) => setSelectedDisciplineWeek(e.target.value)}
+                          style={{ padding: '8px 14px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '13.5px', fontWeight: 'bold', color: '#005baa', background: '#fff' }}
+                        >
+                          <optgroup label="Học kỳ I (18 tuần thực học — 07/09/2026 ➜ 10/01/2027)">
+                            {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'HK1' || w.hocKy === 'HK1_BUFFER').map(w => (
+                              <option key={w.id} value={w.id}>
+                                {w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="Nghỉ Tết Nguyên Đán (Đinh Mùi 2027)">
+                            {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'TET').map(w => (
+                              <option key={w.id} value={w.id}>
+                                ⏸️ {w.ten} ({w.tuNgay} ➜ {w.denNgay})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="Học kỳ II (17 tuần thực học — 18/01/2027 ➜ 30/05/2027)">
+                            {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'HK2').map(w => (
+                              <option key={w.id} value={w.id}>
+                                {w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </select>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={handleToggleSkipWeek}
+                          style={{
+                            padding: '8px 14px',
+                            borderRadius: '6px',
+                            border: 'none',
+                            fontWeight: 'bold',
+                            fontSize: '12.5px',
+                            cursor: 'pointer',
+                            background: isSkippedWeek ? '#16a34a' : '#d97706',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          <span>{isSkippedWeek ? '🟢' : '⏸️'}</span>
+                          <span>{isSkippedWeek ? 'Mở Lại Chấm Điểm Tuần Này' : 'Bỏ Qua Không Chấm Tuần Này (Tuần Nghỉ/Lễ)'}</span>
+                        </button>
+
+                        {!isSkippedWeek && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={handleSetAllDiscipline100}
+                              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#005baa', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                              title="Gán sẵn 100 điểm cho 58 lớp, sau đó chỉ việc sửa những lớp có vi phạm"
+                            >
+                              ⚡ Đặt Tất Cả 100đ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleExportDisciplineCsvTemplate}
+                              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #16a34a', background: '#f0fdf4', color: '#16a34a', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                            >
+                              📥 Tải Mẫu CSV
+                            </button>
+                            <label style={{ padding: '8px 12px', borderRadius: '6px', border: '1px dashed #0284c7', background: '#f0f9ff', color: '#0284c7', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}>
+                              📁 Nhập File CSV
+                              <input type="file" accept=".csv" onChange={handleUploadDisciplineCsv} style={{ display: 'none' }} />
+                            </label>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Cảnh báo nếu tuần bị bỏ qua */}
+                    {isSkippedWeek ? (
+                      <div style={{ background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: '8px', padding: '12px 16px', color: '#92400e', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '20px' }}>⏸️</span>
+                        <div>
+                          <strong>TUẦN NÀY ĐƯỢC ĐÁNH DẤU BỎ QUA KHÔNG CHẤM NỀ NẾP:</strong> {weekData.lyDoBoQua || 'Tuần nghỉ lễ / Hội trại / Ôn thi tập trung'}.
+                          <div style={{ fontSize: '12px', marginTop: '2px', color: '#78350f' }}>
+                            ✓ Điểm trung bình học kỳ của 58 lớp sẽ tự động loại trừ tuần này và chia cho số tuần thực tế có chấm.
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '12.5px', color: '#475569', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span>ℹ️</span>
+                        <span>
+                          Tuần thực học: <strong>{currentWeekObj.ten}</strong> ({currentWeekObj.tuNgay} ➜ {currentWeekObj.denNgay}). Thang điểm tối đa: <strong>100.0 điểm</strong>. Nhập số điểm sau khi trừ các lỗi vi phạm của lớp.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bảng nhập điểm nề nếp kỷ luật 58 lớp */}
+                  {!isSkippedWeek && (
+                    <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                          <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#475569' }}>Lọc khối:</span>
+                          <button type="button" onClick={() => setDisciplineFilterGrade('all')} style={{ padding: '4px 10px', borderRadius: '4px', border: 'none', background: disciplineFilterGrade === 'all' ? '#005baa' : '#f1f5f9', color: disciplineFilterGrade === 'all' ? '#fff' : '#475569', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}>Tất cả (58 lớp)</button>
+                          <button type="button" onClick={() => setDisciplineFilterGrade('10')} style={{ padding: '4px 10px', borderRadius: '4px', border: 'none', background: disciplineFilterGrade === '10' ? '#005baa' : '#f1f5f9', color: disciplineFilterGrade === '10' ? '#fff' : '#475569', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}>Khối 10</button>
+                          <button type="button" onClick={() => setDisciplineFilterGrade('11')} style={{ padding: '4px 10px', borderRadius: '4px', border: 'none', background: disciplineFilterGrade === '11' ? '#005baa' : '#f1f5f9', color: disciplineFilterGrade === '11' ? '#fff' : '#475569', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}>Khối 11</button>
+                          <button type="button" onClick={() => setDisciplineFilterGrade('12')} style={{ padding: '4px 10px', borderRadius: '4px', border: 'none', background: disciplineFilterGrade === '12' ? '#005baa' : '#f1f5f9', color: disciplineFilterGrade === '12' ? '#fff' : '#475569', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}>Khối 12</button>
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748b' }}>
+                          Hiển thị {filteredClasses.length} lớp • {currentWeekObj.ten}
+                        </div>
+                      </div>
+
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                        <thead>
+                          <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                            <th style={{ padding: '10px 8px', width: '45px', textAlign: 'center' }}>STT</th>
+                            <th style={{ padding: '10px', width: '90px' }}>Chi đoàn</th>
+                            <th style={{ padding: '10px', width: '70px' }}>Khối</th>
+                            <th style={{ padding: '10px' }}>Giáo viên chủ nhiệm</th>
+                            <th style={{ padding: '10px', width: '130px', textAlign: 'center' }}>Điểm Kỷ Luật (Tối đa 100)</th>
+                            <th style={{ padding: '10px' }}>Lỗi vi phạm / Ghi chú của Giám thị</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredClasses.map((cls, idx) => {
+                            const curScore = weekData.scores?.[cls.id] !== undefined ? weekData.scores[cls.id] : '';
+                            const curNote = weekData.ghiChu?.[cls.id] || '';
+                            const isDeducted = curScore !== '' && parseFloat(curScore) < 100.0;
+                            return (
+                              <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isDeducted ? '#fffbeb' : '#fff' }}>
+                                <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
+                                <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                                <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
+                                <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
+                                <td style={{ padding: '10px', textAlign: 'center' }}>
+                                  <input
+                                    type="number"
+                                    step="0.1"
+                                    min="0"
+                                    max="100"
+                                    placeholder="100.0"
+                                    value={curScore}
+                                    onChange={(e) => handleDisciplineScoreChange(cls.id, e.target.value)}
+                                    style={{
+                                      width: '80px',
+                                      padding: '6px',
+                                      textAlign: 'center',
+                                      borderRadius: '4px',
+                                      border: isDeducted ? '1.5px solid #f59e0b' : '1px solid #cbd5e1',
+                                      fontWeight: 'bold',
+                                      color: isDeducted ? '#b45309' : '#15803d',
+                                      background: '#fff'
+                                    }}
+                                  />
+                                </td>
+                                <td style={{ padding: '10px' }}>
+                                  <input
+                                    type="text"
+                                    placeholder="Nhập lỗi vi phạm: đi trễ, đồng phục, vệ sinh..."
+                                    value={curNote}
+                                    onChange={(e) => handleDisciplineNoteChange(cls.id, e.target.value)}
+                                    style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={handleSaveWeeklyDiscipline}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '11px 26px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      💾 Lưu Bảng Điểm Kỷ Luật Tuần {currentWeekObj.ten} Cho 58 Lớp ➜
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 2: NHẬP ĐIỂM HỌC TẬP HỌC KỲ */}
+              {disciplineSubTab === 'academic' && (
+                <div>
+                  <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '13.5px', fontWeight: 'bold', color: '#005baa' }}>Chọn Học Kỳ:</span>
+                        <div style={{ display: 'flex', background: '#fff', border: '1px solid #005baa', borderRadius: '6px', overflow: 'hidden' }}>
+                          <button
+                            type="button"
+                            onClick={() => setAcademicTargetSemester('HK1')}
+                            style={{ padding: '7px 16px', border: 'none', background: academicTargetSemester === 'HK1' ? '#005baa' : '#fff', color: academicTargetSemester === 'HK1' ? '#fff' : '#005baa', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                          >
+                            Học kỳ I (HK1)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAcademicTargetSemester('HK2')}
+                            style={{ padding: '7px 16px', border: 'none', background: academicTargetSemester === 'HK2' ? '#005baa' : '#fff', color: academicTargetSemester === 'HK2' ? '#fff' : '#005baa', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                          >
+                            Học kỳ II (HK2)
+                          </button>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleSetAllAcademic(95.0)}
+                          style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#005baa', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                        >
+                          ⚡ Đặt Tất Cả 95.0đ
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSetAllAcademic(100.0)}
+                          style={{ padding: '7px 12px', borderRadius: '1px solid #cbd5e1', background: '#fff', color: '#16a34a', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                        >
+                          ⚡ Đặt Tất Cả 100đ
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '10px', lineHeight: 1.5 }}>
+                      💡 Điểm Học tập được ghi nhận <strong>1 lần duy nhất vào cuối mỗi học kỳ</strong> (Thang điểm tối đa 100 điểm), tổng hợp từ kết quả học lực, phong trào hoa điểm 10, tuần học tốt, giờ học tốt.
+                    </div>
+                  </div>
+
+                  {/* Bảng 58 lớp nhập điểm học tập */}
+                  <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '10px 8px', width: '45px', textAlign: 'center' }}>STT</th>
+                          <th style={{ padding: '10px', width: '90px' }}>Chi đoàn</th>
+                          <th style={{ padding: '10px', width: '70px' }}>Khối</th>
+                          <th style={{ padding: '10px' }}>Giáo viên chủ nhiệm</th>
+                          <th style={{ padding: '10px', width: '130px', textAlign: 'center' }}>Điểm Học Tập (Tối đa 100)</th>
+                          <th style={{ padding: '10px' }}>Ghi chú phong trào học tập</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {DEFAULT_CLASSES.map((cls, idx) => {
+                          const curScore = academicSemesterScores[academicTargetSemester]?.[cls.id] !== undefined 
+                            ? academicSemesterScores[academicTargetSemester][cls.id] 
+                            : 95.0;
+                          const noteKey = academicTargetSemester === 'HK1' ? 'notesHK1' : 'notesHK2';
+                          const curNote = academicSemesterScores[noteKey]?.[cls.id] || '';
+                          return (
+                            <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
+                              <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                              <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
+                              <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
+                              <td style={{ padding: '10px', textAlign: 'center' }}>
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  min="0"
+                                  max="100"
+                                  value={curScore}
+                                  onChange={(e) => handleAcademicScoreChange(cls.id, e.target.value)}
+                                  style={{ width: '80px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold', color: '#0284c7', background: '#fff' }}
+                                />
+                              </td>
+                              <td style={{ padding: '10px' }}>
+                                <input
+                                  type="text"
+                                  placeholder="Nhận xét hoa điểm 10, tiết học tốt..."
+                                  value={curNote}
+                                  onChange={(e) => handleAcademicNoteChange(cls.id, e.target.value)}
+                                  style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                                />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={handleSaveAcademic}
+                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '11px 26px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
+                    >
+                      💾 Lưu Điểm Học Tập {academicTargetSemester === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} Cho 58 Lớp ➜
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 3: TỔNG HỢP NỀ NẾP & HỌC TẬP TOÀN TRƯỜNG */}
+              {disciplineSubTab === 'summary' && (
+                <div>
+                  <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '12px 16px', marginBottom: '16px', color: '#1e40af', fontSize: '13px' }}>
+                    <strong>BẢNG ĐỐI SOÁT TRUNG BÌNH NỀ NẾP KỶ LUẬT & HỌC TẬP 58 LỚP:</strong> Điểm Kỷ luật trung bình được tính tự động từ các tuần thực tế có chấm (loại trừ các tuần nghỉ/không chấm).
+                  </div>
+
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '10px 8px', width: '45px', textAlign: 'center' }}>STT</th>
+                          <th style={{ padding: '10px' }}>Chi đoàn</th>
+                          <th style={{ padding: '10px' }}>Khối</th>
+                          <th style={{ padding: '10px' }}>GVCN</th>
+                          <th style={{ padding: '10px', textAlign: 'center' }}>Tuần chấm HK1</th>
+                          <th style={{ padding: '10px', textAlign: 'center', background: '#f0fdf4' }}>Kỷ Luật TB HK1</th>
+                          <th style={{ padding: '10px', textAlign: 'center' }}>Học Tập HK1</th>
+                          <th style={{ padding: '10px', textAlign: 'center' }}>Tuần chấm HK2</th>
+                          <th style={{ padding: '10px', textAlign: 'center', background: '#f0fdf4' }}>Kỷ Luật TB HK2</th>
+                          <th style={{ padding: '10px', textAlign: 'center' }}>Học Tập HK2</th>
+                          <th style={{ padding: '10px', textAlign: 'center', background: '#eff6ff' }}>Kỷ Luật Cả Năm</th>
+                          <th style={{ padding: '10px', textAlign: 'center', background: '#eff6ff' }}>Học Tập Cả Năm</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {DEFAULT_CLASSES.map((cls, idx) => {
+                          const stHK1 = getClassDisciplineStats(cls.id, 'HK1');
+                          const stHK2 = getClassDisciplineStats(cls.id, 'HK2');
+                          const htHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
+                          const htHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
+                          const klYear = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+                          const htYear = parseFloat(((htHK1 + htHK2 * 2) / 3).toFixed(1));
+                          return (
+                            <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
+                              <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                              <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
+                              <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
+                              <td style={{ padding: '10px', textAlign: 'center' }}>{stHK1.countedWeeks} / {stHK1.totalWeeks}</td>
+                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#16a34a', background: '#f0fdf4' }}>{stHK1.average.toFixed(1)}</td>
+                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#0284c7' }}>{htHK1.toFixed(1)}</td>
+                              <td style={{ padding: '10px', textAlign: 'center' }}>{stHK2.countedWeeks} / {stHK2.totalWeeks}</td>
+                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#16a34a', background: '#f0fdf4' }}>{stHK2.average.toFixed(1)}</td>
+                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#0284c7' }}>{htHK2.toFixed(1)}</td>
+                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#005baa', background: '#eff6ff' }}>{klYear.toFixed(1)}</td>
+                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#005baa', background: '#eff6ff' }}>{htYear.toFixed(1)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+
+        {/* TAB ADMIN CONSOLE (DÀNH CHO TRỢ LÝ THANH NIÊN & ADMIN TOÀN QUYỀN) */}
         {activeTab === 'admin_console' && userRole === 'admin' && isSuperAdmin && (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '30px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -10485,8 +11417,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         })()}
         {/* TAB 04: BẢNG XẾP HẠNG TOÀN TRƯỜNG */}
         {activeTab === "leaderboard" && (() => {
-          // Lọc danh sách theo khối & ô tìm kiếm (đã sắp xếp thứ hạng theo năm học)
-          const filteredLeaderboard = sortedClassesByScore.filter(c => {
+          // Sắp xếp danh sách 58 lớp tùy theo chế độ xem (Toàn diện, Phong trào, Kỷ luật hay Học tập)
+          const sortedClasses = [...DEFAULT_CLASSES].sort((a, b) => {
+            if (leaderboardMode === 'comprehensive') {
+              const sA = parseFloat(getComprehensiveEmulationData(a, leaderboardPeriod).finalScore);
+              const sB = parseFloat(getComprehensiveEmulationData(b, leaderboardPeriod).finalScore);
+              return sB - sA;
+            } else if (leaderboardMode === 'discipline') {
+              const sem = leaderboardPeriod === 'CANAM' ? 'HK1' : leaderboardPeriod;
+              const sA = getClassDisciplineStats(a.id, sem).average;
+              const sB = getClassDisciplineStats(b.id, sem).average;
+              return sB - sA;
+            } else if (leaderboardMode === 'academic') {
+              const sem = leaderboardPeriod === 'CANAM' ? 'HK1' : leaderboardPeriod;
+              const sA = parseFloat(academicSemesterScores[sem]?.[a.id] || 95.0);
+              const sB = parseFloat(academicSemesterScores[sem]?.[b.id] || 95.0);
+              return sB - sA;
+            } else {
+              // movement 28 tiêu chí
+              const sA = parseFloat(getClassEmulationData(a, 0, selectedAcademicYear).officialScore);
+              const sB = parseFloat(getClassEmulationData(b, 0, selectedAcademicYear).officialScore);
+              return sB - sA;
+            }
+          });
+
+          // Lọc theo khối & ô tìm kiếm
+          const filteredLeaderboard = sortedClasses.filter(c => {
             if (leaderboardGradeFilter !== "all" && c.khoi !== parseInt(leaderboardGradeFilter)) return false;
             if (leaderboardSearch) {
               const s = leaderboardSearch.toLowerCase();
@@ -10501,29 +11457,115 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               {/* Header bảng xếp hạng & Nút Xuất Excel */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "2px solid #e2e8f0", paddingBottom: "16px", marginBottom: "20px", flexWrap: "wrap", gap: "15px" }}>
                 <div>
-                  <h2 style={{ color: "#005baa", margin: "0 0 4px", fontSize: "22px" }}>
-                    BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 CHI ĐOÀN)
-                  </h2>
-                  <p style={{ color: "#64748b", fontSize: "13px", margin: 0 }}>
-                    {selectedAcademicYear === '2026-2027' 
-                      ? 'Xếp hạng tự động căn cứ theo tổng điểm thẩm định 28 tiêu chí & điểm thưởng 20 CLB — Học kỳ I (Năm học 2026 - 2027).'
-                      : `Bảng tổng kết thi đua lưu trữ lịch sử chính thức — ${selectedAcademicYear} (Đã tổng kết và lưu trữ vĩnh viễn).`}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ background: '#005baa', color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                      ★ THI ĐUA TOÀN TRƯỜNG
+                    </span>
+                    <h2 style={{ color: "#005baa", margin: 0, fontSize: "22px" }}>
+                      BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 CHI ĐOÀN)
+                    </h2>
+                  </div>
+                  <p style={{ color: "#64748b", fontSize: "13px", margin: "6px 0 0" }}>
+                    Căn cứ đánh giá toàn diện kết hợp giữa: <strong>Kỷ luật nề nếp tuần (x3)</strong>, <strong>Điểm Học tập (x3)</strong> và <strong>Phong trào Đoàn (x1)</strong>.
                   </p>
                 </div>
 
                 <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
                   <button
-                    onClick={() => exportEmulationToExcel(filteredLeaderboard)}
+                    onClick={() => exportEmulationToExcel(filteredLeaderboard, leaderboardPeriod)}
                     style={{ background: "#16a34a", color: "#fff", border: "none", padding: "10px 18px", borderRadius: "8px", fontWeight: "bold", fontSize: "14px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px", boxShadow: "0 2px 6px rgba(22,163,74,0.3)" }}
                     title="Tải bảng điểm tổng hợp định dạng Excel/CSV có đầy đủ dấu tiếng Việt"
                   >
-                    <span>📥</span> Xuất Báo Cáo Excel (58 Lớp)
+                    <span>📥</span> Xuất Báo Cáo Excel ({leaderboardPeriod === 'CANAM' ? 'Cả Năm' : leaderboardPeriod})
                   </button>
                 </div>
               </div>
 
+              {/* THANH ĐIỀU HƯỚNG 1: CHỌN HỌC KỲ & CẢ NĂM */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px', background: '#f8fafc', padding: '12px 18px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#005baa' }}>📅 Chu kỳ thi đua:</span>
+                  <div style={{ display: 'flex', background: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden' }}>
+                    <button
+                      type="button"
+                      onClick={() => setLeaderboardPeriod('HK1')}
+                      style={{ padding: '7px 16px', border: 'none', background: leaderboardPeriod === 'HK1' ? '#005baa' : 'transparent', color: leaderboardPeriod === 'HK1' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                    >
+                      Học kỳ I (18 tuần)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeaderboardPeriod('HK2')}
+                      style={{ padding: '7px 16px', border: 'none', background: leaderboardPeriod === 'HK2' ? '#005baa' : 'transparent', color: leaderboardPeriod === 'HK2' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                    >
+                      Học kỳ II (17 tuần)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeaderboardPeriod('CANAM')}
+                      style={{ padding: '7px 16px', border: 'none', background: leaderboardPeriod === 'CANAM' ? '#d97706' : 'transparent', color: leaderboardPeriod === 'CANAM' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                    >
+                      ⭐ Cả Năm Học 2026 - 2027
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#475569' }}>Chế độ xem:</span>
+                  <button
+                    type="button"
+                    onClick={() => setLeaderboardMode('comprehensive')}
+                    style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: leaderboardMode === 'comprehensive' ? '#0284c7' : '#fff', color: leaderboardMode === 'comprehensive' ? '#fff' : '#0284c7', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
+                  >
+                    🏆 Thi Đua Toàn Diện (Chính Thức)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeaderboardMode('discipline')}
+                    style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: leaderboardMode === 'discipline' ? '#16a34a' : '#fff', color: leaderboardMode === 'discipline' ? '#fff' : '#16a34a', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
+                  >
+                    🛡️ Trật Tự Kỷ Luật (x3)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeaderboardMode('academic')}
+                    style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: leaderboardMode === 'academic' ? '#d97706' : '#fff', color: leaderboardMode === 'academic' ? '#fff' : '#d97706', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
+                  >
+                    📚 Học Tập (x3)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeaderboardMode('movement')}
+                    style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: leaderboardMode === 'movement' ? '#8b5cf6' : '#fff', color: leaderboardMode === 'movement' ? '#fff' : '#8b5cf6', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
+                  >
+                    🎪 Phong Trào Đoàn (x1)
+                  </button>
+                </div>
+              </div>
+
+              {/* BANNER CÔNG THỨC THI ĐUA TOÀN DIỆN */}
+              {leaderboardMode === 'comprehensive' && (
+                <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '12px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <span style={{ fontSize: '24px' }}>📐</span>
+                  <div style={{ fontSize: '13px', color: '#166534', lineHeight: 1.6 }}>
+                    {leaderboardPeriod === 'CANAM' ? (
+                      <>
+                        <strong>CÔNG THỨC THI ĐUA TOÀN DIỆN CẢ NĂM:</strong> <code style={{ background: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold', color: '#15803d', border: '1px solid #86efac' }}>Điểm Cả Năm = (Điểm Toàn Diện HK1 + Điểm Toàn Diện HK2 x 2) / 3</code>.
+                      </>
+                    ) : (
+                      <>
+                        <strong>CÔNG THỨC THI ĐUA TOÀN DIỆN {leaderboardPeriod === 'HK1' ? 'HỌC KỲ I' : 'HỌC KỲ II'}:</strong> <code style={{ background: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold', color: '#15803d', border: '1px solid #86efac' }}>Điểm HK = (Kỷ Luật TB x 3 + Học Tập x 3 + Phong Trào Đoàn) / 7</code>.
+                      </>
+                    )}
+                    <span style={{ marginLeft: '10px', color: '#475569' }}>
+                      (Kỷ luật tối đa 100đ, Học tập tối đa 100đ, Phong trào Đoàn tối đa 110đ).
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {/* Bộ lọc theo khối & Ô tìm kiếm */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "20px", background: "#f8fafc", padding: "12px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "gap", gap: "12px", marginBottom: "20px", background: "#f8fafc", padding: "12px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
                 <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ fontSize: "13px", fontWeight: "bold", color: "#334155", marginRight: "6px" }}>Lọc theo khối:</span>
                   <button
@@ -10563,7 +11605,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               </div>
 
-              {/* Bảng danh sách toàn bộ 58 lớp */}
+              {/* BẢNG XẾP HẠNG THI ĐUA */}
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
                   <thead>
@@ -10572,23 +11614,61 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       <th style={{ padding: "10px" }}>Chi đoàn</th>
                       <th style={{ padding: "10px" }}>Khối</th>
                       <th style={{ padding: "10px" }}>Giáo viên chủ nhiệm</th>
-                      <th style={{ padding: "10px" }}>Cán bộ BCH phụ trách</th>
-                      <th style={{ padding: "10px", textAlign: "center" }}>Điểm tự chấm</th>
-                      <th style={{ padding: "10px", textAlign: "center" }}>Thưởng CLB (VI.4)</th>
-                      <th style={{ padding: "10px", textAlign: "center" }}>Thưởng Hoạt Động</th>
-                      <th style={{ padding: "10px", textAlign: "right" }}>Tổng điểm thi đua</th>
-                      <th style={{ padding: "10px", textAlign: "center" }}>Xếp loại thi đua</th>
-                      <th style={{ padding: "10px", textAlign: "center" }}>Lịch sử</th>
+                      <th style={{ padding: "10px" }}>Cán bộ BCH</th>
+
+                      {/* Các cột hiển thị tùy theo chế độ xem */}
+                      {leaderboardMode === 'comprehensive' && (
+                        <>
+                          <th style={{ padding: "10px", textAlign: "center", background: "#f0fdf4", color: "#166534" }}>🛡️ Kỷ Luật TB (x3)</th>
+                          <th style={{ padding: "10px", textAlign: "center", background: "#fffbeb", color: "#92400e" }}>📚 Học Tập (x3)</th>
+                          <th style={{ padding: "10px", textAlign: "center", background: "#f5f3ff", color: "#6b21a8" }}>🎪 Phong Trào (x1)</th>
+                          <th style={{ padding: "10px", textAlign: "right", background: "#eff6ff", color: "#1e40af" }}>⭐ ĐIỂM TOÀN DIỆN</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Xếp loại thi đua</th>
+                        </>
+                      )}
+
+                      {leaderboardMode === 'movement' && (
+                        <>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Điểm tự chấm</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Thưởng CLB (VI.4)</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Thưởng Hoạt Động</th>
+                          <th style={{ padding: "10px", textAlign: "right" }}>Tổng điểm phong trào</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Xếp loại phong trào</th>
+                        </>
+                      )}
+
+                      {leaderboardMode === 'discipline' && (
+                        <>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Số tuần có chấm</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Kỷ luật TB HK1</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Kỷ luật TB HK2</th>
+                          <th style={{ padding: "10px", textAlign: "right" }}>Kỷ luật Cả năm</th>
+                        </>
+                      )}
+
+                      {leaderboardMode === 'academic' && (
+                        <>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Điểm Học tập HK1</th>
+                          <th style={{ padding: "10px", textAlign: "center" }}>Điểm Học tập HK2</th>
+                          <th style={{ padding: "10px", textAlign: "right" }}>Học tập Cả năm</th>
+                        </>
+                      )}
+
+                      <th style={{ padding: "10px", textAlign: "center" }}>Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredLeaderboard.map((cls, idx) => {
-                      const data = getClassEmulationData(cls, idx, selectedAcademicYear);
-                      const officialScore = data.officialScore;
-                      const selfScore = data.selfScore;
-                      const clbPts = data.clbScore;
-                      const bchName = data.bchName;
-                      const tier = data.xepLoai;
+                      const compData = getComprehensiveEmulationData(cls, leaderboardPeriod);
+                      const moveData = getClassEmulationData(cls, idx, selectedAcademicYear);
+                      const discHK1 = getClassDisciplineStats(cls.id, 'HK1');
+                      const discHK2 = getClassDisciplineStats(cls.id, 'HK2');
+                      const discYear = getClassDisciplineYearStats(cls.id);
+                      const htHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
+                      const htHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
+                      const htYear = parseFloat(((htHK1 + htHK2 * 2) / 3).toFixed(1));
+
+                      const tier = compData.xepLoai;
                       let tierColor = "#64748b";
                       let tierBg = "#f1f5f9";
                       if (tier === "Xuất sắc toàn diện") {
@@ -10608,37 +11688,99 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             {cls.ten_lop}
                           </td>
                           <td style={{ padding: "10px" }}>Khối {cls.khoi}</td>
-                          <td style={{ padding: "10px", fontWeight: "500" }}>{cls.gv}</td>
-                          <td style={{ padding: "10px", fontSize: "12px", color: "#475569" }}>
-                            {bchName}
-                          </td>
-                          <td style={{ padding: "10px", textAlign: "center", color: "#64748b" }}>
-                            {selfScore} đ
-                          </td>
-                          <td style={{ padding: "10px", textAlign: "center", color: "#16a34a", fontWeight: "bold" }}>
-                            +{clbPts} đ
-                          </td>
-                          <td style={{ padding: "10px", textAlign: "center", color: "#d97706", fontWeight: "bold" }}>
-                            +{data.actBonusScore || '0.0'} đ
-                          </td>
-                          <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa", fontSize: "14px" }}>
-                            {officialScore} đ
-                          </td>
-                          <td style={{ padding: "10px", textAlign: "center" }}>
-                            <span style={{ background: tierBg, color: tierColor, padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold" }}>
-                              {tier}
-                            </span>
-                          </td>
+                          <td style={{ padding: "10px", color: "#334155" }}>{cls.gv}</td>
+                          <td style={{ padding: "10px", color: "#64748b" }}>{compData.bchName}</td>
+
+                          {/* DỮ LIỆU CHẾ ĐỘ TOÀN DIỆN */}
+                          {leaderboardMode === 'comprehensive' && (
+                            <>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a", background: "#f0fdf4" }}>
+                                {compData.kyLuat}
+                                <div style={{ fontSize: "10px", color: "#64748b", fontWeight: "normal" }}>({compData.countedWeeks} tuần)</div>
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#b45309", background: "#fffbeb" }}>
+                                {compData.hocTap}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#7c3aed", background: "#f5f3ff" }}>
+                                {compData.phongTrao}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "800", fontSize: "15px", color: "#005baa", background: "#eff6ff" }}>
+                                {compData.finalScore} <span style={{ fontSize: "11px", color: "#64748b" }}>/ 100</span>
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center" }}>
+                                <span style={{ background: tierBg, color: tierColor, padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold", whiteSpace: "nowrap" }}>
+                                  {compData.xepLoai}
+                                </span>
+                              </td>
+                            </>
+                          )}
+
+                          {/* DỮ LIỆU CHẾ ĐỘ PHONG TRÀO ĐOÀN */}
+                          {leaderboardMode === 'movement' && (
+                            <>
+                              <td style={{ padding: "10px", textAlign: "center", color: "#64748b" }}>
+                                {moveData.selfScore}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a" }}>
+                                +{moveData.clbScore}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#d97706" }}>
+                                +{moveData.actBonusScore || '0.0'}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa" }}>
+                                {moveData.officialScore} đ
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center" }}>
+                                <span style={{ background: tierBg, color: tierColor, padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold" }}>
+                                  {moveData.xepLoai}
+                                </span>
+                              </td>
+                            </>
+                          )}
+
+                          {/* DỮ LIỆU CHẾ ĐỘ KỶ LUẬT */}
+                          {leaderboardMode === 'discipline' && (
+                            <>
+                              <td style={{ padding: "10px", textAlign: "center" }}>
+                                {discYear.totalCounted} tuần
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a" }}>
+                                {discHK1.average.toFixed(1)}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a" }}>
+                                {discHK2.average.toFixed(1)}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa" }}>
+                                {discYear.yearAvg.toFixed(1)} đ
+                              </td>
+                            </>
+                          )}
+
+                          {/* DỮ LIỆU CHẾ ĐỘ HỌC TẬP */}
+                          {leaderboardMode === 'academic' && (
+                            <>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#b45309" }}>
+                                {htHK1.toFixed(1)}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#b45309" }}>
+                                {htHK2.toFixed(1)}
+                              </td>
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa" }}>
+                                {htYear.toFixed(1)} đ
+                              </td>
+                            </>
+                          )}
+
                           <td style={{ padding: "10px", textAlign: "center" }}>
                             <button
                               onClick={() => {
                                 setAuditTargetClassId(cls.id);
                                 setShowAuditModal(true);
                               }}
-                              style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#005baa", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", cursor: "pointer" }}
-                              title="Xem lịch sử chỉnh sửa điểm của lớp này"
+                              style={{ background: "#f1f5f9", color: "#475569", border: "1px solid #cbd5e1", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", cursor: "pointer", fontWeight: "600" }}
+                              title="Xem chi tiết lịch sử thi đua của lớp"
                             >
-                              🕒 Nhật ký
+                              👁️ Xem
                             </button>
                           </td>
                         </tr>
@@ -12525,6 +13667,40 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     <span>⏸️ Nghỉ sinh hoạt tuần này (Báo nghỉ)</span>
                   </label>
                 </div>
+              </div>
+
+              {/* BỘ CHỌN TUẦN HỌC CHUẨN NĂM HỌC 2026 - 2027 */}
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#005baa' }}>
+                  📅 Chọn Tuần Sinh Hoạt (Năm học 2026 - 2027): *
+                </label>
+                <select
+                  value={newSessionForm.tuanThu || 'Tuần 01'}
+                  onChange={(e) => {
+                    const selWeek = ACADEMIC_WEEKS_2026_2027.find(w => w.ten === e.target.value);
+                    setNewSessionForm({
+                      ...newSessionForm,
+                      tuanThu: e.target.value,
+                      ngay: selWeek ? selWeek.startDate : newSessionForm.ngay
+                    });
+                  }}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '13px', fontWeight: 'bold', color: '#005baa', background: '#fff' }}
+                >
+                  <optgroup label="Học kỳ I (18 tuần thực học)">
+                    {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'HK1' || w.hocKy === 'HK1_BUFFER').map(w => (
+                      <option key={w.id} value={w.ten}>
+                        {w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Học kỳ II (17 tuần thực học)">
+                    {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'HK2').map(w => (
+                      <option key={w.id} value={w.ten}>
+                        {w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
 
               <div style={{ marginBottom: '12px' }}>
