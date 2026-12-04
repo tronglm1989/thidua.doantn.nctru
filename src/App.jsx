@@ -68,26 +68,26 @@ const DEFAULT_CLASSES = [
 
 // 2. DANH MỤC 20 CÂU LẠC BỘ CHÍNH THỨC TRƯỜNG THPT NGUYỄN CÔNG TRỨ (THEO VĂN BẢN ĐOÀN TRƯỜNG)
 const DEFAULT_CLB_DETAILS = [
-  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ & Học thuật', username: 'clb.eng', matKhau: 'NCT@eng', email: 'eng.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Ngoại ngữ, debate tiếng Anh, giao lưu quốc tế', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tiếng Anh', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: 'tranhbien.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện tư duy phản biện, kỹ năng thuyết trình và giải quyết vấn đề', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: 'tienghan.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Giao lưu văn hóa, học thuật tiếng Hàn Quốc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: 'tiengtrung.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Học tập Hán ngữ và tìm hiểu văn hóa phương Đông', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngoại ngữ', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật & Pháp luật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: 'ktpl.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tìm hiểu pháp luật học đường, kiến thức kinh tế và phiên tòa giả định', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ KTPL', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Công nghệ & STEM', username: 'clb.robotics', matKhau: 'NCT@robotics', email: 'robotics.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Thiết kế, chế tạo và lập trình robot điều khiển, tham gia các hội thi STEM', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Vật lý - Tin học', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 7, ma: 'ONG_SANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & KHKT', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: 'ongsangtao.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Không gian sáng tạo khoa học kỹ thuật, ý tưởng khởi nghiệp và bảo vệ môi trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Hóa học - Sinh học', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ & Lập trình', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: 'tinhoc.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Lập trình thuật toán, thiết kế đồ họa, kỹ năng tin học văn phòng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Tin học', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn nghệ & Vũ đạo', username: 'clb.dance', matKhau: 'NCT@dance', email: 'dance.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Vũ đạo hiện đại, hiphop, K-Pop cover, biểu diễn sự kiện nhà trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục Thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: 'bongchuyen.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện kỹ thuật bóng chuyền nam nữ, giao hữu thể thao', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục Thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: 'bongda.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện bóng đá sân 5 và sân 7, đại diện trường thi đấu giải Hội khỏe Phù Đổng', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục Thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: 'bongro.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát triển thể chất, kỹ năng bóng rổ 3x3 và 5x5 học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục Thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: 'caulong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Rèn luyện phản xạ, thể lực và thi đấu cầu lông đơn/đôi học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể thao trí tuệ', username: 'clb.co', matKhau: 'NCT@co', email: 'co.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'CLB Cờ vua và Cờ tướng, rèn luyện chiến thuật và tư duy logic', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Toán', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục Thể thao & Thể lực', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: 'calisthenics.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Tập luyện thể hình thể lực đường phố với trọng lượng cơ thể, nâng cao sức khỏe học sinh', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Thể dục - GDQP', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Nghệ thuật & Cổ động', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: 'cheerleading.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Đội cổ động nghệ thuật, nhào lộn, tháp người và vũ đạo cổ vũ các sự kiện thể thao', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Đa phương tiện', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: 'truyenthong.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Chụp ảnh, quay phim, biên tập bài viết và quản trị kênh truyền thông Đoàn trường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Đoàn Thanh Niên', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh & Báo chí', username: 'clb.radio', matKhau: 'NCT@radio', email: 'radio.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Phát thanh giờ ra chơi, podcast học đường, lan tỏa thông điệp tích cực', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Nghệ thuật', username: 'clb.kich', matKhau: 'NCT@kich', email: 'kich.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'Diễn xuất kịch nói, dàn dựng tiểu phẩm tuyên truyền giáo dục pháp luật và đời sống học đường', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Ngữ văn', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' },
-  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Văn nghệ & Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: 'sol.nct@gmail.com', sdt: 'Chưa cập nhật', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: 'CLB Âm nhạc SOL (NCT Music), biểu diễn nhạc cụ, ban nhạc acoustic và thanh nhạc', gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)', toChuyenMon: 'Tổ Âm nhạc - Mỹ thuật', sdtGv: 'Chưa cập nhật', emailGv: '', diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường' }
+  { id: 1, ma: 'ENG', ten: 'E.N.G Club', linhVuc: 'Ngoại ngữ & Học thuật', username: 'clb.eng', matKhau: 'NCT@eng', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 2, ma: 'TRANHBIEN', ten: 'Tranh biện – Kỹ năng sống', linhVuc: 'Kỹ năng & Xã hội', username: 'clb.tranhbien', matKhau: 'NCT@tranhbien', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 3, ma: 'TIENGHAN', ten: 'Tiếng Hàn', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tienghan', matKhau: 'NCT@tienghan', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 4, ma: 'TIENGTRUNG', ten: 'Tiếng Trung', linhVuc: 'Ngoại ngữ & Văn hóa', username: 'clb.tiengtrung', matKhau: 'NCT@tiengtrung', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 5, ma: 'KTPL', ten: 'Kinh tế - Pháp luật', linhVuc: 'Học thuật & Pháp luật', username: 'clb.ktpl', matKhau: 'NCT@ktpl', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 6, ma: 'ROBOTICS', ten: 'Robotics', linhVuc: 'Công nghệ & STEM', username: 'clb.robotics', matKhau: 'NCT@robotics', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 7, ma: 'ONG_SANGTAO', ten: 'Ong sáng tạo', linhVuc: 'Sáng tạo & KHKT', username: 'clb.ongsangtao', matKhau: 'NCT@ongsangtao', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 8, ma: 'TINHOC', ten: 'Tin học', linhVuc: 'Công nghệ & Lập trình', username: 'clb.tinhoc', matKhau: 'NCT@tinhoc', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 9, ma: 'DANCE', ten: 'Dance Group', linhVuc: 'Văn nghệ & Vũ đạo', username: 'clb.dance', matKhau: 'NCT@dance', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 10, ma: 'BONGCHUYEN', ten: 'Bóng chuyền', linhVuc: 'Thể dục Thể thao', username: 'clb.bongchuyen', matKhau: 'NCT@bongchuyen', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 11, ma: 'BONGDA', ten: 'Bóng đá', linhVuc: 'Thể dục Thể thao', username: 'clb.bongda', matKhau: 'NCT@bongda', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 12, ma: 'BONGRO', ten: 'Bóng rổ', linhVuc: 'Thể dục Thể thao', username: 'clb.bongro', matKhau: 'NCT@bongro', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 13, ma: 'CAULONG', ten: 'Cầu lông', linhVuc: 'Thể dục Thể thao', username: 'clb.caulong', matKhau: 'NCT@caulong', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 14, ma: 'CO', ten: 'Cờ', linhVuc: 'Thể thao trí tuệ', username: 'clb.co', matKhau: 'NCT@co', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 15, ma: 'CALISTHENICS', ten: 'Calisthenics', linhVuc: 'Thể dục Thể thao & Thể lực', username: 'clb.calisthenics', matKhau: 'NCT@calisthenics', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 16, ma: 'CHEERLEADING', ten: 'Alpha Cheerleading Team', linhVuc: 'Nghệ thuật & Cổ động', username: 'clb.cheerleading', matKhau: 'NCT@cheerleading', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 17, ma: 'TRUYENTHONG', ten: 'Truyền thông', linhVuc: 'Báo chí & Đa phương tiện', username: 'clb.truyenthong', matKhau: 'NCT@truyenthong', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 18, ma: 'RADIO', ten: 'Radio', linhVuc: 'Phát thanh & Báo chí', username: 'clb.radio', matKhau: 'NCT@radio', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 19, ma: 'KICH', ten: 'Kịch', linhVuc: 'Sân khấu & Nghệ thuật', username: 'clb.kich', matKhau: 'NCT@kich', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' },
+  { id: 20, ma: 'SOL', ten: 'SOL', linhVuc: 'Văn nghệ & Âm nhạc', username: 'clb.sol', matKhau: 'NCT@sol', email: '', sdt: '', logo: '/logo-truong.png', fanpage: '', bcnMembers: [], moTa: '', gvHuongDan: '', toChuyenMon: '', sdtGv: '', emailGv: '', diaDiemMacDinh: '' }
 ];
 
 const DEFAULT_CLBS = DEFAULT_CLB_DETAILS.map(c => c.ten);
@@ -1937,7 +1937,7 @@ const isCurrentClassEligible = (act) => {
       email: editClbInfoForm.email || target.email || '',
       sdt: editClbInfoForm.sdt || target.sdt || '',
       moTa: editClbInfoForm.moTa || target.moTa || '',
-      diaDiemMacDinh: editClbInfoForm.diaDiemMacDinh || target.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường',
+      diaDiemMacDinh: editClbInfoForm.diaDiemMacDinh !== undefined ? editClbInfoForm.diaDiemMacDinh : (target.diaDiemMacDinh || ''),
       gvHuongDan: editClbInfoForm.gvHuongDan || target.gvHuongDan || '',
       toChuyenMon: editClbInfoForm.toChuyenMon || target.toChuyenMon || '',
       sdtGv: editClbInfoForm.sdtGv || target.sdtGv || '',
@@ -1947,7 +1947,7 @@ const isCurrentClassEligible = (act) => {
     setClbList(prev => {
       const nextList = prev.map(c => c.id === targetClbId ? updated : c);
       try {
-        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList)); localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
       } catch (err) {}
       return nextList;
     });
@@ -1984,7 +1984,7 @@ const isCurrentClassEligible = (act) => {
     setClbList(prev => {
       const nextList = prev.map(c => c.id === targetClbId ? updatedClb : c);
       try {
-        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList)); localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
       } catch (err) {}
       return nextList;
     });
@@ -2012,7 +2012,7 @@ const isCurrentClassEligible = (act) => {
     setClbList(prev => {
       const nextList = prev.map(c => c.id === targetClbId ? updatedClb : c);
       try {
-        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList)); localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
       } catch (err) {}
       return nextList;
     });
@@ -2294,21 +2294,47 @@ const isCurrentClassEligible = (act) => {
     // Quản lý 20 Câu lạc bộ & Điểm cộng VI.4
   const [currentClb, setCurrentClb] = useState(null);
   const [clbList, setClbList] = useState(() => {
+    let savedClbs = null;
     try {
-      const saved = localStorage.getItem('nct_clb_details_2026_2027');
+      const saved = localStorage.getItem('nct_clb_details_master_data') || localStorage.getItem('nct_clb_details_2026_2027');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          savedClbs = parsed;
+        }
       }
     } catch (e) {}
-    return DEFAULT_CLB_DETAILS;
+
+    if (!savedClbs) return DEFAULT_CLB_DETAILS;
+
+    const merged = DEFAULT_CLB_DETAILS.map(defClb => {
+      const userClb = savedClbs.find(s => s.id === defClb.id || s.ma === defClb.ma);
+      if (!userClb) return defClb;
+      return {
+        ...defClb,
+        ...userClb,
+        id: defClb.id,
+        ma: defClb.ma,
+        ten: userClb.ten || defClb.ten,
+        linhVuc: userClb.linhVuc || defClb.linhVuc,
+        username: userClb.username || defClb.username,
+        matKhau: userClb.matKhau || defClb.matKhau,
+        bcnMembers: Array.isArray(userClb.bcnMembers) ? userClb.bcnMembers : []
+      };
+    });
+
+    const customClbs = savedClbs.filter(s => s.id > 20 || !DEFAULT_CLB_DETAILS.some(d => d.id === s.id));
+    return [...merged, ...customClbs];
   });
   // Cấu hình Lệnh nghỉ sinh hoạt 20 CLB toàn trường do Admin / Đoàn trường thiết lập
   const [clbGlobalSuspension, setClbGlobalSuspension] = useState(() => {
-    const local = localStorage.getItem('nct_clb_global_suspension');
-    if (local) {
-      try { return JSON.parse(local); } catch(e){}
-    }
+    try {
+      const local = localStorage.getItem('nct_clb_global_suspension') || localStorage.getItem('nct_clb_suspension_2026_2027');
+      if (local) {
+        const parsed = JSON.parse(local);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch(e){}
     return {
       isSuspended: false,
       lyDo: 'Toàn trường tập trung hoạt động chung / Nghỉ thi học kỳ',
@@ -6277,7 +6303,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         const nextState = !clbGlobalSuspension.isSuspended;
                         const updated = { ...clbGlobalSuspension, isSuspended: nextState };
                         setClbGlobalSuspension(updated);
-                        try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated)); } catch(e){}
+                        try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated)); localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated)); } catch(e){}
                         alert(nextState ? '✓ Đã kích hoạt lệnh TẠM DỪNG sinh hoạt 20 CLB toàn trường!' : '✓ Đã MỞ LẠI cho phép 20 CLB đăng ký sinh hoạt bình thường!');
                       }}
                       style={{
@@ -8444,27 +8470,91 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       </div>
 
                       {(isMyOwnClub || userRole === 'admin') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditClbInfoForm({
-                              logo: activeClb.logo || '',
-                              fanpage: activeClb.fanpage || '',
-                              email: activeClb.email || '',
-                              sdt: activeClb.sdt || '',
-                              moTa: activeClb.moTa || '',
-                              diaDiemMacDinh: activeClubTarget.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường',
-                              gvHuongDan: activeClb.gvHuongDan || '',
-                              toChuyenMon: activeClb.toChuyenMon || '',
-                              sdtGv: activeClb.sdtGv || '',
-                              emailGv: activeClb.emailGv || ''
-                            });
-                            setShowEditClbInfoModal(true);
-                          }}
-                          style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                        >
-                          ✏️ Chỉnh Sửa Thông Tin CLB
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditClbInfoForm({
+                                logo: activeClb.logo || '',
+                                fanpage: activeClb.fanpage || '',
+                                email: activeClb.email || '',
+                                sdt: activeClb.sdt || '',
+                                moTa: activeClb.moTa || '',
+                                diaDiemMacDinh: activeClubTarget.diaDiemMacDinh || '',
+                                gvHuongDan: activeClb.gvHuongDan || '',
+                                toChuyenMon: activeClb.toChuyenMon || '',
+                                sdtGv: activeClb.sdtGv || '',
+                                emailGv: activeClb.emailGv || ''
+                              });
+                              setShowEditClbInfoModal(true);
+                            }}
+                            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(2,132,199,0.3)' }}
+                          >
+                            <span>✏️</span> Chỉnh Sửa Thông Tin CLB
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const backupData = {
+                                clbList,
+                                clbMembers,
+                                clbSessions,
+                                clbGlobalSuspension,
+                                exportDate: new Date().toISOString()
+                              };
+                              const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = `Sao_Luu_Du_Lieu_20_CLB_THPT_NCT_${new Date().toISOString().slice(0, 10)}.json`;
+                              a.click();
+                            }}
+                            style={{ background: '#f8fafc', color: '#005baa', border: '1px solid #cbd5e1', padding: '8px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                            title="Tải file sao lưu toàn bộ thông tin và thành viên 20 CLB"
+                          >
+                            📥 Sao lưu CLB (.json)
+                          </button>
+                          <label style={{ background: '#f0fdf4', color: '#16a34a', border: '1px dashed #16a34a', padding: '8px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+                            📤 Nạp sao lưu (.json)
+                            <input
+                              type="file"
+                              accept=".json"
+                              onChange={(e) => {
+                                const file = e.target.files && e.target.files[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = (evt) => {
+                                  try {
+                                    const data = JSON.parse(evt.target.result);
+                                    if (data.clbList && Array.isArray(data.clbList)) {
+                                      setClbList(data.clbList);
+                                      localStorage.setItem('nct_clb_details_master_data', JSON.stringify(data.clbList));
+                                      localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(data.clbList));
+                                    }
+                                    if (data.clbMembers && Array.isArray(data.clbMembers)) {
+                                      setClbMembers(data.clbMembers);
+                                      localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(data.clbMembers));
+                                    }
+                                    if (data.clbSessions && Array.isArray(data.clbSessions)) {
+                                      setClbSessions(data.clbSessions);
+                                      localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(data.clbSessions));
+                                    }
+                                    if (data.clbGlobalSuspension) {
+                                      setClbGlobalSuspension(data.clbGlobalSuspension);
+                                      localStorage.setItem('nct_clb_global_suspension', JSON.stringify(data.clbGlobalSuspension));
+                                      localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(data.clbGlobalSuspension));
+                                    }
+                                    alert('✓ Đã khôi phục toàn bộ dữ liệu 20 Câu lạc bộ từ file sao lưu thành công!');
+                                  } catch (err) {
+                                    alert('Lỗi đọc file sao lưu: File không đúng định dạng JSON.');
+                                  }
+                                };
+                                reader.readAsText(file);
+                              }}
+                              style={{ display: 'none' }}
+                            />
+                          </label>
+                        </div>
                       )}
                     </div>
 
@@ -9048,6 +9138,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             };
                             setClbGlobalSuspension(updated);
                             try {
+                              localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated));
                               localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated));
                             } catch (e) {}
                             alert(nextState 
@@ -9083,6 +9174,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                 const updated = { ...clbGlobalSuspension, lyDo: newReason.trim() };
                                 setClbGlobalSuspension(updated);
                                 try {
+                                  localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated));
                                   localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated));
                                 } catch (e) {}
                               }
