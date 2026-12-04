@@ -3084,6 +3084,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const [adminFilterType, setAdminFilterType] = useState('all'); // 'all' | 'chidoan' | 'bch'
   const [adminSearchText, setAdminSearchText] = useState('');
   const [showCreateBchModal, setShowCreateBchModal] = useState(false);
+  const [showCreateClbModal, setShowCreateClbModal] = useState(false);
+  const [newClbForm, setNewClbForm] = useState({
+    ten: '',
+    ma: '',
+    linhVuc: 'Ngoại ngữ & Học thuật',
+    username: '',
+    matKhau: '',
+    email: '',
+    sdt: '',
+    chuNhiem: '',
+    gvHuongDan: '',
+    toChuyenMon: 'Đoàn Thanh Niên',
+    diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường',
+    moTa: ''
+  });
   const [newBchForm, setNewBchForm] = useState({
     hoTen: '',
     chucVu: 'Ủy viên BCH Đoàn trường',
@@ -3408,21 +3423,104 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   };
 
   const handleOpenResetModal = (account, type) => {
+    let defPass = '123456';
+    if (type === 'chidoan') {
+      defPass = '123456';
+    } else if (type === 'clb') {
+      defPass = account.matKhauDefault || `NCT@${(account.ma || '').replace('clb.', '').toLowerCase()}`;
+    } else {
+      defPass = account.matKhauDefault || 'NCT@2026';
+    }
     setResetTarget({
       ...account,
       type: type,
-      defaultPass: type === 'chidoan' ? '123456' : (account.matKhauDefault || 'NCT@2026')
+      defaultPass: defPass
     });
     setNewAdminAssignedPass('');
     setAdminResetMsg('');
     setShowResetModal(true);
   };
 
-  // ADMIN: Thực hiện cấp lại mật khẩu
+  // ADMIN: Xóa tài khoản CLB
+  const handleDeleteClbAccount = (clbId, clbTen) => {
+    if (window.confirm(`Đồng chí có chắc chắn muốn xóa tài khoản Câu lạc bộ "${clbTen}" khỏi hệ thống? Thao tác này không thể hoàn tác!`)) {
+      const updated = clbList.filter(c => c.id !== clbId);
+      setClbList(updated);
+      try {
+        localStorage.setItem('nct_clb_list_2026_2027', JSON.stringify(updated));
+        localStorage.removeItem(`clb_auth_${clbId}`);
+      } catch (e) {}
+      alert(`✓ Đã xóa tài khoản CLB "${clbTen}" thành công!`);
+    }
+  };
+
+  // ADMIN: Cấp tài khoản CLB mới
+  const handleCreateClbSubmit = async (e) => {
+    e.preventDefault();
+    if (!newClbForm.ten.trim()) {
+      alert('Vui lòng nhập tên Câu lạc bộ!');
+      return;
+    }
+    const cleanMa = (newClbForm.ma.trim() || newClbForm.ten.trim().split(' ').map(w => w[0]).join('')).toUpperCase();
+    const cleanUser = newClbForm.username.trim() || `clb.${cleanMa.toLowerCase()}`;
+    const defaultPass = newClbForm.matKhau.trim() || `NCT@${cleanMa.toLowerCase()}`;
+
+    const nextId = Math.max(...clbList.map(c => c.id || 0), 0) + 1;
+    const newClbItem = {
+      id: nextId,
+      ma: cleanMa,
+      ten: newClbForm.ten.trim(),
+      linhVuc: newClbForm.linhVuc,
+      username: cleanUser,
+      matKhau: defaultPass,
+      email: newClbForm.email.trim() || `${cleanUser}@gmail.com`,
+      sdt: newClbForm.sdt.trim() || 'Chưa cập nhật',
+      logo: '/logo-truong.png',
+      fanpage: '',
+      chuNhiem: newClbForm.chuNhiem.trim() || 'Chủ nhiệm CLB',
+      bcnMembers: newClbForm.chuNhiem.trim() ? [{ id: Date.now(), hoTen: newClbForm.chuNhiem.trim(), chucVu: 'Chủ nhiệm', lop: '11A1' }] : [],
+      moTa: newClbForm.moTa.trim() || `Câu lạc bộ ${newClbForm.ten.trim()} trường THPT Nguyễn Công Trứ`,
+      gvHuongDan: newClbForm.gvHuongDan.trim() || 'Chưa cập nhật (Đang kiện toàn)',
+      toChuyenMon: newClbForm.toChuyenMon.trim() || 'Đoàn Thanh Niên',
+      sdtGv: '',
+      emailGv: '',
+      diaDiemMacDinh: newClbForm.diaDiemMacDinh.trim() || 'Phòng sinh hoạt CLB / Khuôn viên trường',
+      daKichHoat: false
+    };
+
+    const updatedClbList = [...clbList, newClbItem];
+    setClbList(updatedClbList);
+    try {
+      localStorage.setItem('nct_clb_list_2026_2027', JSON.stringify(updatedClbList));
+      localStorage.setItem(`clb_auth_${nextId}`, JSON.stringify(newClbItem));
+    } catch (err) {}
+
+    try {
+      await supabase.from('tai_khoan_clb').insert({
+        clb_id: nextId,
+        ten_clb: newClbItem.ten,
+        chu_nhiem: newClbItem.chuNhiem,
+        email: newClbItem.email,
+        sdt: newClbItem.sdt,
+        mat_khau: newClbItem.matKhau,
+        da_kich_hoat: false
+      });
+    } catch (err) {}
+
+    setShowCreateClbModal(false);
+    setNewClbForm({
+      ten: '', ma: '', linhVuc: 'Ngoại ngữ & Học thuật', username: '', matKhau: '',
+      email: '', sdt: '', chuNhiem: '', gvHuongDan: '', toChuyenMon: 'Đoàn Thanh Niên',
+      diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường', moTa: ''
+    });
+    alert(`✓ Đã cấp tài khoản thành công cho Câu lạc bộ: "${newClbItem.ten}"! (User: ${cleanUser} | Pass khởi tạo: ${defaultPass})`);
+  };
+
+  // ADMIN: Thực hiện cấp lại mật khẩu (Hỗ trợ Chi đoàn, BCH và Câu Lạc Bộ)
   const handleAdminConfirmReset = async (isResetToDefault = false) => {
     if (!resetTarget) return;
     const finalPass = isResetToDefault 
-      ? (resetTarget.type === 'chidoan' ? '123456' : (resetTarget.matKhauDefault || 'NCT@2026'))
+      ? (resetTarget.defaultPass || (resetTarget.type === 'chidoan' ? '123456' : 'NCT@2026'))
       : newAdminAssignedPass.trim();
 
     if (!finalPass) {
@@ -3432,28 +3530,53 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     try {
       if (resetTarget.type === 'chidoan') {
-        await supabase
-          .from('lop_hoc')
-          .update({ mat_khau: finalPass, da_kich_hoat: true })
-          .eq('id', resetTarget.id);
+        try {
+          await supabase
+            .from('lop_hoc')
+            .update({ mat_khau: finalPass, da_kich_hoat: !isResetToDefault })
+            .eq('id', resetTarget.id);
+        } catch (e) {}
 
-        setClassesList(prev => prev.map(c => c.id === resetTarget.id ? { ...c, matKhau: finalPass, daKichHoat: true } : c));
+        setClassesList(prev => prev.map(c => c.id === resetTarget.id ? { ...c, matKhau: finalPass, daKichHoat: !isResetToDefault } : c));
         localStorage.setItem(`chidoan_auth_${resetTarget.id}`, JSON.stringify({
           ...(JSON.parse(localStorage.getItem(`chidoan_auth_${resetTarget.id}`) || '{}')),
           matKhau: finalPass,
-          daKichHoat: true
+          daKichHoat: !isResetToDefault
         }));
-      } else {
-        await supabase
-          .from('tai_khoan_bch')
-          .update({ mat_khau: finalPass, da_kich_hoat: true })
-          .eq('username', resetTarget.username || resetTarget.id);
+      } else if (resetTarget.type === 'clb') {
+        try {
+          await supabase
+            .from('tai_khoan_clb')
+            .upsert({
+              clb_id: resetTarget.id,
+              ten_clb: resetTarget.ten,
+              mat_khau: finalPass,
+              da_kich_hoat: !isResetToDefault
+            });
+        } catch (e) {}
 
-        setBchList(prev => prev.map(b => (b.username === resetTarget.username || b.username === resetTarget.id) ? { ...b, matKhau: finalPass, daKichHoat: true } : b));
-        localStorage.setItem(`bch_auth_${resetTarget.username || resetTarget.id}`, JSON.stringify({
-          ...(JSON.parse(localStorage.getItem(`bch_auth_${resetTarget.username || resetTarget.id}`) || '{}')),
+        const updatedClbList = clbList.map(c => c.id === resetTarget.id ? { ...c, matKhau: finalPass, daKichHoat: !isResetToDefault } : c);
+        setClbList(updatedClbList);
+        localStorage.setItem(`clb_auth_${resetTarget.id}`, JSON.stringify({
+          ...(JSON.parse(localStorage.getItem(`clb_auth_${resetTarget.id}`) || '{}')),
           matKhau: finalPass,
-          daKichHoat: true
+          daKichHoat: !isResetToDefault
+        }));
+        localStorage.setItem('nct_clb_list_2026_2027', JSON.stringify(updatedClbList));
+      } else {
+        // bch
+        try {
+          await supabase
+            .from('tai_khoan_bch')
+            .update({ mat_khau: finalPass, da_kich_hoat: !isResetToDefault })
+            .eq('username', resetTarget.username || resetTarget.id || resetTarget.ma);
+        } catch (e) {}
+
+        setBchList(prev => prev.map(b => (b.username === resetTarget.username || b.username === resetTarget.id || b.username === resetTarget.ma) ? { ...b, matKhau: finalPass, daKichHoat: !isResetToDefault } : b));
+        localStorage.setItem(`bch_auth_${resetTarget.username || resetTarget.id || resetTarget.ma}`, JSON.stringify({
+          ...(JSON.parse(localStorage.getItem(`bch_auth_${resetTarget.username || resetTarget.id || resetTarget.ma}`) || '{}')),
+          matKhau: finalPass,
+          daKichHoat: !isResetToDefault
         }));
       }
 
@@ -4168,11 +4291,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     return classesList.filter(c => bchProfile.cacLop && bchProfile.cacLop.includes(c.ten_lop));
   }, [bchProfile, classesList]);
 
-  // Danh sách tài khoản trong trang Quản trị Admin
+  // Danh sách tài khoản trong trang Quản trị Admin (58 Chi đoàn + 16 BCH/Trợ lý + 20 CLB)
   const filteredAccounts = useMemo(() => {
     let list = [];
     if (adminFilterType === 'all' || adminFilterType === 'chidoan') {
       classesList.forEach(c => {
+        const isCustom = Boolean(c.daKichHoat) || (c.matKhau && c.matKhau !== '123456' && c.matKhau !== c.ten_lop.toLowerCase());
         list.push({
           type: 'chidoan',
           id: c.id,
@@ -4182,15 +4306,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           phuTrach: `GVCN: ${c.gv}`,
           email: c.email || 'Chưa liên kết',
           sdt: c.sdt || 'Chưa liên kết',
-          hoTen: c.hoTen || 'Bí thư chi đoàn',
-          daKichHoat: c.daKichHoat,
-          matKhau: c.matKhau || '123456',
+          hoTen: c.hoTen || (classOrgData[c.id]?.biThu?.hoTen) || 'Bí thư chi đoàn',
+          daKichHoat: isCustom,
           matKhauDefault: '123456'
         });
       });
     }
     if (adminFilterType === 'all' || adminFilterType === 'bch') {
       bchList.forEach(b => {
+        const defaultBchPass = b.username === 'troly.leminhtrong' 
+          ? 'NCT@2026' 
+          : (b.username.startsWith('bithu') ? 'NCT@bithu2026' : (b.username.startsWith('phobithu') ? 'NCT@phobithu2026' : (b.username === 'bch.phuongtra' ? 'clb@nct2026' : `bch@${b.username.replace('bch.', '')}`)));
+        const isCustom = Boolean(b.daKichHoat) || (b.matKhau && b.matKhau !== defaultBchPass && b.matKhau !== 'NCT@2026');
         list.push({
           type: 'bch',
           id: b.username,
@@ -4201,9 +4328,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           email: b.email || 'Chưa liên kết',
           sdt: b.sdt || 'Chưa liên kết',
           hoTen: b.hoTen,
-          daKichHoat: b.daKichHoat || false,
-          matKhau: b.matKhau,
-          matKhauDefault: b.matKhau
+          daKichHoat: isCustom,
+          matKhauDefault: defaultBchPass
+        });
+      });
+    }
+    if (adminFilterType === 'all' || adminFilterType === 'clb') {
+      clbList.forEach(c => {
+        const defaultClbPass = `NCT@${c.ma.toLowerCase()}`;
+        const isCustom = Boolean(c.daKichHoat) || (c.matKhau && c.matKhau !== defaultClbPass);
+        list.push({
+          type: 'clb',
+          id: c.id,
+          ten: `CLB ${c.ten}`,
+          ma: c.username || `clb.${c.ma.toLowerCase()}`,
+          khoi: c.linhVuc,
+          phuTrach: c.gvHuongDan && c.gvHuongDan !== 'Chưa cập nhật (Đang kiện toàn)' ? `GV: ${c.gvHuongDan}` : (c.toChuyenMon || 'Ban Chủ nhiệm CLB'),
+          email: c.email || 'Chưa liên kết',
+          sdt: c.sdt || 'Chưa liên kết',
+          hoTen: c.chuNhiem || (c.bcnMembers && c.bcnMembers[0]?.hoTen) || 'Chủ nhiệm CLB',
+          daKichHoat: isCustom,
+          matKhauDefault: defaultClbPass
         });
       });
     }
@@ -4218,7 +4363,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       );
     }
     return list;
-  }, [adminFilterType, adminSearchText, classesList, bchList]);
+  }, [adminFilterType, adminSearchText, classesList, bchList, clbList, classOrgData]);
 
   const isSuperAdmin = bchProfile?.vaiTro === 'tro_ly' || bchProfile?.username === 'troly.leminhtrong' || bchProfile?.username === 'admin';
   // Thường trực Đoàn trường (Trợ lý, Bí thư, Phó Bí thư) có quyền tạo hoạt động, phong trào mới và thẩm định toàn trường
@@ -5739,10 +5884,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                   <h2 style={{ margin: '0 0 4px', color: '#005baa' }}>⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ HỆ THỐNG</h2>
-                  <button type="button" onClick={() => setShowCreateBchModal(true)} style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}><span>+</span> Thêm Cán Bộ / Tài Khoản BCH Mới</button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={() => setShowCreateBchModal(true)} style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}>
+                      <span>➕</span> Thêm Cán Bộ BCH Mới
+                    </button>
+                    <button type="button" onClick={() => setShowCreateClbModal(true)} style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(2,132,199,0.3)' }}>
+                      <span>🎪</span> Cấp Tài Khoản CLB Mới
+                    </button>
+                  </div>
                 </div>
                 <div style={{ fontSize: '13px', color: '#64748b' }}>
-                  Thẩm quyền cao nhất: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu}) — Quản lý 58 Chi đoàn và 14 Cán bộ BCH
+                  Thẩm quyền cao nhất: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu}) — Quản lý toàn diện 58 Chi đoàn, 16 Cán bộ BCH và {clbList.length} Câu lạc bộ
                 </div>
               </div>
 
@@ -5785,13 +5937,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             {adminConsoleSubTab === 'accounts' && (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#475569' }}>Lọc danh sách:</span>
                     <button 
                       onClick={() => setAdminFilterType('all')} 
                       style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: adminFilterType === 'all' ? '#0284c7' : '#f1f5f9', color: adminFilterType === 'all' ? '#fff' : '#475569', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
                     >
-                      Tất cả ({classesList.length + bchList.length})
+                      Tất cả ({classesList.length + bchList.length + clbList.length})
                     </button>
                     <button 
                       onClick={() => setAdminFilterType('chidoan')} 
@@ -5803,14 +5955,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       onClick={() => setAdminFilterType('bch')} 
                       style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: adminFilterType === 'bch' ? '#0284c7' : '#f1f5f9', color: adminFilterType === 'bch' ? '#fff' : '#475569', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
                     >
-                      14 Cán bộ BCH & Trợ lý
+                      16 Cán bộ BCH & Thường trực
+                    </button>
+                    <button 
+                      onClick={() => setAdminFilterType('clb')} 
+                      style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: adminFilterType === 'clb' ? '#0284c7' : '#f1f5f9', color: adminFilterType === 'clb' ? '#fff' : '#475569', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      {clbList.length} Câu Lạc Bộ
                     </button>
                   </div>
 
                   <div style={{ width: '280px' }}>
                     <input 
                       type="text" 
-                      placeholder="Tìm kiếm theo tên, lớp, email, sdt..." 
+                      placeholder="Tìm theo tên, lớp, CLB, user, SĐT..." 
                       value={adminSearchText}
                       onChange={(e) => setAdminSearchText(e.target.value)}
                       style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
@@ -5818,16 +5976,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
                 </div>
 
+                {/* Ghi chú bảo mật */}
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', marginBottom: '14px', fontSize: '12.5px', color: '#475569', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '16px' }}>🛡️</span>
+                  <span><strong>Chính sách bảo mật:</strong> Để đảm bảo an toàn thông tin, hệ thống không hiển thị mật khẩu bằng văn bản rõ. Cột <em>Trạng thái bảo mật</em> cho biết tài khoản đã đổi mật khẩu cá nhân hay vẫn đang dùng mật khẩu khởi tạo mặc định.</span>
+                </div>
+
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                     <thead>
                       <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
                         <th style={{ padding: '10px 8px', width: '45px' }}>STT</th>
-                        <th style={{ padding: '10px' }}>Tài khoản / Tên</th>
+                        <th style={{ padding: '10px' }}>Tài khoản / Đơn vị</th>
                         <th style={{ padding: '10px' }}>Phân loại</th>
-                        <th style={{ padding: '10px' }}>Người đại diện / Phụ trách</th>
+                        <th style={{ padding: '10px' }}>Người đại diện / Cố vấn</th>
                         <th style={{ padding: '10px' }}>Email & SĐT liên kết</th>
-                        <th style={{ padding: '10px', textAlign: 'center' }}>Mật khẩu hiện tại</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Trạng thái bảo mật</th>
                         <th style={{ padding: '10px', textAlign: 'center' }}>Thao tác Admin</th>
                       </tr>
                     </thead>
@@ -5835,12 +5999,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       {filteredAccounts.map((acc, idx) => (
                         <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
                           <td style={{ padding: '10px 8px', color: '#64748b' }}>{idx + 1}</td>
-                          <td style={{ padding: '10px', fontWeight: 'bold', color: acc.type === 'bch' ? '#d97706' : '#005baa' }}>
+                          <td style={{ padding: '10px', fontWeight: 'bold', color: acc.type === 'bch' ? '#d97706' : (acc.type === 'clb' ? '#16a34a' : '#005baa') }}>
                             {acc.ten}
-                            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>ID/User: {acc.ma}</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>
+                              User/ID: <strong>{acc.ma}</strong>
+                            </div>
                           </td>
                           <td style={{ padding: '10px' }}>
-                            <span style={{ background: acc.type === 'bch' ? '#fef3c7' : '#e0f2fe', color: acc.type === 'bch' ? '#92400e' : '#0369a1', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                            <span style={{ 
+                              background: acc.type === 'bch' ? '#fef3c7' : (acc.type === 'clb' ? '#dcfce7' : '#e0f2fe'), 
+                              color: acc.type === 'bch' ? '#92400e' : (acc.type === 'clb' ? '#15803d' : '#0369a1'), 
+                              padding: '3px 8px', 
+                              borderRadius: '4px', 
+                              fontSize: '11px', 
+                              fontWeight: 'bold',
+                              whiteSpace: 'nowrap'
+                            }}>
                               {acc.khoi}
                             </span>
                           </td>
@@ -5853,26 +6027,67 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                             <div style={{ fontSize: '12px', color: '#64748b' }}>📞 {acc.sdt}</div>
                           </td>
                           <td style={{ padding: '10px', textAlign: 'center' }}>
-                            <code style={{ background: '#f1f5f9', padding: '3px 8px', borderRadius: '4px', color: '#ef4444', fontWeight: 'bold', fontSize: '12px' }}>
-                              {acc.matKhau}
-                            </code>
+                            {acc.daKichHoat ? (
+                              <span style={{ 
+                                background: '#dcfce7', 
+                                color: '#15803d', 
+                                padding: '4px 10px', 
+                                borderRadius: '20px', 
+                                fontSize: '11.5px', 
+                                fontWeight: 'bold', 
+                                display: 'inline-flex', 
+                                alignItems: 'center', 
+                                gap: '4px', 
+                                border: '1px solid #86efac',
+                                whiteSpace: 'nowrap'
+                              }}>
+                                <span>✓</span> Đã đổi mật khẩu riêng
+                              </span>
+                            ) : (
+                              <span style={{ 
+                                background: '#fef3c7', 
+                                color: '#b45309', 
+                                padding: '4px 10px', 
+                                borderRadius: '20px', 
+                                fontSize: '11.5px', 
+                                fontWeight: 'bold', 
+                                display: 'inline-flex', 
+                                alignItems: 'center', 
+                                gap: '4px', 
+                                border: '1px solid #fde68a',
+                                whiteSpace: 'nowrap'
+                              }}>
+                                <span>⚠️</span> Mật khẩu mặc định
+                              </span>
+                            )}
                           </td>
                           <td style={{ padding: '10px', textAlign: 'center' }}>
-                            <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                            <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center' }}>
                               <button
                                 onClick={() => handleOpenResetModal(acc, acc.type)}
-                                style={{ background: '#005baa', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
+                                style={{ background: '#005baa', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', whiteSpace: 'nowrap' }}
+                                title="Đặt lại mật khẩu cho tài khoản này"
                               >
-                                🔑 Đổi Pass
+                                🔑 Cấp lại MK
                               </button>
                               {acc.type === 'bch' && acc.ma !== 'troly.leminhtrong' && (
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteBchAccount(acc.ma)}
-                                  style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                  style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
                                   title="Xóa tài khoản cán bộ này"
                                 >
-                                  🗑️ Xóa
+                                  ✕ Xóa
+                                </button>
+                              )}
+                              {acc.type === 'clb' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteClbAccount(acc.id, acc.ten)}
+                                  style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                  title="Xóa tài khoản CLB này"
+                                >
+                                  ✕ Xóa
                                 </button>
                               )}
                             </div>
@@ -12712,6 +12927,208 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
       {/* MODAL THÊM THÀNH VIÊN BAN CHỦ NHIỆM CLB */}
       
+      {/* MODAL CẤP TÀI KHOẢN CÂU LẠC BỘ MỚI (DÀNH CHO ADMIN) */}
+      {showCreateClbModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowCreateClbModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px' }}>
+              <span style={{ fontSize: '24px' }}>🎪</span>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  CẤP TÀI KHOẢN CÂU LẠC BỘ MỚI
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Khởi tạo tài khoản quản trị cho Ban Chủ nhiệm CLB trường THPT Nguyễn Công Trứ
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleCreateClbSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Tên Câu lạc bộ: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Nhiếp ảnh & Media, KHTN..."
+                    value={newClbForm.ten}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const genMa = val.split(' ').map(w => w[0]).join('').toUpperCase();
+                      setNewClbForm({ 
+                        ...newClbForm, 
+                        ten: val,
+                        ma: newClbForm.ma || genMa,
+                        username: newClbForm.username || `clb.${genMa.toLowerCase()}`,
+                        matKhau: newClbForm.matKhau || `NCT@${genMa.toLowerCase()}`
+                      });
+                    }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Mã CLB viết tắt: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="VD: MEDIA"
+                    value={newClbForm.ma}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, ma: e.target.value.toUpperCase() })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Lĩnh vực hoạt động: *
+                </label>
+                <select
+                  value={newClbForm.linhVuc}
+                  onChange={(e) => setNewClbForm({ ...newClbForm, linhVuc: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                >
+                  <option value="Ngoại ngữ & Học thuật">Ngoại ngữ & Học thuật</option>
+                  <option value="Kỹ năng & Xã hội">Kỹ năng & Xã hội</option>
+                  <option value="Ngoại ngữ & Văn hóa">Ngoại ngữ & Văn hóa</option>
+                  <option value="Công nghệ & STEM">Công nghệ & STEM</option>
+                  <option value="Sáng tạo & KHKT">Sáng tạo & KHKT</option>
+                  <option value="Công nghệ & Lập trình">Công nghệ & Lập trình</option>
+                  <option value="Văn nghệ & Vũ đạo">Văn nghệ & Vũ đạo</option>
+                  <option value="Thể dục Thể thao">Thể dục Thể thao</option>
+                  <option value="Thể thao trí tuệ">Thể thao trí tuệ</option>
+                  <option value="Nghệ thuật & Cổ động">Nghệ thuật & Cổ động</option>
+                  <option value="Báo chí & Đa phương tiện">Báo chí & Đa phương tiện</option>
+                  <option value="Phát thanh & Báo chí">Phát thanh & Báo chí</option>
+                  <option value="Sân khấu & Nghệ thuật">Sân khấu & Nghệ thuật</option>
+                  <option value="Văn nghệ & Âm nhạc">Văn nghệ & Âm nhạc</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Tên đăng nhập (Username): *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="VD: clb.media"
+                    value={newClbForm.username}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, username: e.target.value.toLowerCase() })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Mật khẩu khởi tạo: *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="VD: NCT@media"
+                    value={newClbForm.matKhau}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, matKhau: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Họ tên Chủ nhiệm CLB:
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Họ tên học sinh phụ trách..."
+                    value={newClbForm.chuNhiem}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, chuNhiem: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Số điện thoại / Zalo BCN:
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="VD: 0901234567"
+                    value={newClbForm.sdt}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, sdt: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Giáo viên hướng dẫn / Cố vấn:
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Tên thầy/cô hướng dẫn..."
+                    value={newClbForm.gvHuongDan}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, gvHuongDan: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Tổ chuyên môn đồng hành:
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="VD: Tổ Ngoại ngữ, Đoàn trường..."
+                    value={newClbForm.toChuyenMon}
+                    onChange={(e) => setNewClbForm({ ...newClbForm, toChuyenMon: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#166534' }}>
+                  📍 Địa điểm sinh hoạt mặc định của CLB:
+                </label>
+                <input
+                  type="text"
+                  placeholder="VD: Phòng đa năng Khu B, Sân bóng rổ, Phòng Tin học 1..."
+                  value={newClbForm.diaDiemMacDinh}
+                  onChange={(e) => setNewClbForm({ ...newClbForm, diaDiemMacDinh: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #86efac', fontSize: '13px', boxSizing: 'border-box', background: '#f0fdf4' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Mô tả / Tôn chỉ hoạt động:
+                </label>
+                <textarea
+                  rows="2"
+                  placeholder="Mục tiêu chuyên môn, định hướng rèn luyện của CLB..."
+                  value={newClbForm.moTa}
+                  onChange={(e) => setNewClbForm({ ...newClbForm, moTa: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowCreateClbModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#0284c7', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Cấp Tài Khoản CLB ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* MODAL TẠO TÀI KHOẢN CÁN BỘ BAN CHẤP HÀNH MỚI (DÀNH CHO TRỢ LÝ THANH NIÊN) */}
       {/* ========================================================================= */}
