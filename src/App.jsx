@@ -2662,6 +2662,31 @@ const isCurrentClassEligible = (act) => {
     xacNhanMatKhau: ''
   });
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+
+  // =========================================================================
+  // DANH SÁCH HỌC SINH TOÀN TRƯỜNG (58 LỚP) — NẠP TỪ CSV UTF-8 & ĐỒNG BỘ
+  // =========================================================================
+  const [masterStudents, setMasterStudents] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_master_students_2026_2027');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  });
+  const [studentFilterGrade, setStudentFilterGrade] = useState('all');
+  const [studentFilterClass, setStudentFilterClass] = useState('all');
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [newSingleStudentForm, setNewSingleStudentForm] = useState({ maHs: '', hoTen: '', lopId: 1, laDoanVien: false });
+  const [showTickDoanVienModal, setShowTickDoanVienModal] = useState(false);
+  const [tickDvSearch, setTickDvSearch] = useState('');
+  const [showPickMasterMemberModal, setShowPickMasterMemberModal] = useState(false);
+  const [pickMemberClassFilter, setPickMemberClassFilter] = useState('all');
+  const [pickMemberSearch, setPickMemberSearch] = useState('');
+  const [pickMemberSelectedIds, setPickMemberSelectedIds] = useState([]);
+  const [pickMemberNongCot, setPickMemberNongCot] = useState(true);
   const [newMemberForm, setNewMemberForm] = useState({
     hoTen: '',
     lopId: '1',
@@ -3583,6 +3608,46 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       } catch (e) {}
 
+      // 2b. Tải danh sách học sinh toàn trường từ Supabase (nếu đã tạo bảng hoc_sinh_toan_truong)
+      try {
+        const { data: dbStudents } = await supabase.from('hoc_sinh_toan_truong').select('*').limit(4000);
+        if (dbStudents && dbStudents.length > 0) {
+          const mapped = dbStudents.map(s => ({
+            id: s.id,
+            maHs: s.ma_hs || '',
+            hoTen: s.ho_ten || '',
+            lopId: s.lop_id,
+            tenLop: s.ten_lop || '',
+            laDoanVien: Boolean(s.la_doan_vien)
+          }));
+          setMasterStudents(mapped);
+          try {
+            localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(mapped));
+          } catch (err) {}
+        }
+      } catch (e) {}
+
+      // 2c. Tải danh sách thành viên 20 CLB từ Supabase (nếu đã tạo bảng thanh_vien_clb)
+      try {
+        const { data: dbClbMembers } = await supabase.from('thanh_vien_clb').select('*').limit(5000);
+        if (dbClbMembers && dbClbMembers.length > 0) {
+          const mappedMems = dbClbMembers.map(m => ({
+            id: isNaN(Number(m.id)) ? m.id : Number(m.id),
+            clbId: m.clb_id,
+            hoTen: m.ho_ten || '',
+            lopId: m.lop_id,
+            tenLop: m.ten_lop || '',
+            vaiTro: m.vai_tro || 'Thành viên',
+            laNongCot: Boolean(m.la_nong_cot),
+            trangThai: m.trang_thai || 'tich_cuc'
+          }));
+          setClbMembers(mappedMems);
+          try {
+            localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(mappedMems));
+          } catch (err) {}
+        }
+      } catch (e) {}
+
       // 3. Tải danh sách tài khoản BCH
       try {
         const { data: dbBCH } = await supabase.from('tai_khoan_bch').select('*');
@@ -4096,8 +4161,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
-  // CLB: Thêm thành viên mới
-  const handleAddMemberSubmit = (e) => {
+  // CLB: Thêm thành viên mới (Lưu 2 tầng: LocalStorage + Supabase)
+  const handleAddMemberSubmit = async (e) => {
     e.preventDefault();
     if (!newMemberForm.hoTen.trim()) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
@@ -4122,13 +4187,25 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (err) {}
       return nextMems;
     });
+    try {
+      await supabase.from('thanh_vien_clb').upsert({
+        id: String(newMem.id),
+        clb_id: newMem.clbId,
+        ho_ten: newMem.hoTen,
+        lop_id: newMem.lopId,
+        ten_lop: newMem.tenLop,
+        vai_tro: newMem.vaiTro,
+        la_nong_cot: newMem.laNongCot,
+        trang_thai: newMem.trangThai
+      });
+    } catch (err) {}
     setShowAddMemberModal(false);
     setNewMemberForm({ hoTen: '', lopId: '1', vaiTro: 'Thành viên nòng cốt', laNongCot: true });
     alert(`✓ Đã thêm thành viên ${newMem.hoTen} (${newMem.tenLop}) vào CLB!`);
   };
 
-  // CLB: Xóa thành viên
-  const handleDeleteMember = (memberId) => {
+  // CLB: Xóa thành viên (Đồng bộ LocalStorage + Supabase)
+  const handleDeleteMember = async (memberId) => {
     if (window.confirm('Đồng chí có chắc chắn muốn xóa thành viên này khỏi danh sách CLB?')) {
       setClbMembers(prev => {
         const nextMems = prev.filter(m => m.id !== memberId);
@@ -4137,18 +4214,33 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         } catch (err) {}
         return nextMems;
       });
+      try {
+        await supabase.from('thanh_vien_clb').delete().eq('id', String(memberId));
+      } catch (err) {}
     }
   };
 
-  // CLB: Bật/tắt trạng thái nòng cốt
-  const handleToggleMemberActive = (memberId) => {
+  // CLB: Bật/tắt trạng thái nòng cốt (Đồng bộ LocalStorage + Supabase)
+  const handleToggleMemberActive = async (memberId) => {
+    let nextNongCot = null;
     setClbMembers(prev => {
-      const nextMems = prev.map(m => m.id === memberId ? { ...m, laNongCot: !m.laNongCot } : m);
+      const nextMems = prev.map(m => {
+        if (m.id === memberId) {
+          nextNongCot = !m.laNongCot;
+          return { ...m, laNongCot: nextNongCot };
+        }
+        return m;
+      });
       try {
         localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
       } catch (err) {}
       return nextMems;
     });
+    if (nextNongCot !== null) {
+      try {
+        await supabase.from('thanh_vien_clb').update({ la_nong_cot: nextNongCot }).eq('id', String(memberId));
+      } catch (err) {}
+    }
   };
 
   // TRỢ LÝ THANH NIÊN: Bật/Tắt công bố Điểm Toàn Diện (Khóa bảo vệ kết quả)
@@ -4689,6 +4781,350 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       sdtUyVien: org.sdtUyVien || ''
     });
     setShowClassOrgModal(true);
+  };
+
+  // Đồng bộ sĩ số & số đoàn viên từ danh sách học sinh vào classOrgData
+  const syncClassOrgCountsFromStudents = (studentsArray, targetClassId = null) => {
+    setClassOrgData(prev => {
+      const next = { ...prev };
+      const targetClasses = targetClassId
+        ? DEFAULT_CLASSES.filter(c => String(c.id) === String(targetClassId))
+        : DEFAULT_CLASSES;
+      targetClasses.forEach(c => {
+        const classStus = studentsArray.filter(s => String(s.lopId) === String(c.id));
+        if (classStus.length > 0) {
+          const dvCount = classStus.filter(s => s.laDoanVien).length;
+          next[c.id] = {
+            ...(next[c.id] || {
+              siSo: classStus.length,
+              soDoanVien: dvCount,
+              biThu: `Bí thư ${c.ten_lop}`,
+              sdtBiThu: '',
+              emailBiThu: '',
+              phoBiThu: '',
+              sdtPhoBiThu: '',
+              uyVienBCH: '',
+              sdtUyVien: ''
+            }),
+            siSo: classStus.length,
+            soDoanVien: dvCount
+          };
+        }
+      });
+      try {
+        localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next));
+      } catch (e) {}
+      return next;
+    });
+  };
+
+  // Tải file CSV mẫu chuẩn UTF-8 cho danh sách học sinh 58 lớp
+  const handleDownloadStudentCsvTemplate = () => {
+    const headers = ['STT', 'Ma_HS', 'Ho_Va_Ten', 'Lop', 'La_Doan_Vien'];
+    const sampleRows = [
+      [1, '261001', 'Nguyễn Văn An', '10A1', 'x'],
+      [2, '261002', 'Trần Thị Bình', '10A1', ''],
+      [3, '261101', 'Lê Hoàng Minh', '11B5', 'x'],
+      [4, '261201', 'Phạm Ngọc Hân', '12D11', 'x']
+    ];
+    const csvContent = "\ufeff" + [
+      headers.join(','),
+      ...sampleRows.map(r => r.map(v => `"${v}"`).join(','))
+    ].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Mau_Danh_Sach_Hoc_Sinh_58_Lop_UTF8.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Nạp file CSV UTF-8 danh sách học sinh toàn trường
+  const handleUploadMasterStudentsCsv = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      try {
+        let text = evt.target.result || '';
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length === 0) {
+          alert('File CSV trống!');
+          return;
+        }
+        const parsed = [];
+        let skipped = 0;
+        const existingMap = new Map(masterStudents.map(s => [`${s.tenLop.toLowerCase()}__${s.hoTen.toLowerCase()}__${(s.maHs || '').toLowerCase()}`, s]));
+
+        const findClassMatch = (rawVal) => {
+          const clean = (rawVal || '').toLowerCase().replace(/^lớp\s+/i, '').trim();
+          return DEFAULT_CLASSES.find(c => c.ten_lop.toLowerCase() === clean);
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          // Hỗ trợ cả dấu phẩy (,) và dấu chấm phẩy (;) khi xuất CSV từ Excel
+          let cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 3 && line.includes(';')) {
+            cols = line.split(/;(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+          }
+          if (cols.length < 3) continue;
+          const headerCheck = cols.join(' ').toLowerCase();
+          if (
+            (headerCheck.includes('stt') && (headerCheck.includes('họ') || headerCheck.includes('ho_va_ten') || headerCheck.includes('ho va ten') || headerCheck.includes('lớp'))) ||
+            headerCheck.includes('ma_hs') ||
+            headerCheck.includes('mã hs')
+          ) continue;
+
+          // Hỗ trợ:
+          // Kiểu 7 cột: [STT, ID, Họ tên, Giới tính, Ngày sinh, Lớp học, Đoàn viên] (tự bỏ qua Giới tính & Ngày sinh để bảo mật)
+          // Kiểu 5 cột: [STT, Ma_HS, Ho_Va_Ten, Lop, La_Doan_Vien]
+          // Kiểu 3-4 cột: [STT, Ho_Va_Ten, Lop, La_Doan_Vien]
+          let maHs = '';
+          let hoTen = '';
+          let lopRaw = '';
+          let dvRaw = '';
+
+          const matchedClassAtCol5 = findClassMatch(cols[5]);
+          const matchedClassAtCol3 = findClassMatch(cols[3]);
+          const matchedClassAtCol2 = findClassMatch(cols[2]);
+          const matchedClassAtCol1 = findClassMatch(cols[1]);
+
+          if (matchedClassAtCol5) {
+            maHs = cols[1] || '';
+            hoTen = cols[2] || '';
+            lopRaw = cols[5] || '';
+            dvRaw = cols[6] || '';
+          } else if (matchedClassAtCol3) {
+            maHs = cols[1] || '';
+            hoTen = cols[2] || '';
+            lopRaw = cols[3] || '';
+            dvRaw = cols[4] || '';
+          } else if (matchedClassAtCol2) {
+            hoTen = cols[1] || '';
+            lopRaw = cols[2] || '';
+            dvRaw = cols[3] || '';
+          } else if (matchedClassAtCol1) {
+            hoTen = cols[0] || '';
+            lopRaw = cols[1] || '';
+            dvRaw = cols[2] || '';
+          } else {
+            skipped++;
+            continue;
+          }
+
+          if (!hoTen) { skipped++; continue; }
+          const clsObj = findClassMatch(lopRaw);
+          if (!clsObj) { skipped++; continue; }
+
+          const isDv = ['x', '1', 'true', 'có', 'co', 'đoàn viên', 'doan vien', 'dv', 'rồi', 'roi', 'đã kết nạp'].includes((dvRaw || '').toLowerCase());
+          const key = `${clsObj.ten_lop.toLowerCase()}__${hoTen.toLowerCase()}__${maHs.toLowerCase()}`;
+          const prevStu = existingMap.get(key);
+          const stuId = prevStu ? prevStu.id : `HS_${clsObj.ten_lop}_${maHs || (i + '_' + Date.now())}`;
+
+          parsed.push({
+            id: stuId,
+            maHs,
+            hoTen,
+            lopId: clsObj.id,
+            tenLop: clsObj.ten_lop,
+            laDoanVien: prevStu ? (dvRaw ? isDv : prevStu.laDoanVien) : isDv
+          });
+        }
+
+        if (parsed.length === 0) {
+          alert('Không tìm thấy dòng học sinh hợp lệ! Vui lòng kiểm tra tên lớp (VD: 10A1, 11B5, 12D14) và lưu file ở định dạng CSV UTF-8.');
+          return;
+        }
+
+        // Gộp với danh sách hiện tại (cập nhật những lớp có trong file, giữ nguyên các lớp khác nếu chỉ up từng phần)
+        const uploadedClassIds = new Set(parsed.map(p => p.lopId));
+        const merged = [
+          ...masterStudents.filter(s => !uploadedClassIds.has(s.lopId)),
+          ...parsed
+        ];
+
+        setMasterStudents(merged);
+        try {
+          localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(merged));
+        } catch (err) {}
+        syncClassOrgCountsFromStudents(merged);
+
+        // Đồng bộ lên Supabase theo lô 200 dòng (nếu bảng hoc_sinh_toan_truong tồn tại)
+        try {
+          const rowsForDb = parsed.map(s => ({
+            id: String(s.id),
+            ma_hs: s.maHs,
+            ho_ten: s.hoTen,
+            lop_id: s.lopId,
+            ten_lop: s.tenLop,
+            la_doan_vien: s.laDoanVien
+          }));
+          for (let k = 0; k < rowsForDb.length; k += 200) {
+            await supabase.from('hoc_sinh_toan_truong').upsert(rowsForDb.slice(k, k + 200));
+          }
+        } catch (err) {}
+
+        alert(`✓ Đã nạp thành công ${parsed.length} học sinh thuộc ${uploadedClassIds.size} lớp từ file CSV!${skipped > 0 ? ` (Bỏ qua ${skipped} dòng không khớp tên lớp)` : ''}`);
+      } catch (err) {
+        alert('Lỗi đọc file CSV: ' + err.message);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+
+  // Thêm lẻ 1 học sinh mới (biến động giữa năm)
+  const handleAddSingleStudent = async (e) => {
+    e.preventDefault();
+    if (!newSingleStudentForm.hoTen.trim()) return;
+    const clsObj = DEFAULT_CLASSES.find(c => String(c.id) === String(newSingleStudentForm.lopId));
+    if (!clsObj) return;
+    const newStu = {
+      id: `HS_${clsObj.ten_lop}_${Date.now()}`,
+      maHs: newSingleStudentForm.maHs.trim(),
+      hoTen: newSingleStudentForm.hoTen.trim(),
+      lopId: clsObj.id,
+      tenLop: clsObj.ten_lop,
+      laDoanVien: Boolean(newSingleStudentForm.laDoanVien)
+    };
+    const updated = [newStu, ...masterStudents];
+    setMasterStudents(updated);
+    try {
+      localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
+    } catch (err) {}
+    syncClassOrgCountsFromStudents(updated, clsObj.id);
+    try {
+      await supabase.from('hoc_sinh_toan_truong').upsert({
+        id: String(newStu.id),
+        ma_hs: newStu.maHs,
+        ho_ten: newStu.hoTen,
+        lop_id: newStu.lopId,
+        ten_lop: newStu.tenLop,
+        la_doan_vien: newStu.laDoanVien
+      });
+    } catch (err) {}
+    setNewSingleStudentForm({ maHs: '', hoTen: '', lopId: clsObj.id, laDoanVien: false });
+    alert(`✓ Đã thêm học sinh ${newStu.hoTen} vào lớp ${clsObj.ten_lop}!`);
+  };
+
+  // Tick / Bỏ tick trạng thái Đoàn viên của 1 học sinh
+  const handleToggleStudentDoanVien = async (studentId) => {
+    let targetClassId = null;
+    let updatedStu = null;
+    const updated = masterStudents.map(s => {
+      if (s.id === studentId) {
+        targetClassId = s.lopId;
+        updatedStu = { ...s, laDoanVien: !s.laDoanVien };
+        return updatedStu;
+      }
+      return s;
+    });
+    setMasterStudents(updated);
+    try {
+      localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
+    } catch (err) {}
+    if (targetClassId) syncClassOrgCountsFromStudents(updated, targetClassId);
+    if (updatedStu) {
+      try {
+        await supabase.from('hoc_sinh_toan_truong').update({ la_doan_vien: updatedStu.laDoanVien }).eq('id', String(updatedStu.id));
+      } catch (err) {}
+    }
+  };
+
+  // Chọn tất cả / Bỏ chọn tất cả Đoàn viên của 1 lớp
+  const handleBulkSetDoanVienForClass = async (classId, statusBool) => {
+    const updated = masterStudents.map(s => String(s.lopId) === String(classId) ? { ...s, laDoanVien: statusBool } : s);
+    setMasterStudents(updated);
+    try {
+      localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
+    } catch (err) {}
+    syncClassOrgCountsFromStudents(updated, classId);
+    try {
+      await supabase.from('hoc_sinh_toan_truong').update({ la_doan_vien: statusBool }).eq('lop_id', classId);
+    } catch (err) {}
+  };
+
+  // Xóa 1 học sinh khỏi danh sách gốc
+  const handleDeleteMasterStudent = async (studentId) => {
+    if (!window.confirm('Xác nhận xóa học sinh này khỏi danh sách lớp?')) return;
+    const target = masterStudents.find(s => s.id === studentId);
+    const updated = masterStudents.filter(s => s.id !== studentId);
+    setMasterStudents(updated);
+    try {
+      localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
+    } catch (err) {}
+    if (target) syncClassOrgCountsFromStudents(updated, target.lopId);
+    try {
+      await supabase.from('hoc_sinh_toan_truong').delete().eq('id', String(studentId));
+    } catch (err) {}
+  };
+
+  // CLB thêm hàng loạt học sinh đã tick từ Danh sách toàn trường (Lưu LocalStorage + Supabase)
+  const handleConfirmPickMasterMembers = async () => {
+    if (pickMemberSelectedIds.length === 0) {
+      alert('Vui lòng tick chọn ít nhất 1 học sinh!');
+      return;
+    }
+    const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
+    const existingKeys = new Set(
+      clbMembers
+        .filter(m => m.clbId === targetClbId)
+        .map(m => `${(m.tenLop || '').toLowerCase()}__${(m.hoTen || '').toLowerCase()}`)
+    );
+
+    const newMembers = [];
+    pickMemberSelectedIds.forEach(stuId => {
+      const stu = masterStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      const key = `${stu.tenLop.toLowerCase()}__${stu.hoTen.toLowerCase()}`;
+      if (existingKeys.has(key)) return;
+      existingKeys.add(key);
+      newMembers.push({
+        id: Date.now() + Math.floor(Math.random() * 100000),
+        clbId: targetClbId,
+        hoTen: stu.hoTen,
+        lopId: stu.lopId,
+        tenLop: stu.tenLop,
+        vaiTro: 'Thành viên',
+        laNongCot: Boolean(pickMemberNongCot),
+        trangThai: 'tich_cuc'
+      });
+    });
+
+    if (newMembers.length === 0) {
+      alert('Các học sinh được chọn đã có tên trong CLB này!');
+      return;
+    }
+
+    setClbMembers(prev => {
+      const nextMems = [...newMembers, ...prev];
+      try {
+        localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
+      } catch (err) {}
+      return nextMems;
+    });
+    try {
+      const rowsForDb = newMembers.map(m => ({
+        id: String(m.id),
+        clb_id: m.clbId,
+        ho_ten: m.hoTen,
+        lop_id: m.lopId,
+        ten_lop: m.tenLop,
+        vai_tro: m.vaiTro,
+        la_nong_cot: m.laNongCot,
+        trang_thai: m.trangThai
+      }));
+      for (let k = 0; k < rowsForDb.length; k += 200) {
+        await supabase.from('thanh_vien_clb').upsert(rowsForDb.slice(k, k + 200));
+      }
+    } catch (err) {}
+    setPickMemberSelectedIds([]);
+    setShowPickMasterMemberModal(false);
+    alert(`✓ Đã thêm thành công ${newMembers.length} thành viên vào CLB!`);
   };
 
   const handleSaveClassOrg = (e) => {
@@ -7149,6 +7585,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 >
                   🚀 Quản Lý Năm Học ({ACADEMIC_YEARS.length})
                 </button>
+                <button 
+                  onClick={() => setAdminConsoleSubTab("students")}
+                  style={{ padding: "8px 16px", border: "none", borderRadius: "6px", fontWeight: "bold", fontSize: "13px", cursor: "pointer", background: adminConsoleSubTab === "students" ? "#005baa" : "transparent", color: adminConsoleSubTab === "students" ? "#fff" : "#64748b" }}
+                >
+                  👨‍🎓 Danh Sách Học Sinh ({masterStudents.length})
+                </button>
               </div>
             </div>
 
@@ -7750,6 +8192,224 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 })()}
               </div>
             )}
+
+            {/* PHẦN 6: QUẢN LÝ DANH SÁCH HỌC SINH TOÀN TRƯỜNG (NẠP CSV UTF-8) */}
+            {adminConsoleSubTab === 'students' && (() => {
+              const filteredStudents = masterStudents.filter(s => {
+                const clsObj = DEFAULT_CLASSES.find(c => String(c.id) === String(s.lopId));
+                if (studentFilterGrade !== 'all' && clsObj && clsObj.khoi !== parseInt(studentFilterGrade, 10)) return false;
+                if (studentFilterClass !== 'all' && String(s.lopId) !== String(studentFilterClass)) return false;
+                if (studentSearchQuery.trim()) {
+                  const q = studentSearchQuery.trim().toLowerCase();
+                  return (s.hoTen || '').toLowerCase().includes(q) || (s.maHs || '').toLowerCase().includes(q) || (s.tenLop || '').toLowerCase().includes(q);
+                }
+                return true;
+              });
+              const totalDv = masterStudents.filter(s => s.laDoanVien).length;
+
+              return (
+                <div>
+                  <div style={{ background: '#f0f9ff', border: '1.5px solid #bae6fd', borderRadius: '10px', padding: '18px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                    <div>
+                      <h3 style={{ margin: '0 0 6px', color: '#0369a1', fontSize: '16px' }}>
+                        👨‍🎓 KHO DỮ LIỆU HỌC SINH TOÀN TRƯỜNG (58 LỚP) — NẠP TỪ EXCEL (.CSV UTF-8)
+                      </h3>
+                      <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.5 }}>
+                        Đang lưu trữ: <strong>{masterStudents.length} học sinh</strong> (trong đó có <strong style={{ color: '#16a34a' }}>{totalDv} Đoàn viên</strong>).<br/>
+                        Từ file Excel của trường (hỗ trợ chuẩn <em>STT | ID | Họ tên | Giới tính | Ngày sinh | Lớp học | Đoàn viên</em> — tự động bỏ qua Giới tính & Ngày sinh để bảo mật), chọn <strong>File ➜ Save As ➜ CSV UTF-8 (*.csv)</strong> rồi nạp lên đây.
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={handleDownloadStudentCsvTemplate}
+                        style={{ background: '#fff', color: '#0284c7', border: '1px solid #0284c7', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                      >
+                        📥 Tải File Mẫu CSV (UTF-8)
+                      </button>
+                      <label style={{ background: '#16a34a', color: '#fff', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}>
+                        <span>📁</span> Nạp Danh Sách Học Sinh (.csv UTF-8)
+                        <input type="file" accept=".csv" onChange={handleUploadMasterStudentsCsv} style={{ display: 'none' }} />
+                      </label>
+                      {masterStudents.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (window.confirm('CẢNH BÁO: Thao tác này sẽ xóa toàn bộ danh sách học sinh hiện tại để nạp lại từ đầu. Bạn có chắc chắn?')) {
+                              setMasterStudents([]);
+                              try { localStorage.removeItem('nct_master_students_2026_2027'); } catch (e) {}
+                              try { await supabase.from('hoc_sinh_toan_truong').delete().neq('id', ''); } catch (e) {}
+                            }
+                          }}
+                          style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '9px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                        >
+                          🗑️ Xóa DS để nạp lại
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Hướng dẫn SQL Supabase (tùy chọn để đồng bộ đa thiết bị) */}
+                  <details style={{ marginBottom: '18px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px', color: '#475569' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 'bold', color: '#005baa' }}>
+                      🗄️ Cấu hình bảng Supabase (Chạy 1 lần nếu muốn đồng bộ danh sách 2.600 HS giữa nhiều máy tính / điện thoại)
+                    </summary>
+                    <pre style={{ background: '#0f172a', color: '#e2e8f0', padding: '12px', borderRadius: '6px', overflowX: 'auto', marginTop: '8px', fontSize: '12px' }}>
+{`-- 1. Bảng Danh sách Học sinh toàn trường & Đoàn viên
+CREATE TABLE IF NOT EXISTS hoc_sinh_toan_truong (
+  id TEXT PRIMARY KEY,
+  ma_hs TEXT,
+  ho_ten TEXT NOT NULL,
+  lop_id INTEGER NOT NULL,
+  ten_lop TEXT NOT NULL,
+  la_doan_vien BOOLEAN DEFAULT FALSE
+);
+ALTER TABLE hoc_sinh_toan_truong ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public access hoc_sinh" ON hoc_sinh_toan_truong FOR ALL USING (true) WITH CHECK (true);
+
+-- 2. Bảng Thành viên 20 Câu lạc bộ (Đồng bộ đa thiết bị & Tính điểm VI.4)
+CREATE TABLE IF NOT EXISTS thanh_vien_clb (
+  id TEXT PRIMARY KEY,
+  clb_id INTEGER NOT NULL,
+  ho_ten TEXT NOT NULL,
+  lop_id INTEGER NOT NULL,
+  ten_lop TEXT NOT NULL,
+  vai_tro TEXT DEFAULT 'Thành viên',
+  la_nong_cot BOOLEAN DEFAULT TRUE,
+  trang_thai TEXT DEFAULT 'tich_cuc'
+);
+ALTER TABLE thanh_vien_clb ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (true) WITH CHECK (true);`}
+                    </pre>
+                  </details>
+
+                  {/* Form thêm lẻ 1 học sinh giữa năm */}
+                  <form onSubmit={handleAddSingleStudent} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                    <strong style={{ fontSize: '12.5px', color: '#005baa' }}>➕ Thêm lẻ HS mới:</strong>
+                    <input
+                      type="text"
+                      placeholder="Mã HS (tùy chọn)"
+                      value={newSingleStudentForm.maHs}
+                      onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, maHs: e.target.value })}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', width: '130px' }}
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Họ và tên học sinh *"
+                      value={newSingleStudentForm.hoTen}
+                      onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, hoTen: e.target.value })}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', flex: '1', minWidth: '180px' }}
+                    />
+                    <select
+                      value={newSingleStudentForm.lopId}
+                      onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, lopId: parseInt(e.target.value, 10) })}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold' }}
+                    >
+                      {DEFAULT_CLASSES.map(c => <option key={c.id} value={c.id}>{c.ten_lop}</option>)}
+                    </select>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={newSingleStudentForm.laDoanVien}
+                        onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, laDoanVien: e.target.checked })}
+                      />
+                      Là Đoàn viên
+                    </label>
+                    <button type="submit" style={{ background: '#005baa', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}>
+                      Thêm HS
+                    </button>
+                  </form>
+
+                  {/* Bộ lọc */}
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
+                    <select
+                      value={studentFilterGrade}
+                      onChange={e => { setStudentFilterGrade(e.target.value); setStudentFilterClass('all'); }}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold' }}
+                    >
+                      <option value="all">Tất cả các Khối</option>
+                      <option value="10">Khối 10</option>
+                      <option value="11">Khối 11</option>
+                      <option value="12">Khối 12</option>
+                    </select>
+                    <select
+                      value={studentFilterClass}
+                      onChange={e => setStudentFilterClass(e.target.value)}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold' }}
+                    >
+                      <option value="all">Tất cả 58 Lớp</option>
+                      {DEFAULT_CLASSES.filter(c => studentFilterGrade === 'all' || c.khoi === parseInt(studentFilterGrade, 10)).map(c => (
+                        <option key={c.id} value={c.id}>{c.ten_lop}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="🔍 Tìm theo Họ tên hoặc Mã HS..."
+                      value={studentSearchQuery}
+                      onChange={e => setStudentSearchQuery(e.target.value)}
+                      style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', flex: 1, minWidth: '220px' }}
+                    />
+                    <span style={{ fontSize: '12px', color: '#64748b' }}>
+                      Hiển thị <strong>{Math.min(filteredStudents.length, 200)}</strong> / {filteredStudents.length} HS
+                    </span>
+                  </div>
+
+                  {/* Bảng danh sách */}
+                  <div style={{ overflowX: 'auto', maxHeight: '420px', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                      <thead style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 2 }}>
+                        <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '9px 10px', width: '50px' }}>STT</th>
+                          <th style={{ padding: '9px 10px', width: '110px' }}>Mã HS</th>
+                          <th style={{ padding: '9px 10px' }}>Họ và Tên</th>
+                          <th style={{ padding: '9px 10px', width: '90px' }}>Lớp</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center', width: '130px' }}>Đoàn viên</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center', width: '80px' }}>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredStudents.length === 0 ? (
+                          <tr>
+                            <td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
+                              Chưa có dữ liệu học sinh. Hãy bấm <strong>"Nạp Danh Sách Học Sinh (.csv UTF-8)"</strong> ở trên để đổ dữ liệu 58 lớp.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredStudents.slice(0, 200).map((stu, idx) => (
+                            <tr key={stu.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                              <td style={{ padding: '8px 10px', color: '#64748b' }}>{idx + 1}</td>
+                              <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
+                              <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
+                              <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{stu.tenLop}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                                <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', color: stu.laDoanVien ? '#16a34a' : '#64748b' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={Boolean(stu.laDoanVien)}
+                                    onChange={() => handleToggleStudentDoanVien(stu.id)}
+                                  />
+                                  {stu.laDoanVien ? 'Đoàn viên' : 'Chưa kết nạp'}
+                                </label>
+                              </td>
+                              <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteMasterStudent(stu.id)}
+                                  style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer', fontWeight: 'bold' }}
+                                >
+                                  Xóa
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
 </div>
         )}
 
@@ -9059,13 +9719,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         Năm học 2026 - 2027
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenClassOrgModal(currentClass?.id)}
-                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
-                    >
-                      <span>✏️</span> Cập Nhật Sĩ Số & BCH Chi Đoàn
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => { setTickDvSearch(''); setShowTickDoanVienModal(true); }}
+                        style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                      >
+                        <span>☑️</span> Tick Chọn Đoàn Viên (Từ DS Lớp)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenClassOrgModal(currentClass?.id)}
+                        style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                      >
+                        <span>✏️</span> Cập Nhật Sĩ Số & BCH Chi Đoàn
+                      </button>
+                    </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
@@ -9661,6 +10330,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                     if (data.clbMembers && Array.isArray(data.clbMembers)) {
                                       setClbMembers(data.clbMembers);
                                       localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(data.clbMembers));
+                                      try {
+                                        const rowsForDb = data.clbMembers.map(m => ({
+                                          id: String(m.id),
+                                          clb_id: m.clbId,
+                                          ho_ten: m.hoTen,
+                                          lop_id: m.lopId,
+                                          ten_lop: m.tenLop,
+                                          vai_tro: m.vaiTro || 'Thành viên',
+                                          la_nong_cot: Boolean(m.laNongCot),
+                                          trang_thai: m.trangThai || 'tich_cuc'
+                                        }));
+                                        for (let k = 0; k < rowsForDb.length; k += 200) {
+                                          supabase.from('thanh_vien_clb').upsert(rowsForDb.slice(k, k + 200)).then(() => {}).catch(() => {});
+                                        }
+                                      } catch (err) {}
                                     }
                                     if (data.clbSessions && Array.isArray(data.clbSessions)) {
                                       setClbSessions(data.clbSessions);
@@ -10044,6 +10728,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                         } catch (err) {}
                                         return updated;
                                       });
+                                      try {
+                                        const rowsForDb = parsedMembers.map((m, idx) => ({
+                                          id: String(m.id).replace('.', '_') + '_' + idx,
+                                          clb_id: m.clbId,
+                                          ho_ten: m.hoTen,
+                                          lop_id: m.lopId,
+                                          ten_lop: m.tenLop,
+                                          vai_tro: m.vaiTro,
+                                          la_nong_cot: m.laNongCot,
+                                          trang_thai: m.trangThai
+                                        }));
+                                        supabase.from('thanh_vien_clb').upsert(rowsForDb).then(() => {}).catch(() => {});
+                                      } catch (err) {}
                                       alert(`✓ Đã nạp thành công ${parsedMembers.length} thành viên từ file CSV vào CLB ${activeClb.ten} và lưu vĩnh viễn!`);
                                     } else {
                                       alert('Không tìm thấy dòng dữ liệu thành viên hợp lệ trong file CSV!');
@@ -10057,6 +10754,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               style={{ display: 'none' }}
                             />
                           </label>
+                        )}
+
+                        {(isMyOwnClub || userRole === 'admin') && (
+                          <button
+                            type="button"
+                            onClick={() => { setPickMemberClassFilter('all'); setPickMemberSearch(''); setPickMemberSelectedIds([]); setShowPickMasterMemberModal(true); }}
+                            style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                          >
+                            ☑️ Chọn Từ DS Toàn Trường
+                          </button>
                         )}
 
                         {(isMyOwnClub || userRole === 'admin') && (
@@ -12848,6 +13555,241 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
       
       {/* MODAL ĐIỀU CHỈNH PHÂN CÔNG GIÁO VIÊN CHỦ NHIỆM (GVCN) */}
+      {/* MODAL TICK CHỌN ĐOÀN VIÊN TỪ DANH SÁCH LỚP */}
+      {showTickDoanVienModal && (() => {
+        const clsObj = currentClass || DEFAULT_CLASSES[0];
+        const classStudents = masterStudents.filter(s => String(s.lopId) === String(clsObj.id));
+        const filteredClassStudents = classStudents.filter(s =>
+          !tickDvSearch.trim() || (s.hoTen || '').toLowerCase().includes(tickDvSearch.trim().toLowerCase()) || (s.maHs || '').toLowerCase().includes(tickDvSearch.trim().toLowerCase())
+        );
+        const dvCount = classStudents.filter(s => s.laDoanVien).length;
+
+        return (
+          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1120, padding: '20px' }}>
+            <div style={{ background: '#fff', width: '100%', maxWidth: '640px', maxHeight: '88vh', display: 'flex', flexDirection: 'column', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+              <button type="button" onClick={() => setShowTickDoanVienModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+              <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px' }}>
+                ☑️ ĐIỂM DANH & TICK CHỌN ĐOÀN VIÊN — CHI ĐOÀN {clsObj.ten_lop}
+              </h3>
+              <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+                Sĩ số danh sách: <strong>{classStudents.length} HS</strong> • Đã tick Đoàn viên: <strong style={{ color: '#16a34a' }}>{dvCount} ĐV</strong> ({classStudents.length > 0 ? ((dvCount / classStudents.length) * 100).toFixed(1) : 0}%). Số liệu tự động cập nhật vào Hồ sơ Chi đoàn!
+              </p>
+
+              {classStudents.length === 0 ? (
+                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '20px', textAlign: 'center', color: '#92400e', fontSize: '13.5px' }}>
+                  Hiện chưa có danh sách học sinh của lớp <strong>{clsObj.ten_lop}</strong> trong hệ thống.<br/>
+                  Vui lòng đề nghị Quản trị viên (Thầy Trợ lý thanh niên) nạp file CSV UTF-8 danh sách học sinh tại mục <strong>Quản Trị Hệ Thống</strong>.
+                </div>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                    <input
+                      type="text"
+                      placeholder="🔍 Tìm nhanh tên học sinh trong lớp..."
+                      value={tickDvSearch}
+                      onChange={e => setTickDvSearch(e.target.value)}
+                      style={{ flex: 1, minWidth: '180px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleBulkSetDoanVienForClass(clsObj.id, true)}
+                      style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #86efac', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      ⚡ Chọn Tất Cả Là ĐV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleBulkSetDoanVienForClass(clsObj.id, false)}
+                      style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      Bỏ Chọn Tất Cả
+                    </button>
+                  </div>
+
+                  <div style={{ overflowY: 'auto', flex: 1, border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                      <thead style={{ background: '#f8fafc', position: 'sticky', top: 0 }}>
+                        <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '8px 10px', width: '45px' }}>STT</th>
+                          <th style={{ padding: '8px 10px', width: '95px' }}>Mã HS</th>
+                          <th style={{ padding: '8px 10px' }}>Họ và Tên</th>
+                          <th style={{ padding: '8px 10px', textAlign: 'center', width: '130px' }}>Là Đoàn viên</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredClassStudents.map((stu, idx) => (
+                          <tr
+                            key={stu.id}
+                            onClick={() => handleToggleStudentDoanVien(stu.id)}
+                            style={{ borderBottom: '1px solid #e2e8f0', background: stu.laDoanVien ? '#f0fdf4' : '#fff', cursor: 'pointer' }}
+                          >
+                            <td style={{ padding: '8px 10px', color: '#64748b' }}>{idx + 1}</td>
+                            <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
+                            <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
+                            <td style={{ padding: '8px 10px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+                              <input
+                                type="checkbox"
+                                checked={Boolean(stu.laDoanVien)}
+                                onChange={() => handleToggleStudentDoanVien(stu.id)}
+                                style={{ width: '17px', height: '17px', cursor: 'pointer' }}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              <div style={{ marginTop: '14px', textAlign: 'right' }}>
+                <button type="button" onClick={() => setShowTickDoanVienModal(false)} style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 20px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                  ✓ Hoàn Tất & Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* MODAL CHỌN THÀNH VIÊN CLB TỪ DANH SÁCH HỌC SINH TOÀN TRƯỜNG */}
+      {showPickMasterMemberModal && (() => {
+        const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
+        const existingKeys = new Set(
+          clbMembers
+            .filter(m => m.clbId === targetClbId)
+            .map(m => `${(m.tenLop || '').toLowerCase()}__${(m.hoTen || '').toLowerCase()}`)
+        );
+        const filteredMaster = masterStudents.filter(s => {
+          if (pickMemberClassFilter !== 'all' && String(s.lopId) !== String(pickMemberClassFilter)) return false;
+          if (pickMemberSearch.trim()) {
+            const q = pickMemberSearch.trim().toLowerCase();
+            return (s.hoTen || '').toLowerCase().includes(q) || (s.maHs || '').toLowerCase().includes(q) || (s.tenLop || '').toLowerCase().includes(q);
+          }
+          return true;
+        });
+
+        return (
+          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1120, padding: '20px' }}>
+            <div style={{ background: '#fff', width: '100%', maxWidth: '720px', maxHeight: '88vh', display: 'flex', flexDirection: 'column', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+              <button type="button" onClick={() => setShowPickMasterMemberModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+              <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px' }}>
+                ☑️ CHỌN THÀNH VIÊN TỪ DANH SÁCH HỌC SINH 58 LỚP
+              </h3>
+              <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+                Tìm kiếm theo tên hoặc lọc theo lớp để tick chọn học sinh tham gia CLB. Hệ thống tự động gắn đúng lớp để cộng điểm Mục VI.4!
+              </p>
+
+              {masterStudents.length === 0 ? (
+                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '20px', textAlign: 'center', color: '#92400e', fontSize: '13.5px' }}>
+                  Kho danh sách học sinh toàn trường hiện đang trống.<br/>
+                  Vui lòng liên hệ Trợ lý thanh niên nạp file CSV UTF-8 danh sách 58 lớp hoặc sử dụng nút <strong>"➕ Thêm thành viên"</strong> / <strong>"📁 Nộp File DS (.csv)"</strong>.
+                </div>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
+                    <select
+                      value={pickMemberClassFilter}
+                      onChange={e => setPickMemberClassFilter(e.target.value)}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', fontWeight: 'bold' }}
+                    >
+                      <option value="all">Tất cả 58 Lớp</option>
+                      {DEFAULT_CLASSES.map(c => (
+                        <option key={c.id} value={c.id}>{c.ten_lop}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="🔍 Gõ tên học sinh hoặc Mã HS..."
+                      value={pickMemberSearch}
+                      onChange={e => setPickMemberSearch(e.target.value)}
+                      style={{ flex: 1, minWidth: '200px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    />
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', fontWeight: 'bold', color: '#15803d', cursor: 'pointer', background: '#f0fdf4', padding: '6px 10px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>
+                      <input
+                        type="checkbox"
+                        checked={pickMemberNongCot}
+                        onChange={e => setPickMemberNongCot(e.target.checked)}
+                      />
+                      Đánh dấu Nòng cốt (+0.1đ)
+                    </label>
+                  </div>
+
+                  <div style={{ overflowY: 'auto', flex: 1, border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                      <thead style={{ background: '#f8fafc', position: 'sticky', top: 0 }}>
+                        <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '8px 10px', width: '45px', textAlign: 'center' }}>Chọn</th>
+                          <th style={{ padding: '8px 10px', width: '90px' }}>Lớp</th>
+                          <th style={{ padding: '8px 10px', width: '95px' }}>Mã HS</th>
+                          <th style={{ padding: '8px 10px' }}>Họ và Tên</th>
+                          <th style={{ padding: '8px 10px', width: '130px', textAlign: 'center' }}>Trạng thái</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredMaster.slice(0, 150).map(stu => {
+                          const alreadyIn = existingKeys.has(`${stu.tenLop.toLowerCase()}__${stu.hoTen.toLowerCase()}`);
+                          const isChecked = pickMemberSelectedIds.includes(stu.id);
+                          return (
+                            <tr
+                              key={stu.id}
+                              onClick={() => {
+                                if (alreadyIn) return;
+                                setPickMemberSelectedIds(prev => prev.includes(stu.id) ? prev.filter(id => id !== stu.id) : [...prev, stu.id]);
+                              }}
+                              style={{ borderBottom: '1px solid #e2e8f0', background: alreadyIn ? '#f8fafc' : (isChecked ? '#eff6ff' : '#fff'), cursor: alreadyIn ? 'default' : 'pointer', opacity: alreadyIn ? 0.65 : 1 }}
+                            >
+                              <td style={{ padding: '8px 10px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+                                <input
+                                  type="checkbox"
+                                  disabled={alreadyIn}
+                                  checked={alreadyIn || isChecked}
+                                  onChange={() => {
+                                    if (alreadyIn) return;
+                                    setPickMemberSelectedIds(prev => prev.includes(stu.id) ? prev.filter(id => id !== stu.id) : [...prev, stu.id]);
+                                  }}
+                                  style={{ width: '16px', height: '16px', cursor: alreadyIn ? 'not-allowed' : 'pointer' }}
+                                />
+                              </td>
+                              <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{stu.tenLop}</td>
+                              <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
+                              <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                                {alreadyIn ? (
+                                  <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>✓ Đã có trong CLB</span>
+                                ) : (
+                                  <span style={{ color: '#64748b', fontSize: '11.5px' }}>Chưa tham gia</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '13px', color: '#475569' }}>
+                  Đã chọn: <strong style={{ color: '#005baa' }}>{pickMemberSelectedIds.length}</strong> học sinh
+                </span>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" onClick={() => setShowPickMasterMemberModal(false)} style={{ background: '#f1f5f9', color: '#475569', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                    Đóng
+                  </button>
+                  {masterStudents.length > 0 && (
+                    <button type="button" onClick={handleConfirmPickMasterMembers} style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                      ✓ Thêm {pickMemberSelectedIds.length} Bạn Vào CLB
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {showEditGvcnModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '20px' }}>
           <div style={{ background: '#fff', width: '100%', maxWidth: '460px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
