@@ -2388,6 +2388,19 @@ const isCurrentClassEligible = (act) => {
     return init;
   });
 
+    // Trạng thái Công bố Điểm Toàn Diện (Kỷ luật x3 + Học tập x3 + Phong trào x1) do Trợ lý thanh niên quyết định
+  const [isDisciplinePublished, setIsDisciplinePublished] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_is_discipline_published_2026_2027');
+      if (saved !== null) return JSON.parse(saved);
+    } catch(e) {}
+    return false; // Mặc định khóa để các lớp không xác định sai kết quả khi đang chấm
+  });
+
+  // Modal đổi GVCN
+  const [showEditGvcnModal, setShowEditGvcnModal] = useState(false);
+  const [editGvcnForm, setEditGvcnForm] = useState({ classId: 1, tenLop: '10A1', gvCu: '', gvMoi: '', sdtGv: '', lyDo: '' });
+
   const [academicSemesterScores, setAcademicSemesterScores] = useState(() => {
     try {
       const saved = localStorage.getItem('nct_academic_semester_scores_2026_2027');
@@ -3437,7 +3450,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const [leaderboardGradeFilter, setLeaderboardGradeFilter] = useState("all");
   const [leaderboardSearch, setLeaderboardSearch] = useState("");
 
-  const [classesList, setClassesList] = useState(DEFAULT_CLASSES);
+  const [classesList, setClassesList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_gvcn_assignments_2026_2027');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length === DEFAULT_CLASSES.length) {
+          return parsed;
+        }
+      }
+    } catch(e) {}
+    return DEFAULT_CLASSES;
+  });
   const [bchList, setBchList] = useState(DEFAULT_BCH_ACCOUNTS);
 
   // Cấu hình hoạt động do Admin toàn quyền thiết lập
@@ -4125,6 +4149,55 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (err) {}
       return nextMems;
     });
+  };
+
+  // TRỢ LÝ THANH NIÊN: Bật/Tắt công bố Điểm Toàn Diện (Khóa bảo vệ kết quả)
+  const handleTogglePublishDiscipline = () => {
+    const nextState = !isDisciplinePublished;
+    setIsDisciplinePublished(nextState);
+    try {
+      localStorage.setItem('nct_is_discipline_published_2026_2027', JSON.stringify(nextState));
+    } catch(e) {}
+    alert(nextState 
+      ? '📢 ĐÃ CHÍNH THỨC CÔNG BỐ ĐIỂM THI ĐUA TOÀN DIỆN!\n\nToàn thể 58 Chi đoàn lớp và học sinh toàn trường hiện đã có thể tra cứu xếp hạng Toàn diện (Kỷ luật x3 + Học tập x3 + Phong trào) tại Mục 04.' 
+      : '🔒 ĐÃ TẠM KHÓA CÔNG BỐ ĐIỂM TOÀN DIỆN!\n\nCác lớp sẽ chỉ xem được Điểm Phong trào 28 tiêu chí, không xem được Điểm Kỷ luật và Học tập khi Hội đồng thi đua đang thẩm định.');
+  };
+
+  // ADMIN / TRỢ LÝ: Lưu thay đổi phân công Giáo viên Chủ nhiệm (GVCN)
+  const handleSaveGvcn = (e) => {
+    e.preventDefault();
+    if (!editGvcnForm.gvMoi.trim()) {
+      alert('Vui lòng nhập họ và tên Giáo viên Chủ nhiệm mới!');
+      return;
+    }
+    const targetId = parseInt(editGvcnForm.classId, 10);
+    const gvMoiTen = editGvcnForm.gvMoi.trim();
+
+    setClassesList(prev => {
+      const nextList = prev.map(c => c.id === targetId ? { ...c, gv: gvMoiTen, sdtGv: editGvcnForm.sdtGv.trim() } : c);
+      try {
+        localStorage.setItem('nct_gvcn_assignments_2026_2027', JSON.stringify(nextList));
+      } catch(err) {}
+      return nextList;
+    });
+
+    // Thêm vào nhật ký audit logs
+    const newAudit = {
+      id: Date.now(),
+      thoiGian: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN'),
+      nguoiThucHien: bchProfile?.hoTen || 'Thầy Lê Minh Trọng (Trợ lý TN)',
+      tenLop: editGvcnForm.tenLop,
+      khoi: editGvcnForm.tenLop.startsWith('10') ? 10 : (editGvcnForm.tenLop.startsWith('11') ? 11 : 12),
+      tieuChiMa: 'GVCN',
+      tieuChiTen: 'Điều chỉnh phân công GVCN',
+      diemCu: 0,
+      diemMoi: 0,
+      lyDo: `Đổi GVCN từ "${editGvcnForm.gvCu}" sang "${gvMoiTen}"${editGvcnForm.lyDo ? ` (Lý do: ${editGvcnForm.lyDo})` : ''}`
+    };
+    setAuditLogs(prev => [newAudit, ...prev]);
+
+    setShowEditGvcnModal(false);
+    alert(`✓ Đã cập nhật thành công GVCN lớp ${editGvcnForm.tenLop} thành: ${gvMoiTen}!`);
   };
 
   // CLB & ADMIN: Xóa lịch sinh hoạt đã đăng ký (lịch báo nghỉ hoặc đăng ký sai để đăng ký lại)
@@ -6265,12 +6338,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 {/* Thẻ 01 */}
                 <div style={{ background: '#fff', padding: '22px', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #0284c7' }}>
                   <div style={{ fontSize: '26px', fontWeight: '800', color: '#0284c7', marginBottom: '6px' }}>01</div>
-                  <h3 style={{ margin: '0 0 8px', fontSize: '17px' }}>Hồ sơ Chi đoàn & 20 CLB</h3>
+                  <h3 style={{ margin: '0 0 8px', fontSize: '17px' }}>01. Thành Viên 20 CLB (+Điểm VI.4)</h3>
                   <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, marginBottom: '14px' }}>
-                    Khai báo Ban Chấp hành lớp, cập nhật danh sách đoàn viên nòng cốt sinh hoạt tại 20 CLB để nhận điểm cộng mục VI.4.
+                    Theo dõi danh sách đoàn viên nòng cốt của lớp sinh hoạt tại 20 CLB trường và nhận điểm cộng tự động vào tiêu chí VI.4.
                   </p>
                   <button onClick={() => { if (!userRole) { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); } else { setActiveTab('clubs'); } }} style={{ background: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
-                    Khai báo CLB ➜
+                    Xem CLB & Điểm VI.4 ➜
                   </button>
                 </div>
 
@@ -6580,9 +6653,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               {/* Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <span style={{ background: '#16a34a', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
                       ★ QUYỀN HẠN ĐỘC QUYỀN TRỢ LÝ THANH NIÊN
+                    </span>
+                    <span style={{ 
+                      background: isDisciplinePublished ? '#dcfce7' : '#fee2e2', 
+                      color: isDisciplinePublished ? '#15803d' : '#991b1b', 
+                      padding: '3px 10px', 
+                      borderRadius: '12px', 
+                      fontSize: '11px', 
+                      fontWeight: 'bold', 
+                      border: isDisciplinePublished ? '1px solid #86efac' : '1px solid #fca5a5' 
+                    }}>
+                      {isDisciplinePublished ? '📢 ĐÃ CÔNG BỐ KẾT QUẢ CHO CÁC LỚP' : '🔒 ĐANG KHÓA CÔNG BỐ (ĐANG TRONG ĐỢT CHẤM)'}
                     </span>
                     <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>
                       🛡️ QUẢN LÝ ĐIỂM TRẬT TỰ KỶ LUẬT TUẦN & HỌC TẬP (BAN QLHS)
@@ -6591,6 +6675,30 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '13px' }}>
                     Ghi nhận nề nếp hàng tuần từ Giám thị (Ban QLHS) và điểm học tập học kỳ để tính Điểm Thi Đua Toàn Diện: <strong>(Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7</strong>.
                   </p>
+                </div>
+
+                {/* NÚT KHÓA / CÔNG BỐ ĐIỂM TOÀN DIỆN CHO TOÀN TRƯỜNG */}
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={handleTogglePublishDiscipline}
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      background: isDisciplinePublished ? '#dc2626' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                      color: '#fff',
+                      fontWeight: 'bold',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
+                    }}
+                  >
+                    <span>{isDisciplinePublished ? '🔒 Tạm Khóa Lại (Đang Chấm)' : '📢 Chính Thức Công Bố Điểm Cho Các Lớp ➜'}</span>
+                  </button>
                 </div>
 
                 {/* Sub tabs: discipline | academic | summary */}
@@ -7174,6 +7282,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           </td>
                           <td style={{ padding: '10px', textAlign: 'center' }}>
                             <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center' }}>
+                              {acc.type === 'chidoan' && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const clsObj = classesList.find(c => c.id === acc.id) || DEFAULT_CLASSES.find(c => c.id === acc.id);
+                                    setEditGvcnForm({
+                                      classId: acc.id,
+                                      tenLop: acc.ma,
+                                      gvCu: clsObj?.gv || '',
+                                      gvMoi: clsObj?.gv || '',
+                                      sdtGv: clsObj?.sdtGv || '',
+                                      lyDo: ''
+                                    });
+                                    setShowEditGvcnModal(true);
+                                  }}
+                                  style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                  title="Điều chỉnh phân công Giáo viên Chủ nhiệm của lớp này"
+                                >
+                                  ✏️ Đổi GVCN
+                                </button>
+                              )}
                               <button
                                 onClick={() => handleOpenResetModal(acc, acc.type)}
                                 style={{ background: '#005baa', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', whiteSpace: 'nowrap' }}
@@ -8793,8 +8922,73 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           </div>
         )}
 
-{activeTab === 'scores' && userRole === 'chidoan' && (
+{activeTab === 'scores' && (() => {
+          // Cho phép Chi đoàn tự chấm, Admin/Trợ lý chọn lớp kiểm tra, và Khách xem mẫu
+          const isChidoan = userRole === 'chidoan';
+          const isAdminView = userRole === 'admin';
+          const isGuest = !userRole;
+
+          // Nếu là Admin hoặc Khách chưa chọn lớp, lấy lớp đang chọn hoặc lớp 10A1 mặc định
+          const activeScoreClass = isChidoan 
+            ? currentClass 
+            : (DEFAULT_CLASSES.find(c => c.id === (adminSelectedClbId || 1)) || DEFAULT_CLASSES[0]);
+
+          return (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+            
+            {/* THANH ĐIỀU HƯỚNG DÀNH CHO ADMIN / TRỢ LÝ XEM BẢNG TỰ ĐÁNH GIÁ 58 LỚP */}
+            {isAdminView && (
+              <div style={{ background: '#eff6ff', border: '1.5px solid #bfdbfe', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '24px' }}>👁️</span>
+                  <div>
+                    <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '14px' }}>
+                      CHẾ ĐỘ QUẢN TRỊ VIÊN / TRỢ LÝ THANH NIÊN XEM BẢNG ĐIỂM CHI ĐOÀN
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#64748b' }}>
+                      Đang xem bảng tự đánh giá 28 tiêu chí và minh chứng của lớp. Cán bộ BCH có thể đối soát nhanh hoặc chấm trực tiếp tại tab Thẩm Định.
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn xem:</label>
+                  <select
+                    value={activeScoreClass?.id || 1}
+                    onChange={(e) => {
+                      const selectedId = parseInt(e.target.value, 10);
+                      setAdminSelectedClbId(selectedId);
+                      const target = DEFAULT_CLASSES.find(c => c.id === selectedId);
+                      if (target) setCurrentClass(target);
+                    }}
+                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #005baa', fontSize: '13px', fontWeight: 'bold', color: '#005baa', background: '#fff' }}
+                  >
+                    {DEFAULT_CLASSES.map(cls => (
+                      <option key={cls.id} value={cls.id}>
+                        {cls.ten_lop} (Khối {cls.khoi} — GVCN: {cls.gv})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* THÔNG BÁO CHO KHÁCH CHƯA ĐĂNG NHẬP */}
+            {isGuest && (
+              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px 16px', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <div style={{ fontSize: '13px', color: '#92400e' }}>
+                  👁️ <strong>Chế độ xem mẫu:</strong> Quý Thầy/Cô, đoàn viên đang xem khung 28 tiêu chí thi đua năm học 2026 - 2027. Để tự chấm điểm và đính kèm link minh chứng, vui lòng đăng nhập tài khoản Chi đoàn lớp.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); }}
+                  style={{ background: '#005baa', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                >
+                  Đăng Nhập Chi Đoàn ➜
+                </button>
+              </div>
+            )}
+
             {/* Cảnh báo khóa nộp bài nếu Admin đã bật khóa */}
             {systemConfig.daKhoaNopBai && (
               <div style={{ background: '#fee2e2', border: '1px solid #ef4444', color: '#991b1b', padding: '12px 18px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -9253,7 +9447,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               );
             })()}
 </div>
-        )}
+          );
+        })()}
 
         {/* TAB 01: KHAI BÁO 20 CLB */}
         {activeTab === 'clubs' && (() => {
@@ -11417,18 +11612,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         })()}
         {/* TAB 04: BẢNG XẾP HẠNG TOÀN TRƯỜNG */}
         {activeTab === "leaderboard" && (() => {
+          // Nếu chưa công bố điểm toàn diện và người xem không phải Admin/Trợ lý thì khóa các cột Kỷ luật & Học tập, chỉ hiển thị Phong trào 28 tiêu chí
+          const effectiveMode = (!isDisciplinePublished && userRole !== 'admin') ? 'movement' : leaderboardMode;
+
           // Sắp xếp danh sách 58 lớp tùy theo chế độ xem (Toàn diện, Phong trào, Kỷ luật hay Học tập)
           const sortedClasses = [...DEFAULT_CLASSES].sort((a, b) => {
-            if (leaderboardMode === 'comprehensive') {
+            if (effectiveMode === 'comprehensive') {
               const sA = parseFloat(getComprehensiveEmulationData(a, leaderboardPeriod).finalScore);
               const sB = parseFloat(getComprehensiveEmulationData(b, leaderboardPeriod).finalScore);
               return sB - sA;
-            } else if (leaderboardMode === 'discipline') {
+            } else if (effectiveMode === 'discipline') {
               const sem = leaderboardPeriod === 'CANAM' ? 'HK1' : leaderboardPeriod;
               const sA = getClassDisciplineStats(a.id, sem).average;
               const sB = getClassDisciplineStats(b.id, sem).average;
               return sB - sA;
-            } else if (leaderboardMode === 'academic') {
+            } else if (effectiveMode === 'academic') {
               const sem = leaderboardPeriod === 'CANAM' ? 'HK1' : leaderboardPeriod;
               const sA = parseFloat(academicSemesterScores[sem]?.[a.id] || 95.0);
               const sB = parseFloat(academicSemesterScores[sem]?.[b.id] || 95.0);
@@ -11454,6 +11652,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           return (
             <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
               
+              {/* BANNER CẢNH BÁO KHI ĐIỂM TOÀN DIỆN ĐANG ĐƯỢC KHÓA THẨM ĐỊNH */}
+              {!isDisciplinePublished && userRole !== 'admin' && (
+                <div style={{ background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <span style={{ fontSize: '26px' }}>⏳</span>
+                  <div>
+                    <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '14px' }}>
+                      KẾT QUẢ THI ĐUA TOÀN DIỆN ĐANG TRONG GIAI ĐOẠN THẨM ĐỊNH NỘI BỘ (CHƯA CÔNG BỐ)
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#78350f', marginTop: '2px', lineHeight: 1.5 }}>
+                      Điểm Trật tự Kỷ luật và Điểm Học tập đang được Ban Quản lý học sinh & Ban Giám hiệu tổng hợp, đối soát. Hiện tại hệ thống <strong>chỉ hiển thị Điểm Phong trào Đoàn (28 tiêu chí)</strong> để các Chi đoàn theo dõi minh chứng. Kết quả xếp hạng Toàn diện chính thức sẽ được công bố sau khi Hội đồng thi đua nhà trường phê duyệt.
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Header bảng xếp hạng & Nút Xuất Excel */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "2px solid #e2e8f0", paddingBottom: "16px", marginBottom: "20px", flexWrap: "wrap", gap: "15px" }}>
                 <div>
@@ -11461,6 +11674,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     <span style={{ background: '#005baa', color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
                       ★ THI ĐUA TOÀN TRƯỜNG
                     </span>
+                    {isDisciplinePublished ? (
+                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                        ✓ ĐÃ CÔNG BỐ CHÍNH THỨC
+                      </span>
+                    ) : (
+                      <span style={{ background: '#fee2e2', color: '#991b1b', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                        🔒 ĐANG THẨM ĐỊNH NỘI BỘ
+                      </span>
+                    )}
                     <h2 style={{ color: "#005baa", margin: 0, fontSize: "22px" }}>
                       BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 CHI ĐOÀN)
                     </h2>
@@ -11544,7 +11766,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </div>
 
               {/* BANNER CÔNG THỨC THI ĐUA TOÀN DIỆN */}
-              {leaderboardMode === 'comprehensive' && (
+              {effectiveMode === 'comprehensive' && (
                 <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '12px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <span style={{ fontSize: '24px' }}>📐</span>
                   <div style={{ fontSize: '13px', color: '#166534', lineHeight: 1.6 }}>
@@ -11617,7 +11839,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       <th style={{ padding: "10px" }}>Cán bộ BCH</th>
 
                       {/* Các cột hiển thị tùy theo chế độ xem */}
-                      {leaderboardMode === 'comprehensive' && (
+                      {effectiveMode === 'comprehensive' && (
                         <>
                           <th style={{ padding: "10px", textAlign: "center", background: "#f0fdf4", color: "#166534" }}>🛡️ Kỷ Luật TB (x3)</th>
                           <th style={{ padding: "10px", textAlign: "center", background: "#fffbeb", color: "#92400e" }}>📚 Học Tập (x3)</th>
@@ -11627,7 +11849,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         </>
                       )}
 
-                      {leaderboardMode === 'movement' && (
+                      {effectiveMode === 'movement' && (
                         <>
                           <th style={{ padding: "10px", textAlign: "center" }}>Điểm tự chấm</th>
                           <th style={{ padding: "10px", textAlign: "center" }}>Thưởng CLB (VI.4)</th>
@@ -11637,7 +11859,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         </>
                       )}
 
-                      {leaderboardMode === 'discipline' && (
+                      {effectiveMode === 'discipline' && (
                         <>
                           <th style={{ padding: "10px", textAlign: "center" }}>Số tuần có chấm</th>
                           <th style={{ padding: "10px", textAlign: "center" }}>Kỷ luật TB HK1</th>
@@ -11646,7 +11868,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         </>
                       )}
 
-                      {leaderboardMode === 'academic' && (
+                      {effectiveMode === 'academic' && (
                         <>
                           <th style={{ padding: "10px", textAlign: "center" }}>Điểm Học tập HK1</th>
                           <th style={{ padding: "10px", textAlign: "center" }}>Điểm Học tập HK2</th>
@@ -11692,7 +11914,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           <td style={{ padding: "10px", color: "#64748b" }}>{compData.bchName}</td>
 
                           {/* DỮ LIỆU CHẾ ĐỘ TOÀN DIỆN */}
-                          {leaderboardMode === 'comprehensive' && (
+                          {effectiveMode === 'comprehensive' && (
                             <>
                               <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a", background: "#f0fdf4" }}>
                                 {compData.kyLuat}
@@ -11716,7 +11938,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           )}
 
                           {/* DỮ LIỆU CHẾ ĐỘ PHONG TRÀO ĐOÀN */}
-                          {leaderboardMode === 'movement' && (
+                          {effectiveMode === 'movement' && (
                             <>
                               <td style={{ padding: "10px", textAlign: "center", color: "#64748b" }}>
                                 {moveData.selfScore}
@@ -11739,7 +11961,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           )}
 
                           {/* DỮ LIỆU CHẾ ĐỘ KỶ LUẬT */}
-                          {leaderboardMode === 'discipline' && (
+                          {effectiveMode === 'discipline' && (
                             <>
                               <td style={{ padding: "10px", textAlign: "center" }}>
                                 {discYear.totalCounted} tuần
@@ -11757,7 +11979,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           )}
 
                           {/* DỮ LIỆU CHẾ ĐỘ HỌC TẬP */}
-                          {leaderboardMode === 'academic' && (
+                          {effectiveMode === 'academic' && (
                             <>
                               <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#b45309" }}>
                                 {htHK1.toFixed(1)}
@@ -12625,6 +12847,90 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       )}
 
       
+      {/* MODAL ĐIỀU CHỈNH PHÂN CÔNG GIÁO VIÊN CHỦ NHIỆM (GVCN) */}
+      {showEditGvcnModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '460px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setShowEditGvcnModal(false)}
+              style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+            >
+              ✕
+            </button>
+            <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>✏️</span> ĐIỀU CHỈNH PHÂN CÔNG GVCN
+            </h3>
+            <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#64748b' }}>
+              Chi đoàn <strong>{editGvcnForm.tenLop}</strong> — Cập nhật phân công phụ trách theo quyết định của Ban Giám hiệu.
+            </p>
+
+            <form onSubmit={handleSaveGvcn}>
+              <div style={{ marginBottom: '14px', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '13px' }}>
+                <span style={{ color: '#64748b' }}>GVCN hiện tại: </span>
+                <strong style={{ color: '#991b1b' }}>{editGvcnForm.gvCu || 'Chưa cập nhật'}</strong>
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#166534' }}>
+                  Họ và tên Giáo viên Chủ nhiệm MỚI: *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Nhập họ và tên thầy/cô..."
+                  value={editGvcnForm.gvMoi}
+                  onChange={(e) => setEditGvcnForm({ ...editGvcnForm, gvMoi: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1.5px solid #16a34a', fontSize: '13.5px', fontWeight: 'bold', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
+                  Số điện thoại / Zalo liên hệ GVCN (Tùy chọn):
+                </label>
+                <input
+                  type="text"
+                  placeholder="Số điện thoại GVCN để Đoàn trường liên hệ..."
+                  value={editGvcnForm.sdtGv}
+                  onChange={(e) => setEditGvcnForm({ ...editGvcnForm, sdtGv: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
+                  Căn cứ / Lý do thay đổi (Ghi nhận vào Nhật ký lưu vết):
+                </label>
+                <textarea
+                  rows="2"
+                  placeholder="VD: Theo Quyết định phân công BGH ngày... / Thay giáo viên nghỉ thai sản..."
+                  value={editGvcnForm.lyDo}
+                  onChange={(e) => setEditGvcnForm({ ...editGvcnForm, lyDo: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                ></textarea>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditGvcnModal(false)}
+                  style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '10px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13.5px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                >
+                  💾 Lưu Phân Công GVCN ➜
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* 4. MODAL TẠO HOẠT ĐỘNG MỚI (DÀNH CHO ADMIN) */}
       {showCreateActModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
