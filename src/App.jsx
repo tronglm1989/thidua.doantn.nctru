@@ -1944,9 +1944,18 @@ const isCurrentClassEligible = (act) => {
       emailGv: editClbInfoForm.emailGv || target.emailGv || ''
     };
 
-    setClbList(prev => prev.map(c => c.id === targetClbId ? updated : c));
+    setClbList(prev => {
+      const nextList = prev.map(c => c.id === targetClbId ? updated : c);
+      try {
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+      } catch (err) {}
+      return nextList;
+    });
     if (userRole === 'clb' && currentClb?.id === targetClbId) {
       setCurrentClb(updated);
+      try {
+        localStorage.setItem(`clb_auth_${updated.id}`, JSON.stringify(updated));
+      } catch (err) {}
     }
     setShowEditClbInfoModal(false);
     alert(`✓ Đã lưu thành công thông tin Câu lạc bộ ${updated.ten}!`);
@@ -1972,9 +1981,18 @@ const isCurrentClassEligible = (act) => {
     const updatedBcn = [...(target.bcnMembers || []), newMember];
     const updatedClb = { ...target, bcnMembers: updatedBcn };
 
-    setClbList(prev => prev.map(c => c.id === targetClbId ? updatedClb : c));
+    setClbList(prev => {
+      const nextList = prev.map(c => c.id === targetClbId ? updatedClb : c);
+      try {
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+      } catch (err) {}
+      return nextList;
+    });
     if (userRole === 'clb' && currentClb?.id === targetClbId) {
       setCurrentClb(updatedClb);
+      try {
+        localStorage.setItem(`clb_auth_${updatedClb.id}`, JSON.stringify(updatedClb));
+      } catch (err) {}
     }
     setShowAddBcnModal(false);
     setNewBcnForm({ hoTen: '', chucVu: 'Ủy viên Ban Chủ Nhiệm', lop: '10A1', sdt: '', email: '' });
@@ -1991,9 +2009,18 @@ const isCurrentClassEligible = (act) => {
     const updatedBcn = (target.bcnMembers || []).filter(m => m.id !== bcnId);
     const updatedClb = { ...target, bcnMembers: updatedBcn };
 
-    setClbList(prev => prev.map(c => c.id === targetClbId ? updatedClb : c));
+    setClbList(prev => {
+      const nextList = prev.map(c => c.id === targetClbId ? updatedClb : c);
+      try {
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+      } catch (err) {}
+      return nextList;
+    });
     if (userRole === 'clb' && currentClb?.id === targetClbId) {
       setCurrentClb(updatedClb);
+      try {
+        localStorage.setItem(`clb_auth_${updatedClb.id}`, JSON.stringify(updatedClb));
+      } catch (err) {}
     }
   };
 
@@ -2266,7 +2293,16 @@ const isCurrentClassEligible = (act) => {
 
     // Quản lý 20 Câu lạc bộ & Điểm cộng VI.4
   const [currentClb, setCurrentClb] = useState(null);
-  const [clbList, setClbList] = useState(DEFAULT_CLB_DETAILS);
+  const [clbList, setClbList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_clb_details_2026_2027');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return DEFAULT_CLB_DETAILS;
+  });
   // Cấu hình Lệnh nghỉ sinh hoạt 20 CLB toàn trường do Admin / Đoàn trường thiết lập
   const [clbGlobalSuspension, setClbGlobalSuspension] = useState(() => {
     const local = localStorage.getItem('nct_clb_global_suspension');
@@ -2280,7 +2316,16 @@ const isCurrentClassEligible = (act) => {
       ghiChu: 'Theo chỉ đạo của Ban Giám hiệu và Đoàn trường'
     };
   });
-  const [clbMembers, setClbMembers] = useState(DEFAULT_CLB_MEMBERS);
+  const [clbMembers, setClbMembers] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_clb_members_2026_2027');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return DEFAULT_CLB_MEMBERS;
+  });
   const [clbSessions, setClbSessions] = useState(() => {
     const local = localStorage.getItem('nct_clb_sessions_2026_2027');
     if (local) {
@@ -3750,7 +3795,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       trangThai: 'tich_cuc'
     };
 
-    setClbMembers(prev => [newMem, ...prev]);
+    setClbMembers(prev => {
+      const nextMems = [newMem, ...prev];
+      try {
+        localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
+      } catch (err) {}
+      return nextMems;
+    });
     setShowAddMemberModal(false);
     setNewMemberForm({ hoTen: '', lopId: '1', vaiTro: 'Thành viên nòng cốt', laNongCot: true });
     alert(`✓ Đã thêm thành viên ${newMem.hoTen} (${newMem.tenLop}) vào CLB!`);
@@ -3759,13 +3810,25 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // CLB: Xóa thành viên
   const handleDeleteMember = (memberId) => {
     if (window.confirm('Đồng chí có chắc chắn muốn xóa thành viên này khỏi danh sách CLB?')) {
-      setClbMembers(prev => prev.filter(m => m.id !== memberId));
+      setClbMembers(prev => {
+        const nextMems = prev.filter(m => m.id !== memberId);
+        try {
+          localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
+        } catch (err) {}
+        return nextMems;
+      });
     }
   };
 
   // CLB: Bật/tắt trạng thái nòng cốt
   const handleToggleMemberActive = (memberId) => {
-    setClbMembers(prev => prev.map(m => m.id === memberId ? { ...m, laNongCot: !m.laNongCot } : m));
+    setClbMembers(prev => {
+      const nextMems = prev.map(m => m.id === memberId ? { ...m, laNongCot: !m.laNongCot } : m);
+      try {
+        localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
+      } catch (err) {}
+      return nextMems;
+    });
   };
 
   // CLB & ADMIN: Xóa lịch sinh hoạt đã đăng ký (lịch báo nghỉ hoặc đăng ký sai để đăng ký lại)
@@ -7899,6 +7962,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             })()}
 
             {/* Bảng danh sách tiêu chí */}
+            {/* CHÚ THÍCH MÀU SẮC NHẬN DIỆN TIÊU CHÍ */}
+            <div style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '14px', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '12.5px' }}>
+              <span style={{ fontWeight: 'bold', color: '#334155' }}>🎨 Quy ước màu sắc:</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '14px', height: '14px', background: '#fff', border: '1px solid #cbd5e1', borderRadius: '3px' }}></span>
+                <span><strong>Màu trắng:</strong> Tiêu chí Chi đoàn tự chấm & đính kèm link minh chứng</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '14px', height: '14px', background: '#f0fdf4', border: '1.5px solid #16a34a', borderRadius: '3px' }}></span>
+                <span style={{ color: '#15803d', fontWeight: 'bold' }}>Màu xanh viền nổi bật:</span>
+                <span style={{ color: '#166534' }}>Điểm Đoàn trường / BCH nghiệm thu trực tiếp từ hoạt động (Được cộng thẳng vào bảng điểm)</span>
+              </span>
+            </div>
+
             <div style={{ overflowX: 'auto' }}>
               {/* CẢNH BÁO QUYỀN TRUY CẬP GOOGLE DRIVE MINH CHỨNG */}
             <div style={{ background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: "10px", padding: "14px 18px", marginBottom: "20px", display: "flex", alignItems: "flex-start", gap: "12px" }}>
@@ -7938,8 +8015,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </tr>
                 </thead>
                 <tbody>
-                  {DEFAULT_CRITERIA.map((c) => (
-                    <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                  {DEFAULT_CRITERIA.map((c) => {
+                    const cid = currentClass?.id;
+                    const rev = (cid && reviewScores[cid]?.[c.id]) || null;
+                    const isBchActivityDirect = (rev?.ghiChu && rev.ghiChu.includes('nghiệm thu')) || 
+                                               (c.ma === 'VI.4' && parseFloat(classClbStats[cid]?.score || 0) > 0) ||
+                                               (c.ma === 'VI.5' && (classActivityBonusStats[cid]?.totalBonus || 0) > 0) ||
+                                               (c.ma === 'VI.2' && (hs3totList || []).some(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet')) ||
+                                               (c.ma === 'VI.1a' && (partyNomineesList || []).some(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)));
+
+                    const rowBg = isBchActivityDirect ? '#f0fdf4' : 'transparent';
+                    const rowBorderLeft = isBchActivityDirect ? '4px solid #16a34a' : '4px solid transparent';
+
+                    return (
+                    <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0', background: rowBg, borderLeft: rowBorderLeft, transition: 'all 0.2s' }}>
                       <td style={{ padding: '12px 8px', fontWeight: 'bold', color: '#005baa' }}>{c.ma}</td>
                       <td style={{ padding: '12px 10px' }}>
                         <div style={{ fontWeight: '600', color: '#1e293b' }}>{c.ten}</div>
@@ -8122,7 +8211,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                         })()}
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -8700,9 +8790,52 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                               accept=".csv"
                               onChange={(e) => {
                                 const file = e.target.files && e.target.files[0];
-                                if (file) {
-                                  alert(`✓ Đã nhận file danh sách thành viên: ${file.name}. Đã cập nhật thành công cho CLB ${activeClb.ten}!`);
-                                }
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = (evt) => {
+                                  try {
+                                    const csvText = evt.target.result;
+                                    const lines = csvText.split(/\r?\n/).filter(line => line.trim().length > 0);
+                                    const parsedMembers = [];
+                                    const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
+                                    
+                                    for (let i = 0; i < lines.length; i++) {
+                                      const line = lines[i];
+                                      if (line.includes('STT') || line.includes('Ho_Va_Ten') || line.includes('DANH SÁCH')) continue;
+                                      const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+                                      if (cols.length >= 2 && cols[1]) {
+                                        const hoTen = cols[1];
+                                        const tenLop = cols[2] || '10A1';
+                                        const targetClass = DEFAULT_CLASSES.find(c => c.ten_lop.toLowerCase() === tenLop.toLowerCase()) || { id: 1, ten_lop: '10A1' };
+                                        parsedMembers.push({
+                                          id: Date.now() + Math.random(),
+                                          clbId: targetClbId,
+                                          hoTen: hoTen,
+                                          lopId: targetClass.id,
+                                          tenLop: targetClass.ten_lop,
+                                          vaiTro: cols[6] || 'Thành viên nòng cốt',
+                                          laNongCot: true,
+                                          trangThai: 'tich_cuc'
+                                        });
+                                      }
+                                    }
+                                    if (parsedMembers.length > 0) {
+                                      setClbMembers(prev => {
+                                        const updated = [...parsedMembers, ...prev];
+                                        try {
+                                          localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(updated));
+                                        } catch (err) {}
+                                        return updated;
+                                      });
+                                      alert(`✓ Đã nạp thành công ${parsedMembers.length} thành viên từ file CSV vào CLB ${activeClb.ten} và lưu vĩnh viễn!`);
+                                    } else {
+                                      alert('Không tìm thấy dòng dữ liệu thành viên hợp lệ trong file CSV!');
+                                    }
+                                  } catch (err) {
+                                    alert('Lỗi đọc file CSV: ' + err.message);
+                                  }
+                                };
+                                reader.readAsText(file, 'UTF-8');
                               }}
                               style={{ display: 'none' }}
                             />
