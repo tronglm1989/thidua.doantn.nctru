@@ -416,31 +416,8 @@ const ACADEMIC_YEARS = [
     id: '2026-2027',
     ten: 'Năm học 2026 - 2027',
     trangThai: 'hien_tai',
-    moTa: 'Năm học hiện tại — Đang mở cổng nộp bài và thẩm định thi đua',
-    tongLop: 58,
-    lopNhat: '12A1 (Cô Nguyễn Thị Thu Thảo)',
-    diemTB: '99.2',
-    hocSinhTieuBieuCount: 15
-  },
-  {
-    id: '2025-2026',
-    ten: 'Năm học 2025 - 2026',
-    trangThai: 'luu_tru',
-    moTa: 'Đã đóng sổ ngày 31/05/2026 — Lưu trữ trọn vẹn kết quả thi đua và vinh danh',
-    tongLop: 58,
-    lopNhat: '12D11 (Thầy Nguyễn Minh Tài)',
-    diemTB: '98.5',
-    hocSinhTieuBieuCount: 28
-  },
-  {
-    id: '2024-2025',
-    ten: 'Năm học 2024 - 2025',
-    trangThai: 'luu_tru',
-    moTa: 'Đã đóng sổ ngày 31/05/2025 — Lưu trữ dữ liệu lịch sử phong trào Đoàn',
-    tongLop: 56,
-    lopNhat: '12A2 (Cô Hồ Nguyễn Tuyết Linh)',
-    diemTB: '97.8',
-    hocSinhTieuBieuCount: 22
+    moTa: 'Năm học hiện hành — Đang mở cổng nộp bài tự đánh giá và thẩm định thi đua',
+    tongLop: 58
   }
 ];
 
@@ -1496,24 +1473,32 @@ export default function App() {
 
     Object.keys(activityResults).forEach(actId => {
       const actObj = activitiesList.find(a => String(a.id) === String(actId));
-      const resForAct = activityResults[actId];
-      if (resForAct && typeof resForAct === 'object') {
-        Object.keys(resForAct).forEach(classId => {
-          const item = resForAct[classId];
-          if (item && item.thamGia) {
-            const pts = parseFloat(item.diemCong) || 0;
-            if (map[item.lopId]) {
-              map[item.lopId].totalBonus += pts;
-              map[item.lopId].activitiesCount += 1;
-              map[item.lopId].details.push({
-                actId,
-                actTen: actObj?.ten || 'Hoạt động phong trào',
-                giaiThuong: item.giaiThuong,
-                diemCong: pts
-              });
+      // Kiểm tra xem hoạt động có gắn với tiêu chí cơ bản Mục I - V (100đ) không
+      const isBaseCriterion = actObj && actObj.tieuChiLienKet && DEFAULT_CRITERIA.some(c => 
+        !c.ma.startsWith('VI.') && (actObj.tieuChiLienKet.includes(c.ma) || actObj.tieuChiLienKet.startsWith(c.ma))
+      );
+
+      // Nếu là tiêu chí cơ bản thì điểm đã cộng vào 100đ cơ bản, không tính vào điểm thưởng VI.5 để tránh tính 2 lần!
+      if (!isBaseCriterion) {
+        const resForAct = activityResults[actId];
+        if (resForAct && typeof resForAct === 'object') {
+          Object.keys(resForAct).forEach(classId => {
+            const item = resForAct[classId];
+            if (item && item.thamGia) {
+              const pts = parseFloat(item.diemCong) || 0;
+              if (map[item.lopId]) {
+                map[item.lopId].totalBonus += pts;
+                map[item.lopId].activitiesCount += 1;
+                map[item.lopId].details.push({
+                  actId,
+                  actTen: actObj?.ten || 'Hoạt động phong trào',
+                  giaiThuong: item.giaiThuong,
+                  diemCong: pts
+                });
+              }
             }
-          }
-        });
+          });
+        }
       }
     });
 
@@ -2220,10 +2205,39 @@ const isCurrentClassEligible = (act) => {
       }
     }));
 
-    // 3. Đánh dấu hoạt động là 'da_tong_ket'
+    // 3. Tự động điều hướng điểm về đúng tiêu chí thi đua (Mục I - V hay Mục VI)
+    const linkedCriterion = DEFAULT_CRITERIA.find(c => 
+      resultActTarget.tieuChiLienKet && (resultActTarget.tieuChiLienKet.includes(c.ma) || resultActTarget.tieuChiLienKet.startsWith(c.ma))
+    );
+
+    if (linkedCriterion && !linkedCriterion.ma.startsWith('VI.')) {
+      // Tiêu chí cơ bản (100đ): Đẩy điểm trực tiếp vào reviewScores của từng lớp tham gia
+      setReviewScores(prevReview => {
+        const nextReview = { ...prevReview };
+        Object.values(resultFormMap).forEach(item => {
+          if (item.thamGia) {
+            const classId = item.lopId;
+            const awardedScore = Math.min(linkedCriterion.diemMax, parseFloat(item.diemCong) || linkedCriterion.diemMax);
+            nextReview[classId] = {
+              ...(nextReview[classId] || {}),
+              [linkedCriterion.id]: {
+                diem: awardedScore,
+                ghiChu: `✓ BCH nghiệm thu hoàn thành từ: ${resultActTarget.ten} (${item.giaiThuong !== 'KhongGiai' ? item.giaiThuong : 'Đạt yêu cầu'})`
+              }
+            };
+          }
+        });
+        try {
+          localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReview));
+        } catch(e) {}
+        return nextReview;
+      });
+    }
+
+    // 4. Đánh dấu hoạt động là 'da_tong_ket'
     setActivitiesList(prev => prev.map(a => a.id === actId ? { ...a, trangThai: 'da_tong_ket' } : a));
 
-    // 4. Lưu Supabase nếu có
+    // 5. Lưu Supabase nếu có
     try {
       const records = Object.values(resultFormMap).filter(item => item.thamGia).map(item => ({
         hoat_dong_id: actId,
@@ -2239,16 +2253,33 @@ const isCurrentClassEligible = (act) => {
       }
     } catch (e) {}
 
-    setResultMsg('✓ Đã lưu kết quả và kết chuyển điểm thi đua thành công cho 58 Chi đoàn!');
+    const routingNote = linkedCriterion && !linkedCriterion.ma.startsWith('VI.')
+      ? `Đã tự động kết chuyển điểm vào Tiêu chí ${linkedCriterion.ma} (${linkedCriterion.ten}) thuộc 100 điểm cơ bản!`
+      : `Đã kết chuyển điểm thưởng phong trào thành công!`;
+
+    setResultMsg(`✓ Đã lưu kết quả! ${routingNote}`);
     setTimeout(() => {
       setShowResultModal(false);
       setResultMsg('');
-    }, 1800);
+    }, 2000);
   };
 
     // Quản lý 20 Câu lạc bộ & Điểm cộng VI.4
   const [currentClb, setCurrentClb] = useState(null);
   const [clbList, setClbList] = useState(DEFAULT_CLB_DETAILS);
+  // Cấu hình Lệnh nghỉ sinh hoạt 20 CLB toàn trường do Admin / Đoàn trường thiết lập
+  const [clbGlobalSuspension, setClbGlobalSuspension] = useState(() => {
+    const local = localStorage.getItem('nct_clb_global_suspension');
+    if (local) {
+      try { return JSON.parse(local); } catch(e){}
+    }
+    return {
+      isSuspended: false,
+      lyDo: 'Toàn trường tập trung hoạt động chung / Nghỉ thi học kỳ',
+      thoiGianApDung: 'Tuần này',
+      ghiChu: 'Theo chỉ đạo của Ban Giám hiệu và Đoàn trường'
+    };
+  });
   const [clbMembers, setClbMembers] = useState(DEFAULT_CLB_MEMBERS);
   const [clbSessions, setClbSessions] = useState(DEFAULT_CLB_SESSIONS);
   const [clbSubTab, setClbSubTab] = useState('info'); // 'members' | 'sessions' | 'quality'
@@ -2277,10 +2308,12 @@ const isCurrentClassEligible = (act) => {
   const [showAddSessionModal, setShowAddSessionModal] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
     ngay: new Date().toISOString().slice(0, 10),
+    loaiLich: 'sinh_hoat', // 'sinh_hoat' | 'nghi_sinh_hoat'
     gioBatDau: '15:30',
     gioKetThuc: '17:00',
     diaDiem: '',
-    noiDung: ''
+    noiDung: '',
+    lyDoNghi: 'Ôn thi tập trung / Kiểm tra học kỳ'
   });
   const [showReportSessionModal, setShowReportSessionModal] = useState(false);
   const [reportSessionTarget, setReportSessionTarget] = useState(null);
@@ -3729,13 +3762,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // CLB: Đăng ký lịch sinh hoạt tuần mới
   const handleAddSessionSubmit = (e) => {
     e.preventDefault();
-    if (!newSessionForm.noiDung.trim()) return;
+    const isOff = newSessionForm.loaiLich === 'nghi_sinh_hoat';
+    if (!isOff && !newSessionForm.noiDung.trim()) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
     const activeMembersCount = clbMembers.filter(m => m.clbId === targetClbId).length || 0;
 
-    const khungGio = (newSessionForm.gioBatDau && newSessionForm.gioKetThuc)
-      ? `${newSessionForm.gioBatDau} - ${newSessionForm.gioKetThuc}`
-      : (newSessionForm.gioBatDau || newSessionForm.gioKetThuc || '15:30 - 17:00');
+    const khungGio = isOff 
+      ? 'Cả tuần'
+      : ((newSessionForm.gioBatDau && newSessionForm.gioKetThuc)
+          ? `${newSessionForm.gioBatDau} - ${newSessionForm.gioKetThuc}`
+          : (newSessionForm.gioBatDau || newSessionForm.gioKetThuc || '15:30 - 17:00'));
 
     const newSess = {
       id: Date.now(),
@@ -3743,12 +3779,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       tuanThu: 'Tuần này',
       ngay: newSessionForm.ngay,
       gio: khungGio,
-      diaDiem: newSessionForm.diaDiem.trim() || (currentClb?.diaDiemMacDinh || 'Phòng sinh hoạt CLB'),
-      noiDung: newSessionForm.noiDung.trim(),
+      loaiLich: newSessionForm.loaiLich || 'sinh_hoat',
+      lyDoNghi: isOff ? (newSessionForm.lyDoNghi || 'Nghỉ sinh hoạt theo kế hoạch nội bộ') : '',
+      diaDiem: isOff ? 'Không tập trung' : (newSessionForm.diaDiem.trim() || (currentClb?.diaDiemMacDinh || 'Phòng sinh hoạt CLB')),
+      noiDung: isOff ? `[BÁO NGHỈ] ${newSessionForm.lyDoNghi || 'Tạm dừng sinh hoạt tuần này'}` : newSessionForm.noiDung.trim(),
       coMat: activeMembersCount,
       tongSo: activeMembersCount,
       linkMinhChung: '',
-      danhGia: '',
+      danhGia: isOff ? 'Báo nghỉ đúng quy định' : '',
       trangThai: 'cho_duyet'
     };
 
@@ -3756,12 +3794,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setShowAddSessionModal(false);
     setNewSessionForm({
       ngay: new Date().toISOString().slice(0, 10),
+      loaiLich: 'sinh_hoat',
       gioBatDau: '15:30',
       gioKetThuc: '17:00',
       diaDiem: currentClb?.diaDiemMacDinh || '',
-      noiDung: ''
+      noiDung: '',
+      lyDoNghi: 'Ôn thi tập trung / Kiểm tra học kỳ'
     });
-    alert(`✓ Đã đăng ký lịch sinh hoạt ngày ${newSess.ngay} (${khungGio}) thành công!`);
+    alert(`✓ Đã gửi đăng ký ${isOff ? 'báo nghỉ sinh hoạt' : 'lịch sinh hoạt'} ngày ${newSess.ngay} thành công!`);
   };
 
   // CLB: Mở modal báo cáo buổi sinh hoạt
@@ -4392,29 +4432,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // Helper: Tính điểm thi đua và xếp loại đa năm học
   const getClassEmulationData = (cls, idx, academicYear) => {
     const bchName = getBchForClass(cls.ten_lop);
-    if (academicYear === '2025-2026') {
-      const offset = ((cls.id * 11) % 58);
-      const scoreVal = cls.id === 49 ? 104.5 : (cls.id === 40 ? 103.8 : (cls.id === 20 ? 102.5 : Math.max(88.0, 101.5 - offset * 0.23)));
-      const officialScore = scoreVal.toFixed(1);
-      const selfScore = (scoreVal + 1.2).toFixed(1);
-      const clbScore = (1.5 + (cls.id % 15) * 0.1).toFixed(1);
-      let xepLoai = 'Chi đoàn Tiên tiến';
-      if (scoreVal >= 102.0) xepLoai = 'Xuất sắc toàn diện';
-      else if (scoreVal >= 96.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
-      else if (scoreVal < 90.0) xepLoai = 'Khá';
-      return { officialScore, selfScore, clbScore, prizeScore: '0.0', xepLoai, bchName, rank: idx + 1 };
-    } else if (academicYear === '2024-2025') {
-      const offset = ((cls.id * 17) % 56);
-      const scoreVal = cls.id === 40 ? 103.5 : (cls.id === 39 ? 102.8 : Math.max(87.5, 101.0 - offset * 0.24));
-      const officialScore = scoreVal.toFixed(1);
-      const selfScore = (scoreVal + 1.0).toFixed(1);
-      const clbScore = (1.2 + (cls.id % 12) * 0.1).toFixed(1);
-      let xepLoai = 'Chi đoàn Tiên tiến';
-      if (scoreVal >= 102.0) xepLoai = 'Xuất sắc toàn diện';
-      else if (scoreVal >= 95.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
-      return { officialScore, selfScore, clbScore, prizeScore: '0.0', xepLoai, bchName, rank: idx + 1 };
-    } else {
-      // Năm học 2026 - 2027 (Tính toán hoàn toàn động từ điểm tự chấm, thẩm định & điểm thưởng phong trào)
+    // Năm học 2026 - 2027 (Tính toán hoàn toàn thực tế thời gian thực từ điểm tự chấm, thẩm định & điểm thưởng phong trào)
       const clsScores = scores[cls.id] || {};
       let selfTot = 0;
       let hasSelf = false;
@@ -4461,7 +4479,6 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       else if (finalScore > 0) xepLoai = 'Khá';
 
       return { officialScore, selfScore, clbScore, prizeScore: prizeScore.toFixed(1), actBonusScore: actBonusScore.toFixed(1), xepLoai, bchName, rank: idx + 1, hasEvaluated: finalScore > 0 };
-    }
   };
 
   // Danh sách 58 lớp được sắp xếp theo điểm thi đua thực tế của năm học đã chọn
@@ -5393,6 +5410,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               </div>
 
+              {/* BANNER THÔNG BÁO TẠM DỪNG SINH HOẠT TOÀN TRƯỜNG (KHI ADMIN BẬT LỆNH NGHỈ) */}
+              {clbGlobalSuspension.isSuspended && (
+                <div style={{ background: '#fffbeb', border: '2px solid #f59e0b', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(245,158,11,0.15)' }}>
+                  <span style={{ fontSize: '32px', lineHeight: 1 }}>📢</span>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#92400e', textTransform: 'uppercase' }}>
+                      THÔNG BÁO TẠM DỪNG SINH HOẠT 20 CÂU LẠC BỘ TOÀN TRƯỜNG ({clbGlobalSuspension.thoiGianApDung})
+                    </div>
+                    <div style={{ fontSize: '13px', color: '#78350f', marginTop: '3px', lineHeight: 1.5 }}>
+                      <strong>Lý do:</strong> {clbGlobalSuspension.lyDo}. Toàn thể ĐVTN và học sinh lưu ý không tập trung tại các phòng chức năng, sân bãi của trường trong thời gian này.
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {(() => {
                 const approvedSessions = clbSessions.filter(s => s.trangThai === 'da_duyet');
                 if (approvedSessions.length === 0) {
@@ -5426,19 +5458,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                   <div style={{ fontSize: '11px', color: '#64748b' }}>{clubInfo.linhVuc}</div>
                                 </div>
                               </div>
-                              <span style={{ background: '#dcfce7', color: '#166534', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                                🟢 Có sinh hoạt
+                              <span style={{ 
+                                background: sess.loaiLich === 'nghi_sinh_hoat' ? '#fef3c7' : '#dcfce7', 
+                                color: sess.loaiLich === 'nghi_sinh_hoat' ? '#92400e' : '#166534', 
+                                padding: '2px 8px', 
+                                borderRadius: '4px', 
+                                fontSize: '11px', 
+                                fontWeight: 'bold' 
+                              }}>
+                                {sess.loaiLich === 'nghi_sinh_hoat' ? '⏸️ Báo nghỉ' : '🟢 Có sinh hoạt'}
                               </span>
                             </div>
 
-                            <div style={{ fontSize: '12.5px', color: '#1e293b', background: '#fff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '8px' }}>
-                              <div style={{ marginBottom: '3px' }}>📅 <strong>Ngày:</strong> {sess.ngay} • ⏰ <strong>Giờ:</strong> {sess.gio}</div>
-                              <div>📍 <strong>Địa điểm:</strong> <span style={{ color: '#15803d', fontWeight: 'bold' }}>{sess.diaDiem}</span></div>
-                            </div>
+                            {sess.loaiLich === 'nghi_sinh_hoat' ? (
+                              <div style={{ fontSize: '12.5px', color: '#92400e', background: '#fffbeb', padding: '10px 12px', borderRadius: '6px', border: '1px solid #fde68a', marginBottom: '8px' }}>
+                                <div style={{ fontWeight: 'bold', marginBottom: '3px', color: '#b45309' }}>⏸️ TUẦN NÀY CLB TẠM NGHỈ SINH HOẠT</div>
+                                <div><strong>Lý do:</strong> {sess.lyDoNghi || sess.noiDung}</div>
+                                <div style={{ fontSize: '11px', color: '#78350f', marginTop: '3px' }}>Học sinh lưu ý không tập trung tại khuôn viên trường.</div>
+                              </div>
+                            ) : (
+                              <>
+                                <div style={{ fontSize: '12.5px', color: '#1e293b', background: '#fff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '8px' }}>
+                                  <div style={{ marginBottom: '3px' }}>📅 <strong>Ngày:</strong> {sess.ngay} • ⏰ <strong>Giờ:</strong> {sess.gio}</div>
+                                  <div>📍 <strong>Địa điểm:</strong> <span style={{ color: '#15803d', fontWeight: 'bold' }}>{sess.diaDiem}</span></div>
+                                </div>
 
-                            <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
-                              <strong>Chủ đề:</strong> {sess.noiDung}
-                            </div>
+                                <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                                  <strong>Chủ đề:</strong> {sess.noiDung}
+                                </div>
+                              </>
+                            )}
                           </div>
 
                           <div style={{ fontSize: '11px', color: '#64748b', borderTop: '1px solid #e2e8f0', paddingTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
@@ -6100,9 +6149,92 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               </div>
             )}
 
-            {/* PHẦN 2: CẤU HÌNH ĐỢT THI ĐUA & KHÓA NỘP BÀI */}
+            {/* PHẦN 2: CẤU HÌNH ĐỢT THI ĐUA, KHÓA CỔNG & LỆNH NGHỈ CLB */}
             {adminConsoleSubTab === 'config' && (
               <div style={{ maxWidth: '750px', margin: '0 auto', padding: '10px 0' }}>
+                {/* 1. THIẾT LẬP LỆNH NGHỈ SINH HOẠT 20 CLB TOÀN TRƯỜNG */}
+                <div style={{ background: clbGlobalSuspension.isSuspended ? '#fffbeb' : '#f0fdf4', border: clbGlobalSuspension.isSuspended ? '1.5px solid #f59e0b' : '1px solid #86efac', padding: '20px', borderRadius: '10px', marginBottom: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontSize: '24px' }}>🎪</span>
+                      <div>
+                        <h4 style={{ margin: 0, color: clbGlobalSuspension.isSuspended ? '#92400e' : '#166534', fontSize: '16px' }}>
+                          LỆNH NGHỈ SINH HOẠT 20 CÂU LẠC BỘ TOÀN TRƯỜNG
+                        </h4>
+                        <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                          Khi kích hoạt, toàn bộ 20 CLB sẽ tạm dừng sinh hoạt, bị khóa quyền đăng ký lịch tuần và thông báo công khai ra trang chủ.
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextState = !clbGlobalSuspension.isSuspended;
+                        const updated = { ...clbGlobalSuspension, isSuspended: nextState };
+                        setClbGlobalSuspension(updated);
+                        try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated)); } catch(e){}
+                        alert(nextState ? '✓ Đã kích hoạt lệnh TẠM DỪNG sinh hoạt 20 CLB toàn trường!' : '✓ Đã MỞ LẠI cho phép 20 CLB đăng ký sinh hoạt bình thường!');
+                      }}
+                      style={{
+                        padding: '9px 18px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        background: clbGlobalSuspension.isSuspended ? '#16a34a' : '#d97706',
+                        color: '#fff',
+                        fontWeight: 'bold',
+                        fontSize: '13px',
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.12)'
+                      }}
+                    >
+                      {clbGlobalSuspension.isSuspended ? '🟢 Hủy Lệnh Nghỉ (Mở Lại Đăng Ký)' : '⏸️ Kích Hoạt Lệnh Nghỉ 20 CLB'}
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                        Lý do tạm dừng sinh hoạt toàn trường:
+                      </label>
+                      <input
+                        type="text"
+                        value={clbGlobalSuspension.lyDo}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setClbGlobalSuspension(prev => {
+                            const up = { ...prev, lyDo: val };
+                            try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(up)); } catch(err){}
+                            return up;
+                          });
+                        }}
+                        placeholder="Ví dụ: Ôn thi Học kỳ I / Hoạt động tập trung toàn trường..."
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                        Thời gian áp dụng:
+                      </label>
+                      <input
+                        type="text"
+                        value={clbGlobalSuspension.thoiGianApDung}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setClbGlobalSuspension(prev => {
+                            const up = { ...prev, thoiGianApDung: val };
+                            try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(up)); } catch(err){}
+                            return up;
+                          });
+                        }}
+                        placeholder="Ví dụ: Tuần này / 15/12 - 21/12"
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. CẤU HÌNH ĐỢT THI ĐUA */}
                 <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
                   <h3 style={{ margin: '0 0 16px', color: '#005baa', fontSize: '17px' }}>Cấu Hình Hoạt Động & Thời Gian Nộp Điểm</h3>
 
@@ -6331,106 +6463,100 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
                 </div>
 
-                {/* Grid 3 năm học */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '18px', marginBottom: '28px' }}>
-                  {ACADEMIC_YEARS.map(yr => {
-                    const isSelected = selectedAcademicYear === yr.id;
-                    const isCurrent = yr.trangThai === 'hien_tai';
-                    return (
+                {/* Thống kê động thực tế Năm học 2026 - 2027 */}
+                {(() => {
+                  const evaluated = sortedClassesByScore.filter(c => c.hasEvaluated);
+                  const topCls = sortedClassesByScore.length > 0 ? sortedClassesByScore[0] : null;
+                  const liveAvg = evaluated.length > 0 
+                    ? (evaluated.reduce((acc, c) => acc + parseFloat(c.officialScore), 0) / evaluated.length).toFixed(1)
+                    : 'Đang tổng hợp';
+
+                  return (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                      {/* Thẻ Năm học 2026 - 2027 Hiện hành */}
                       <div
-                        key={yr.id}
                         style={{
-                          background: isSelected ? '#eff6ff' : '#fff',
-                          border: isSelected ? '2px solid #005baa' : '1px solid #cbd5e1',
+                          background: '#eff6ff',
+                          border: '2px solid #005baa',
                           borderRadius: '12px',
-                          padding: '20px',
-                          boxShadow: isSelected ? '0 4px 12px rgba(0,91,170,0.12)' : '0 2px 6px rgba(0,0,0,0.04)',
+                          padding: '24px',
+                          boxShadow: '0 4px 14px rgba(0,91,170,0.12)',
                           position: 'relative'
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                          <span style={{ fontSize: '18px', fontWeight: '800', color: '#1e293b' }}>
-                            {yr.ten}
+                          <span style={{ fontSize: '20px', fontWeight: '800', color: '#005baa' }}>
+                            Năm học 2026 - 2027
                           </span>
                           <span style={{
-                            padding: '4px 10px',
+                            padding: '4px 12px',
                             borderRadius: '12px',
                             fontSize: '11px',
                             fontWeight: 'bold',
-                            background: isCurrent ? '#dcfce7' : '#fef3c7',
-                            color: isCurrent ? '#15803d' : '#92400e'
+                            background: '#dcfce7',
+                            color: '#15803d'
                           }}>
-                            {isCurrent ? '🟢 Năm học hiện tại' : '📁 Đã lưu trữ'}
+                            🟢 Năm học hiện hành
                           </span>
                         </div>
 
-                        <p style={{ fontSize: '12.5px', color: '#64748b', lineHeight: 1.5, margin: '0 0 14px' }}>
-                          {yr.moTa}
+                        <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5, margin: '0 0 16px' }}>
+                          Năm học hiện hành — Đang mở cổng nộp bài tự đánh giá, tiếp nhận thẩm định và tổng hợp điểm thi đua thời gian thực.
                         </p>
 
-                        <div style={{ background: isSelected ? '#fff' : '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px', fontSize: '12px', lineHeight: 1.6 }}>
-                          <div>• Quy mô: <strong>{yr.tongLop} Chi đoàn lớp</strong></div>
-                          <div>• Lớp dẫn đầu: <strong style={{ color: '#005baa' }}>{yr.lopNhat}</strong></div>
-                          <div>• Điểm TB thi đua: <strong>{yr.diemTB} / 110 đ</strong></div>
-                          <div>• Học sinh tiêu biểu cấp trường: <strong style={{ color: '#16a34a' }}>{yr.hocSinhTieuBieuCount} học sinh</strong></div>
+                        <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '8px', border: '1px solid #bfdbfe', marginBottom: '18px', fontSize: '13px', lineHeight: 1.8 }}>
+                          <div>• Quy mô tổ chức: <strong>58 Chi đoàn lớp (Khối 10, 11, 12)</strong></div>
+                          <div>• Lớp tạm dẫn đầu: <strong style={{ color: '#005baa' }}>{topCls ? `Chi đoàn ${topCls.ten_lop} (${topCls.officialScore}đ)` : 'Đang cập nhật'}</strong></div>
+                          <div>• Điểm TB thi đua toàn trường: <strong style={{ color: '#16a34a' }}>{liveAvg !== 'Đang tổng hợp' ? `${liveAvg} / 110 đ` : 'Đang tiếp nhận chấm điểm'}</strong></div>
+                          <div>• Học sinh tiêu biểu đã vinh danh: <strong>{honoredStudents.length} học sinh</strong></div>
+                          <div>• Tổng số hoạt động phong trào: <strong>{activitiesList.length} hoạt động</strong></div>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedAcademicYear(yr.id);
-                              alert(`✓ Đã chuyển chế độ xem sang ${yr.ten}!`);
-                            }}
-                            style={{
-                              flex: 1,
-                              padding: '8px 12px',
-                              borderRadius: '6px',
-                              border: isSelected ? '1px solid #005baa' : '1px solid #cbd5e1',
-                              background: isSelected ? '#005baa' : '#fff',
-                              color: isSelected ? '#fff' : '#005baa',
-                              fontWeight: 'bold',
-                              fontSize: '12px',
-                              cursor: 'pointer'
-                            }}
-                          >
-                            {isSelected ? '✓ Đang xem' : '👁️ Xem dữ liệu năm này'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => exportEmulationToExcel()}
-                            style={{
-                              padding: '8px 12px',
-                              borderRadius: '6px',
-                              border: '1px solid #cbd5e1',
-                              background: '#fff',
-                              color: '#16a34a',
-                              fontWeight: 'bold',
-                              fontSize: '12px',
-                              cursor: 'pointer'
-                            }}
-                            title="Tải báo cáo Excel lưu trữ của năm học này"
-                          >
-                            📥 Excel
-                          </button>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                          <span style={{ flex: 1, padding: '9px 14px', borderRadius: '6px', background: '#005baa', color: '#fff', fontWeight: 'bold', fontSize: '13px', textAlign: 'center' }}>
+                            ✓ Đang Kích Hoạt Vận Hành
+                          </span>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
 
-                {/* Hộp chỉ đạo kết chuyển */}
-                <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '20px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                    <span style={{ fontSize: '22px' }}>⚙️</span>
-                    <h4 style={{ margin: 0, color: '#005baa', fontSize: '15px' }}>
-                      CƠ CHẾ TỰ ĐỘNG HÓA KẾT CHUYỂN NĂM HỌC TRÊN SUPABASE & NETLIFY
-                    </h4>
-                  </div>
-                  <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
-                    Hệ thống đã chuẩn hóa toàn bộ các trường <code>nam_hoc</code> trong cơ sở dữ liệu Supabase. Khi chuyển sang năm học mới, toàn bộ dữ liệu của năm 2026 - 2027 sẽ tự động được đóng băng và giữ nguyên giá trị để phục vụ đối soát, tra cứu qua nhiều thế hệ học sinh của trường THPT Nguyễn Công Trứ.
-                  </div>
-                </div>
+                      {/* Thẻ Kho Lưu Trữ Lịch Sử */}
+                      <div
+                        style={{
+                          background: '#f8fafc',
+                          border: '1.5px dashed #cbd5e1',
+                          borderRadius: '12px',
+                          padding: '24px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between'
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                            <span style={{ fontSize: '18px', fontWeight: '800', color: '#64748b' }}>
+                              Kho Lưu Trữ Lịch Sử
+                            </span>
+                            <span style={{ padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', background: '#f1f5f9', color: '#64748b' }}>
+                              📁 Sẵn sàng lưu trữ
+                            </span>
+                          </div>
+
+                          <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.6, margin: '0 0 16px' }}>
+                            Hệ thống chuyển đổi số đánh giá thi đua và quản lý hoạt động Đoàn trường THPT Nguyễn Công Trứ chính thức bắt đầu vận hành từ Năm học 2026 - 2027.
+                          </p>
+
+                          <div style={{ background: '#fff', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '12.5px', color: '#475569', lineHeight: 1.6 }}>
+                            Khi kết thúc năm học 2026 - 2027, Thường trực Đoàn trường bấm <strong>"Hướng Dẫn Kết Chuyển Năm Học Mới"</strong>, toàn bộ bảng tổng sắp, hồ sơ minh chứng, vinh danh khen thưởng và nhật ký hoạt động sẽ tự động được lưu trữ nguyên vẹn vĩnh viễn vào kho lịch sử để đối soát qua các khóa học!
+                          </div>
+                        </div>
+
+                        <div style={{ marginTop: '16px', fontSize: '12px', color: '#0284c7', background: '#eff6ff', padding: '8px 12px', borderRadius: '6px', border: '1px solid #bfdbfe', fontWeight: '500' }}>
+                          ✓ Đảm bảo dữ liệu thi đua minh bạch và liên tục qua từng năm học.
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 </div>
@@ -8714,12 +8840,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       </div>
                     </div>
                     {(isMyOwnClub || userRole === 'admin') && (
-                      <button
-                        onClick={() => setShowAddSessionModal(true)}
-                        style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                      >
-                        <span>➕</span> Đăng ký lịch sinh hoạt tuần mới
-                      </button>
+                      clbGlobalSuspension.isSuspended && userRole !== 'admin' ? (
+                        <div style={{ background: '#fef3c7', border: '1.5px solid #f59e0b', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', color: '#92400e', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '16px' }}>🔒</span>
+                          <span>Đoàn trường thiết lập TẠM NGHỈ SINH HOẠT ({clbGlobalSuspension.thoiGianApDung})</span>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setShowAddSessionModal(true)}
+                          style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <span>➕</span> Đăng ký lịch tuần / Báo nghỉ
+                        </button>
+                      )
                     )}
                   </div>
 
@@ -11924,11 +12057,42 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           <div style={{ background: '#fff', width: '100%', maxWidth: '480px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
             <button onClick={() => setShowAddSessionModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
             <h3 style={{ margin: '0 0 14px', color: '#005baa', fontSize: '18px' }}>
-              📅 ĐĂNG KÝ LỊCH SINH HOẠT TUẦN
+              📅 ĐĂNG KÝ LỊCH HOẠT ĐỘNG / BÁO NGHỈ TUẦN
             </h3>
             <form onSubmit={handleAddSessionSubmit}>
+              {/* CHỌN HÌNH THỨC: CÓ SINH HOẠT HAY BÁO NGHỈ TUẦN NÀY */}
+              <div style={{ marginBottom: '14px', background: '#f8fafc', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#005baa' }}>
+                  Hình thức hoạt động tuần này: *
+                </label>
+                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 'bold', color: newSessionForm.loaiLich !== 'nghi_sinh_hoat' ? '#15803d' : '#64748b', cursor: 'pointer' }}>
+                    <input
+                      type="radio"
+                      name="loaiLich"
+                      value="sinh_hoat"
+                      checked={newSessionForm.loaiLich !== 'nghi_sinh_hoat'}
+                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'sinh_hoat' })}
+                    />
+                    <span>🟢 Có lịch sinh hoạt chuyên môn</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 'bold', color: newSessionForm.loaiLich === 'nghi_sinh_hoat' ? '#b45309' : '#64748b', cursor: 'pointer' }}>
+                    <input
+                      type="radio"
+                      name="loaiLich"
+                      value="nghi_sinh_hoat"
+                      checked={newSessionForm.loaiLich === 'nghi_sinh_hoat'}
+                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'nghi_sinh_hoat' })}
+                    />
+                    <span>⏸️ Nghỉ sinh hoạt tuần này (Báo nghỉ)</span>
+                  </label>
+                </div>
+              </div>
+
               <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày sinh hoạt: *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  {newSessionForm.loaiLich === 'nghi_sinh_hoat' ? 'Thời điểm áp dụng nghỉ: *' : 'Ngày sinh hoạt chuyên môn: *'}
+                </label>
                 <input
                   type="date"
                   required
@@ -11938,78 +12102,111 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 />
               </div>
 
-              {/* BỘ CHỌN GIỜ BẮT ĐẦU VÀ KẾT THÚC LINH HOẠT TRÊN ĐỒNG HỒ */}
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                  Khung giờ sinh hoạt (Nhấp chọn giờ linh hoạt): *
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>⏰ Giờ bắt đầu:</label>
-                    <input
-                      type="time"
-                      required
-                      value={newSessionForm.gioBatDau || '15:30'}
-                      onChange={(e) => setNewSessionForm({ ...newSessionForm, gioBatDau: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>🏁 Giờ kết thúc:</label>
-                    <input
-                      type="time"
-                      required
-                      value={newSessionForm.gioKetThuc || '17:00'}
-                      onChange={(e) => setNewSessionForm({ ...newSessionForm, gioKetThuc: e.target.value })}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#16a34a' }}
-                    />
-                  </div>
-                </div>
-                <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '4px' }}>
-                  Khung giờ dự kiến: <strong>{newSessionForm.gioBatDau || '15:30'} ➜ {newSessionForm.gioKetThuc || '17:00'}</strong>
-                </div>
-              </div>
-
-              {/* ĐỊA ĐIỂM SINH HOẠT - MẶC ĐỊNH LẤY TỪ HỒ SƠ CLB, CHO PHÉP SỬA */}
-              <div style={{ marginBottom: '12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534' }}>
-                    📍 Địa điểm tổ chức: *
+              {newSessionForm.loaiLich === 'nghi_sinh_hoat' ? (
+                <div style={{ marginBottom: '16px', background: '#fffbeb', padding: '14px', borderRadius: '8px', border: '1px solid #fde68a' }}>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#92400e' }}>
+                    Lý do CLB tạm nghỉ sinh hoạt tuần này: *
                   </label>
-                  {activeClubTarget?.diaDiemMacDinh && (
-                    <button
-                      type="button"
-                      onClick={() => setNewSessionForm(prev => ({ ...prev, diaDiem: activeClubTarget.diaDiemMacDinh }))}
-                      style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}
-                    >
-                      Dùng địa điểm mặc định CLB
-                    </button>
-                  )}
+                  <select
+                    value={newSessionForm.lyDoNghi || 'Ôn thi tập trung / Kiểm tra học kỳ'}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, lyDoNghi: e.target.value, noiDung: `[BÁO NGHỈ] ${e.target.value}` })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', marginBottom: '8px' }}
+                  >
+                    <option value="Ôn thi tập trung / Kiểm tra học kỳ">Ôn thi tập trung / Kiểm tra định kỳ của trường</option>
+                    <option value="Nghỉ lễ theo quy định nhà trường">Nghỉ lễ theo quy định nhà trường</option>
+                    <option value="Chuẩn bị sự kiện / Hội diễn lớn của trường">Tập trung chuẩn bị sự kiện / Hội diễn lớn của trường</option>
+                    <option value="Hoạt động giao lưu ngoài trường">Hoạt động chuyên môn ngoài khuôn viên trường</option>
+                    <option value="Lý do chuyên môn nội bộ khác">Lý do chuyên môn nội bộ khác (Ghi rõ bên dưới)</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Ghi chú chi tiết lý do nghỉ gửi Thầy Trợ lý thanh niên..."
+                    value={newSessionForm.noiDung}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, noiDung: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                  <div style={{ fontSize: '11px', color: '#15803d', marginTop: '6px' }}>
+                    ✓ CLB chủ động báo nghỉ đúng quy chế sẽ không bị trừ điểm đánh giá nề nếp sinh hoạt.
+                  </div>
                 </div>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ví dụ: Phòng đa năng Khu B, Sân bóng rổ, Sân cờ..."
-                  value={newSessionForm.diaDiem}
-                  onChange={(e) => setNewSessionForm({ ...newSessionForm, diaDiem: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                />
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                  Mặc định: <em>{activeClubTarget?.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}</em>. CLB có thể nhập thay thế nếu tuần này đổi địa điểm.
-                </div>
-              </div>
+              ) : null}
 
-              <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chủ đề / Nội dung trọng tâm buổi sinh hoạt: *</label>
-                <textarea
-                  rows="3"
-                  required
-                  placeholder="Kế hoạch chi tiết của buổi sinh hoạt chuyên môn..."
-                  value={newSessionForm.noiDung}
-                  onChange={(e) => setNewSessionForm({ ...newSessionForm, noiDung: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                ></textarea>
-              </div>
+              {newSessionForm.loaiLich !== 'nghi_sinh_hoat' && (
+                <>
+                  {/* BỘ CHỌN GIỜ BẮT ĐẦU VÀ KẾT THÚC LINH HOẠT TRÊN ĐỒNG HỒ */}
+                  <div style={{ marginBottom: '12px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                      Khung giờ sinh hoạt (Nhấp chọn giờ linh hoạt): *
+                    </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>⏰ Giờ bắt đầu:</label>
+                        <input
+                          type="time"
+                          required
+                          value={newSessionForm.gioBatDau || '15:30'}
+                          onChange={(e) => setNewSessionForm({ ...newSessionForm, gioBatDau: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>🏁 Giờ kết thúc:</label>
+                        <input
+                          type="time"
+                          required
+                          value={newSessionForm.gioKetThuc || '17:00'}
+                          onChange={(e) => setNewSessionForm({ ...newSessionForm, gioKetThuc: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#16a34a' }}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '4px' }}>
+                      Khung giờ dự kiến: <strong>{newSessionForm.gioBatDau || '15:30'} ➜ {newSessionForm.gioKetThuc || '17:00'}</strong>
+                    </div>
+                  </div>
+
+                  {/* ĐỊA ĐIỂM SINH HOẠT - MẶC ĐỊNH LẤY TỪ HỒ SƠ CLB, CHO PHÉP SỬA */}
+                  <div style={{ marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534' }}>
+                        📍 Địa điểm tổ chức: *
+                      </label>
+                      {activeClubTarget?.diaDiemMacDinh && (
+                        <button
+                          type="button"
+                          onClick={() => setNewSessionForm(prev => ({ ...prev, diaDiem: activeClubTarget.diaDiemMacDinh }))}
+                          style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}
+                        >
+                          Dùng địa điểm mặc định CLB
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ví dụ: Phòng đa năng Khu B, Sân bóng rổ, Sân cờ..."
+                      value={newSessionForm.diaDiem}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, diaDiem: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                      Mặc định: <em>{activeClubTarget?.diaDiemMacDinh || 'Phòng sinh hoạt CLB / Khuôn viên trường'}</em>. CLB có thể nhập thay thế nếu tuần này đổi địa điểm.
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '18px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chủ đề / Nội dung trọng tâm buổi sinh hoạt: *</label>
+                    <textarea
+                      rows="3"
+                      required
+                      placeholder="Kế hoạch chi tiết của buổi sinh hoạt chuyên môn..."
+                      value={newSessionForm.noiDung}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, noiDung: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    ></textarea>
+                  </div>
+                </>
+              )}
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" onClick={() => setShowAddSessionModal(false)} style={{ flex: 1, padding: '9px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy</button>
