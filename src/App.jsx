@@ -2281,7 +2281,16 @@ const isCurrentClassEligible = (act) => {
     };
   });
   const [clbMembers, setClbMembers] = useState(DEFAULT_CLB_MEMBERS);
-  const [clbSessions, setClbSessions] = useState(DEFAULT_CLB_SESSIONS);
+  const [clbSessions, setClbSessions] = useState(() => {
+    const local = localStorage.getItem('nct_clb_sessions_2026_2027');
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+    }
+    return DEFAULT_CLB_SESSIONS;
+  });
   const [clbSubTab, setClbSubTab] = useState('info'); // 'members' | 'sessions' | 'quality'
   const [adminSelectedClbId, setAdminSelectedClbId] = useState(1);
   const [clbViewingId, setClbViewingId] = useState(null); // Cho phép CLB bấm xem tham khảo CLB khác
@@ -3759,6 +3768,26 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setClbMembers(prev => prev.map(m => m.id === memberId ? { ...m, laNongCot: !m.laNongCot } : m));
   };
 
+  // CLB & ADMIN: Xóa lịch sinh hoạt đã đăng ký (lịch báo nghỉ hoặc đăng ký sai để đăng ký lại)
+  const handleDeleteSession = (sessionId) => {
+    const sess = clbSessions.find(s => s.id === sessionId);
+    if (!sess) return;
+    const isOff = sess.loaiLich === 'nghi_sinh_hoat';
+    const label = isOff 
+      ? `lịch báo nghỉ ngày ${sess.ngay}` 
+      : `buổi sinh hoạt ngày ${sess.ngay} ("${sess.noiDung}")`;
+    if (window.confirm(`Đồng chí có chắc chắn muốn XÓA ${label} không?\n\nSau khi xóa, CLB có thể tự do đăng ký lại lịch mới hoặc điều chỉnh nội dung.`)) {
+      setClbSessions(prev => {
+        const updated = prev.filter(s => s.id !== sessionId);
+        try {
+          localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
+        } catch (e) {}
+        return updated;
+      });
+      alert('✓ Đã xóa lịch đăng ký thành công! Bạn có thể thực hiện đăng ký mới.');
+    }
+  };
+
   // CLB: Đăng ký lịch sinh hoạt tuần mới
   const handleAddSessionSubmit = (e) => {
     e.preventDefault();
@@ -3821,14 +3850,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     e.preventDefault();
     if (!reportSessionTarget) return;
 
-    setClbSessions(prev => prev.map(s => s.id === reportSessionTarget.id ? {
-      ...s,
-      coMat: parseInt(reportSessionForm.coMat) || s.coMat,
-      tongSo: parseInt(reportSessionForm.tongSo) || s.tongSo,
-      linkMinhChung: reportSessionForm.linkMinhChung.trim(),
-      danhGia: reportSessionForm.danhGia.trim(),
-      trangThai: 'da_duyet'
-    } : s));
+    setClbSessions(prev => {
+      const updated = prev.map(s => s.id === reportSessionTarget.id ? {
+        ...s,
+        coMat: parseInt(reportSessionForm.coMat) || s.coMat,
+        tongSo: parseInt(reportSessionForm.tongSo) || s.tongSo,
+        linkMinhChung: reportSessionForm.linkMinhChung.trim(),
+        danhGia: reportSessionForm.danhGia.trim(),
+        trangThai: 'da_duyet'
+      } : s);
+      try {
+        localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
 
     setShowReportSessionModal(false);
     alert(`✓ Đã cập nhật điểm danh và báo cáo kết quả buổi sinh hoạt Tuần ${reportSessionTarget.tuanThu}!`);
@@ -3836,8 +3871,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   // ADMIN/BCH: Duyệt buổi sinh hoạt
   const handleApproveSession = (sessionId) => {
-    setClbSessions(prev => prev.map(s => s.id === sessionId ? { ...s, trangThai: 'da_duyet' } : s));
-    alert('✓ Đã phê duyệt buổi sinh hoạt của Câu lạc bộ!');
+    setClbSessions(prev => {
+      const updated = prev.map(s => s.id === sessionId ? { ...s, trangThai: 'da_duyet' } : s);
+      try {
+        localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+    alert('✓ Đã phê duyệt lịch sinh hoạt của Câu lạc bộ!');
   };
 
 
@@ -8830,25 +8871,132 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               {/* PHÂN HỆ 2: LỊCH SINH HOẠT TUẦN & ĐIỂM DANH / BÁO CÁO (KHÔNG HIỆN VỚI CHI ĐOÀN) */}
               {userRole !== 'chidoan' && clbSubTab === 'sessions' && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                  {/* KHỐI QUẢN TRỊ ADMIN: THIẾT LẬP NGHỈ SINH HOẠT TOÀN BỘ 20 CLB VÌ HOẠT ĐỘNG TRƯỜNG */}
+                  {userRole === 'admin' && (
+                    <div style={{ background: clbGlobalSuspension.isSuspended ? '#fffbeb' : '#f0fdf4', border: clbGlobalSuspension.isSuspended ? '2px solid #f59e0b' : '1.5px solid #86efac', borderRadius: '12px', padding: '18px 22px', marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', maxWidth: '720px' }}>
+                        <span style={{ fontSize: '32px', lineHeight: 1 }}>{clbGlobalSuspension.isSuspended ? '⏸️' : '🎪'}</span>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                            <span style={{ background: clbGlobalSuspension.isSuspended ? '#fef3c7' : '#dcfce7', color: clbGlobalSuspension.isSuspended ? '#b45309' : '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: clbGlobalSuspension.isSuspended ? '1px solid #fde68a' : '1px solid #86efac' }}>
+                              {clbGlobalSuspension.isSuspended ? '⏸️ ĐANG BẬT LỆNH NGHỈ SINH HOẠT TẤT CẢ CLB' : '🟢 20 CLB ĐANG MỞ ĐĂNG KÝ BÌNH THƯỜNG'}
+                            </span>
+                            <span style={{ fontSize: '12px', color: '#64748b' }}>Thẩm quyền: Thường trực Đoàn & Trợ lý thanh niên</span>
+                          </div>
+                          <h4 style={{ margin: '2px 0 4px', color: clbGlobalSuspension.isSuspended ? '#92400e' : '#166534', fontSize: '16px', fontWeight: '800' }}>
+                            {clbGlobalSuspension.isSuspended 
+                              ? `Toàn bộ 20 CLB tạm nghỉ sinh hoạt (${clbGlobalSuspension.thoiGianApDung})`
+                              : 'Thiết lập nghỉ sinh hoạt tất cả 20 CLB vì kế hoạch/hoạt động của trường'}
+                          </h4>
+                          <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
+                            {clbGlobalSuspension.isSuspended 
+                              ? `📌 Lý do: ${clbGlobalSuspension.lyDo}. Toàn bộ 20 CLB bị tạm khóa chức năng đăng ký tuần mới và thông báo công khai ra trang chủ cho học sinh toàn trường.`
+                              : 'Khi trường tổ chức các hoạt động lớn (Ôn thi học kỳ tập trung, Hội trại 26/3, Lễ hội Xuân, Ngày hội tư vấn...), Admin bật lệnh này để tạm hoãn toàn bộ lịch sinh hoạt CLB.'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextState = !clbGlobalSuspension.isSuspended;
+                            let promptReason = clbGlobalSuspension.lyDo;
+                            if (nextState) {
+                              const inputReason = prompt('Nhập lý do nghỉ sinh hoạt toàn bộ 20 CLB (hiển thị trên Trang chủ):', clbGlobalSuspension.lyDo || 'Toàn trường tập trung hoạt động chung của trường');
+                              if (inputReason && inputReason.trim()) {
+                                promptReason = inputReason.trim();
+                              }
+                            }
+                            const updated = {
+                              ...clbGlobalSuspension,
+                              isSuspended: nextState,
+                              lyDo: promptReason
+                            };
+                            setClbGlobalSuspension(updated);
+                            try {
+                              localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated));
+                            } catch (e) {}
+                            alert(nextState 
+                              ? '✓ Đã BẬT lệnh nghỉ sinh hoạt cho toàn bộ 20 CLB! Các CLB sẽ không thể gửi lịch đăng ký mới và thông báo công khai đã xuất hiện trên trang chủ.' 
+                              : '✓ Đã HỦY lệnh nghỉ sinh hoạt toàn trường! 20 CLB có thể tiếp tục đăng ký sinh hoạt bình thường.'
+                            );
+                          }}
+                          style={{
+                            background: clbGlobalSuspension.isSuspended ? '#16a34a' : '#d97706',
+                            color: '#fff',
+                            border: 'none',
+                            padding: '10px 18px',
+                            borderRadius: '8px',
+                            fontWeight: 'bold',
+                            fontSize: '13px',
+                            cursor: 'pointer',
+                            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          <span>{clbGlobalSuspension.isSuspended ? '🟢' : '⏸️'}</span>
+                          <span>{clbGlobalSuspension.isSuspended ? 'Hủy Lệnh Nghỉ (Mở Lại Đăng Ký)' : 'Thiết Lập Nghỉ Tất Cả CLB'}</span>
+                        </button>
+
+                        {clbGlobalSuspension.isSuspended && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newReason = prompt('Cập nhật lại lý do nghỉ toàn trường hiển thị trên Trang chủ:', clbGlobalSuspension.lyDo);
+                              if (newReason && newReason.trim()) {
+                                const updated = { ...clbGlobalSuspension, lyDo: newReason.trim() };
+                                setClbGlobalSuspension(updated);
+                                try {
+                                  localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated));
+                                } catch (e) {}
+                              }
+                            }}
+                            style={{ background: '#fff', color: '#005baa', border: '1px solid #cbd5e1', padding: '10px 14px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                          >
+                            ✏️ Đổi Lý Do
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* CẢNH BÁO KHÓA ĐĂNG KÝ KHI ADMIN BẬT LỆNH NGHỈ TOÀN TRƯỜNG DÀNH CHO TÀI KHOẢN CLB */}
+                  {userRole === 'clb' && clbGlobalSuspension.isSuspended && (
+                    <div style={{ background: '#fef3c7', border: '2px solid #f59e0b', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(245,158,11,0.1)' }}>
+                      <span style={{ fontSize: '30px' }}>🔒</span>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '14.5px', textTransform: 'uppercase' }}>
+                          LỆNH TẠM NGHỈ SINH HOẠT TOÀN BỘ 20 CÂU LẠC BỘ THEO KẾ HOẠCH NHÀ TRƯỜNG ({clbGlobalSuspension.thoiGianApDung})
+                        </div>
+                        <div style={{ fontSize: '13px', color: '#78350f', marginTop: '4px', lineHeight: 1.5 }}>
+                          <strong>📌 Lý do của trường:</strong> {clbGlobalSuspension.lyDo}. Hệ thống tạm thời khóa chức năng đăng ký lịch sinh hoạt tuần mới. Toàn bộ thành viên và học sinh lưu ý không tập trung tại các phòng chức năng/sân bãi.
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                     <div>
                       <h3 style={{ margin: '0 0 4px', color: '#005baa', fontSize: '18px' }}>
                         LỊCH SINH HOẠT & NHẬT KÝ HOẠT ĐỘNG TUẦN
                       </h3>
                       <div style={{ fontSize: '13px', color: '#64748b' }}>
-                        Ghi nhận thời gian, địa điểm, nội dung chuyên môn và điểm danh quân số để phục vụ đánh giá chất lượng CLB.
+                        Ghi nhận thời gian, địa điểm, nội dung chuyên môn, báo nghỉ tuần hoặc hủy lịch đăng ký sai.
                       </div>
                     </div>
                     {(isMyOwnClub || userRole === 'admin') && (
                       clbGlobalSuspension.isSuspended && userRole !== 'admin' ? (
-                        <div style={{ background: '#fef3c7', border: '1.5px solid #f59e0b', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', color: '#92400e', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '16px' }}>🔒</span>
-                          <span>Đoàn trường thiết lập TẠM NGHỈ SINH HOẠT ({clbGlobalSuspension.thoiGianApDung})</span>
+                        <div style={{ background: '#fef3c7', border: '1.5px solid #f59e0b', borderRadius: '8px', padding: '9px 16px', fontSize: '13px', color: '#92400e', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span>🔒</span>
+                          <span>Tạm khóa đăng ký (Nghỉ theo kế hoạch trường)</span>
                         </div>
                       ) : (
                         <button
                           onClick={() => setShowAddSessionModal(true)}
-                          style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(16,185,129,0.3)' }}
                         >
                           <span>➕</span> Đăng ký lịch tuần / Báo nghỉ
                         </button>
@@ -8857,77 +9005,142 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   </div>
 
                   {/* Danh sách buổi sinh hoạt */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '18px' }}>
-                    {clubSessionsList.map(sess => {
-                      const percentAtt = sess.tongSo > 0 ? Math.round(((sess.coMat || sess.tongSo) / sess.tongSo) * 100) : 100;
-                      return (
-                        <div key={sess.id} style={{ background: '#fff', borderRadius: '10px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', borderTop: sess.trangThai === 'da_duyet' ? '4px solid #16a34a' : '4px solid #f59e0b' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                            <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
-                              TUẦN {sess.tuanThu}
-                            </span>
-                            <span style={{ background: sess.trangThai === 'da_duyet' ? '#dcfce7' : '#fef3c7', color: sess.trangThai === 'da_duyet' ? '#15803d' : '#b45309', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
-                              {sess.trangThai === 'da_duyet' ? '✓ Đã phê duyệt' : '⏳ Chờ phê duyệt'}
-                            </span>
-                          </div>
+                  {clubSessionsList.length === 0 ? (
+                    <div style={{ background: '#f8fafc', padding: '30px', borderRadius: '10px', textAlign: 'center', border: '1.5px dashed #cbd5e1' }}>
+                      <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🗓️</span>
+                      <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '15px' }}>
+                        Chưa có lịch sinh hoạt hoặc lịch báo nghỉ nào được tạo.
+                      </div>
+                      <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+                        Bấm nút <strong>"➕ Đăng ký lịch tuần / Báo nghỉ"</strong> ở trên để đăng ký lịch tập luyện hoặc thông báo tạm hoãn sinh hoạt.
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '18px' }}>
+                      {clubSessionsList.map(sess => {
+                        const isOff = sess.loaiLich === 'nghi_sinh_hoat';
+                        const percentAtt = sess.tongSo > 0 ? Math.round(((sess.coMat || sess.tongSo) / sess.tongSo) * 100) : 100;
+                        return (
+                          <div 
+                            key={sess.id} 
+                            style={{ 
+                              background: isOff ? '#fffbeb' : '#fff', 
+                              borderRadius: '10px', 
+                              padding: '20px', 
+                              boxShadow: '0 2px 8px rgba(0,0,0,0.06)', 
+                              borderTop: isOff ? (sess.trangThai === 'da_duyet' ? '4px solid #16a34a' : '4px solid #f59e0b') : (sess.trangThai === 'da_duyet' ? '4px solid #16a34a' : '4px solid #0284c7'),
+                              border: isOff ? '1px solid #fde68a' : '1px solid #e2e8f0',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'space-between'
+                            }}
+                          >
+                            <div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
+                                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                  <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                                    TUẦN {sess.tuanThu}
+                                  </span>
+                                  {isOff && (
+                                    <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', border: '1px solid #fde68a' }}>
+                                      ⏸️ BÁO NGHỈ TUẦN
+                                    </span>
+                                  )}
+                                </div>
+                                <span style={{ background: sess.trangThai === 'da_duyet' ? '#dcfce7' : '#fef3c7', color: sess.trangThai === 'da_duyet' ? '#15803d' : '#b45309', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                                  {sess.trangThai === 'da_duyet' ? (isOff ? '✓ Đã duyệt báo nghỉ' : '✓ Đã phê duyệt') : '⏳ Chờ phê duyệt'}
+                                </span>
+                              </div>
 
-                          <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '6px' }}>
-                            📅 <strong>{sess.ngay}</strong> • ⏰ {sess.gio}
-                          </div>
-                          <div style={{ fontSize: '13px', color: '#334155', fontWeight: '600', marginBottom: '12px' }}>
-                            📍 {sess.diaDiem}
-                          </div>
+                              {isOff ? (
+                                <div style={{ marginBottom: '14px' }}>
+                                  <div style={{ fontSize: '13px', color: '#92400e', marginBottom: '6px', fontWeight: 'bold' }}>
+                                    📅 Ngày báo nghỉ: {sess.ngay} ({sess.gio})
+                                  </div>
+                                  <div style={{ background: '#fff', padding: '10px 12px', borderRadius: '6px', fontSize: '13px', color: '#78350f', border: '1px solid #fde68a', lineHeight: 1.5, marginBottom: '8px' }}>
+                                    <strong>📌 Lý do nghỉ:</strong> {sess.noiDung}
+                                  </div>
+                                  <div style={{ fontSize: '12px', color: '#64748b' }}>
+                                    ℹ️ Đã gửi thông báo nghỉ sinh hoạt đúng quy định, không bị trừ điểm nề nếp.
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '6px' }}>
+                                    📅 <strong>{sess.ngay}</strong> • ⏰ {sess.gio}
+                                  </div>
+                                  <div style={{ fontSize: '13px', color: '#334155', fontWeight: '600', marginBottom: '12px' }}>
+                                    📍 {sess.diaDiem}
+                                  </div>
 
-                          <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '6px', fontSize: '13px', color: '#1e293b', marginBottom: '14px', lineHeight: 1.5 }}>
-                            <strong>Chủ đề:</strong> {sess.noiDung}
-                          </div>
+                                  <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '6px', fontSize: '13px', color: '#1e293b', marginBottom: '14px', lineHeight: 1.5 }}>
+                                    <strong>Chủ đề:</strong> {sess.noiDung}
+                                  </div>
 
-                          {/* Quân số điểm danh */}
-                          <div style={{ marginBottom: '12px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
-                              <span style={{ color: '#64748b', fontWeight: 'bold' }}>Điểm danh có mặt:</span>
-                              <span style={{ fontWeight: 'bold', color: percentAtt >= 90 ? '#16a34a' : '#d97706' }}>
-                                {sess.coMat || sess.tongSo} / {sess.tongSo} bạn ({percentAtt}%)
-                              </span>
+                                  {/* Quân số điểm danh */}
+                                  <div style={{ marginBottom: '12px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
+                                      <span style={{ color: '#64748b', fontWeight: 'bold' }}>Điểm danh có mặt:</span>
+                                      <span style={{ fontWeight: 'bold', color: percentAtt >= 90 ? '#16a34a' : '#d97706' }}>
+                                        {sess.coMat || sess.tongSo} / {sess.tongSo} bạn ({percentAtt}%)
+                                      </span>
+                                    </div>
+                                    <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
+                                      <div style={{ width: `${percentAtt}%`, height: '100%', background: percentAtt >= 90 ? '#16a34a' : '#d97706' }}></div>
+                                    </div>
+                                  </div>
+
+                                  {/* Báo cáo kết quả */}
+                                  {sess.danhGia ? (
+                                    <div style={{ fontSize: '12px', color: '#475569', background: '#f1f5f9', padding: '8px 10px', borderRadius: '4px', marginBottom: '14px' }}>
+                                      <strong>Kết quả:</strong> {sess.danhGia}
+                                    </div>
+                                  ) : (
+                                    <div style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic', marginBottom: '14px' }}>
+                                      Chưa nộp biên bản / hình ảnh kết quả buổi sinh hoạt.
+                                    </div>
+                                  )}
+                                </>
+                              )}
                             </div>
-                            <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
-                              <div style={{ width: `${percentAtt}%`, height: '100%', background: percentAtt >= 90 ? '#16a34a' : '#d97706' }}></div>
+
+                            {/* HÀNG NÚT THAO TÁC CỦA CARD */}
+                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #f1f5f9' }}>
+                              {(isMyOwnClub || userRole === 'admin') && !isOff && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenReportModal(sess)}
+                                  style={{ flex: 1, padding: '7px 10px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                                >
+                                  📝 Báo cáo
+                                </button>
+                              )}
+                              {userRole === 'admin' && sess.trangThai !== 'da_duyet' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleApproveSession(sess.id)}
+                                  style={{ padding: '7px 14px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                                >
+                                  {isOff ? '✓ Duyệt báo nghỉ' : '✓ Duyệt lịch'}
+                                </button>
+                              )}
+                              {(isMyOwnClub || userRole === 'admin') && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSession(sess.id)}
+                                  style={{ padding: '7px 10px', background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                  title="Xóa lịch đăng ký sai hoặc lịch báo nghỉ để điều chỉnh lại"
+                                >
+                                  <span>🗑️</span>
+                                  <span>{isOff ? 'Xóa báo nghỉ' : 'Xóa lịch'}</span>
+                                </button>
+                              )}
                             </div>
                           </div>
-
-                          {/* Báo cáo kết quả */}
-                          {sess.danhGia ? (
-                            <div style={{ fontSize: '12px', color: '#475569', background: '#f1f5f9', padding: '8px 10px', borderRadius: '4px', marginBottom: '14px' }}>
-                              <strong>Kết quả:</strong> {sess.danhGia}
-                            </div>
-                          ) : (
-                            <div style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic', marginBottom: '14px' }}>
-                              Chưa nộp biên bản / hình ảnh kết quả buổi sinh hoạt.
-                            </div>
-                          )}
-
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            {(isMyOwnClub || userRole === 'admin') && (
-                              <button
-                                onClick={() => handleOpenReportModal(sess)}
-                                style={{ flex: 1, padding: '7px 10px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
-                              >
-                                📝 Điểm danh & Báo cáo
-                              </button>
-                            )}
-                            {userRole === 'admin' && sess.trangThai !== 'da_duyet' && (
-                              <button
-                                onClick={() => handleApproveSession(sess.id)}
-                                style={{ padding: '7px 12px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
-                              >
-                                ✓ Duyệt
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 
