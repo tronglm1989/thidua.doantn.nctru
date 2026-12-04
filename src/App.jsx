@@ -1381,7 +1381,14 @@ export default function App() {
 
   // Quản lý Hoạt động & Phong trào
     // Trạng thái tự chấm điểm của chi đoàn (Đưa lên đầu để tránh TDZ error)
-  const [scores, setScores] = useState({});
+  // Trạng thái tự chấm điểm của chi đoàn (Có lưu bền vững vào localStorage)
+  const [scores, setScores] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_scores_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return {};
+  });
   const [movementPrizesList, setMovementPrizesList] = useState([]);
   const [movementPrizeScores, setMovementPrizeScores] = useState({});
   const [showPrizeModal, setShowPrizeModal] = useState(false);
@@ -2295,7 +2302,63 @@ const isCurrentClassEligible = (act) => {
   const [currentClass, setCurrentClass] = useState(null);
   const [bchProfile, setBchProfile] = useState(null);
   const [reviewClassId, setReviewClassId] = useState(null);
-  const [reviewScores, setReviewScores] = useState({});
+  const [reviewScores, setReviewScores] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_review_scores_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return {};
+  });
+
+  // Hồ sơ tổ chức Chi đoàn (Sĩ số, Số lượng Đoàn viên, BCH Chi đoàn lớp)
+  const [classOrgData, setClassOrgData] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_class_org_data_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    const initial = {};
+    DEFAULT_CLASSES.forEach(c => {
+      initial[c.id] = {
+        siSo: 45,
+        soDoanVien: c.khoi === 12 ? 44 : (c.khoi === 11 ? 41 : 38),
+        biThu: `Bí thư ${c.ten_lop}`,
+        sdtBiThu: '0901.234.567',
+        emailBiThu: `bithu.${c.ten_lop.toLowerCase()}@thptnct.edu.vn`,
+        phoBiThu: `Phó Bí thư ${c.ten_lop}`,
+        sdtPhoBiThu: '0901.234.568',
+        uyVienBCH: `Ủy viên BCH ${c.ten_lop}`,
+        sdtUyVien: '0901.234.569'
+      };
+    });
+    return initial;
+  });
+
+  const [showClassOrgModal, setShowClassOrgModal] = useState(false);
+  const [classOrgForm, setClassOrgForm] = useState({
+    lopId: 1,
+    siSo: 45,
+    soDoanVien: 42,
+    biThu: '',
+    sdtBiThu: '',
+    emailBiThu: '',
+    phoBiThu: '',
+    sdtPhoBiThu: '',
+    uyVienBCH: '',
+    sdtUyVien: ''
+  });
+
+  // Danh sách Đoàn viên ưu tú được giới thiệu học Lớp bồi dưỡng nhận thức về Đảng
+  const [partyNomineesList, setPartyNomineesList] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_party_nominees_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return [
+      { id: 1, lopId: 39, tenLop: '12A1', khoi: 12, hoTen: 'Nguyễn Văn An', thanhTich: 'Học sinh 3 tốt cấp Thành phố, đoàn viên xuất sắc' },
+      { id: 2, lopId: 25, tenLop: '11B6', khoi: 11, hoTen: 'Trần Thị Bích', thanhTich: 'Giải Nhì HSG Thành phố môn Lịch sử' },
+      { id: 3, lopId: 1, tenLop: '10A1', khoi: 10, hoTen: 'Lê Hoàng Nam', thanhTich: 'Thủ khoa tuyển sinh lớp 10, gương Thanh niên tiên tiến' }
+    ];
+  });
   const [reviewSaveStatus, setReviewSaveStatus] = useState('');
   const [activeTab, setActiveTab] = useState('home'); // 'home', 'scores', 'clubs', 'nominate', 'leaderboard'
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -3948,13 +4011,72 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // Cập nhật điểm tự chấm
   const handleScoreChange = (criteriaId, field, value) => {
     if (systemConfig.daKhoaNopBai) return;
-    setScores(prev => ({
-      ...prev,
-      [criteriaId]: {
-        ...(prev[criteriaId] || {}),
-        [field]: value
+    const cid = currentClass?.id || 1;
+    setScores(prev => {
+      const clsScores = prev[cid] || {};
+      const critObj = clsScores[criteriaId] || prev[criteriaId] || {};
+      const updated = {
+        ...prev,
+        [criteriaId]: {
+          ...critObj,
+          [field]: value
+        },
+        [cid]: {
+          ...clsScores,
+          [criteriaId]: {
+            ...critObj,
+            [field]: value
+          }
+        }
+      };
+      try {
+        localStorage.setItem('nct_scores_2026_2027', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+  };
+
+  const handleOpenClassOrgModal = (clsId = currentClass?.id || 1) => {
+    const org = classOrgData[clsId] || {
+      siSo: 45, soDoanVien: 42, biThu: '', sdtBiThu: '', emailBiThu: '', phoBiThu: '', sdtPhoBiThu: '', uyVienBCH: '', sdtUyVien: ''
+    };
+    setClassOrgForm({
+      lopId: clsId,
+      siSo: org.siSo || 45,
+      soDoanVien: org.soDoanVien || 42,
+      biThu: org.biThu || '',
+      sdtBiThu: org.sdtBiThu || '',
+      emailBiThu: org.emailBiThu || '',
+      phoBiThu: org.phoBiThu || '',
+      sdtPhoBiThu: org.sdtPhoBiThu || '',
+      uyVienBCH: org.uyVienBCH || '',
+      sdtUyVien: org.sdtUyVien || ''
+    });
+    setShowClassOrgModal(true);
+  };
+
+  const handleSaveClassOrg = (e) => {
+    e.preventDefault();
+    const updated = {
+      ...classOrgData,
+      [classOrgForm.lopId]: {
+        siSo: parseInt(classOrgForm.siSo, 10) || 45,
+        soDoanVien: parseInt(classOrgForm.soDoanVien, 10) || 42,
+        biThu: classOrgForm.biThu.trim(),
+        sdtBiThu: classOrgForm.sdtBiThu.trim(),
+        emailBiThu: classOrgForm.emailBiThu.trim(),
+        phoBiThu: classOrgForm.phoBiThu.trim(),
+        sdtPhoBiThu: classOrgForm.sdtPhoBiThu.trim(),
+        uyVienBCH: classOrgForm.uyVienBCH.trim(),
+        sdtUyVien: classOrgForm.sdtUyVien.trim()
       }
-    }));
+    };
+    setClassOrgData(updated);
+    try {
+      localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(updated));
+    } catch (err) {}
+    setShowClassOrgModal(false);
+    alert('✓ Đã cập nhật thành công Sĩ số, Số lượng Đoàn viên và BCH Chi đoàn!');
   };
 
   // Tính tổng điểm theo công thức
@@ -3999,12 +4121,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const totalSummary = useMemo(() => {
     let baseScore = 0;
     let bonusScore = 0;
+    const cid = currentClass?.id;
+    const myScores = cid ? (scores[cid] || scores) : scores;
+
     DEFAULT_CRITERIA.forEach(c => {
       let userVal = 0;
-      if (c.ma === 'VI.4' && currentClass && classClbStats[currentClass.id]) {
-        userVal = parseFloat(classClbStats[currentClass.id].score) || 0;
+      if (c.ma === 'VI.4' && cid && classClbStats[cid]) {
+        userVal = parseFloat(classClbStats[cid].score) || 0;
+      } else if (c.ma === 'VI.5' && cid && classActivityBonusStats[cid]) {
+        const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
+        const manualVal = parseFloat(myScores[c.id]?.diem);
+        userVal = !isNaN(manualVal) && manualVal > 0 ? manualVal : actBonus;
+      } else if (c.ma === 'VI.2' && cid) {
+        const hs3totCount = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet').length;
+        const manualVal = parseFloat(myScores[c.id]?.diem);
+        userVal = !isNaN(manualVal) && manualVal > 0 ? manualVal : hs3totCount * 1.0;
+      } else if (c.ma === 'VI.1a' && cid) {
+        const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)).length;
+        const manualVal = parseFloat(myScores[c.id]?.diem);
+        userVal = !isNaN(manualVal) && manualVal > 0 ? manualVal : partyCount * 1.0;
       } else {
-        userVal = parseFloat(scores[c.id]?.diem || 0);
+        userVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem || 0);
       }
       if (c.ma.startsWith('VI.')) {
         bonusScore += isNaN(userVal) ? 0 : userVal;
@@ -4019,7 +4156,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       bonus: finalBonus.toFixed(1),
       total: (baseScore + finalBonus).toFixed(1)
     };
-  }, [scores, currentClass, classClbStats]);
+  }, [scores, currentClass, classClbStats, classActivityBonusStats, hs3totList, partyNomineesList]);
 
   // Lưu bảng điểm lên Supabase
     // Lọc danh sách lớp theo thẩm quyền của cán bộ BCH đang đăng nhập
@@ -4088,16 +4225,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const isExecutiveLeader = isSuperAdmin || bchProfile?.vaiTro === 'thuong_truc_doan' || bchProfile?.username === 'bithu.hathuyduong' || bchProfile?.username === 'phobithu.hoangtandat';
 
   const handleReviewScoreChange = (classId, criteriaId, field, value) => {
-    setReviewScores(prev => ({
-      ...prev,
-      [classId]: {
-        ...(prev[classId] || {}),
-        [criteriaId]: {
-          ...(prev[classId]?.[criteriaId] || {}),
-          [field]: value
+    setReviewScores(prev => {
+      const updated = {
+        ...prev,
+        [classId]: {
+          ...(prev[classId] || {}),
+          [criteriaId]: {
+            ...(prev[classId]?.[criteriaId] || {}),
+            [field]: value
+          }
         }
-      }
-    }));
+      };
+      try {
+        localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
   };
 
   
@@ -4368,6 +4511,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       if (newLogs.length > 0) {
         setAuditLogs(prev => [...newLogs, ...prev]);
       }
+      try {
+        localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(reviewScores));
+      } catch (e) {}
     }
     setReviewSaveStatus("✓ Đã lưu kết quả thẩm định và ghi nhận nhật ký lưu vết!");
     setTimeout(() => setReviewSaveStatus(""), 4000);
@@ -4380,6 +4526,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
     setSaveStatus('Đang lưu kết quả tự đánh giá...');
     try {
+      localStorage.setItem('nct_scores_2026_2027', JSON.stringify(scores));
       setSaveStatus('✓ Đã lưu thành công bảng tự đánh giá của Chi đoàn lên hệ thống!');
       setTimeout(() => setSaveStatus(''), 4500);
     } catch (err) {
@@ -6229,10 +6376,40 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                       Cán bộ thẩm định: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu})
                     </div>
                   </div>
-                  <button onClick={() => setReviewClassId(null)} style={{ background: '#e2e8f0', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
-                    Đóng bàn chấm ✕
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenClassOrgModal(reviewClassId)}
+                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                    >
+                      ✏️ Cập nhật BCH lớp
+                    </button>
+                    <button onClick={() => setReviewClassId(null)} style={{ background: '#e2e8f0', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}>
+                      Đóng bàn chấm ✕
+                    </button>
+                  </div>
                 </div>
+
+                {/* THẺ TỔ CHỨC VÀ NHÂN SỰ CHI ĐOÀN ĐANG THẨM ĐỊNH */}
+                {(() => {
+                  const org = classOrgData[reviewClassId] || {
+                    siSo: 45, soDoanVien: 42, biThu: 'Chưa cập nhật', sdtBiThu: '—', emailBiThu: '—', phoBiThu: '—', sdtPhoBiThu: '—', uyVienBCH: '—', sdtUyVien: '—'
+                  };
+                  const tyLe = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
+                  return (
+                    <div style={{ background: '#fff', padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '12.5px' }}>
+                        <div><strong>Sĩ số:</strong> {org.siSo} HS • <strong>Đoàn viên:</strong> {org.soDoanVien} ĐV ({tyLe}%) {parseFloat(tyLe) >= 80 ? '✓ Đạt chuẩn IV.3' : '⚠️ <80%'}</div>
+                        <div>|</div>
+                        <div><strong>Bí thư:</strong> {org.biThu} (📞 {org.sdtBiThu || 'Chưa có'})</div>
+                        <div>|</div>
+                        <div><strong>Phó Bí thư:</strong> {org.phoBiThu || 'Chưa có'} (📞 {org.sdtPhoBiThu || '—'})</div>
+                        <div>|</div>
+                        <div><strong>UV BCH:</strong> {org.uyVienBCH || 'Chưa có'} (📞 {org.sdtUyVien || '—'})</div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', background: '#fff', borderRadius: '8px', overflow: 'hidden' }}>
@@ -7224,22 +7401,120 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               </div>
             )}
+            {/* 1. HEADER BẢNG ĐIỂM KÈM DUAL SCORECARD */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
               <div>
-                <h2 style={{ margin: '0 0 4px', color: '#005baa' }}>BẢNG TỰ ĐÁNH GIÁ THI ĐUA — CHI ĐOÀN {currentClass?.ten_lop}</h2>
-                <div style={{ fontSize: '14px', color: '#64748b' }}>
-                  Giáo viên chủ nhiệm: <strong>{currentClass?.gv}</strong>
-                  {currentClass?.email && <span style={{ marginLeft: '12px', color: '#0284c7' }}>• Email: {currentClass.email}</span>}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <span style={{ background: '#005baa', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                    CHI ĐOÀN {currentClass?.ten_lop} • KHỐI {currentClass?.khoi}
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#64748b' }}>Học kỳ I — Năm học 2026 - 2027</span>
+                </div>
+                <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>BẢNG TỰ ĐÁNH GIÁ THI ĐUA & THẨM ĐỊNH MINH CHỨNG</h2>
+                <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+                  Giáo viên chủ nhiệm: <strong style={{ color: '#1e293b' }}>{currentClass?.gv}</strong>
+                  <span style={{ marginLeft: '12px', color: '#0284c7' }}>• Cán bộ BCH phụ trách: <strong>{getBchForClass(currentClass?.ten_lop)}</strong></span>
                 </div>
               </div>
-              <div style={{ background: '#f1f5f9', padding: '10px 18px', borderRadius: '8px', textAlign: 'right' }}>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>Tổng điểm tự chấm:</div>
-                <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#005baa' }}>
-                  {totalSummary.total} <span style={{ fontSize: '14px', color: '#64748b' }}>/ 110 đ</span>
-                </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>(Cơ bản: {totalSummary.base}đ + Thưởng: {totalSummary.bonus}đ)</div>
-              </div>
+
+              {/* DUAL SCORECARD: TỰ CHẤM & BCH THẨM ĐỊNH */}
+              {(() => {
+                const myEmul = currentClass ? getClassEmulationData(currentClass, 0, selectedAcademicYear) : null;
+                return (
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                    <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', padding: '10px 16px', borderRadius: '8px', textAlign: 'right' }}>
+                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>TỰ CHẤM (28 TIÊU CHÍ):</div>
+                      <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#005baa' }}>
+                        {totalSummary.total} <span style={{ fontSize: '13px', color: '#64748b' }}>/ 110 đ</span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Cơ bản: {totalSummary.base}đ • Thưởng: +{totalSummary.bonus}đ</div>
+                    </div>
+
+                    <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', padding: '10px 16px', borderRadius: '8px', textAlign: 'right' }}>
+                      <div style={{ fontSize: '11.5px', color: '#15803d', fontWeight: 'bold' }}>BCH THẨM ĐỊNH CHÍNH THỨC:</div>
+                      <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#16a34a' }}>
+                        {myEmul ? myEmul.officialScore : '0.0'} <span style={{ fontSize: '13px', color: '#15803d' }}>/ 110 đ</span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#15803d', fontWeight: '600' }}>
+                        {myEmul?.hasEvaluated ? `★ ${myEmul.xepLoai}` : '⏳ Chờ hoàn tất thẩm định'}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
+
+            {/* 2. THẺ HỒ SƠ TỔ CHỨC CHI ĐOÀN & BAN CHẤP HÀNH LỚP */}
+            {(() => {
+              const org = (currentClass && classOrgData[currentClass.id]) || {
+                siSo: 45, soDoanVien: 42, biThu: 'Chưa cập nhật', sdtBiThu: '—', emailBiThu: '—', phoBiThu: '—', sdtPhoBiThu: '—', uyVienBCH: '—', sdtUyVien: '—'
+              };
+              const tyLeDoanVien = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
+              return (
+                <div style={{ background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '20px' }}>📋</span>
+                      <h3 style={{ margin: 0, color: '#005baa', fontSize: '16px' }}>
+                        HỒ SƠ TỔ CHỨC CHI ĐOÀN & BAN CHẤP HÀNH LỚP
+                      </h3>
+                      <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                        Năm học 2026 - 2027
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenClassOrgModal(currentClass?.id)}
+                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    >
+                      <span>✏️</span> Cập Nhật Sĩ Số & BCH Chi Đoàn
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+                    <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>SĨ SỐ & ĐOÀN VIÊN</div>
+                      <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#005baa', marginTop: '3px' }}>
+                        {org.siSo} HS • {org.soDoanVien} ĐV ({tyLeDoanVien}%)
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '2px' }}>
+                        {parseFloat(tyLeDoanVien) >= 80 ? '✓ Đạt tỷ lệ kết nạp chuẩn (Tiêu chí IV.3: 4.0đ)' : '⚠️ Cần phát triển thêm ĐV'}
+                      </div>
+                    </div>
+
+                    <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>BÍ THƯ CHI ĐOÀN</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginTop: '3px' }}>
+                        {org.biThu || 'Chưa khai báo'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
+                        📞 SĐT: <strong>{org.sdtBiThu || 'Chưa có'}</strong> {org.emailBiThu ? `• ✉️ ${org.emailBiThu}` : ''}
+                      </div>
+                    </div>
+
+                    <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>PHÓ BÍ THƯ CHI ĐOÀN</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginTop: '3px' }}>
+                        {org.phoBiThu || 'Chưa khai báo'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
+                        📞 SĐT/Zalo: <strong>{org.sdtPhoBiThu || 'Chưa có'}</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>ỦY VIÊN BAN CHẤP HÀNH</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginTop: '3px' }}>
+                        {org.uyVienBCH || 'Chưa khai báo'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
+                        📞 SĐT/Zalo: <strong>{org.sdtUyVien || 'Chưa có'}</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Bảng danh sách tiêu chí */}
             <div style={{ overflowX: 'auto' }}>
@@ -7275,9 +7550,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                     <th style={{ padding: '12px 8px', width: '60px' }}>Mã</th>
                     <th style={{ padding: '12px 10px' }}>Nội dung tiêu chí & Yêu cầu</th>
                     <th style={{ padding: '12px 8px', width: '80px', textAlign: 'center' }}>Tối đa</th>
-                    <th style={{ padding: '12px 8px', width: '100px', textAlign: 'center' }}>Tự chấm</th>
-                    <th style={{ padding: '12px 10px', width: '260px' }}>Minh chứng (Link Drive / Giải trình)</th>
-                    <th style={{ padding: '12px 8px', width: '130px', textAlign: 'center' }}>Thẩm định</th>
+                    <th style={{ padding: '12px 8px', width: '110px', textAlign: 'center' }}>Chi đoàn tự chấm</th>
+                    <th style={{ padding: '12px 10px', width: '250px' }}>Minh chứng (Link Drive / Giải trình)</th>
+                    <th style={{ padding: '12px 10px', width: '230px', textAlign: 'center' }}>BCH Thẩm Định & Điểm Đồng Bộ</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -7346,10 +7621,123 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           </>
                         )}
                       </td>
-                      <td style={{ padding: '12px 8px', textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
-                        <span style={{ background: '#f1f5f9', padding: '3px 8px', borderRadius: '4px', display: 'inline-block' }}>
-                          {c.thamDinh}
-                        </span>
+                      <td style={{ padding: '12px 10px', textAlign: 'center', fontSize: '12.5px' }}>
+                        {(() => {
+                          const cid = currentClass?.id;
+                          const rev = (cid && reviewScores[cid]?.[c.id]) || null;
+
+                          // Đồng bộ điểm cộng Mục VI
+                          if (c.ma === 'VI.4') {
+                            const clbPt = classClbStats[cid]?.score || '0.0';
+                            const activeCount = classClbStats[cid]?.activeCount || 0;
+                            return (
+                              <div>
+                                <div style={{ fontWeight: '800', color: '#16a34a', fontSize: '15px' }}>
+                                  +{clbPt} đ
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                  ✓ Đồng bộ 20 CLB ({activeCount} bạn nòng cốt)
+                                </div>
+                                {rev?.diem !== undefined && (
+                                  <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
+                                    BCH chốt: {rev.diem}đ {rev.ghiChu ? `(${rev.ghiChu})` : ''}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          if (c.ma === 'VI.5') {
+                            const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
+                            const actCount = classActivityBonusStats[cid]?.activitiesCount || 0;
+                            return (
+                              <div>
+                                <div style={{ fontWeight: '800', color: actBonus > 0 ? '#d97706' : '#64748b', fontSize: '15px' }}>
+                                  +{actBonus.toFixed(1)} đ
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                  ✓ {actCount > 0 ? `${actCount} giải thưởng phong trào Đoàn` : 'Chưa có giải thưởng'}
+                                </div>
+                                {rev?.diem !== undefined && (
+                                  <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
+                                    BCH chốt: {rev.diem}đ {rev.ghiChu ? `(${rev.ghiChu})` : ''}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          if (c.ma === 'VI.2') {
+                            const hs3totCount = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet').length;
+                            return (
+                              <div>
+                                <div style={{ fontWeight: '800', color: hs3totCount > 0 ? '#16a34a' : '#64748b', fontSize: '15px' }}>
+                                  +{(hs3totCount * 1.0).toFixed(1)} đ
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                  ✓ {hs3totCount} HS 3 tốt cấp trường đã duyệt
+                                </div>
+                                {rev?.diem !== undefined && (
+                                  <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
+                                    BCH chốt: {rev.diem}đ {rev.ghiChu ? `(${rev.ghiChu})` : ''}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          if (c.ma === 'VI.1a') {
+                            const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)).length;
+                            return (
+                              <div>
+                                <div style={{ fontWeight: '800', color: partyCount > 0 ? '#b91c1c' : '#64748b', fontSize: '15px' }}>
+                                  +{(partyCount * 1.0).toFixed(1)} đ
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                  ✓ {partyCount} ĐV ưu tú giới thiệu học Đảng
+                                </div>
+                                {rev?.diem !== undefined && (
+                                  <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
+                                    BCH chốt: {rev.diem}đ {rev.ghiChu ? `(${rev.ghiChu})` : ''}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          // Tiêu chí chuẩn I.1 -> V.3 và VI.1b, VI.3
+                          if (rev && rev.diem !== undefined) {
+                            const isLower = parseFloat(rev.diem) < c.diemMax;
+                            return (
+                              <div>
+                                <div style={{ fontSize: '15px', fontWeight: '800', color: isLower ? '#dc2626' : '#16a34a' }}>
+                                  {rev.diem} đ <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>/ {c.diemMax}đ</span>
+                                </div>
+                                {rev.ghiChu ? (
+                                  <div style={{ fontSize: '11px', color: '#15803d', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', marginTop: '3px', border: '1px solid #bbf7d0', textAlign: 'left' }}>
+                                    💬 {rev.ghiChu}
+                                  </div>
+                                ) : (
+                                  <div style={{ fontSize: '10.5px', color: '#16a34a', marginTop: '2px' }}>
+                                    ✓ {c.thamDinh} đã chấm
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          // Chưa chấm
+                          return (
+                            <div>
+                              <span style={{ background: '#f8fafc', color: '#64748b', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', border: '1px dashed #cbd5e1', display: 'inline-block' }}>
+                                ⏳ Chờ thẩm định
+                              </span>
+                              <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}>
+                                Phụ trách: {c.thamDinh}
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </td>
                     </tr>
                   ))}
@@ -7529,37 +7917,39 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   )}
                 </div>
 
-                {/* THANH 3 TABS CHỨC NĂNG CỦA CÂU LẠC BỘ */}
-                <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', overflowX: 'auto' }}>
-                  <button
-                    onClick={() => setClbSubTab('info')}
-                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'info' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'info' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
-                  >
-                    📋 01. Hồ Sơ & Ban Chủ Nhiệm ({activeClb.bcnMembers?.length || 0})
-                  </button>
-                  <button
-                    onClick={() => setClbSubTab('members')}
-                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'members' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'members' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
-                  >
-                    👥 02. Danh Sách Thành Viên & Điểm VI.4 ({clubMembersList.length})
-                  </button>
-                  <button
-                    onClick={() => setClbSubTab('sessions')}
-                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'sessions' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'sessions' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
-                  >
-                    📅 03. Lịch & Địa Điểm Sinh Hoạt ({clubSessionsList.length})
-                  </button>
-                  <button
-                    onClick={() => setClbSubTab('quality')}
-                    style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'quality' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'quality' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
-                  >
-                    📊 04. Theo Dõi Sinh Hoạt 20 CLB
-                  </button>
-                </div>
+                {/* THANH 4 TABS CHỨC NĂNG CỦA CÂU LẠC BỘ (CHỈ HIỂN THỊ VỚI VAI TRÒ CLB HOẶC ADMIN) */}
+                {userRole !== 'chidoan' && (
+                  <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', overflowX: 'auto' }}>
+                    <button
+                      onClick={() => setClbSubTab('info')}
+                      style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'info' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'info' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                    >
+                      📋 01. Hồ Sơ & Ban Chủ Nhiệm ({activeClb.bcnMembers?.length || 0})
+                    </button>
+                    <button
+                      onClick={() => setClbSubTab('members')}
+                      style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'members' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'members' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                    >
+                      👥 02. Danh Sách Thành Viên & Điểm VI.4 ({clubMembersList.length})
+                    </button>
+                    <button
+                      onClick={() => setClbSubTab('sessions')}
+                      style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'sessions' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'sessions' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                    >
+                      📅 03. Lịch & Địa Điểm Sinh Hoạt ({clubSessionsList.length})
+                    </button>
+                    <button
+                      onClick={() => setClbSubTab('quality')}
+                      style={{ padding: '9px 18px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: clbSubTab === 'quality' ? '#005baa' : '#f1f5f9', color: clbSubTab === 'quality' ? '#fff' : '#475569', whiteSpace: 'nowrap' }}
+                    >
+                      📊 04. Theo Dõi Sinh Hoạt 20 CLB
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* PHÂN HỆ 0: HỒ SƠ CLB & THÀNH VIÊN BAN CHỦ NHIỆM */}
-              {clbSubTab === 'info' && (
+              {/* PHÂN HỆ 0: HỒ SƠ CLB & THÀNH VIÊN BAN CHỦ NHIỆM (KHÔNG HIỆN VỚI CHI ĐOÀN) */}
+              {userRole !== 'chidoan' && clbSubTab === 'info' && (
                 <div>
                   {/* Thẻ 1: Thông tin Hồ Sơ Câu Lạc Bộ */}
                   <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '24px', marginBottom: '22px', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
@@ -7827,8 +8217,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               )}
 
-              {/* PHÂN HỆ 1: THÀNH VIÊN & ĐỒNG BỘ ĐIỂM VI.4 CHO 58 LỚP */}
-              {clbSubTab === 'members' && (
+              {/* PHÂN HỆ 1: THÀNH VIÊN & ĐỒNG BỘ ĐIỂM VI.4 (TẬP TRUNG HIỂN THỊ DUY NHẤT CHO CHI ĐOÀN) */}
+              {(userRole === 'chidoan' || clbSubTab === 'members') && (
                 <div>
                   {/* 4 Thẻ KPI nhân sự CLB */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '15px', marginBottom: '20px' }}>
@@ -8096,8 +8486,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               )}
 
-              {/* PHÂN HỆ 2: LỊCH SINH HOẠT TUẦN & ĐIỂM DANH / BÁO CÁO */}
-              {clbSubTab === 'sessions' && (
+              {/* PHÂN HỆ 2: LỊCH SINH HOẠT TUẦN & ĐIỂM DANH / BÁO CÁO (KHÔNG HIỆN VỚI CHI ĐOÀN) */}
+              {userRole !== 'chidoan' && clbSubTab === 'sessions' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                     <div>
@@ -8193,8 +8583,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 </div>
               )}
 
-              {/* PHÂN HỆ 3: THEO DÕI HOẠT ĐỘNG VÀ QUÂN SỐ SINH HOẠT HÀNG TUẦN (BỎ ĐÁNH GIÁ CHẤT LƯỢNG) */}
-              {clbSubTab === 'quality' && (
+              {/* PHÂN HỆ 3: THEO DÕI HOẠT ĐỘNG VÀ QUÂN SỐ SINH HOẠT HÀNG TUẦN (KHÔNG HIỆN VỚI CHI ĐOÀN) */}
+              {userRole !== 'chidoan' && clbSubTab === 'quality' && (
                 <div>
                   <div style={{ background: 'linear-gradient(135deg, #005baa 0%, #0369a1 100%)', color: '#fff', borderRadius: '12px', padding: '22px 24px', marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                     <div>
@@ -12084,6 +12474,174 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           </div>
         </div>
       )}
+      {/* ========================================================================= */}
+      {/* MODAL CẬP NHẬT SĨ SỐ, ĐOÀN VIÊN & DANH SÁCH BCH CHI ĐOÀN */}
+      {/* ========================================================================= */}
+      {showClassOrgModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowClassOrgModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#005baa', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
+                📋
+              </div>
+              <div>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  CẬP NHẬT SĨ SỐ & BAN CHẤP HÀNH CHI ĐOÀN
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  Chi đoàn: <strong>{DEFAULT_CLASSES.find(c => c.id === classOrgForm.lopId)?.ten_lop || currentClass?.ten_lop}</strong> — Năm học 2026 - 2027
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveClassOrg}>
+              {/* Sĩ số & Số đoàn viên */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px', background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#005baa' }}>
+                    Sĩ số học sinh cả lớp: *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="60"
+                    required
+                    value={classOrgForm.siSo}
+                    onChange={(e) => setClassOrgForm({ ...classOrgForm, siSo: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa' }}
+                  />
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Tổng số học sinh hiện diện</div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#16a34a' }}>
+                    Số lượng Đoàn viên: *
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="60"
+                    required
+                    value={classOrgForm.soDoanVien}
+                    onChange={(e) => setClassOrgForm({ ...classOrgForm, soDoanVien: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#16a34a' }}
+                  />
+                  <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '2px' }}>
+                    Tỷ lệ ĐV: <strong>{classOrgForm.siSo > 0 ? ((classOrgForm.soDoanVien / classOrgForm.siSo) * 100).toFixed(1) : 0}%</strong> (Tiêu chí IV.3: ≥80% đạt trọn 4.0đ)
+                  </div>
+                </div>
+              </div>
+
+              {/* Thông tin Bí thư Chi đoàn */}
+              <div style={{ background: '#eff6ff', padding: '14px', borderRadius: '8px', border: '1px solid #bfdbfe', marginBottom: '14px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#1e40af', marginBottom: '8px' }}>
+                  ★ 1. BÍ THƯ CHI ĐOÀN (ĐẠI DIỆN LIÊN LẠC ĐOÀN TRƯỜNG):
+                </div>
+                <div style={{ marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Bí thư: *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Nguyễn Văn An"
+                    value={classOrgForm.biThu}
+                    onChange={(e) => setClassOrgForm({ ...classOrgForm, biThu: e.target.value })}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Số điện thoại (Zalo): *</label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="Số điện thoại..."
+                      value={classOrgForm.sdtBiThu}
+                      onChange={(e) => setClassOrgForm({ ...classOrgForm, sdtBiThu: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Email liên hệ:</label>
+                    <input
+                      type="email"
+                      placeholder="Email bí thư..."
+                      value={classOrgForm.emailBiThu}
+                      onChange={(e) => setClassOrgForm({ ...classOrgForm, emailBiThu: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Thông tin Phó Bí thư Chi đoàn */}
+              <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '14px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#334155', marginBottom: '8px' }}>
+                  ★ 2. PHÓ BÍ THƯ CHI ĐOÀN:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Phó Bí thư:</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Trần Thị Bích"
+                      value={classOrgForm.phoBiThu}
+                      onChange={(e) => setClassOrgForm({ ...classOrgForm, phoBiThu: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Số điện thoại (Zalo):</label>
+                    <input
+                      type="tel"
+                      placeholder="SĐT Phó Bí thư..."
+                      value={classOrgForm.sdtPhoBiThu}
+                      onChange={(e) => setClassOrgForm({ ...classOrgForm, sdtPhoBiThu: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Thông tin Ủy viên BCH */}
+              <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#334155', marginBottom: '8px' }}>
+                  ★ 3. ỦY VIÊN BAN CHẤP HÀNH CHI ĐOÀN:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Ủy viên BCH:</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Lê Hoàng Nam"
+                      value={classOrgForm.uyVienBCH}
+                      onChange={(e) => setClassOrgForm({ ...classOrgForm, uyVienBCH: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Số điện thoại (Zalo):</label>
+                    <input
+                      type="tel"
+                      placeholder="SĐT Ủy viên..."
+                      value={classOrgForm.sdtUyVien}
+                      onChange={(e) => setClassOrgForm({ ...classOrgForm, sdtUyVien: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowClassOrgModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
+                <button type="submit" style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}>Lưu Thông Tin Chi Đoàn ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {showAuditModal && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: "20px" }}>
           <div style={{ background: "#fff", width: "100%", maxWidth: "720px", maxHeight: "88vh", overflowY: "auto", borderRadius: "12px", padding: "26px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)", position: "relative" }}>
