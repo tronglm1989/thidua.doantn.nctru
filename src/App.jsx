@@ -742,6 +742,7 @@ export default function App() {
   const [movementPrizesList, setMovementPrizesList] = useState([]);
   const [movementPrizeScores, setMovementPrizeScores] = useState({});
   const [showPrizeModal, setShowPrizeModal] = useState(false);
+  const [editingPrizeId, setEditingPrizeId] = useState(null);
   const [newPrizeForm, setNewPrizeForm] = useState({
     tenPhongTrao: '',
     capGiai: 'truong',
@@ -6409,70 +6410,263 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     quoc_te: { nhat: 1.5, nhi: 1.0, ba: 0.5, khuyen_khich: 0.5, label: 'Cấp Quốc Tế' }
   };
 
+  const recalcMovementPrizeScores = (list) => {
+    const nextScores = {};
+    (list || []).forEach(pz => {
+      const st = pz.trangThai || 'da_duyet';
+      if (st === 'da_duyet') {
+        const cur = nextScores[pz.lopId] || 0;
+        nextScores[pz.lopId] = Number(Math.min(10.0, cur + (parseFloat(pz.diemCong) || 0)).toFixed(2));
+      }
+    });
+    return nextScores;
+  };
+
+  const handleOpenPrizeModal = (prizeObj = null) => {
+    if (prizeObj) {
+      setEditingPrizeId(prizeObj.id);
+      setNewPrizeForm({
+        tenPhongTrao: prizeObj.tenPhongTrao || '',
+        capGiai: prizeObj.capGiai || 'truong',
+        hangGiai: prizeObj.hangGiai || 'nhat',
+        lopId: prizeObj.lopId || (currentClass?.id || 1),
+        ngayQuyetDinh: prizeObj.ngayQuyetDinh || new Date().toISOString().slice(0, 10),
+        soQuyetDinh: prizeObj.soQuyetDinh === 'Đang cập nhật' ? '' : (prizeObj.soQuyetDinh || ''),
+        minhChung: prizeObj.minhChung || ''
+      });
+    } else {
+      setEditingPrizeId(null);
+      setNewPrizeForm({
+        tenPhongTrao: '',
+        capGiai: 'truong',
+        hangGiai: 'nhat',
+        lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
+        ngayQuyetDinh: new Date().toISOString().slice(0, 10),
+        soQuyetDinh: '',
+        minhChung: ''
+      });
+    }
+    setShowPrizeModal(true);
+  };
+
   const handleAwardPrizeSubmit = (e) => {
     e.preventDefault();
+    const isClassRole = userRole === 'chidoan' && currentClass;
+    if (isClassRole && !String(newPrizeForm.minhChung || '').trim()) {
+      alert('⚠️ Vui lòng nhập Link minh chứng / Giấy khen để Trợ lý Thanh niên kiểm tra và phê duyệt!');
+      return;
+    }
+
     const capInfo = PRIZE_SCORE_RATES[newPrizeForm.capGiai] || PRIZE_SCORE_RATES.truong;
     const diemCong = capInfo[newPrizeForm.hangGiai] || 0.1;
-    const targetCls = DEFAULT_CLASSES.find(c => c.id === parseInt(newPrizeForm.lopId, 10));
+    const targetCls = isClassRole
+      ? currentClass
+      : (DEFAULT_CLASSES.find(c => c.id === parseInt(newPrizeForm.lopId, 10)) || DEFAULT_CLASSES[0]);
 
-    const prizeRecord = {
-      id: Date.now(),
-      tenPhongTrao: newPrizeForm.tenPhongTrao,
-      capGiai: newPrizeForm.capGiai,
-      capGiaiLabel: capInfo.label,
-      hangGiai: newPrizeForm.hangGiai,
-      hangGiaiLabel: newPrizeForm.hangGiai === 'nhat' ? '🥇 Giải Nhất' : (newPrizeForm.hangGiai === 'nhi' ? '🥈 Giải Nhì' : (newPrizeForm.hangGiai === 'ba' ? '🥉 Giải Ba' : '🎖️ Khuyến Khích')),
-      lopId: targetCls ? targetCls.id : 1,
-      tenLop: targetCls ? targetCls.ten_lop : '10A1',
-      khoi: targetCls ? targetCls.khoi : 10,
-      diemCong: diemCong,
-      ngayQuyetDinh: newPrizeForm.ngayQuyetDinh,
-      soQuyetDinh: newPrizeForm.soQuyetDinh || 'Đang cập nhật',
-      minhChung: newPrizeForm.minhChung || '',
-      nguoiXacNhan: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Ban Chấp Hành Đoàn trường'
-    };
+    const hangGiaiLabel = newPrizeForm.hangGiai === 'nhat'
+      ? '🥇 Giải Nhất'
+      : (newPrizeForm.hangGiai === 'nhi' ? '🥈 Giải Nhì' : (newPrizeForm.hangGiai === 'ba' ? '🥉 Giải Ba' : '🎖️ Khuyến Khích'));
 
-    setMovementPrizesList(prev => {
-      const next = [prizeRecord, ...prev];
-      syncStateToSupabase('movement_prizes_list', next);
-      return next;
-    });
+    if (editingPrizeId) {
+      const existing = movementPrizesList.find(p => p.id === editingPrizeId);
+      if (!existing) {
+        setShowPrizeModal(false);
+        setEditingPrizeId(null);
+        return;
+      }
+      if (isClassRole && (String(existing.lopId) !== String(currentClass.id) || (existing.trangThai || 'da_duyet') === 'da_duyet')) {
+        alert('Giải thưởng này đã được duyệt hoặc không thuộc lớp của bạn nên không thể chỉnh sửa!');
+        return;
+      }
 
-    setMovementPrizeScores(prev => {
-      const curScore = prev[prizeRecord.lopId] || 0;
-      const newScore = Math.min(10.0, curScore + diemCong);
-      const next = {
-        ...prev,
-        [prizeRecord.lopId]: newScore
+      const nextStatus = isClassRole ? 'cho_duyet' : (existing.trangThai || 'da_duyet');
+      const updatedRecord = {
+        ...existing,
+        tenPhongTrao: newPrizeForm.tenPhongTrao,
+        capGiai: newPrizeForm.capGiai,
+        capGiaiLabel: capInfo.label,
+        hangGiai: newPrizeForm.hangGiai,
+        hangGiaiLabel,
+        lopId: targetCls ? targetCls.id : existing.lopId,
+        tenLop: targetCls ? targetCls.ten_lop : existing.tenLop,
+        khoi: targetCls ? targetCls.khoi : existing.khoi,
+        diemCong,
+        ngayQuyetDinh: newPrizeForm.ngayQuyetDinh,
+        soQuyetDinh: newPrizeForm.soQuyetDinh || 'Đang cập nhật',
+        minhChung: newPrizeForm.minhChung || '',
+        trangThai: nextStatus,
+        lyDoTuChoi: isClassRole ? '' : (existing.lyDoTuChoi || ''),
+        nguoiXacNhan: isClassRole
+          ? `Bí thư Chi đoàn ${targetCls.ten_lop} (Chờ duyệt)`
+          : (bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên')
       };
-      syncStateToSupabase('movement_prize_scores', next);
-      return next;
-    });
 
-    setAuditLogs(prev => [{
-      id: Date.now() + 1,
-      thoiGian: new Date().toLocaleString('vi-VN'),
-      nguoiThucHien: prizeRecord.nguoiXacNhan,
-      lopId: prizeRecord.lopId,
-      tenLop: prizeRecord.tenLop,
-      khoi: prizeRecord.khoi,
-      tieuChiMa: 'VI.6',
-      tieuChiTen: 'Thành tích giải thưởng phong trào',
-      diemCu: 0,
-      diemMoi: diemCong,
-      lyDo: `Xác nhận đạt ${prizeRecord.hangGiaiLabel} (${prizeRecord.capGiaiLabel}): ${prizeRecord.tenPhongTrao}`
-    }, ...prev]);
+      const nextList = movementPrizesList.map(p => (p.id === editingPrizeId ? updatedRecord : p));
+      const nextScores = recalcMovementPrizeScores(nextList);
+      setMovementPrizesList(nextList);
+      setMovementPrizeScores(nextScores);
+      syncStateToSupabase('movement_prizes_list', nextList);
+      syncStateToSupabase('movement_prize_scores', nextScores);
 
-    setShowPrizeModal(false);
+      setAuditLogs(prev => [{
+        id: Date.now() + 1,
+        thoiGian: new Date().toLocaleString('vi-VN'),
+        nguoiThucHien: updatedRecord.nguoiXacNhan,
+        lopId: updatedRecord.lopId,
+        tenLop: updatedRecord.tenLop,
+        khoi: updatedRecord.khoi,
+        tieuChiMa: 'VI.6',
+        tieuChiTen: 'Chỉnh sửa giải thưởng phong trào',
+        diemCu: existing.diemCong,
+        diemMoi: diemCong,
+        lyDo: `Cập nhật ${updatedRecord.hangGiaiLabel} (${updatedRecord.capGiaiLabel}): ${updatedRecord.tenPhongTrao}`
+      }, ...prev]);
+
+      setEditingPrizeId(null);
+      setShowPrizeModal(false);
+      alert(isClassRole
+        ? '✓ Đã cập nhật thông tin giải thưởng và gửi lại Trợ lý Thanh niên phê duyệt!'
+        : '✓ Đã cập nhật giải thưởng và tính lại điểm Mục VI.6 thành công!');
+    } else {
+      const prizeRecord = {
+        id: Date.now(),
+        tenPhongTrao: newPrizeForm.tenPhongTrao,
+        capGiai: newPrizeForm.capGiai,
+        capGiaiLabel: capInfo.label,
+        hangGiai: newPrizeForm.hangGiai,
+        hangGiaiLabel,
+        lopId: targetCls ? targetCls.id : 1,
+        tenLop: targetCls ? targetCls.ten_lop : '10A1',
+        khoi: targetCls ? targetCls.khoi : 10,
+        diemCong: diemCong,
+        ngayQuyetDinh: newPrizeForm.ngayQuyetDinh,
+        soQuyetDinh: newPrizeForm.soQuyetDinh || 'Đang cập nhật',
+        minhChung: newPrizeForm.minhChung || '',
+        trangThai: isClassRole ? 'cho_duyet' : 'da_duyet',
+        nguoiKhaiBao: isClassRole ? `Chi đoàn ${targetCls?.ten_lop || ''}` : 'Trợ lý thanh niên',
+        nguoiXacNhan: isClassRole
+          ? `Chờ Trợ lý TN duyệt`
+          : (bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Ban Chấp Hành Đoàn trường')
+      };
+
+      const nextList = [prizeRecord, ...movementPrizesList];
+      const nextScores = recalcMovementPrizeScores(nextList);
+      setMovementPrizesList(nextList);
+      setMovementPrizeScores(nextScores);
+      syncStateToSupabase('movement_prizes_list', nextList);
+      syncStateToSupabase('movement_prize_scores', nextScores);
+
+      if (!isClassRole) {
+        setAuditLogs(prev => [{
+          id: Date.now() + 1,
+          thoiGian: new Date().toLocaleString('vi-VN'),
+          nguoiThucHien: prizeRecord.nguoiXacNhan,
+          lopId: prizeRecord.lopId,
+          tenLop: prizeRecord.tenLop,
+          khoi: prizeRecord.khoi,
+          tieuChiMa: 'VI.6',
+          tieuChiTen: 'Thành tích giải thưởng phong trào',
+          diemCu: 0,
+          diemMoi: diemCong,
+          lyDo: `Xác nhận đạt ${prizeRecord.hangGiaiLabel} (${prizeRecord.capGiaiLabel}): ${prizeRecord.tenPhongTrao}`
+        }, ...prev]);
+      }
+
+      setShowPrizeModal(false);
+      if (isClassRole) {
+        alert(`✓ Đã gửi khai báo "${prizeRecord.tenPhongTrao}" (${prizeRecord.hangGiaiLabel})! Giải sẽ được cộng điểm Mục VI.6 sau khi Trợ lý Thanh niên phê duyệt.`);
+      }
+    }
+
     setNewPrizeForm({
       tenPhongTrao: '',
       capGiai: 'truong',
       hangGiai: 'nhat',
-      lopId: 1,
+      lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
       ngayQuyetDinh: new Date().toISOString().slice(0, 10),
       soQuyetDinh: '',
       minhChung: ''
     });
+  };
+
+  const handleDeletePrize = (prizeId) => {
+    const target = movementPrizesList.find(p => p.id === prizeId);
+    if (!target) return;
+    const isClassRole = userRole === 'chidoan' && currentClass;
+    if (isClassRole && (String(target.lopId) !== String(currentClass.id) || (target.trangThai || 'da_duyet') === 'da_duyet')) {
+      alert('Không thể xóa giải thưởng đã được Trợ lý Thanh niên phê duyệt!');
+      return;
+    }
+    if (!window.confirm(`Xác nhận XÓA giải "${target.tenPhongTrao}" (${target.hangGiaiLabel}) của Chi đoàn ${target.tenLop}?`)) return;
+
+    const nextList = movementPrizesList.filter(p => p.id !== prizeId);
+    const nextScores = recalcMovementPrizeScores(nextList);
+    setMovementPrizesList(nextList);
+    setMovementPrizeScores(nextScores);
+    syncStateToSupabase('movement_prizes_list', nextList);
+    syncStateToSupabase('movement_prize_scores', nextScores);
+
+    setAuditLogs(prev => [{
+      id: Date.now() + 1,
+      thoiGian: new Date().toLocaleString('vi-VN'),
+      nguoiThucHien: isClassRole ? `Chi đoàn ${currentClass.ten_lop}` : (bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên'),
+      lopId: target.lopId,
+      tenLop: target.tenLop,
+      khoi: target.khoi,
+      tieuChiMa: 'VI.6',
+      tieuChiTen: 'Xóa giải thưởng phong trào',
+      diemCu: target.diemCong,
+      diemMoi: 0,
+      lyDo: `Đã xóa giải: ${target.tenPhongTrao} (${target.hangGiaiLabel})`
+    }, ...prev]);
+  };
+
+  const handleApprovePrize = (prizeId, isApprove = true) => {
+    const target = movementPrizesList.find(p => p.id === prizeId);
+    if (!target) return;
+    let rejectReason = '';
+    if (!isApprove) {
+      const input = window.prompt(`Nhập lý do từ chối giải "${target.tenPhongTrao}" của Chi đoàn ${target.tenLop}:`, target.lyDoTuChoi || 'Link minh chứng chưa hợp lệ hoặc chưa đủ căn cứ');
+      if (input === null) return;
+      rejectReason = input.trim() || 'Minh chứng chưa hợp lệ';
+    }
+
+    const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên';
+    const nextList = movementPrizesList.map(p => {
+      if (p.id !== prizeId) return p;
+      return {
+        ...p,
+        trangThai: isApprove ? 'da_duyet' : 'tu_choi',
+        lyDoTuChoi: isApprove ? '' : rejectReason,
+        nguoiXacNhan: reviewerName
+      };
+    });
+
+    const nextScores = recalcMovementPrizeScores(nextList);
+    setMovementPrizesList(nextList);
+    setMovementPrizeScores(nextScores);
+    syncStateToSupabase('movement_prizes_list', nextList);
+    syncStateToSupabase('movement_prize_scores', nextScores);
+
+    setAuditLogs(prev => [{
+      id: Date.now() + 1,
+      thoiGian: new Date().toLocaleString('vi-VN'),
+      nguoiThucHien: reviewerName,
+      lopId: target.lopId,
+      tenLop: target.tenLop,
+      khoi: target.khoi,
+      tieuChiMa: 'VI.6',
+      tieuChiTen: isApprove ? 'Phê duyệt giải thưởng phong trào' : 'Từ chối giải thưởng phong trào',
+      diemCu: 0,
+      diemMoi: isApprove ? target.diemCong : 0,
+      lyDo: isApprove
+        ? `Phê duyệt ${target.hangGiaiLabel} (${target.capGiaiLabel}): ${target.tenPhongTrao}`
+        : `Từ chối giải "${target.tenPhongTrao}": ${rejectReason}`
+    }, ...prev]);
+
+    alert(isApprove
+      ? `✓ Đã phê duyệt giải "${target.tenPhongTrao}" và cộng +${target.diemCong}đ Mục VI.6 cho Chi đoàn ${target.tenLop}!`
+      : `✕ Đã từ chối giải "${target.tenPhongTrao}" của Chi đoàn ${target.tenLop}.`);
   };
 
   const ctx = {
@@ -6566,7 +6760,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleAdminConfirmReset,
     handleApproveSession,
     handleAuditHs3totSubmit,
+    editingPrizeId,
+    handleApprovePrize,
     handleAwardPrizeSubmit,
+    handleDeletePrize,
+    handleOpenPrizeModal,
     handleBulkSetDoanVienForClass,
     handleConfirmDissolveClb,
     handleConfirmExtractedRoster,

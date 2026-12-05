@@ -4,7 +4,7 @@ import { ACADEMIC_WEEKS_2026_2027, ACADEMIC_YEARS, DEFAULT_CRITERIA } from '../.
 
 export default function ClubAndLoginModals({ ctx }) {
   const {
-    activeClubTarget, adminPass, adminUser, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal
+    activeClubTarget, adminPass, adminUser, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
   } = ctx;
 
   return (
@@ -808,10 +808,14 @@ export default function ClubAndLoginModals({ ctx }) {
               <span style={{ fontSize: '24px' }}>🏆</span>
               <div>
                 <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
-                  XÁC NHẬN GIẢI THƯỞNG PHONG TRÀO & CỘNG ĐIỂM THƯỞNG
+                  {userRole === 'chidoan'
+                    ? (editingPrizeId ? 'CHỈNH SỬA GIẢI THƯỞNG CỦA CHI ĐOÀN' : 'KHAI BÁO GIẢI THƯỞNG PHONG TRÀO CỦA LỚP')
+                    : (editingPrizeId ? 'CHỈNH SỬA GIẢI THƯỞNG PHONG TRÀO (MỤC VI.6)' : 'XÁC NHẬN GIẢI THƯỞNG PHONG TRÀO & CỘNG ĐIỂM THƯỞNG')}
                 </h3>
                 <div style={{ fontSize: '12px', color: '#64748b' }}>
-                  Căn cứ Mục VI.6 Quy chế thi đua — Điểm thưởng sẽ tự động kết chuyển vào bảng điểm của Chi đoàn.
+                  {userRole === 'chidoan'
+                    ? 'Giải thưởng sau khi khai báo sẽ được gửi Trợ lý Thanh niên kiểm tra minh chứng & phê duyệt trước khi cộng điểm Mục VI.6.'
+                    : 'Căn cứ Mục VI.6 Quy chế thi đua — Điểm thưởng sẽ tự động kết chuyển vào bảng điểm của Chi đoàn.'}
                 </div>
               </div>
             </div>
@@ -864,15 +868,25 @@ export default function ClubAndLoginModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn đạt giải: *</label>
-                  <select id="nct_clubandloginmodals_select_31" name="nct_clubandloginmodals_select_31"
-                    value={newPrizeForm.lopId}
-                    onChange={(e) => setNewPrizeForm({ ...newPrizeForm, lopId: parseInt(e.target.value, 10) })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-                  >
-                    {DEFAULT_CLASSES.map(cls => (
-                      <option key={cls.id} value={cls.id}>Chi đoàn {cls.ten_lop} (Khối {cls.khoi} — {cls.gv})</option>
-                    ))}
-                  </select>
+                  {userRole === 'chidoan' && currentClass ? (
+                    <input
+                      id="nct_clubandloginmodals_input_class_fixed"
+                      type="text"
+                      disabled
+                      value={`Chi đoàn ${currentClass.ten_lop} (Khối ${currentClass.khoi})`}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f1f5f9', fontWeight: 'bold', color: '#005baa', boxSizing: 'border-box' }}
+                    />
+                  ) : (
+                    <select id="nct_clubandloginmodals_select_31" name="nct_clubandloginmodals_select_31"
+                      value={newPrizeForm.lopId}
+                      onChange={(e) => setNewPrizeForm({ ...newPrizeForm, lopId: parseInt(e.target.value, 10) })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    >
+                      {DEFAULT_CLASSES.map(cls => (
+                        <option key={cls.id} value={cls.id}>Chi đoàn {cls.ten_lop} (Khối {cls.khoi} — {cls.gv})</option>
+                      ))}
+                    </select>
+                  )}
                 </div>
 
                 <div>
@@ -899,9 +913,12 @@ export default function ClubAndLoginModals({ ctx }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link minh chứng / Giấy khen (Google Drive):</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                    Link minh chứng / Giấy khen (Google Drive): {userRole === 'chidoan' ? '*' : ''}
+                  </label>
                   <input id="nct_clubandloginmodals_input_34" name="nct_clubandloginmodals_input_34"
                     type="url"
+                    required={userRole === 'chidoan'}
                     placeholder="https://drive.google.com/..."
                     value={newPrizeForm.minhChung}
                     onChange={(e) => setNewPrizeForm({ ...newPrizeForm, minhChung: e.target.value })}
@@ -910,8 +927,12 @@ export default function ClubAndLoginModals({ ctx }) {
                 </div>
               </div>
 
-              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '13px', color: '#166534' }}>
-                <strong>✓ Quy chuẩn cộng điểm:</strong> Chi đoàn sẽ được tự động cộng <strong>+{PRIZE_SCORE_RATES[newPrizeForm.capGiai]?.[newPrizeForm.hangGiai]} điểm</strong> vào tiêu chí <strong>VI.6</strong> và kết chuyển ngay vào Bảng xếp hạng 58 lớp.
+              <div style={{ background: userRole === 'chidoan' ? '#fffbeb' : '#f0fdf4', border: userRole === 'chidoan' ? '1px solid #fde68a' : '1px solid #bbf7d0', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '13px', color: userRole === 'chidoan' ? '#92400e' : '#166534' }}>
+                {userRole === 'chidoan' ? (
+                  <><strong>⏳ Lưu ý phê duyệt:</strong> Mức điểm quy chuẩn của giải là <strong>+{PRIZE_SCORE_RATES[newPrizeForm.capGiai]?.[newPrizeForm.hangGiai]} điểm</strong> (Mục VI.6). Điểm sẽ được cộng chính thức sau khi <strong>Trợ lý Thanh niên</strong> kiểm tra minh chứng và phê duyệt.</>
+                ) : (
+                  <><strong>✓ Quy chuẩn cộng điểm:</strong> Chi đoàn sẽ được tự động cộng <strong>+{PRIZE_SCORE_RATES[newPrizeForm.capGiai]?.[newPrizeForm.hangGiai]} điểm</strong> vào tiêu chí <strong>VI.6</strong> và kết chuyển ngay vào bảng điểm.</>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -924,9 +945,11 @@ export default function ClubAndLoginModals({ ctx }) {
                 </button>
                 <button
                   type="submit"
-                  style={{ flex: 2, padding: '10px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}
+                  style={{ flex: 2, padding: '10px', background: userRole === 'chidoan' ? '#005baa' : '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}
                 >
-                  Xác Nhận & Kết Chuyển Điểm Thưởng ➜
+                  {userRole === 'chidoan'
+                    ? (editingPrizeId ? 'Lưu Thay Đổi & Gửi Duyệt ➜' : 'Gửi Khai Báo Chờ Duyệt ➜')
+                    : (editingPrizeId ? 'Lưu Cập Nhật & Tính Lại Điểm ➜' : 'Xác Nhận & Kết Chuyển Điểm Thưởng ➜')}
                 </button>
               </div>
             </form>

@@ -4,7 +4,7 @@ import { getActivityDeadlineInfo } from '../../data/criteriaAndYears';
 
 export default function ActivitiesTab({ ctx }) {
   const {
-    actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleDeleteActivity, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
+    actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleApprovePrize, handleDeleteActivity, handleDeletePrize, handleOpenPrizeModal, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
   } = ctx;
 
   return (
@@ -53,16 +53,39 @@ export default function ActivitiesTab({ ctx }) {
                     </div>
                   </div>
 
-                  {userRole === 'admin' && (
-                    <button
-                      type="button"
-                      onClick={() => setShowPrizeModal(true)}
-                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(217,119,6,0.25)' }}
-                    >
-                      <span>🎖️</span> Trao Giải & Cộng Điểm Thưởng VI.6
-                    </button>
-                  )}
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    {userRole === 'admin' && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPrizeModal(null)}
+                        style={{ background: '#d97706', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(217,119,6,0.25)' }}
+                      >
+                        <span>🎖️</span> Trao Giải & Cộng Điểm Thưởng VI.6
+                      </button>
+                    )}
+                    {userRole === 'chidoan' && currentClass && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPrizeModal(null)}
+                        style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.25)' }}
+                      >
+                        <span>🏅</span> Khai Báo Giải Thưởng Của Lớp
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {(() => {
+                  const pendingCount = movementPrizesList.filter(p => p.trangThai === 'cho_duyet').length;
+                  if (pendingCount > 0 && (userRole === 'admin' || userRole === 'chidoan')) {
+                    return (
+                      <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '9px 14px', marginBottom: '14px', fontSize: '12.5px', color: '#92400e', fontWeight: '600' }}>
+                        ⏳ Hiện có <strong>{pendingCount}</strong> giải thưởng do Chi đoàn khai báo đang chờ Trợ lý Thanh niên kiểm tra minh chứng & phê duyệt.
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
 
                 {movementPrizesList.length === 0 ? (
                   <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: '10px', padding: '24px 20px', textAlign: 'center', color: '#64748b' }}>
@@ -71,48 +94,115 @@ export default function ActivitiesTab({ ctx }) {
                       Chưa có Chi đoàn nào được ghi nhận giải thưởng phong trào trong đợt này.
                     </div>
                     <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                      Khi Ban Chấp hành Đoàn trường xác nhận giải các hội thi lớn (Cấp trường, Phường, Thành phố, Quốc gia...), thành tích và điểm thưởng sẽ tự động vinh danh tại đây.
+                      Bí thư lớp có thể bấm "Khai Báo Giải Thưởng Của Lớp" (kèm link minh chứng) để gửi Trợ lý Thanh niên phê duyệt cộng điểm Mục VI.6.
                     </div>
                   </div>
                 ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-                    {movementPrizesList.map(pz => (
-                      <div
-                        key={pz.id}
-                        style={{
-                          background: '#fff',
-                          border: '1px solid #fed7aa',
-                          borderRadius: '10px',
-                          padding: '14px 16px',
-                          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '6px'
-                        }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                            {pz.capGiaiLabel}
-                          </span>
-                          <span style={{ fontWeight: '800', color: '#16a34a', fontSize: '13px' }}>
-                            +{pz.diemCong} đ (Mục VI.6)
-                          </span>
-                        </div>
+                    {movementPrizesList.map(pz => {
+                      const st = pz.trangThai || 'da_duyet';
+                      const isPending = st === 'cho_duyet';
+                      const isRejected = st === 'tu_choi';
+                      const isApproved = st === 'da_duyet';
+                      const isMyPrize = userRole === 'chidoan' && currentClass && String(pz.lopId) === String(currentClass.id);
+                      const canClassEdit = isMyPrize && !isApproved;
+                      const canAdminManage = userRole === 'admin';
 
-                        <div style={{ fontSize: '15px', fontWeight: '800', color: '#005baa' }}>
-                          {pz.hangGiaiLabel}: Chi đoàn {pz.tenLop}
-                        </div>
+                      return (
+                        <div
+                          key={pz.id}
+                          style={{
+                            background: '#fff',
+                            border: isPending ? '1.5px solid #f59e0b' : (isRejected ? '1.5px solid #fca5a5' : '1px solid #fed7aa'),
+                            borderRadius: '10px',
+                            padding: '14px 16px',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '6px'
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                              {pz.capGiaiLabel}
+                            </span>
+                            {isApproved ? (
+                              <span style={{ fontWeight: '800', color: '#16a34a', fontSize: '12.5px' }}>
+                                ✅ +{pz.diemCong} đ (Mục VI.6)
+                              </span>
+                            ) : isPending ? (
+                              <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                ⏳ Chờ Trợ lý TN duyệt (+{pz.diemCong}đ)
+                              </span>
+                            ) : (
+                              <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                ❌ Từ chối duyệt
+                              </span>
+                            )}
+                          </div>
 
-                        <div style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
-                          {pz.tenPhongTrao}
-                        </div>
+                          <div style={{ fontSize: '15px', fontWeight: '800', color: '#005baa' }}>
+                            {pz.hangGiaiLabel}: Chi đoàn {pz.tenLop}
+                          </div>
 
-                        <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px solid #f1f5f9', paddingTop: '6px' }}>
-                          <span>Ngày: {pz.ngayQuyetDinh}</span>
-                          <span>Số: {pz.soQuyetDinh}</span>
+                          <div style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
+                            {pz.tenPhongTrao}
+                          </div>
+
+                          {isRejected && pz.lyDoTuChoi && (
+                            <div style={{ fontSize: '11.5px', color: '#b91c1c', background: '#fef2f2', padding: '4px 8px', borderRadius: '4px' }}>
+                              Lý do: {pz.lyDoTuChoi}
+                            </div>
+                          )}
+
+                          <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px solid #f1f5f9', paddingTop: '6px', flexWrap: 'wrap', gap: '6px' }}>
+                            <span>Ngày: {pz.ngayQuyetDinh} • Số: {pz.soQuyetDinh}</span>
+                            {pz.minhChung && (
+                              <a href={pz.minhChung} target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7', fontWeight: 'bold', textDecoration: 'none' }}>
+                                🔗 Minh chứng
+                              </a>
+                            )}
+                          </div>
+
+                          {(canAdminManage || canClassEdit) && (
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #e2e8f0' }}>
+                              {canAdminManage && !isApproved && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleApprovePrize(pz.id, true)}
+                                  style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                  ✓ Duyệt & Cộng điểm
+                                </button>
+                              )}
+                              {canAdminManage && isPending && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleApprovePrize(pz.id, false)}
+                                  style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                  ✕ Từ chối
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleOpenPrizeModal(pz)}
+                                style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              >
+                                ✏️ Sửa
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePrize(pz.id)}
+                                style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              >
+                                🗑️ Xóa
+                              </button>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>

@@ -4,6 +4,8 @@ import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { ACADEMIC_WEEKS_2026_2027 } from '../../data/criteriaAndYears';
 
 export default function DisciplineAcademicTab({ ctx }) {
+  const [summaryGradeFilter, setSummaryGradeFilter] = React.useState('all');
+  const [summaryPeriodView, setSummaryPeriodView] = React.useState('ALL');
   const {
     academicSemesterScores, academicTargetSemester, activeTab, disciplineFilterGrade, disciplineSubTab, disciplineWeeklyScores, getClassDisciplineStats, handleTogglePublishDiscipline, isDisciplinePublished, isSuperAdmin, scores, selectedDisciplineWeek, setAcademicSemesterScores, setAcademicTargetSemester, setDisciplineFilterGrade, setDisciplineSubTab, setDisciplineWeeklyScores, setSelectedDisciplineWeek, userRole
   } = ctx;
@@ -121,11 +123,10 @@ export default function DisciplineAcademicTab({ ctx }) {
 
           // Xuất file CSV mẫu
           const handleExportDisciplineCsvTemplate = () => {
-            const headers = ['STT', 'Ma_Lop', 'Ten_Chi_Doan', 'Khoi', 'Giao_Vien_Chu_Nhiem', 'Diem_Ky_Luat_100', 'Ghi_Chu_Vi_Pham'];
+            const headers = ['STT', 'Ma_Lop', 'Ten_Chi_Doan', 'Khoi', 'Giao_Vien_Chu_Nhiem', 'Diem_Ky_Luat_100'];
             const rows = DEFAULT_CLASSES.map((c, idx) => {
               const curScore = weekData.scores?.[c.id] !== undefined ? weekData.scores[c.id] : 100.0;
-              const curNote = weekData.ghiChu?.[c.id] || '';
-              return [idx + 1, c.id, c.ten_lop, c.khoi, `"${c.gv}"`, curScore, `"${curNote}"`];
+              return [idx + 1, c.id, c.ten_lop, c.khoi, `"${c.gv}"`, curScore];
             });
             const csvContent = "\ufeff" + [
               `"BẢNG ĐIỂM TRẬT TỰ KỶ LUẬT TUẦN - BAN QUẢN LÝ HỌC SINH"`,
@@ -458,14 +459,12 @@ export default function DisciplineAcademicTab({ ctx }) {
                             <th style={{ padding: '10px', width: '90px' }}>Chi đoàn</th>
                             <th style={{ padding: '10px', width: '70px' }}>Khối</th>
                             <th style={{ padding: '10px' }}>Giáo viên chủ nhiệm</th>
-                            <th style={{ padding: '10px', width: '130px', textAlign: 'center' }}>Điểm Kỷ Luật (Tối đa 100)</th>
-                            <th style={{ padding: '10px' }}>Lỗi vi phạm / Ghi chú của Giám thị</th>
+                            <th style={{ padding: '10px', width: '150px', textAlign: 'center' }}>Điểm Kỷ Luật (Tối đa 100)</th>
                           </tr>
                         </thead>
                         <tbody>
                           {filteredClasses.map((cls, idx) => {
                             const curScore = weekData.scores?.[cls.id] !== undefined ? weekData.scores[cls.id] : '';
-                            const curNote = weekData.ghiChu?.[cls.id] || '';
                             const isDeducted = curScore !== '' && parseFloat(curScore) < 100.0;
                             return (
                               <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isDeducted ? '#fffbeb' : '#fff' }}>
@@ -474,7 +473,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                                 <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
                                 <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
                                 <td style={{ padding: '10px', textAlign: 'center' }}>
-                                  <input id="nct_disciplineacademictab_input_3" name="nct_disciplineacademictab_input_3"
+                                  <input id={`nct_disc_score_${cls.id}`} name={`nct_disc_score_${cls.id}`}
                                     type="number"
                                     step="0.1"
                                     min="0"
@@ -483,7 +482,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                                     value={curScore}
                                     onChange={(e) => handleDisciplineScoreChange(cls.id, e.target.value)}
                                     style={{
-                                      width: '80px',
+                                      width: '90px',
                                       padding: '6px',
                                       textAlign: 'center',
                                       borderRadius: '4px',
@@ -492,15 +491,6 @@ export default function DisciplineAcademicTab({ ctx }) {
                                       color: isDeducted ? '#b45309' : '#15803d',
                                       background: '#fff'
                                     }}
-                                  />
-                                </td>
-                                <td style={{ padding: '10px' }}>
-                                  <input id="nct_disciplineacademictab_input_4" name="nct_disciplineacademictab_input_4"
-                                    type="text"
-                                    placeholder="Nhập lỗi vi phạm: đi trễ, đồng phục, vệ sinh..."
-                                    value={curNote}
-                                    onChange={(e) => handleDisciplineNoteChange(cls.id, e.target.value)}
-                                    style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
                                   />
                                 </td>
                               </tr>
@@ -580,8 +570,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                           <th style={{ padding: '10px', width: '90px' }}>Chi đoàn</th>
                           <th style={{ padding: '10px', width: '70px' }}>Khối</th>
                           <th style={{ padding: '10px' }}>Giáo viên chủ nhiệm</th>
-                          <th style={{ padding: '10px', width: '130px', textAlign: 'center' }}>Điểm Học Tập (Tối đa 100)</th>
-                          <th style={{ padding: '10px' }}>Ghi chú phong trào học tập</th>
+                          <th style={{ padding: '10px', width: '150px', textAlign: 'center' }}>Điểm Học Tập (Tối đa 100)</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -589,8 +578,6 @@ export default function DisciplineAcademicTab({ ctx }) {
                           const curScore = academicSemesterScores[academicTargetSemester]?.[cls.id] !== undefined 
                             ? academicSemesterScores[academicTargetSemester][cls.id] 
                             : 95.0;
-                          const noteKey = academicTargetSemester === 'HK1' ? 'notesHK1' : 'notesHK2';
-                          const curNote = academicSemesterScores[noteKey]?.[cls.id] || '';
                           return (
                             <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
                               <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
@@ -598,23 +585,14 @@ export default function DisciplineAcademicTab({ ctx }) {
                               <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
                               <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
                               <td style={{ padding: '10px', textAlign: 'center' }}>
-                                <input id="nct_disciplineacademictab_input_5" name="nct_disciplineacademictab_input_5"
+                                <input id={`nct_acad_score_${cls.id}`} name={`nct_acad_score_${cls.id}`}
                                   type="number"
                                   step="0.1"
                                   min="0"
                                   max="100"
                                   value={curScore}
                                   onChange={(e) => handleAcademicScoreChange(cls.id, e.target.value)}
-                                  style={{ width: '80px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold', color: '#0284c7', background: '#fff' }}
-                                />
-                              </td>
-                              <td style={{ padding: '10px' }}>
-                                <input id="nct_disciplineacademictab_input_6" name="nct_disciplineacademictab_input_6"
-                                  type="text"
-                                  placeholder="Nhận xét hoa điểm 10, tiết học tốt..."
-                                  value={curNote}
-                                  onChange={(e) => handleAcademicNoteChange(cls.id, e.target.value)}
-                                  style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                                  style={{ width: '90px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold', color: '#0284c7', background: '#fff' }}
                                 />
                               </td>
                             </tr>
@@ -636,61 +614,189 @@ export default function DisciplineAcademicTab({ ctx }) {
                 </div>
               )}
 
-              {/* PHÂN HỆ 3: TỔNG HỢP NỀ NẾP & HỌC TẬP TOÀN TRƯỜNG */}
-              {disciplineSubTab === 'summary' && (
-                <div>
-                  <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '12px 16px', marginBottom: '16px', color: '#1e40af', fontSize: '13px' }}>
-                    <strong>BẢNG ĐỐI SOÁT TRUNG BÌNH NỀ NẾP KỶ LUẬT & HỌC TẬP 58 LỚP:</strong> Điểm Kỷ luật trung bình được tính tự động từ các tuần thực tế có chấm (loại trừ các tuần nghỉ/không chấm).
-                  </div>
+              {/* PHÂN HỆ 3: BẢNG TỔNG HỢP ĐIỂM KỶ LUẬT 35 TUẦN TOÀN TRƯỜNG */}
+              {disciplineSubTab === 'summary' && (() => {
+                const all35Weeks = ACADEMIC_WEEKS_2026_2027.filter(w => !w.isHoliday && !w.isBuffer);
+                const visibleWeeks = summaryPeriodView === 'HK1'
+                  ? all35Weeks.filter(w => w.hocKy === 'HK1')
+                  : (summaryPeriodView === 'HK2' ? all35Weeks.filter(w => w.hocKy === 'HK2') : all35Weeks);
 
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
-                      <thead>
-                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                          <th style={{ padding: '10px 8px', width: '45px', textAlign: 'center' }}>STT</th>
-                          <th style={{ padding: '10px' }}>Chi đoàn</th>
-                          <th style={{ padding: '10px' }}>Khối</th>
-                          <th style={{ padding: '10px' }}>GVCN</th>
-                          <th style={{ padding: '10px', textAlign: 'center' }}>Tuần chấm HK1</th>
-                          <th style={{ padding: '10px', textAlign: 'center', background: '#f0fdf4' }}>Kỷ Luật TB HK1</th>
-                          <th style={{ padding: '10px', textAlign: 'center' }}>Học Tập HK1</th>
-                          <th style={{ padding: '10px', textAlign: 'center' }}>Tuần chấm HK2</th>
-                          <th style={{ padding: '10px', textAlign: 'center', background: '#f0fdf4' }}>Kỷ Luật TB HK2</th>
-                          <th style={{ padding: '10px', textAlign: 'center' }}>Học Tập HK2</th>
-                          <th style={{ padding: '10px', textAlign: 'center', background: '#eff6ff' }}>Kỷ Luật Cả Năm</th>
-                          <th style={{ padding: '10px', textAlign: 'center', background: '#eff6ff' }}>Học Tập Cả Năm</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {DEFAULT_CLASSES.map((cls, idx) => {
-                          const stHK1 = getClassDisciplineStats(cls.id, 'HK1');
-                          const stHK2 = getClassDisciplineStats(cls.id, 'HK2');
-                          const htHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
-                          const htHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
-                          const klYear = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
-                          const htYear = parseFloat(((htHK1 + htHK2 * 2) / 3).toFixed(1));
-                          return (
-                            <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                              <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
-                              <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
-                              <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
-                              <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
-                              <td style={{ padding: '10px', textAlign: 'center' }}>{stHK1.countedWeeks} / {stHK1.totalWeeks}</td>
-                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#16a34a', background: '#f0fdf4' }}>{stHK1.average.toFixed(1)}</td>
-                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#0284c7' }}>{htHK1.toFixed(1)}</td>
-                              <td style={{ padding: '10px', textAlign: 'center' }}>{stHK2.countedWeeks} / {stHK2.totalWeeks}</td>
-                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#16a34a', background: '#f0fdf4' }}>{stHK2.average.toFixed(1)}</td>
-                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#0284c7' }}>{htHK2.toFixed(1)}</td>
-                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#005baa', background: '#eff6ff' }}>{klYear.toFixed(1)}</td>
-                              <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#005baa', background: '#eff6ff' }}>{htYear.toFixed(1)}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                const summaryClasses = DEFAULT_CLASSES.filter(c =>
+                  summaryGradeFilter === 'all' || String(c.khoi) === String(summaryGradeFilter)
+                );
+
+                const handleExportSummary35Weeks = () => {
+                  const headers = [
+                    'STT', 'Chi đoàn', 'Khối', 'GVCN',
+                    ...visibleWeeks.map(w => `T${w.soTuan}`),
+                    'TB HK1', 'TB HK2', 'TB Cả Năm'
+                  ];
+                  const rows = summaryClasses.map((cls, idx) => {
+                    const stHK1 = getClassDisciplineStats(cls.id, 'HK1');
+                    const stHK2 = getClassDisciplineStats(cls.id, 'HK2');
+                    const klYear = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+                    const weekVals = visibleWeeks.map(w => {
+                      const wd = disciplineWeeklyScores[w.id];
+                      if (wd?.isSkipped) return 'Nghi';
+                      const v = wd?.scores?.[cls.id];
+                      return (v !== undefined && v !== null && v !== '') ? v : '';
+                    });
+                    return [
+                      idx + 1, cls.ten_lop, `Khối ${cls.khoi}`, `"${cls.gv}"`,
+                      ...weekVals,
+                      stHK1.average.toFixed(1), stHK2.average.toFixed(1), klYear.toFixed(1)
+                    ];
+                  });
+                  const csvContent = "\ufeff" + [
+                    `"BẢNG TỔNG HỢP ĐIỂM TRẬT TỰ KỶ LUẬT 35 TUẦN — NĂM HỌC 2026 - 2027"`,
+                    `"Phạm vi: ${summaryPeriodView === 'ALL' ? 'Cả năm (35 tuần)' : summaryPeriodView} • Khối: ${summaryGradeFilter === 'all' ? 'Tất cả 58 lớp' : 'Khối ' + summaryGradeFilter}"`,
+                    "",
+                    headers.join(","),
+                    ...rows.map(r => r.join(","))
+                  ].join("\n");
+                  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = `Tong_Hop_Ky_Luat_35_Tuan_${summaryPeriodView}.csv`;
+                  link.click();
+                };
+
+                return (
+                  <div>
+                    <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '12px 16px', marginBottom: '14px', color: '#1e40af', fontSize: '13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                      <div>
+                        <strong>BẢNG TỔNG HỢP ĐIỂM TRẬT TỰ KỶ LUẬT 35 TUẦN ({summaryClasses.length} LỚP):</strong> Theo dõi chi tiết từng tuần (T1 → T35), loại trừ các tuần nghỉ/bỏ qua khi tính trung bình.
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleExportSummary35Weeks}
+                        style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        📥 Xuất Excel 35 Tuần
+                      </button>
+                    </div>
+
+                    {/* Bộ lọc Khối & Chế độ xem tuần */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#475569' }}>Lọc khối:</span>
+                        {['all', '10', '11', '12'].map(g => (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() => setSummaryGradeFilter(g)}
+                            style={{ padding: '5px 11px', borderRadius: '5px', border: 'none', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', background: summaryGradeFilter === g ? '#005baa' : '#fff', color: summaryGradeFilter === g ? '#fff' : '#475569' }}
+                          >
+                            {g === 'all' ? 'Tất cả (58 lớp)' : `Khối ${g}`}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#475569' }}>Hiển thị:</span>
+                        {[
+                          { id: 'ALL', label: 'Cả năm (35 tuần)' },
+                          { id: 'HK1', label: 'HK1 (T1–T18)' },
+                          { id: 'HK2', label: 'HK2 (T19–T35)' }
+                        ].map(v => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setSummaryPeriodView(v.id)}
+                            style={{ padding: '5px 11px', borderRadius: '5px', border: 'none', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', background: summaryPeriodView === v.id ? '#16a34a' : '#fff', color: summaryPeriodView === v.id ? '#fff' : '#475569' }}
+                          >
+                            {v.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ overflowX: 'auto', border: '1px solid #cbd5e1', borderRadius: '8px', maxHeight: '620px' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'center' }}>
+                        <thead style={{ position: 'sticky', top: 0, zIndex: 4 }}>
+                          <tr style={{ background: '#f1f5f9', borderBottom: '2px solid #cbd5e1' }}>
+                            <th style={{ padding: '8px 6px', minWidth: '40px', position: 'sticky', left: 0, zIndex: 5, background: '#f1f5f9', borderRight: '1px solid #cbd5e1' }}>STT</th>
+                            <th style={{ padding: '8px 8px', minWidth: '68px', position: 'sticky', left: '40px', zIndex: 5, background: '#f1f5f9', borderRight: '2px solid #94a3b8', textAlign: 'left' }}>Chi đoàn</th>
+                            {visibleWeeks.map(w => {
+                              const isSkip = Boolean(disciplineWeeklyScores[w.id]?.isSkipped);
+                              return (
+                                <th
+                                  key={w.id}
+                                  title={`${w.ten} (${w.tuNgay} ➜ ${w.denNgay})${isSkip ? ' [Nghỉ/Bỏ qua]' : ''}`}
+                                  style={{
+                                    padding: '8px 5px',
+                                    minWidth: '44px',
+                                    background: isSkip ? '#fef3c7' : (w.hocKy === 'HK1' ? '#f8fafc' : '#f0f9ff'),
+                                    color: isSkip ? '#92400e' : '#1e293b',
+                                    borderRight: '1px solid #e2e8f0'
+                                  }}
+                                >
+                                  T{w.soTuan}
+                                </th>
+                              );
+                            })}
+                            <th style={{ padding: '8px 8px', minWidth: '64px', background: '#f0fdf4', color: '#15803d', borderLeft: '2px solid #86efac' }}>TB HK1</th>
+                            <th style={{ padding: '8px 8px', minWidth: '64px', background: '#f0fdf4', color: '#15803d' }}>TB HK2</th>
+                            <th style={{ padding: '8px 8px', minWidth: '72px', background: '#eff6ff', color: '#005baa', borderLeft: '1px solid #bfdbfe' }}>TB Năm</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {summaryClasses.map((cls, idx) => {
+                            const stHK1 = getClassDisciplineStats(cls.id, 'HK1');
+                            const stHK2 = getClassDisciplineStats(cls.id, 'HK2');
+                            const klYear = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+                            const rowBg = idx % 2 === 0 ? '#fff' : '#fafafa';
+                            return (
+                              <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: rowBg }}>
+                                <td style={{ padding: '7px 6px', color: '#64748b', position: 'sticky', left: 0, zIndex: 2, background: rowBg, borderRight: '1px solid #e2e8f0' }}>{idx + 1}</td>
+                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: '#005baa', textAlign: 'left', position: 'sticky', left: '40px', zIndex: 2, background: rowBg, borderRight: '2px solid #94a3b8' }}>{cls.ten_lop}</td>
+                                {visibleWeeks.map(w => {
+                                  const wd = disciplineWeeklyScores[w.id];
+                                  if (wd?.isSkipped) {
+                                    return (
+                                      <td key={w.id} style={{ padding: '7px 4px', background: '#fffbeb', color: '#b45309', fontSize: '10.5px', borderRight: '1px solid #f1f5f9' }}>
+                                        Nghỉ
+                                      </td>
+                                    );
+                                  }
+                                  const raw = wd?.scores?.[cls.id];
+                                  const hasVal = raw !== undefined && raw !== null && raw !== '';
+                                  const numVal = hasVal ? parseFloat(raw) : NaN;
+                                  const isLow = !isNaN(numVal) && numVal < 100;
+                                  return (
+                                    <td
+                                      key={w.id}
+                                      style={{
+                                        padding: '7px 4px',
+                                        borderRight: '1px solid #f1f5f9',
+                                        fontWeight: hasVal ? '600' : 'normal',
+                                        color: !hasVal ? '#cbd5e1' : (isLow ? '#d97706' : '#15803d'),
+                                        background: isLow ? '#fffbeb' : 'transparent'
+                                      }}
+                                    >
+                                      {hasVal && !isNaN(numVal) ? numVal.toFixed(1).replace(/\.0$/, '') : '—'}
+                                    </td>
+                                  );
+                                })}
+                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: '#15803d', background: '#f0fdf4', borderLeft: '2px solid #86efac' }}>
+                                  {stHK1.average.toFixed(1)}
+                                </td>
+                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: '#15803d', background: '#f0fdf4' }}>
+                                  {stHK2.average.toFixed(1)}
+                                </td>
+                                <td style={{ padding: '7px 8px', fontWeight: '800', color: '#005baa', background: '#eff6ff', borderLeft: '1px solid #bfdbfe' }}>
+                                  {klYear.toFixed(1)}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
           );
         })()}
