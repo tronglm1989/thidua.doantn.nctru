@@ -1912,7 +1912,8 @@ const isCurrentClassEligible = (act) => {
     const hocTapHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
     const hocTapHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
     const movementData = getClassEmulationData(cls, 0, '2026-2027');
-    const phongTraoHK1 = parseFloat(movementData.officialScore) || 90.0;
+    const parsedMove = parseFloat(movementData.officialScore);
+    const phongTraoHK1 = !isNaN(parsedMove) ? parsedMove : 0;
     const phongTraoHK2 = phongTraoHK1; // Điểm phong trào HK2 căn cứ theo kết quả thẩm định
 
     // Tính điểm HK1
@@ -2402,7 +2403,7 @@ Vui lòng bổ sung minh chứng hoặc cập nhật lại.`);
 
 Học sinh: ${selectedHs3totTarget.hoTen} (${selectedHs3totTarget.tenLop}) chính thức đạt danh hiệu "Học sinh 3 tốt" cấp trường năm học ${selectedAcademicYear}!
 
-Hệ thống đã tự động cộng +1.0 điểm vào Tiêu chí VI.2 cho Chi đoàn ${selectedHs3totTarget.tenLop}!`);
+Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp Trường) cho Chi đoàn ${selectedHs3totTarget.tenLop}!`);
     } else if (hs3totAuditForm.ketLuan === 'yeu_cau_bo_sung') {
       alert(`Đã gửi yêu cầu bổ sung minh chứng cho Chi đoàn ${selectedHs3totTarget.tenLop}.`);
     } else {
@@ -4868,7 +4869,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
-  // Tính chuỗi 4 tuần liên tục đạt 100đ Kỷ luật cho mục VI.5 (+0.25đ/lần, tối đa 2.0đ) - bỏ qua tuần không tính thi đua
+  // Tính chuỗi 4 tuần liên tục đạt 100đ Kỷ luật cho mục VI.5 (+1.0đ/lần, tối đa 2.0đ) - bỏ qua tuần không tính thi đua
   const getVi5StreakStats = (clsId) => {
     const validWeeks = ACADEMIC_WEEKS_2026_2027.filter(w => !w.isHoliday && !w.isBuffer);
     let streak = 0;
@@ -5697,68 +5698,132 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     return map;
   }, [clbMembers, clbList]);
 
-  // Cập nhật tính toán tổng điểm tự động kết chuyển VI.4 từ 20 CLB
-  const totalSummary = useMemo(() => {
-    let baseScore = 0;
-    let bonusScore = 0;
-    const cid = currentClass?.id;
-    const myScores = cid ? (scores[cid] || scores) : scores;
+  // Hàm chuẩn duy nhất tính điểm Tự Chấm & BCH Thẩm Định cho 1 lớp (đảm bảo giống nhau 100% ở mọi tài khoản)
+  const computeClassMovementScore = (cid) => {
+    if (!cid) {
+      return { selfBase: 0, selfBonus: 0, selfTotal: 0, hasSelf: false, revBase: 0, revBonus: 0, revTotal: 0, hasReview: false, officialTotal: 0 };
+    }
+    const clsObj = classesList.find(c => String(c.id) === String(cid)) || DEFAULT_CLASSES.find(c => String(c.id) === String(cid));
+    const clsName = clsObj?.ten_lop || '';
+    const myScores = scores[cid] || {};
+    const myRev = reviewScores[cid] || {};
+
+    let selfBase = 0;
+    let selfBonusRaw = 0;
+    let hasSelf = false;
+
+    let revBase = 0;
+    let revBonusRaw = 0;
+    let hasReview = false;
+
+    const parseSafe = (entry) => {
+      if (entry === undefined || entry === null || entry === '') return NaN;
+      if (typeof entry === 'number') return entry;
+      if (typeof entry === 'object') {
+        if (entry.diem === undefined || entry.diem === null || entry.diem === '') return NaN;
+        return parseFloat(entry.diem);
+      }
+      return parseFloat(entry);
+    };
+
+    const iv3 = getIv3AutoStats(cid);
+    const ii6 = getIi6AutoStats(cid);
+    const vi5 = getVi5StreakStats(cid);
+    const clbAuto = parseFloat(classClbStats[cid]?.score || 0) || 0;
+    const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
+    const prizeBonus = (movementPrizeScores && movementPrizeScores[cid]) || 0;
+    const vi6Auto = Math.min(10.0, actBonus + prizeBonus);
+
+    const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || (clsName && h.tenLop === clsName)) && h.trangThai === 'da_duyet');
+    let hs3totAuto = 0;
+    hs3totApproved.forEach(h => {
+      const cap = String(h.capDanhHieu || '').toLowerCase();
+      if (cap.includes('trung') || cap.includes('tw')) hs3totAuto += 3.0;
+      else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hs3totAuto += 1.5;
+      else if (cap.includes('phuong')) hs3totAuto += 1.0;
+      else hs3totAuto += 0.5;
+    });
+    hs3totAuto = Math.min(10.0, hs3totAuto);
+
+    const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || (clsName && p.tenLop === clsName))).length;
+    const partyAuto = Math.min(10.0, partyCount * 2.0);
 
     DEFAULT_CRITERIA.forEach(c => {
-      let userVal = 0;
-      if (c.ma === 'IV.3' && cid) {
-        const iv3 = getIv3AutoStats(cid);
-        const manualVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem);
-        userVal = iv3.hasData ? iv3.score : (isNaN(manualVal) ? 0 : manualVal);
-      } else if (c.ma === 'VI.4' && cid && classClbStats[cid]) {
-        userVal = parseFloat(classClbStats[cid].score) || 0;
-      } else if (c.ma === 'II.6' && cid) {
-        const ii6 = getIi6AutoStats(cid);
-        const manualVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem);
-        userVal = ii6.hasData ? ii6.totalScore : (isNaN(manualVal) ? 0 : manualVal);
-      } else if (c.ma === 'VI.5' && cid) {
-        const vi5 = getVi5StreakStats(cid);
-        const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = vi5.streakScore > 0 ? vi5.streakScore : (!isNaN(manualVal) && manualVal > 0 ? Math.min(2.0, manualVal) : 0);
-      } else if (c.ma === 'VI.6' && cid) {
-        const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
-        const prizeBonus = (movementPrizeScores && movementPrizeScores[cid]) || 0;
-        const autoVi6 = Math.min(10.0, actBonus + prizeBonus);
-        const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = autoVi6 > 0 ? autoVi6 : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
-      } else if (c.ma === 'VI.2' && cid) {
-        const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
-        let hsScore = 0;
-        hs3totApproved.forEach(h => {
-          const cap = String(h.capDanhHieu || '').toLowerCase();
-          if (cap.includes('trung') || cap.includes('tw')) hsScore += 3.0;
-          else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsScore += 1.5;
-          else if (cap.includes('phuong')) hsScore += 1.0;
-          else hsScore += 0.5;
-        });
-        const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = hsScore > 0 ? Math.min(10.0, hsScore) : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
-      } else if (c.ma === 'VI.1a' && cid) {
-        const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)).length;
-        const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = partyCount > 0 ? Math.min(10.0, partyCount * 2.0) : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
-      } else {
-        userVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem || 0);
+      // 1. Tính Tự Chấm
+      const rawSelf = parseSafe(myScores[c.id]);
+      let sVal = 0;
+      if (!isNaN(rawSelf)) {
+        hasSelf = true;
       }
-      if (c.ma.startsWith('VI.')) {
-        bonusScore += isNaN(userVal) ? 0 : userVal;
+      if (c.ma === 'IV.3') {
+        sVal = iv3.hasData ? iv3.score : (!isNaN(rawSelf) ? rawSelf : 0);
+        if (iv3.hasData) hasSelf = true;
+      } else if (c.ma === 'II.6') {
+        sVal = ii6.hasData ? ii6.totalScore : (!isNaN(rawSelf) ? rawSelf : 0);
+        if (ii6.hasData) hasSelf = true;
+      } else if (c.ma === 'VI.4') {
+        sVal = clbAuto;
+      } else if (c.ma === 'VI.5') {
+        sVal = vi5.streakScore > 0 ? vi5.streakScore : (!isNaN(rawSelf) ? Math.min(2.0, rawSelf) : 0);
+      } else if (c.ma === 'VI.6') {
+        sVal = vi6Auto > 0 ? vi6Auto : (!isNaN(rawSelf) ? rawSelf : 0);
+      } else if (c.ma === 'VI.2') {
+        sVal = hs3totAuto > 0 ? hs3totAuto : (!isNaN(rawSelf) ? rawSelf : 0);
+      } else if (c.ma === 'VI.1a') {
+        sVal = partyAuto > 0 ? partyAuto : (!isNaN(rawSelf) ? rawSelf : 0);
       } else {
-        baseScore += isNaN(userVal) ? 0 : userVal;
+        sVal = !isNaN(rawSelf) ? rawSelf : 0;
       }
+      sVal = Math.max(0, Math.min(c.diemMax, sVal || 0));
+      if (c.ma.startsWith('VI.')) selfBonusRaw += sVal;
+      else selfBase += sVal;
+
+      // 2. Tính BCH Thẩm Định (không cộng đúp điểm tự động nếu đã có trong reviewScores)
+      const rawRev = parseSafe(myRev[c.id]);
+      let rVal = 0;
+      if (!isNaN(rawRev)) {
+        hasReview = true;
+        rVal = rawRev;
+      } else if (c.ma === 'VI.4' && clbAuto > 0) {
+        rVal = clbAuto;
+      } else if (c.ma === 'VI.5' && vi5.streakScore > 0) {
+        rVal = vi5.streakScore;
+      } else if (c.ma === 'VI.6' && vi6Auto > 0) {
+        rVal = vi6Auto;
+      }
+      rVal = Math.max(0, Math.min(c.diemMax, rVal || 0));
+      if (c.ma.startsWith('VI.')) revBonusRaw += rVal;
+      else revBase += rVal;
     });
-    // Điểm thưởng mục VI trần tối đa là 10.0 điểm
-    const finalBonus = Math.min(bonusScore, 10.0);
+
+    const selfBonus = Math.min(10.0, selfBonusRaw);
+    const selfTotal = Number((selfBase + selfBonus).toFixed(1));
+    const revBonus = Math.min(10.0, revBonusRaw);
+    const revTotal = Number((revBase + revBonus).toFixed(1));
+    const officialTotal = hasReview ? revTotal : (hasSelf ? selfTotal : 0);
+
     return {
-      base: baseScore.toFixed(1),
-      bonus: finalBonus.toFixed(1),
-      total: (baseScore + finalBonus).toFixed(1)
+      selfBase: Number(selfBase.toFixed(1)),
+      selfBonus: Number(selfBonus.toFixed(1)),
+      selfTotal,
+      hasSelf,
+      revBase: Number(revBase.toFixed(1)),
+      revBonus: Number(revBonus.toFixed(1)),
+      revTotal,
+      hasReview,
+      officialTotal
     };
-  }, [scores, currentClass, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
+  };
+
+  // Cập nhật tính toán tổng điểm tự động cho lớp đang đăng nhập (dùng chung computeClassMovementScore)
+  const totalSummary = useMemo(() => {
+    const res = computeClassMovementScore(currentClass?.id);
+    return {
+      base: res.selfBase.toFixed(1),
+      bonus: res.selfBonus.toFixed(1),
+      total: res.selfTotal.toFixed(1)
+    };
+  }, [scores, reviewScores, currentClass, classesList, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
 
   // Lưu bảng điểm lên Supabase
     // Lọc danh sách lớp theo thẩm quyền của cán bộ BCH đang đăng nhập
@@ -5886,57 +5951,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   };
 
   
-  // Helper: Tính điểm thi đua và xếp loại đa năm học
+  // Helper: Tính điểm thi đua và xếp loại thống nhất cho mọi tài khoản
   const getClassEmulationData = (cls, idx, academicYear) => {
     const bchName = getBchForClass(cls.ten_lop);
-    // Năm học 2026 - 2027 (Tính toán hoàn toàn thực tế thời gian thực từ điểm tự chấm, thẩm định & điểm thưởng phong trào)
-      const clsScores = scores[cls.id] || {};
-      let selfTot = 0;
-      let hasSelf = false;
-      Object.keys(clsScores).forEach(k => {
-        const val = clsScores[k];
-        if (typeof val === 'number' && val > 0) {
-          selfTot += val;
-          hasSelf = true;
-        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
-          selfTot += val.diem;
-          hasSelf = true;
-        }
-      });
+    const comp = computeClassMovementScore(cls.id);
+    const clbScore = classClbStats[cls.id]?.score || '0.0';
+    const prizeScore = (movementPrizeScores && movementPrizeScores[cls.id]) || 0;
+    const vi5Streak = getVi5StreakStats(cls.id).streakScore || 0;
+    const actBonusScore = (classActivityBonusStats[cls.id]?.totalBonus || 0) + vi5Streak;
 
-      const clsReviews = reviewScores[cls.id] || {};
-      let reviewTot = 0;
-      let hasReview = false;
-      Object.keys(clsReviews).forEach(k => {
-        const val = clsReviews[k];
-        if (typeof val === 'number' && val > 0) {
-          reviewTot += val;
-          hasReview = true;
-        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
-          reviewTot += val.diem;
-          hasReview = true;
-        }
-      });
+    const finalScore = comp.officialTotal;
+    const officialScore = finalScore > 0 ? finalScore.toFixed(1) : '0.0';
+    const selfScore = comp.hasSelf ? comp.selfTotal.toFixed(1) : '—';
 
-      const clbScore = classClbStats[cls.id]?.score || '0.0';
-      const prizeScore = (movementPrizeScores && movementPrizeScores[cls.id]) || 0;
-      const vi5Streak = getVi5StreakStats(cls.id).streakScore || 0;
-      const actBonusScore = (classActivityBonusStats[cls.id]?.totalBonus || 0) + vi5Streak;
+    let xepLoai = 'Chưa xếp loại';
+    if (finalScore >= 90) xepLoai = 'Hoàn thành xuất sắc nhiệm vụ';
+    else if (finalScore >= 70) xepLoai = 'Hoàn thành tốt nhiệm vụ';
+    else if (finalScore >= 50) xepLoai = 'Hoàn thành nhiệm vụ';
+    else if (comp.hasReview || comp.hasSelf) xepLoai = 'Không hoàn thành nhiệm vụ';
 
-      let baseScore = hasReview ? reviewTot : (hasSelf ? selfTot : 0);
-      let totalBonusAll = parseFloat(clbScore) + prizeScore + actBonusScore;
-      let finalScore = baseScore > 0 ? (baseScore + totalBonusAll) : 0;
-
-      const officialScore = finalScore > 0 ? finalScore.toFixed(1) : '0.0';
-      const selfScore = hasSelf ? selfTot.toFixed(1) : '—';
-
-      let xepLoai = 'Chưa xếp loại';
-      if (finalScore >= 90) xepLoai = 'Hoàn thành xuất sắc nhiệm vụ';
-      else if (finalScore >= 70) xepLoai = 'Hoàn thành tốt nhiệm vụ';
-      else if (finalScore >= 50) xepLoai = 'Hoàn thành nhiệm vụ';
-      else if (finalScore > 0 || hasReview || hasSelf) xepLoai = 'Không hoàn thành nhiệm vụ';
-
-      return { officialScore, selfScore, clbScore, prizeScore: prizeScore.toFixed(1), actBonusScore: actBonusScore.toFixed(1), xepLoai, bchName, rank: idx + 1, hasEvaluated: finalScore > 0 };
+    return {
+      officialScore,
+      selfScore,
+      clbScore,
+      prizeScore: prizeScore.toFixed(1),
+      actBonusScore: actBonusScore.toFixed(1),
+      xepLoai,
+      bchName,
+      rank: idx + 1,
+      hasEvaluated: finalScore > 0 || comp.hasReview
+    };
   };
 
   // Danh sách 58 lớp được sắp xếp theo điểm thi đua thực tế của năm học đã chọn
@@ -6511,6 +6555,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     filteredMilestones,
     getClassDisciplineStats,
     getClassDisciplineYearStats,
+    computeClassMovementScore,
     getClassEmulationData,
     getComprehensiveEmulationData,
     getEligibleClasses,

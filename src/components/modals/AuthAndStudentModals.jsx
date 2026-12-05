@@ -358,7 +358,7 @@ export default function AuthAndStudentModals({ ctx }) {
                         checked={pickMemberNongCot}
                         onChange={e => setPickMemberNongCot(e.target.checked)}
                       />
-                      Đánh dấu Nòng cốt (+0.1đ)
+                      Đánh dấu Nòng cốt (+0.25đ)
                     </label>
                   </div>
 

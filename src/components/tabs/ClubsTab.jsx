@@ -693,7 +693,7 @@ export default function ClubsTab({ ctx }) {
                     </div>
 
                     <div style={{ background: '#fff', padding: '18px', borderRadius: '10px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', borderLeft: '4px solid #16a34a' }}>
-                      <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>NÒNG CỐT TÍCH CỰC (+0.1Đ/BẠN)</div>
+                      <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>NÒNG CỐT TÍCH CỰC (+0.25Đ/HS)</div>
                       <div style={{ fontSize: '26px', fontWeight: '800', color: '#16a34a', marginTop: '4px' }}>
                         {activeCoreCount} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>thành viên</span>
                       </div>
@@ -884,7 +884,7 @@ export default function ClubsTab({ ctx }) {
                             BẢNG ĐỐI SOÁT ĐỒNG BỘ ĐIỂM THƯỞNG MỤC VI.4 CHO TOÀN BỘ 58 CHI ĐOÀN
                           </h4>
                           <div style={{ fontSize: '12px', color: '#64748b' }}>
-                            Công thức chuẩn hoá: <strong>+0.1 điểm / thành viên nòng cốt tích cực</strong> (trần tối đa 3.0 điểm/lớp)
+                            Công thức chuẩn hoá: <strong>+0.25 điểm / thành viên nòng cốt tích cực</strong> (trần tối đa 3.0 điểm/lớp)
                           </div>
                         </div>
                       </div>
@@ -949,7 +949,7 @@ export default function ClubsTab({ ctx }) {
                             <th style={{ padding: '10px' }}>Họ và tên thành viên</th>
                             <th style={{ padding: '10px' }}>Chi đoàn lớp</th>
                             <th style={{ padding: '10px' }}>Vai trò / Chức vụ</th>
-                            <th style={{ padding: '10px', textAlign: 'center' }}>Xác nhận nòng cốt (+0.1đ)</th>
+                            <th style={{ padding: '10px', textAlign: 'center' }}>Xác nhận nòng cốt (+0.25đ)</th>
                             <th style={{ padding: '10px', textAlign: 'center' }}>Trạng thái</th>
                             {(userRole === 'clb' || userRole === 'admin') && (
                               <th style={{ padding: '10px', textAlign: 'center', width: '70px' }}>Thao tác</th>

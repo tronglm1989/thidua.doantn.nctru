@@ -6,7 +6,7 @@ import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
-    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, classOrgData = {}, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
+    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, classOrgData = {}, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, computeClassMovementScore, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
   } = ctx;
 
   const [progressFilterStatus, setProgressFilterStatus] = useState('all'); // 'all' | 'not_submitted' | 'pending_review' | 'completed'
@@ -80,14 +80,14 @@ export default function AdminConsoleTab({ ctx }) {
         ...clsObj,
         bchPhuTrach: getBchForClass(cls.ten_lop),
         selfCount,
-        selfTotal: selfTotal.toFixed(1),
+        selfTotal: (computeClassMovementScore ? computeClassMovementScore(cls.id).selfTotal : selfTotal).toFixed(1),
         isDraftOnly,
         isSelfSubmitted,
         revCount,
         baseRevCount,
         manualRevCount,
         activityRevCount,
-        revTotal: revTotal.toFixed(1),
+        revTotal: (computeClassMovementScore ? computeClassMovementScore(cls.id).revTotal : revTotal).toFixed(1),
         isReviewed,
         isReturned,
         isResubmitted,

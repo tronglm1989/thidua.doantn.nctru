@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, partyNomineesList, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, computeClassMovementScore, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, partyNomineesList, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   const [reviewSearch, setReviewSearch] = useState('');
@@ -87,7 +87,11 @@ export default function ReviewTab({ ctx }) {
     const dangChamDo = !daThamDinh && !isReturned && (manualRevCount > 0 || activityRevCount > 0);
 
     const statusKey = daThamDinh ? 'reviewed' : (isReturned ? 'returned' : (coDiem ? 'pending' : 'not_submitted'));
-    return { cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, isReturned, isResubmitted, returnInfo: curClassReviews, dangChamDo, baseRevCount, manualRevCount, activityRevCount, statusKey };
+    const unified = computeClassMovementScore ? computeClassMovementScore(cls.id) : null;
+    const finalTuCham = unified ? unified.selfTotal : tongDiemTuCham;
+    const finalThamDinh = unified ? unified.revTotal : tongDiemThamDinh;
+    const finalCoDiem = unified ? (unified.hasSelf || coDiem) : coDiem;
+    return { cls, tongDiemTuCham: finalTuCham, coDiem: finalCoDiem, tongDiemThamDinh: finalThamDinh, daThamDinh, isReturned, isResubmitted, returnInfo: curClassReviews, dangChamDo, baseRevCount, manualRevCount, activityRevCount, statusKey };
   });
 
   const filteredClasses = enrichedClasses.filter(({ cls, statusKey }) => {
@@ -153,18 +157,9 @@ export default function ReviewTab({ ctx }) {
             {reviewClassId && (() => {
               const targetCls = DEFAULT_CLASSES.find(c => c.id === reviewClassId);
               const curClassReviews = reviewScores[reviewClassId] || {};
-              let sumRev = 0;
-              Object.keys(curClassReviews).forEach(k => {
-                const v = parseFloat(curClassReviews[k]?.diem);
-                if (!isNaN(v)) sumRev += v;
-              });
-              const targetSelfObj = scores[reviewClassId] || {};
-              let sumSelf = 0;
-              Object.keys(targetSelfObj).forEach(k => {
-                const v = targetSelfObj[k];
-                const num = typeof v === 'object' ? parseFloat(v?.diem) : parseFloat(v);
-                if (!isNaN(num)) sumSelf += num;
-              });
+              const unifiedPanel = computeClassMovementScore ? computeClassMovementScore(reviewClassId) : null;
+              const sumRev = unifiedPanel ? unifiedPanel.revTotal : 0;
+              const sumSelf = unifiedPanel ? unifiedPanel.selfTotal : 0;
 
               return (
                 <div ref={reviewPanelRef} style={{ border: '2px solid #005baa', borderRadius: '10px', padding: '18px', marginBottom: '22px', background: '#f8fafc', boxShadow: '0 4px 14px rgba(0,91,170,0.12)' }}>
