@@ -69,7 +69,7 @@ export default function LeaderboardTab({ ctx }) {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <span style={{ background: '#005baa', color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
-                      ★ THI ĐUA TOÀN TRƯỜNG
+                      ★ THI ĐUA THEO KHỐI
                     </span>
                     {isDisciplinePublished ? (
                       <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
@@ -81,7 +81,7 @@ export default function LeaderboardTab({ ctx }) {
                       </span>
                     )}
                     <h2 style={{ color: "#005baa", margin: 0, fontSize: "22px" }}>
-                      BẢNG TỔNG SẮP THI ĐUA TOÀN TRƯỜNG (58 CHI ĐOÀN)
+                      BẢNG XẾP HẠNG THI ĐUA THEO TỪNG KHỐI (KHỐI 10 • 11 • 12)
                     </h2>
                   </div>
                   <p style={{ color: "#64748b", fontSize: "13px", margin: "6px 0 0" }}>
@@ -277,7 +277,7 @@ export default function LeaderboardTab({ ctx }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredLeaderboard.map((cls, idx) => {
+                    {(leaderboardGradeFilter === 'all' ? [...filteredLeaderboard].sort((a, b) => a.khoi - b.khoi) : filteredLeaderboard).map((cls, idx) => {
                       const compData = getComprehensiveEmulationData(cls, leaderboardPeriod);
                       const moveData = getClassEmulationData(cls, idx, selectedAcademicYear);
                       const discHK1 = getClassDisciplineStats(cls.id, 'HK1');
@@ -287,22 +287,29 @@ export default function LeaderboardTab({ ctx }) {
                       const htHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
                       const htYear = parseFloat(((htHK1 + htHK2 * 2) / 3).toFixed(1));
 
-                      const tier = compData.xepLoai;
+                      const tier = effectiveMode === 'movement' ? moveData.xepLoai : compData.xepLoai;
                       let tierColor = "#64748b";
                       let tierBg = "#f1f5f9";
-                      if (tier === "Xuất sắc toàn diện") {
+                      if (tier === "Xuất sắc toàn diện" || tier === "Hoàn thành xuất sắc nhiệm vụ") {
                         tierColor = "#15803d"; tierBg = "#dcfce7";
-                      } else if (tier === "Chi đoàn Vững mạnh xuất sắc" || tier === "Vững mạnh xuất sắc") {
+                      } else if (tier === "Chi đoàn Vững mạnh xuất sắc" || tier === "Vững mạnh xuất sắc" || tier === "Hoàn thành tốt nhiệm vụ") {
                         tierColor = "#0369a1"; tierBg = "#e0f2fe";
-                      } else if (tier === "Chi đoàn Tiên tiến" || tier === "Tiên tiến") {
+                      } else if (tier === "Chi đoàn Tiên tiến" || tier === "Tiên tiến" || tier === "Hoàn thành nhiệm vụ") {
                         tierColor = "#b45309"; tierBg = "#fef3c7";
+                      } else if (tier === "Không hoàn thành nhiệm vụ") {
+                        tierColor = "#b91c1c"; tierBg = "#fee2e2";
                       }
 
                       return (
                         <tr key={cls.id} style={{ borderBottom: "1px solid #e2e8f0", background: idx % 2 === 0 ? "#fff" : "#fafafa" }}>
-                          <td style={{ padding: "10px 8px", textAlign: "center", fontWeight: "bold", color: idx < 3 ? "#d97706" : "#64748b" }}>
-                            {idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : idx + 1}
-                          </td>
+                          {(() => {
+                            const gradeRank = sortedClasses.filter(sc => sc.khoi === cls.khoi).findIndex(sc => sc.id === cls.id) + 1;
+                            return (
+                              <td style={{ padding: "10px 8px", textAlign: "center", fontWeight: "bold", color: gradeRank <= 3 ? "#d97706" : "#64748b" }}>
+                                {gradeRank === 1 ? "🥇 1" : gradeRank === 2 ? "🥈 2" : gradeRank === 3 ? "🥉 3" : gradeRank}
+                              </td>
+                            );
+                          })()}
                           <td style={{ padding: "10px", fontWeight: "bold", color: "#005baa" }}>
                             {cls.ten_lop}
                           </td>

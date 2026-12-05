@@ -4,7 +4,7 @@ import { DEFAULT_DIALOGUE_TOPICS, HONORED_CATEGORIES } from '../../data/criteria
 
 export default function AdminAndHonoredModals({ ctx }) {
   const {
-    activeClubTarget, clbMembers, currentClass, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, userRole
+    activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, userRole
   } = ctx;
 
   return (
@@ -995,8 +995,30 @@ export default function AdminAndHonoredModals({ ctx }) {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '10px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên học sinh: *</label>
-                    <input id="nct_adminandhonoredmodals_input_43" name="nct_adminandhonoredmodals_input_43" type="text" required placeholder="Ví dụ: Nguyễn Văn An" value={hs3totNominateForm.hoTen} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hoTen: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên Đoàn viên: *</label>
+                    {(() => {
+                      const dvInClass = (masterStudents || []).filter(s => String(s.lopId) === String(hs3totNominateForm.lopId) && s.laDoanVien);
+                      if (dvInClass.length > 0) {
+                        return (
+                          <select
+                            id="nct_adminandhonoredmodals_input_43"
+                            name="nct_adminandhonoredmodals_input_43"
+                            required
+                            value={hs3totNominateForm.hoTen}
+                            onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hoTen: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          >
+                            <option value="">-- Chọn Đoàn viên của lớp ({dvInClass.length} ĐV) --</option>
+                            {dvInClass.map(s => (
+                              <option key={s.id} value={s.hoTen}>{s.hoTen}</option>
+                            ))}
+                          </select>
+                        );
+                      }
+                      return (
+                        <input id="nct_adminandhonoredmodals_input_43" name="nct_adminandhonoredmodals_input_43" type="text" required placeholder="Chưa có DS Đoàn viên lớp (nhập tên)..." value={hs3totNominateForm.hoTen} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hoTen: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                      );
+                    })()}
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp: *</label>
@@ -1373,16 +1395,47 @@ export default function AdminAndHonoredModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
-                    Họ và tên học sinh: *
+                    {honoredForm.danhMuc === 'loi_bac' ? 'Họ và tên Đoàn viên (chỉ lọc ĐV): *' : 'Họ và tên học sinh trong lớp: *'}
                   </label>
-                  <input id="nct_adminandhonoredmodals_input_73" name="nct_adminandhonoredmodals_input_73"
-                    type="text"
-                    required
-                    placeholder="Ví dụ: Nguyễn Văn An"
-                    value={honoredForm.hoTen}
-                    onChange={(e) => setHonoredForm({ ...honoredForm, hoTen: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                  {(() => {
+                    const targetCid = (userRole === 'chidoan' && currentClass) ? currentClass.id : honoredForm.lopId;
+                    const isDoanVienOnly = honoredForm.danhMuc === 'loi_bac';
+                    const candidates = (masterStudents || []).filter(s => String(s.lopId) === String(targetCid) && (!isDoanVienOnly || s.laDoanVien));
+                    if (candidates.length > 0) {
+                      return (
+                        <select
+                          id="nct_adminandhonoredmodals_input_73"
+                          name="nct_adminandhonoredmodals_input_73"
+                          required
+                          value={honoredForm.hoTen}
+                          onChange={(e) => {
+                            const picked = candidates.find(s => s.hoTen === e.target.value);
+                            setHonoredForm({
+                              ...honoredForm,
+                              hoTen: e.target.value,
+                              chuaVaoDoan: picked ? !picked.laDoanVien : honoredForm.chuaVaoDoan
+                            });
+                          }}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                        >
+                          <option value="">-- Chọn {isDoanVienOnly ? 'Đoàn viên' : 'học sinh'} ({candidates.length}) --</option>
+                          {candidates.map(s => (
+                            <option key={s.id} value={s.hoTen}>{s.hoTen}{s.laDoanVien ? ' (ĐV)' : ''}</option>
+                          ))}
+                        </select>
+                      );
+                    }
+                    return (
+                      <input id="nct_adminandhonoredmodals_input_73" name="nct_adminandhonoredmodals_input_73"
+                        type="text"
+                        required
+                        placeholder="Chưa có DS lớp trên hệ thống (nhập tên)..."
+                        value={honoredForm.hoTen}
+                        onChange={(e) => setHonoredForm({ ...honoredForm, hoTen: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                      />
+                    );
+                  })()}
                 </div>
 
                 <div>

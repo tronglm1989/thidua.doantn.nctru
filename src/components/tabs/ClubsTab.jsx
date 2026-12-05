@@ -76,7 +76,7 @@ export default function ClubsTab({ ctx }) {
                   </div>
 
                   {/* Dropdown chọn CLB (Dành cho Admin hoặc Chi đoàn muốn xem CLB khác) */}
-                  {(userRole === 'admin' || userRole === 'chidoan') && (
+                  {userRole === 'admin' && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn CLB:</label>
                       <select id="nct_clubstab_select_1" name="nct_clubstab_select_1"
@@ -581,8 +581,106 @@ export default function ClubsTab({ ctx }) {
                 </div>
               )}
 
-              {/* PHÂN HỆ 1: THÀNH VIÊN & ĐỒNG BỘ ĐIỂM VI.4 (TẬP TRUNG HIỂN THỊ DUY NHẤT CHO CHI ĐOÀN) */}
-              {(userRole === 'chidoan' || clbSubTab === 'members') && (
+              {/* PHÂN HỆ 1A: GIAO DIỆN TINH GỌN RIÊNG CHO BÍ THƯ CHI ĐOÀN LỚP */}
+              {userRole === 'chidoan' && currentClass && (
+                <div style={{ background: '#fff', borderRadius: '12px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', paddingBottom: '12px', borderBottom: '2px solid #e2e8f0' }}>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#005baa', fontSize: '17px' }}>
+                        📋 DANH SÁCH HỌC SINH LỚP {currentClass.ten_lop} THAM GIA CÁC CÂU LẠC BỘ
+                      </h3>
+                      <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '4px' }}>
+                        Tổng hợp các bạn lớp {currentClass.ten_lop} đang sinh hoạt tại 20 CLB, chức vụ và trạng thái cộng điểm Mục VI.4 (+0.25đ/bạn nòng cốt, tối đa 3.0đ).
+                      </div>
+                    </div>
+                    <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', padding: '8px 14px', borderRadius: '8px', textAlign: 'right' }}>
+                      <div style={{ fontSize: '11px', color: '#15803d', fontWeight: 'bold' }}>ĐIỂM CỘNG MỤC VI.4</div>
+                      <div style={{ fontSize: '18px', fontWeight: '800', color: '#16a34a' }}>
+                        +{classClbStats[currentClass.id]?.score || '0.0'} đ
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '14px' }}>
+                    <input
+                      id="nct_clubstab_chidoan_search"
+                      name="nct_clubstab_chidoan_search"
+                      type="text"
+                      placeholder="🔍 Tìm nhanh tên học sinh hoặc tên Câu lạc bộ..."
+                      value={clbMemberSearch}
+                      onChange={(e) => setClbMemberSearch(e.target.value)}
+                      style={{ width: '100%', maxWidth: '380px', padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    />
+                  </div>
+
+                  <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '10px', width: '55px', textAlign: 'center' }}>STT</th>
+                          <th style={{ padding: '10px' }}>Họ và tên học sinh</th>
+                          <th style={{ padding: '10px' }}>Câu lạc bộ tham gia</th>
+                          <th style={{ padding: '10px' }}>Chức vụ / Vai trò</th>
+                          <th style={{ padding: '10px', textAlign: 'center' }}>Điều kiện cộng điểm VI.4</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const myClassMems = (clbMembers || [])
+                            .filter(m => String(m.lopId) === String(currentClass.id))
+                            .map(m => {
+                              const clbObj = clbList.find(c => String(c.id) === String(m.clbId));
+                              return { ...m, clbTen: clbObj?.ten || `CLB #${m.clbId}`, clbDissolved: clbObj?.trangThai === 'giai_the' };
+                            })
+                            .filter(m => {
+                              if (!clbMemberSearch.trim()) return true;
+                              const q = clbMemberSearch.toLowerCase();
+                              return (m.hoTen || '').toLowerCase().includes(q) || (m.clbTen || '').toLowerCase().includes(q);
+                            });
+
+                          if (myClassMems.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan="5" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
+                                  Hiện chưa có học sinh nào của Chi đoàn {currentClass.ten_lop} được ghi nhận trong danh sách các Câu lạc bộ.
+                                </td>
+                              </tr>
+                            );
+                          }
+                          return myClassMems.map((m, idx) => (
+                            <tr key={m.id || idx} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                              <td style={{ padding: '10px', textAlign: 'center', color: '#64748b', fontWeight: 'bold' }}>{idx + 1}</td>
+                              <td style={{ padding: '10px', fontWeight: 'bold', color: '#1e293b' }}>{m.hoTen}</td>
+                              <td style={{ padding: '10px', color: '#005baa', fontWeight: '600' }}>
+                                {m.clbTen} {m.clbDissolved && <span style={{ fontSize: '11px', color: '#dc2626' }}>(Đã giải thể)</span>}
+                              </td>
+                              <td style={{ padding: '10px' }}>
+                                <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold' }}>
+                                  {m.vaiTro || 'Thành viên'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '10px', textAlign: 'center' }}>
+                                {m.laNongCot && m.trangThai === 'tich_cuc' ? (
+                                  <span style={{ background: '#dcfce7', color: '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                                    ✓ Nòng cốt (+0.25đ)
+                                  </span>
+                                ) : (
+                                  <span style={{ background: '#f1f5f9', color: '#64748b', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px' }}>
+                                    Thành viên thường
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ));
+                        })()}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 1B: THÀNH VIÊN & ĐỒNG BỘ ĐIỂM VI.4 (DÀNH CHO CLB & ADMIN) */}
+              {(userRole !== 'chidoan' && clbSubTab === 'members') && (
                 <div>
                   {/* 4 Thẻ KPI nhân sự CLB */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '15px', marginBottom: '20px' }}>

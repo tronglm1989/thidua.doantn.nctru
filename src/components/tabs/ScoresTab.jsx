@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ScoresTab({ ctx }) {
   const {
-    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
+    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleWithdrawAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
   } = ctx;
 
   return (
@@ -75,6 +75,41 @@ export default function ScoresTab({ ctx }) {
                 </button>
               </div>
             )}
+
+            {/* Thanh trạng thái Lưu nháp / Đã gửi chính thức */}
+            {(() => {
+              const targetCid = activeScoreClass?.id;
+              const clsSc = targetCid ? (scores[targetCid] || {}) : {};
+              const revSt = targetCid ? (reviewScores[targetCid] || {}) : {};
+              const isSubmitted = clsSc._trangThaiNop === 'da_gui' && revSt._trangThaiTraVe !== 'tra_ve';
+              const isDraft = clsSc._trangThaiNop === 'nhap';
+              if (isSubmitted && !revSt._daChotThamDinh) {
+                return (
+                  <div style={{ background: '#f0fdf4', border: '1.5px solid #16a34a', color: '#166534', padding: '12px 16px', borderRadius: '8px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <div style={{ fontSize: '13px' }}>
+                      ⏳ <strong>ĐÃ GỬI BẢNG TỰ ĐÁNH GIÁ CHÍNH THỨC</strong> {clsSc._thoiGianGui ? `(lúc ${clsSc._thoiGianGui})` : ''} — Đang tạm khóa chỉnh sửa để chờ BCH thẩm định.
+                    </div>
+                    {!systemConfig.daKhoaNopBai && !isArchiveYear && userRole === 'chidoan' && (
+                      <button
+                        type="button"
+                        onClick={handleWithdrawAssessment}
+                        style={{ background: '#fff', color: '#b45309', border: '1px solid #f59e0b', padding: '6px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        🔓 Rút lại để chỉnh sửa (Lưu nháp)
+                      </button>
+                    )}
+                  </div>
+                );
+              }
+              if (isDraft) {
+                return (
+                  <div style={{ background: '#eff6ff', border: '1.5px solid #3b82f6', color: '#1e40af', padding: '10px 16px', borderRadius: '8px', marginBottom: '16px', fontSize: '13px' }}>
+                    📝 <strong>Trạng thái: Đang lưu nháp</strong> — Chi đoàn có thể tiếp tục nhập và chỉnh sửa. Khi hoàn tất hãy bấm nút <strong>"📤 Gửi Bảng Tự Đánh Giá Lên BCH"</strong> ở cuối trang.
+                  </div>
+                );
+              }
+              return null;
+            })()}
 
             {/* Thông báo khi hồ sơ bị BCH trả về làm lại hoặc vừa nộp lại */}
             {(() => {
@@ -601,14 +636,46 @@ export default function ScoresTab({ ctx }) {
 
             <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
               <div style={{ color: saveStatus && (saveStatus.startsWith('⚠️') || saveStatus.startsWith('⛔')) ? '#dc2626' : '#16a34a', fontWeight: 'bold' }}>{saveStatus}</div>
-              {!systemConfig.daKhoaNopBai && !isArchiveYear && (
-                <button
-                  onClick={handleSaveAssessment}
-                  style={{ background: '#005baa', color: '#fff', border: 'none', padding: '12px 32px', borderRadius: '6px', fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
-                >
-                  {reviewScores[currentClass?.id]?._trangThaiTraVe === 'tra_ve' ? '🔄 Lưu & Nộp Lại Bảng Tự Đánh Giá ➜' : 'Lưu Bảng Tự Đánh Giá ➜'}
-                </button>
-              )}
+              {!systemConfig.daKhoaNopBai && !isArchiveYear && (() => {
+                const cidNow = currentClass?.id;
+                const isLockedBySubmit = cidNow && scores[cidNow]?._trangThaiNop === 'da_gui' && reviewScores[cidNow]?._trangThaiTraVe !== 'tra_ve';
+                if (isLockedBySubmit) {
+                  return (
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#15803d', background: '#dcfce7', padding: '8px 14px', borderRadius: '6px' }}>
+                        ✓ Đã gửi chính thức lên BCH
+                      </span>
+                      {!reviewScores[cidNow]?._daChotThamDinh && (
+                        <button
+                          type="button"
+                          onClick={handleWithdrawAssessment}
+                          style={{ background: '#fff', color: '#b45309', border: '1.5px solid #f59e0b', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13.5px', cursor: 'pointer' }}
+                        >
+                          🔓 Rút lại để sửa tiếp
+                        </button>
+                      )}
+                    </div>
+                  );
+                }
+                return (
+                  <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAssessment(false)}
+                      style={{ background: '#f1f5f9', color: '#0f172a', border: '1.5px solid #94a3b8', padding: '11px 22px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
+                    >
+                      💾 Lưu Nháp (Tiếp tục sửa sau)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAssessment(true)}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '12px 28px', borderRadius: '6px', fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      {reviewScores[currentClass?.id]?._trangThaiTraVe === 'tra_ve' ? '🔄 Gửi Nộp Lại Bảng Tự Đánh Giá ➜' : '📤 Gửi Bảng Tự Đánh Giá Lên BCH ➜'}
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           
             {/* LỊCH SỬ ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM CỦA LỚP */}

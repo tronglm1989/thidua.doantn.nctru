@@ -1067,6 +1067,7 @@ export default function App() {
       let tongDiem = 0;
       let hasScore = false;
       Object.keys(clsScores).forEach(k => {
+        if (String(k).startsWith('_')) return;
         const val = clsScores[k];
         if (typeof val === 'number' && val > 0) {
           tongDiem += val;
@@ -1632,17 +1633,22 @@ const isCurrentClassEligible = (act) => {
       return next;
     });
 
-    // 2. Tự động đồng bộ sang activityRegistrations cho các lớp có tham gia
+    // 2. Tự động đồng bộ sang activityRegistrations cho các lớp có tham gia (lấy đúng sĩ số thật của lớp)
     const newRegsForAct = {};
     Object.values(resultFormMap).forEach(item => {
       if (item.thamGia) {
+        const prevReg = activityRegistrations[actId]?.[item.lopId];
+        const liveSiSo = getLiveClassOrg(item.lopId).siSo;
+        const realQty = (prevReg && prevReg.thoiGian !== 'Cập nhật từ biên bản kết quả' && prevReg.soLuong)
+          ? prevReg.soLuong
+          : (liveSiSo > 0 ? liveSiSo : 45);
         newRegsForAct[item.lopId] = {
           lopId: item.lopId,
           tenLop: item.tenLop,
-          soLuong: 45,
-          truongDoan: 'Bí thư Chi đoàn',
-          sdt: '',
-          thoiGian: 'Cập nhật từ biên bản kết quả',
+          soLuong: realQty,
+          truongDoan: prevReg?.truongDoan || 'Bí thư Chi đoàn',
+          sdt: prevReg?.sdt || '',
+          thoiGian: prevReg?.thoiGian || 'Cập nhật từ biên bản kết quả',
           trangThai: 'hop_le',
           ghiChu: item.giaiThuong !== 'KhongGiai' ? `${item.giaiThuong} (+${item.diemCong}đ)` : 'Hoàn thành tham gia'
         };
@@ -1910,11 +1916,11 @@ const isCurrentClassEligible = (act) => {
     const phongTraoHK2 = phongTraoHK1; // Điểm phong trào HK2 căn cứ theo kết quả thẩm định
 
     // Tính điểm HK1
-    const toanDienHK1 = parseFloat(((kyLuatStatsHK1.average * 3 + hocTapHK1 * 3 + phongTraoHK1) / 7).toFixed(2));
+    const toanDienHK1 = parseFloat(((kyLuatStatsHK1.average * 3 + hocTapHK1 * 3 + phongTraoHK1) / 7).toFixed(3));
     // Tính điểm HK2
-    const toanDienHK2 = parseFloat(((kyLuatStatsHK2.average * 3 + hocTapHK2 * 3 + phongTraoHK2) / 7).toFixed(2));
+    const toanDienHK2 = parseFloat(((kyLuatStatsHK2.average * 3 + hocTapHK2 * 3 + phongTraoHK2) / 7).toFixed(3));
     // Tính điểm Cả năm = (HK1 + HK2 * 2) / 3
-    const toanDienCaNam = parseFloat(((toanDienHK1 + toanDienHK2 * 2) / 3).toFixed(2));
+    const toanDienCaNam = parseFloat(((toanDienHK1 + toanDienHK2 * 2) / 3).toFixed(3));
 
     const kyLuatAvgCaNam = parseFloat(((kyLuatStatsHK1.average + kyLuatStatsHK2.average * 2) / 3).toFixed(1));
     const hocTapAvgCaNam = parseFloat(((hocTapHK1 + hocTapHK2 * 2) / 3).toFixed(1));
@@ -1947,10 +1953,10 @@ const isCurrentClassEligible = (act) => {
       kyLuat: activeKyLuat.toFixed(1),
       hocTap: activeHocTap.toFixed(1),
       phongTrao: activePhongTrao.toFixed(1),
-      finalScore: activeScore.toFixed(2),
-      toanDienHK1: toanDienHK1.toFixed(2),
-      toanDienHK2: toanDienHK2.toFixed(2),
-      toanDienCaNam: toanDienCaNam.toFixed(2),
+      finalScore: activeScore.toFixed(3),
+      toanDienHK1: toanDienHK1.toFixed(3),
+      toanDienHK2: toanDienHK2.toFixed(3),
+      toanDienCaNam: toanDienCaNam.toFixed(3),
       countedWeeks: period === 'HK2' ? kyLuatStatsHK2.countedWeeks : kyLuatStatsHK1.countedWeeks,
       totalWeeks: period === 'HK2' ? kyLuatStatsHK2.totalWeeks : kyLuatStatsHK1.totalWeeks,
       xepLoai,
@@ -4964,6 +4970,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     };
   };
 
+  useEffect(() => {
+    if (currentClass?.id) {
+      const realSiSo = getLiveClassOrg(currentClass.id).siSo;
+      if (realSiSo > 0) {
+        setClassRegData(prev => ({ ...prev, soLuong: realSiSo }));
+      }
+    }
+  }, [currentClass?.id, masterStudents.length]);
+
   // Đồng bộ toàn bộ các tiêu chí có dữ liệu tự động (II.6, IV.3, VI.1a, VI.2, VI.4, VI.5) vào Bàn thẩm định 58 lớp
   const handleSyncAllAutoCriteria = async () => {
     const updatedReviews = { ...reviewScores };
@@ -5916,10 +5931,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const selfScore = hasSelf ? selfTot.toFixed(1) : '—';
 
       let xepLoai = 'Chưa xếp loại';
-      if (finalScore >= 100) xepLoai = 'Xuất sắc toàn diện';
-      else if (finalScore >= 95) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
-      else if (finalScore >= 90) xepLoai = 'Chi đoàn Tiên tiến';
-      else if (finalScore > 0) xepLoai = 'Khá';
+      if (finalScore >= 90) xepLoai = 'Hoàn thành xuất sắc nhiệm vụ';
+      else if (finalScore >= 70) xepLoai = 'Hoàn thành tốt nhiệm vụ';
+      else if (finalScore >= 50) xepLoai = 'Hoàn thành nhiệm vụ';
+      else if (finalScore > 0 || hasReview || hasSelf) xepLoai = 'Không hoàn thành nhiệm vụ';
 
       return { officialScore, selfScore, clbScore, prizeScore: prizeScore.toFixed(1), actBonusScore: actBonusScore.toFixed(1), xepLoai, bchName, rank: idx + 1, hasEvaluated: finalScore > 0 };
   };
@@ -5950,36 +5965,41 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       "Công thức tính"
     ];
 
-    const sortedForExport = [...classesToExport].sort((a, b) => {
-      const sA = parseFloat(getComprehensiveEmulationData(a, period).finalScore);
-      const sB = parseFloat(getComprehensiveEmulationData(b, period).finalScore);
-      return sB - sA;
-    });
-
-    const rows = sortedForExport.map((cls, idx) => {
-      const comp = getComprehensiveEmulationData(cls, period);
-      return [
-        idx + 1,
-        cls.ten_lop,
-        `Khối ${cls.khoi}`,
-        `"${cls.gv}"`,
-        `"${comp.bchName}"`,
-        comp.kyLuat,
-        comp.hocTap,
-        comp.phongTrao,
-        comp.finalScore,
-        `"${comp.xepLoai}"`,
-        period === 'CANAM' ? `"(Toàn diện HK1 + Toàn diện HK2 x 2) / 3"` : `"(Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7"`
-      ];
-    });
+    const gradeBlocks = [10, 11, 12]
+      .map(khoi => {
+        const listInGrade = classesToExport
+          .filter(c => c.khoi === khoi)
+          .sort((a, b) => {
+            const sA = parseFloat(getComprehensiveEmulationData(a, period).finalScore);
+            const sB = parseFloat(getComprehensiveEmulationData(b, period).finalScore);
+            return sB - sA;
+          });
+        if (listInGrade.length === 0) return [];
+        const gradeRows = listInGrade.map((cls, idx) => {
+          const comp = getComprehensiveEmulationData(cls, period);
+          return [
+            idx + 1,
+            cls.ten_lop,
+            `Khối ${cls.khoi}`,
+            `"${cls.gv}"`,
+            `"${comp.bchName}"`,
+            comp.kyLuat,
+            comp.hocTap,
+            comp.phongTrao,
+            comp.finalScore,
+            `"${comp.xepLoai}"`,
+            period === 'CANAM' ? `"(Toàn diện HK1 + Toàn diện HK2 x 2) / 3"` : `"(Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7"`
+          ].join(",");
+        });
+        return ["", `"--- BẢNG XẾP HẠNG KHỐI ${khoi} (${listInGrade.length} CHI ĐOÀN) ---"`, headers.join(","), ...gradeRows];
+      })
+      .flat();
 
     const csvContent = "\ufeff" + [
-      `"BẢNG TỔNG SẮP THI ĐUA TOÀN DIỆN TRƯỜNG THPT NGUYỄN CÔNG TRỨ — ${periodLabel}"`,
+      `"BẢNG XẾP HẠNG THI ĐUA THEO KHỐI TRƯỜNG THPT NGUYỄN CÔNG TRỨ — ${periodLabel}"`,
       `"Công thức: Toàn diện HK = (Kỷ luật x 3 + Học tập x 3 + Phong trào) / 7 | Toàn diện Cả năm = (HK1 + HK2 x 2) / 3"`,
       `"Xuất bản ngày: ${new Date().toLocaleDateString("vi-VN")} — Tổng số: ${classesToExport.length} Chi đoàn"`,
-      "",
-      headers.join(","),
-      ...rows.map(r => r.join(","))
+      ...gradeBlocks
     ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -6224,7 +6244,29 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     return res;
   };
 
-  const handleSaveAssessment = async () => {
+  const handleWithdrawAssessment = async () => {
+    if (systemConfig.daKhoaNopBai) {
+      alert('Đợt nộp báo cáo đã bị khóa bởi Ban Thường Vụ Đoàn trường. Không thể rút lại!');
+      return;
+    }
+    const cid = currentClass?.id || 1;
+    const curRev = reviewScores[cid] || {};
+    if (curRev._daChotThamDinh) {
+      alert('Bảng tự đánh giá này đã được BCH chốt thẩm định nên không thể rút lại!');
+      return;
+    }
+    const nextClsScores = { ...(scores[cid] || {}), _trangThaiNop: 'nhap' };
+    const nextScores = { ...scores, [cid]: nextClsScores };
+    setScores(nextScores);
+    try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(nextScores)); } catch (e) {}
+    const res = await syncStateToSupabase(`scores_cls_${cid}`, nextClsScores);
+    setSaveStatus(res?.ok
+      ? '📝 Đã chuyển về trạng thái Lưu Nháp — Chi đoàn có thể tiếp tục chỉnh sửa và gửi lại sau!'
+      : '📝 Đã mở khóa chỉnh sửa trên máy này (Lưu nháp).');
+    setTimeout(() => setSaveStatus(''), 4500);
+  };
+
+  const handleSaveAssessment = async (isFinalSubmit = false) => {
     if (systemConfig.daKhoaNopBai) {
       alert('Đợt nộp báo cáo đã bị khóa bởi Ban Thường Vụ Đoàn trường. Không thể lưu thay đổi!');
       return;
@@ -6255,19 +6297,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
     });
 
+    if (isFinalSubmit) {
+      const emptyBaseCount = DEFAULT_CRITERIA.filter(c => c.id <= 22 && (!sanitizedClsScores[c.id] || sanitizedClsScores[c.id].diem === undefined || sanitizedClsScores[c.id].diem === '')).length;
+      if (emptyBaseCount > 0) {
+        if (!window.confirm(`Chi đoàn vẫn còn ${emptyBaseCount}/22 tiêu chí cơ bản chưa nhập điểm tự đánh giá.\n\nBạn có chắc chắn muốn GỬI CHÍNH THỨC lên BCH ngay bây giờ không? (Bấm Cancel để quay lại Lưu nháp và bổ sung tiếp)`)) {
+          return;
+        }
+      }
+      sanitizedClsScores._trangThaiNop = 'da_gui';
+      sanitizedClsScores._thoiGianGui = new Date().toLocaleString('vi-VN');
+    } else {
+      sanitizedClsScores._trangThaiNop = 'nhap';
+    }
+
     sanitizedScores[cid] = sanitizedClsScores;
+    setScores(sanitizedScores);
     if (fixedItems.length > 0) {
-      setScores(sanitizedScores);
       alert(`⛔ Phát hiện mục điểm vượt quá quy định tối đa:\n• ${fixedItems.join('\n• ')}\n\nHệ thống đã tự động điều chỉnh về mức điểm tối đa cho phép trước khi lưu!`);
     }
 
-    setSaveStatus('Đang lưu kết quả tự đánh giá...');
+    setSaveStatus(isFinalSubmit ? 'Đang gửi chính thức bảng tự đánh giá...' : 'Đang lưu bản nháp...');
     try {
       localStorage.setItem('nct_scores_2026_2027', JSON.stringify(sanitizedScores));
       const res = await syncStateToSupabase(`scores_cls_${cid}`, sanitizedClsScores);
       const curRev = reviewScores[cid] || {};
       let isResubmit = false;
-      if (curRev._trangThaiTraVe === 'tra_ve') {
+      if (isFinalSubmit && curRev._trangThaiTraVe === 'tra_ve') {
         isResubmit = true;
         const nextRevCls = {
           ...curRev,
@@ -6283,9 +6338,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         await syncStateToSupabase(`review_cls_${cid}`, nextRevCls);
       }
       if (res && res.ok) {
-        setSaveStatus(isResubmit
-          ? '🔄 Đã nộp lại bảng tự đánh giá lên máy chủ Supabase để BCH thẩm định lại!'
-          : '✓ Đã lưu và đồng bộ thành công bảng tự đánh giá lên máy chủ Supabase!');
+        if (!isFinalSubmit) {
+          setSaveStatus('💾 Đã lưu nháp lên máy chủ Supabase! Chi đoàn vẫn có thể tiếp tục chỉnh sửa.');
+        } else {
+          setSaveStatus(isResubmit
+            ? '🔄 Đã nộp lại bảng tự đánh giá lên máy chủ Supabase để BCH thẩm định lại!'
+            : '📤 Đã gửi chính thức bảng tự đánh giá lên BCH Đoàn trường!');
+        }
       } else {
         setSaveStatus(`⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ lên Supabase (${res?.error || 'Lỗi kết nối'})!`);
       }
@@ -6511,6 +6570,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleRosterFileUpload,
     handleSaveActivityResults,
     handleSaveAssessment,
+    handleWithdrawAssessment,
     handleSaveClassOrg,
     handleSaveClbInfo,
     handleSaveClbMeta,

@@ -4,7 +4,7 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
 
   return (
@@ -942,7 +942,22 @@ export default function NominateTab({ ctx }) {
 
                       <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào hệ thống Đoàn trường!'); }}>
                         <div style={{ marginBottom: '10px' }}>
-                          <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                          {(() => {
+                            const dvList = (masterStudents || []).filter(s => (!currentClass || String(s.lopId) === String(currentClass.id)) && s.laDoanVien);
+                            if (dvList.length > 0) {
+                              return (
+                                <select id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" required style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}>
+                                  <option value="">-- Chọn Đoàn viên ưu tú từ danh sách Đoàn viên lớp ({dvList.length} ĐV) --</option>
+                                  {dvList.map(s => (
+                                    <option key={s.id} value={s.hoTen}>{s.hoTen} ({s.tenLop})</option>
+                                  ))}
+                                </select>
+                              );
+                            }
+                            return (
+                              <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required placeholder="Họ và tên đoàn viên ưu tú (Chưa có DS Đoàn viên lớp)..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                            );
+                          })()}
                         </div>
                         <div style={{ marginBottom: '10px' }}>
                           <textarea id="nct_nominatetab_textarea_10" name="nct_nominatetab_textarea_10" rows="2" placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
@@ -953,78 +968,7 @@ export default function NominateTab({ ctx }) {
                       </form>
                     </div>
 
-                    {/* CỘT 2: GIỚI THIỆU ĐOÀN VIÊN ƯU TÚ HỌC NHẬN THỨC VỀ ĐẢNG */}
-                    <div style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                        <span style={{ fontSize: '22px' }}>🚩</span>
-                        <div>
-                          <h3 style={{ color: '#b91c1c', margin: 0, fontSize: '17px', fontWeight: 'bold' }}>
-                            2. Giới Thiệu Học Nhận Thức Về Đảng
-                          </h3>
-                          <div style={{ fontSize: '12px', color: '#64748b' }}>Dành cho đoàn viên ưu tú xuất sắc (Khối 10, 11, 12)</div>
-                        </div>
-                      </div>
-
-                      <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6, marginBottom: '16px' }}>
-                        Không giới hạn chỉ riêng khối 12. Đoàn viên tiêu biểu khối 10, 11 và 12 có lập trường tư tưởng vững vàng, học lực Tốt, hạnh kiểm Tốt đều được giới thiệu để Chi bộ cử tham gia Lớp bồi dưỡng nhận thức về Đảng (+2.0đ Mục VI.1a).
-                      </p>
-
-                      <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const headers = ["STT", "Ho_Va_Ten", "Chi_Doan", "Khoi", "Diem_TB", "Hanh_Kiem", "Danh_Hieu_Dat_Duoc", "Cam_Ket_Chinh_Tri"];
-                            const rows = [
-                              ["1", "Le Thi Mai", currentClass?.ten_lop || "12A1", "12", "9.1", "Tot", "Học sinh 3 tốt cấp Thành phố", "Phấn đấu đứng vào hàng ngũ của Đảng"],
-                              ["2", "Hoang Minh Quan", currentClass?.ten_lop || "11B6", "11", "8.9", "Tot", "Giải Ba HSG Thành phố môn Lịch sử", "Có nguyện vọng học bồi dưỡng Đảng"]
-                            ];
-                            const csvContent = "\ufeff" + [`"DANH SÁCH GIỚI THIỆU ĐOÀN VIÊN ƯU TÚ HỌC LỚP BỒI DƯỠNG NHẬN THỨC VỀ ĐẢNG"`, `"Chi đoàn: ${currentClass?.ten_lop || 'Mẫu'} — Năm học 2026 - 2027"`, "", headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-                            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-                            const url = URL.createObjectURL(blob);
-                            const link = document.createElement("a");
-                            link.href = url;
-                            link.download = `Mau_Gioi_Thieu_Cam_Tinh_Dang_${currentClass?.ten_lop || 'NCT'}.csv`;
-                            link.click();
-                          }}
-                          style={{ flex: 1, padding: '8px 12px', background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}
-                        >
-                          📥 Tải Mẫu File (.csv)
-                        </button>
-
-                        <label style={{ flex: 1, padding: '8px 12px', background: '#fffbeb', color: '#b45309', border: '1px dashed #f59e0b', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}>
-                          📁 Nộp File DS (.csv)
-                          <input id="nct_nominatetab_input_11" name="nct_nominatetab_input_11"
-                            type="file"
-                            accept=".csv"
-                            onChange={(e) => {
-                              const file = e.target.files && e.target.files[0];
-                              if (file) {
-                                alert(`✓ Đã tiếp nhận file giới thiệu đoàn viên ưu tú học nhận thức về Đảng: ${file.name}. Đoàn trường sẽ tổng hợp trình Chi bộ xem xét!`);
-                              }
-                            }}
-                            style={{ display: 'none' }}
-                          />
-                        </label>
-                      </div>
-
-                      <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã gửi hồ sơ giới thiệu Đoàn viên ưu tú học Nhận thức về Đảng đến Chi bộ và Đoàn trường!'); }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px', marginBottom: '10px' }}>
-                          <input id="nct_nominatetab_input_12" name="nct_nominatetab_input_12" type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
-                          <select id="nct_nominatetab_select_13" name="nct_nominatetab_select_13" style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
-                            <option value="12">Khối 12</option>
-                            <option value="11">Khối 11</option>
-                            <option value="10">Khối 10</option>
-                          </select>
-                        </div>
-                        <div style={{ marginBottom: '10px' }}>
-                          <textarea id="nct_nominatetab_textarea_14" name="nct_nominatetab_textarea_14" rows="2" placeholder="Quá trình rèn luyện, hạnh kiểm Tốt, học lực Giỏi và tinh thần tự nguyện rèn luyện..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
-                        </div>
-                        <button type="submit" style={{ width: '100%', background: '#b91c1c', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
-                          Gửi Hồ Sơ Giới Thiệu Sang Chi Bộ ➜
-                        </button>
-                      </form>
-                    </div>
-                  </div>
+                                      </div>
                 </div>
               )}
 

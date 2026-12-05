@@ -4,7 +4,7 @@ import { getActivityDeadlineInfo } from '../../data/criteriaAndYears';
 
 export default function ActivitiesTab({ ctx }) {
   const {
-    actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleDeleteActivity, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
+    actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleDeleteActivity, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
   } = ctx;
 
   return (
@@ -654,7 +654,11 @@ export default function ActivitiesTab({ ctx }) {
                                       )}
                                     </td>
                                     <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold' }}>
-                                      {reg ? `${reg.soLuong} HS` : '—'}
+                                      {reg ? (() => {
+                                        const liveSiSo = getLiveClassOrg ? getLiveClassOrg(cls.id).siSo : 0;
+                                        const displayQty = (reg.thoiGian === 'Cập nhật từ biên bản kết quả' && reg.soLuong === 45 && liveSiSo > 0) ? liveSiSo : reg.soLuong;
+                                        return `${displayQty} HS`;
+                                      })() : '—'}
                                     </td>
                                     <td style={{ padding: '10px', textAlign: 'center' }}>
                                       {(() => {

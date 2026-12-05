@@ -57,7 +57,7 @@ export default function NavTabBar({ ctx }) {
                       boxShadow: activeTab === 'leaderboard' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none'
                     }}
                   >
-                    📊 Bảng Xếp Hạng 58 Lớp
+                    📊 Bảng Xếp Hạng Theo Khối
                   </button>
                   {isSuperAdmin && (
                     <button
@@ -178,9 +178,11 @@ export default function NavTabBar({ ctx }) {
                 <button onClick={() => setActiveTab('nominate')} style={{ ...btnBase, flex: '1 1 140px', background: activeTab === 'nominate' ? '#005baa' : '#f8fafc', color: activeTab === 'nominate' ? '#fff' : '#475569' }}>
                   🎖️ 03. Vinh Danh
                 </button>
-                <button onClick={() => setActiveTab('leaderboard')} style={{ ...btnBase, flex: '1 1 140px', background: activeTab === 'leaderboard' ? '#005baa' : '#f8fafc', color: activeTab === 'leaderboard' ? '#fff' : '#475569' }}>
-                  📊 04. Xếp Hạng 58 Lớp
-                </button>
+                {userRole === 'admin' && (
+                  <button onClick={() => setActiveTab('leaderboard')} style={{ ...btnBase, flex: '1 1 140px', background: activeTab === 'leaderboard' ? '#005baa' : '#f8fafc', color: activeTab === 'leaderboard' ? '#fff' : '#475569' }}>
+                    📊 04. Xếp Hạng Theo Khối
+                  </button>
+                )}
                 <button onClick={() => setActiveTab('dialogue')} style={{ ...btnBase, flex: '1 1 140px', background: activeTab === 'dialogue' ? '#005baa' : '#f8fafc', color: activeTab === 'dialogue' ? '#fff' : '#475569' }}>
                   💬 05. Đối Thoại
                 </button>

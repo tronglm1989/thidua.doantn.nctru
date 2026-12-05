@@ -32,7 +32,8 @@ export default function AdminConsoleTab({ ctx }) {
           }
         }
       });
-      const isSelfSubmitted = selfCount > 0;
+      const isDraftOnly = clsScores._trangThaiNop === 'nhap';
+      const isSelfSubmitted = !isDraftOnly && (clsScores._trangThaiNop === 'da_gui' || selfCount > 0);
 
       const clsRev = reviewScores[cls.id] || {};
       let revCount = 0;
@@ -80,6 +81,7 @@ export default function AdminConsoleTab({ ctx }) {
         bchPhuTrach: getBchForClass(cls.ten_lop),
         selfCount,
         selfTotal: selfTotal.toFixed(1),
+        isDraftOnly,
         isSelfSubmitted,
         revCount,
         baseRevCount,
@@ -435,7 +437,11 @@ ${parts.join('\n')}
                             <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                               {r.isSelfSubmitted ? (
                                 <span style={{ background: '#dcfce7', color: '#166534', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
-                                  ✓ {r.selfCount}/28 ({r.selfTotal}đ)
+                                  ✓ Đã gửi ({r.selfCount}/29 • {r.selfTotal}đ)
+                                </span>
+                              ) : r.isDraftOnly ? (
+                                <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  📝 Lưu nháp ({r.selfCount}/29)
                                 </span>
                               ) : (
                                 <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
