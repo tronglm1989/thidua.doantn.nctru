@@ -549,11 +549,11 @@ export default function HomeTab({ ctx }) {
                       </h3>
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                      Bảng vinh danh các Chi đoàn nộp sớm 100%, đủ quân số và đạt giải thưởng cao.
+                      Tổng hợp điểm các Chi đoàn đạt được qua các phong trào đã được Đoàn trường chấm và xác nhận.
                     </div>
                   </div>
                   <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
-                    100% Hoàn Thành
+                    Đang cập nhật theo học kỳ
                   </span>
                 </div>
 
@@ -564,20 +564,20 @@ export default function HomeTab({ ctx }) {
                         <th style={{ padding: '8px 6px', width: '40px' }}>Hạng</th>
                         <th style={{ padding: '8px 10px' }}>Chi đoàn</th>
                         <th style={{ padding: '8px 10px' }}>GVCN</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'center' }}>Tiến độ</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Điểm thi đua</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'center' }}>Trạng thái</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Điểm đã xác nhận</th>
                       </tr>
                     </thead>
                     <tbody>
                       {topActiveClasses.length === 0 ? (
                         <tr>
-                          <td colSpan={6} style={{ padding: '36px 16px', textAlign: 'center', color: '#64748b', background: '#f8fafc' }}>
+                          <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: '#64748b', background: '#f8fafc' }}>
                             <div style={{ fontSize: '28px', marginBottom: '8px' }}>📊</div>
                             <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px' }}>
                               Đang trong giai đoạn đầu kỳ thi đua năm học mới
                             </div>
                             <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                              Bảng xếp hạng Top 10 sẽ tự động cập nhật ngay khi các Chi đoàn nộp đánh giá thi đua và được thẩm định điểm.
+                              Bảng Top 10 sẽ tự động cập nhật ngay khi Đoàn trường chấm và xác nhận điểm các hoạt động phong trào của Chi đoàn.
                             </div>
                           </td>
                         </tr>
@@ -589,7 +589,7 @@ export default function HomeTab({ ctx }) {
                           </td>
                           <td style={{ padding: '10px' }}>
                             <div style={{ fontWeight: 'bold', color: '#005baa' }}>{c.ten}</div>
-                            <div style={{ fontSize: '11px', color: '#16a34a', fontWeight: '500' }}>{c.danhHieu}</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>Khối {c.khoi}</div>
                           </td>
                           <td style={{ padding: '10px', color: '#475569', fontSize: '12px' }}>{c.gv}</td>
                           <td style={{ padding: '10px', textAlign: 'center' }}>

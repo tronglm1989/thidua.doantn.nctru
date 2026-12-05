@@ -5962,31 +5962,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     };
   };
 
-  // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT HỌC KỲ (Dùng chung công thức điểm thi đua thống nhất)
+  // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT HỌC KỲ (Chỉ tính điểm Đoàn trường đã chấm & xác nhận, chưa xếp loại cuối kỳ)
   const topActiveClasses = useMemo(() => {
     const list = [];
     DEFAULT_CLASSES.forEach(c => {
       const comp = computeClassMovementScore(c.id);
-      const emul = getClassEmulationData(c, 0, selectedAcademicYear);
-      const tongDiem = comp.officialTotal;
-      if ((comp.hasReview || comp.hasSelf) && tongDiem > 0) {
+      const confirmedScore = comp.revTotal;
+      if (confirmedScore > 0) {
         list.push({
           id: c.id,
           ten: c.ten_lop,
           khoi: c.khoi,
           gv: c.gv,
-          soHoatDong: comp.hasReview ? 'Đã thẩm định' : 'Đã tự chấm',
-          tyLe: '100%',
-          diem: tongDiem.toFixed(1),
-          danhHieu: `★ ${emul.xepLoai}`,
-          thanhTich: `Tổng điểm phong trào học kỳ: ${tongDiem.toFixed(1)}đ`
+          soHoatDong: 'Đã xác nhận',
+          diem: confirmedScore.toFixed(1)
         });
       }
     });
 
     list.sort((a, b) => parseFloat(b.diem) - parseFloat(a.diem));
     return list.slice(0, 10).map((item, idx) => ({ ...item, hang: idx + 1 }));
-  }, [selectedAcademicYear, scores, reviewScores, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
+  }, [selectedAcademicYear, reviewScores, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
 
   // Danh sách 58 lớp được sắp xếp theo điểm thi đua thực tế của năm học đã chọn
   const sortedClassesByScore = useMemo(() => {
