@@ -25,7 +25,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tên CLB mới: *</label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_1" name="nct_adminandhonoredmodals_input_1"
                     type="text"
                     required
                     value={editClbMetaForm.tenMoi}
@@ -35,7 +35,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Mã viết tắt:</label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_2" name="nct_adminandhonoredmodals_input_2"
                     type="text"
                     value={editClbMetaForm.ma}
                     onChange={(e) => setEditClbMetaForm({ ...editClbMetaForm, ma: e.target.value.toUpperCase() })}
@@ -45,7 +45,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               </div>
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Lĩnh vực hoạt động:</label>
-                <select
+                <select id="nct_adminandhonoredmodals_select_3" name="nct_adminandhonoredmodals_select_3"
                   value={editClbMetaForm.linhVuc}
                   onChange={(e) => setEditClbMetaForm({ ...editClbMetaForm, linhVuc: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -67,7 +67,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               </div>
               <div style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Lý do / Quyết định đổi tên:</label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_4" name="nct_adminandhonoredmodals_input_4"
                   type="text"
                   placeholder="VD: Đổi tên theo đề xuất BCN được Đoàn trường phê duyệt..."
                   value={editClbMetaForm.lyDo}
@@ -120,7 +120,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               </div>
               <div style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Lý do giải thể / ngưng hoạt động:</label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_5" name="nct_adminandhonoredmodals_input_5"
                   type="text"
                   placeholder="VD: Giải thể từ HK2 do không đủ thành viên duy trì..."
                   value={dissolveReason}
@@ -161,7 +161,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Tên Câu lạc bộ: *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_6" name="nct_adminandhonoredmodals_input_6"
                     type="text"
                     required
                     placeholder="Ví dụ: Nhiếp ảnh & Media, KHTN..."
@@ -184,7 +184,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Mã CLB viết tắt: *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_7" name="nct_adminandhonoredmodals_input_7"
                     type="text"
                     required
                     placeholder="VD: MEDIA"
@@ -199,7 +199,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Lĩnh vực hoạt động: *
                 </label>
-                <select
+                <select id="nct_adminandhonoredmodals_select_8" name="nct_adminandhonoredmodals_select_8"
                   value={newClbForm.linhVuc}
                   onChange={(e) => setNewClbForm({ ...newClbForm, linhVuc: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -226,7 +226,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Tên đăng nhập (Username): *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_9" name="nct_adminandhonoredmodals_input_9"
                     type="text"
                     required
                     placeholder="VD: clb.media"
@@ -239,7 +239,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Mật khẩu khởi tạo: *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_10" name="nct_adminandhonoredmodals_input_10"
                     type="text"
                     required
                     placeholder="VD: NCT@media"
@@ -255,7 +255,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Họ tên Chủ nhiệm CLB:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_11" name="nct_adminandhonoredmodals_input_11"
                     type="text"
                     placeholder="Họ tên học sinh phụ trách..."
                     value={newClbForm.chuNhiem}
@@ -267,7 +267,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Số điện thoại / Zalo BCN:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_12" name="nct_adminandhonoredmodals_input_12"
                     type="tel"
                     placeholder="VD: 0901234567"
                     value={newClbForm.sdt}
@@ -282,7 +282,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Giáo viên hướng dẫn / Cố vấn:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_13" name="nct_adminandhonoredmodals_input_13"
                     type="text"
                     placeholder="Tên thầy/cô hướng dẫn..."
                     value={newClbForm.gvHuongDan}
@@ -294,7 +294,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Tổ chuyên môn đồng hành:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_14" name="nct_adminandhonoredmodals_input_14"
                     type="text"
                     placeholder="VD: Tổ Ngoại ngữ, Đoàn trường..."
                     value={newClbForm.toChuyenMon}
@@ -308,7 +308,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#166534' }}>
                   📍 Địa điểm sinh hoạt mặc định của CLB:
                 </label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_15" name="nct_adminandhonoredmodals_input_15"
                   type="text"
                   placeholder="VD: Phòng đa năng Khu B, Sân bóng rổ, Phòng Tin học 1..."
                   value={newClbForm.diaDiemMacDinh}
@@ -321,7 +321,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Mô tả / Tôn chỉ hoạt động:
                 </label>
-                <textarea
+                <textarea id="nct_adminandhonoredmodals_textarea_16" name="nct_adminandhonoredmodals_textarea_16"
                   rows="2"
                   placeholder="Mục tiêu chuyên môn, định hướng rèn luyện của CLB..."
                   value={newClbForm.moTa}
@@ -366,7 +366,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Họ và tên cán bộ: *
                 </label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_17" name="nct_adminandhonoredmodals_input_17"
                   type="text"
                   required
                   placeholder="Ví dụ: Nguyễn Văn An"
@@ -381,7 +381,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Chức vụ: *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_18" name="nct_adminandhonoredmodals_input_18"
                     type="text"
                     required
                     placeholder="Ví dụ: Ủy viên BCH Đoàn trường"
@@ -395,7 +395,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Phân cấp vai trò: *
                   </label>
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_19" name="nct_adminandhonoredmodals_select_19"
                     value={newBchForm.vaiTro}
                     onChange={(e) => setNewBchForm({ ...newBchForm, vaiTro: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -412,7 +412,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Tên đăng nhập (Username): *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_20" name="nct_adminandhonoredmodals_input_20"
                     type="text"
                     required
                     placeholder="Ví dụ: bch.vanan"
@@ -426,7 +426,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Mật khẩu cấp phát: *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_21" name="nct_adminandhonoredmodals_input_21"
                     type="text"
                     required
                     placeholder="Ví dụ: NCT@vanan2026"
@@ -447,7 +447,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                     <button type="button" onClick={() => setNewBchForm({ ...newBchForm, cacLop: ['11A1', '11A2', '11A3', '11A4', '11A5'] })} style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>Gán cụm 11A1-11A5</button>
                     <button type="button" onClick={() => setNewBchForm({ ...newBchForm, cacLop: ['12A1', '12A2', '12A3', '12A4', '12A5'] })} style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>Gán cụm 12A1-12A5</button>
                   </div>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_22" name="nct_adminandhonoredmodals_input_22"
                     type="text"
                     placeholder="Nhập mã các lớp cách nhau bằng dấu phẩy, ví dụ: 10A1, 10A2, 10A3..."
                     value={(newBchForm.cacLop || []).join(', ')}
@@ -490,7 +490,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                     ⚠️ CLB chưa có thành viên nào! Vui lòng thêm học sinh vào danh sách thành viên CLB trước khi bổ nhiệm vào Ban Chủ nhiệm.
                   </div>
                 ) : (
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_23" name="nct_adminandhonoredmodals_select_23"
                     value={newBcnForm.hoTen}
                     onChange={(e) => {
                       const selectedMem = clbMembers.find(m => m.clbId === activeClubTarget.id && m.hoTen === e.target.value);
@@ -513,7 +513,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chức danh đảm nhiệm: *</label>
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_24" name="nct_adminandhonoredmodals_select_24"
                     value={newBcnForm.chucVu}
                     onChange={(e) => setNewBcnForm({ ...newBcnForm, chucVu: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -528,7 +528,7 @@ export default function AdminAndHonoredModals({ ctx }) {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp:</label>
-                  <input type="text" readOnly value={newBcnForm.lop || 'Theo thành viên đã chọn'} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f8fafc', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_25" name="nct_adminandhonoredmodals_input_25" type="text" readOnly value={newBcnForm.lop || 'Theo thành viên đã chọn'} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f8fafc', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
@@ -536,7 +536,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Ban / Bộ phận phụ trách (Tùy chọn — tự gõ):
                 </label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_26" name="nct_adminandhonoredmodals_input_26"
                   type="text"
                   placeholder="VD: Truyền thông, Chuyên môn, Hậu cần, Sự kiện..."
                   value={newBcnForm.banPhuTrach || ''}
@@ -553,12 +553,12 @@ export default function AdminAndHonoredModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại (Zalo):</label>
-                  <input type="text" placeholder="0901234567" value={newBcnForm.sdt} onChange={(e) => setNewBcnForm({ ...newBcnForm, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_27" name="nct_adminandhonoredmodals_input_27" type="text" placeholder="0901234567" value={newBcnForm.sdt} onChange={(e) => setNewBcnForm({ ...newBcnForm, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên hệ:</label>
-                  <input type="email" placeholder="bcn.clb@gmail.com" value={newBcnForm.email} onChange={(e) => setNewBcnForm({ ...newBcnForm, email: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_28" name="nct_adminandhonoredmodals_input_28" type="email" placeholder="bcn.clb@gmail.com" value={newBcnForm.email} onChange={(e) => setNewBcnForm({ ...newBcnForm, email: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
@@ -639,7 +639,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Tên sự kiện đối thoại chính thức:
                 </label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_29" name="nct_adminandhonoredmodals_input_29"
                   type="text"
                   value={dialogueEventForm.ten || ''}
                   onChange={(e) => setDialogueEventForm(prev => ({ ...prev, ten: e.target.value }))}
@@ -650,7 +650,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               {/* PHẦN 2: THIẾT LẬP LỊCH TRÌNH LINH HOẠT (KHÔNG BẮT BUỘC NHẬP TAY) */}
               <div style={{ marginBottom: '14px', background: '#fff', padding: '14px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'bold', color: '#1e293b', fontSize: '13px', marginBottom: '8px' }}>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_30" name="nct_adminandhonoredmodals_input_30"
                     type="checkbox"
                     checked={Boolean(dialogueEventForm.coLichChinhThuc)}
                     onChange={(e) => setDialogueEventForm(prev => ({ ...prev, coLichChinhThuc: e.target.checked }))}
@@ -669,7 +669,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#005baa' }}>
                         🗓️ 1. Chọn ngày giờ diễn ra hội nghị:
                       </label>
-                      <input
+                      <input id="nct_adminandhonoredmodals_input_31" name="nct_adminandhonoredmodals_input_31"
                         type="datetime-local"
                         value={dialogueEventForm.thoiGianRaw || ''}
                         onChange={(e) => {
@@ -705,7 +705,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#b91c1c' }}>
                         ⏳ 2. Chọn hạn chót nộp ý kiến & cử đại biểu:
                       </label>
-                      <input
+                      <input id="nct_adminandhonoredmodals_input_32" name="nct_adminandhonoredmodals_input_32"
                         type="datetime-local"
                         value={dialogueEventForm.hanChotRaw || ''}
                         onChange={(e) => {
@@ -746,7 +746,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Địa điểm tổ chức:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_33" name="nct_adminandhonoredmodals_input_33"
                     type="text"
                     value={dialogueEventForm.diaDiem || ''}
                     onChange={(e) => setDialogueEventForm(prev => ({ ...prev, diaDiem: e.target.value }))}
@@ -758,7 +758,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Số lượng đại biểu mỗi lớp:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_34" name="nct_adminandhonoredmodals_input_34"
                     type="number"
                     min="1"
                     max="10"
@@ -773,7 +773,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Thành phần chủ trì đối thoại:
                 </label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_35" name="nct_adminandhonoredmodals_input_35"
                   type="text"
                   value={dialogueEventForm.thanhPhan || ''}
                   onChange={(e) => setDialogueEventForm(prev => ({ ...prev, thanhPhan: e.target.value }))}
@@ -785,7 +785,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Nội dung trọng tâm & Lưu ý cho các Chi đoàn (Tùy chọn):
                 </label>
-                <textarea
+                <textarea id="nct_adminandhonoredmodals_textarea_36" name="nct_adminandhonoredmodals_textarea_36"
                   rows="2"
                   placeholder="Ghi chú định hướng thảo luận cho các Chi đoàn..."
                   value={dialogueEventForm.ghiChu || ''}
@@ -837,7 +837,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 </button>
                 <label style={{ background: '#16a34a', color: '#fff', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'inline-block' }}>
                   📁 Nộp File CSV
-                  <input type="file" accept=".csv" onChange={(e) => handleUploadDelegateCsv(e, dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')} style={{ display: 'none' }} />
+                  <input id="nct_adminandhonoredmodals_input_37" name="nct_adminandhonoredmodals_input_37" type="file" accept=".csv" onChange={(e) => handleUploadDelegateCsv(e, dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')} style={{ display: 'none' }} />
                 </label>
               </div>
             </div>
@@ -883,7 +883,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: '10px', marginBottom: '8px' }}>
                         <div>
                           <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Họ và tên đại biểu: *</label>
-                          <input
+                          <input id="nct_adminandhonoredmodals_input_38" name="nct_adminandhonoredmodals_input_38"
                             type="text"
                             required
                             placeholder="Họ và tên..."
@@ -898,7 +898,7 @@ export default function AdminAndHonoredModals({ ctx }) {
 
                         <div>
                           <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Chức vụ trong lớp:</label>
-                          <input
+                          <input id="nct_adminandhonoredmodals_input_39" name="nct_adminandhonoredmodals_input_39"
                             type="text"
                             placeholder="Bí thư, Lớp trưởng..."
                             value={del.chucVuLop}
@@ -912,7 +912,7 @@ export default function AdminAndHonoredModals({ ctx }) {
 
                         <div>
                           <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Giới tính:</label>
-                          <select
+                          <select id="nct_adminandhonoredmodals_select_40" name="nct_adminandhonoredmodals_select_40"
                             value={del.gioiTinh}
                             onChange={(e) => {
                               const val = e.target.value;
@@ -929,7 +929,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                         <div>
                           <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Số điện thoại (Zalo nhận tin nhắn nhắc):</label>
-                          <input
+                          <input id="nct_adminandhonoredmodals_input_41" name="nct_adminandhonoredmodals_input_41"
                             type="tel"
                             placeholder="Số điện thoại..."
                             value={del.sdt}
@@ -943,7 +943,7 @@ export default function AdminAndHonoredModals({ ctx }) {
 
                         <div>
                           <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Ghi chú / Đăng ký phát biểu:</label>
-                          <input
+                          <input id="nct_adminandhonoredmodals_input_42" name="nct_adminandhonoredmodals_input_42"
                             type="text"
                             placeholder="Ví dụ: Đăng ký phát biểu mảng CSVC"
                             value={del.ghiChu}
@@ -996,11 +996,11 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên học sinh: *</label>
-                    <input type="text" required placeholder="Ví dụ: Nguyễn Văn An" value={hs3totNominateForm.hoTen} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hoTen: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_43" name="nct_adminandhonoredmodals_input_43" type="text" required placeholder="Ví dụ: Nguyễn Văn An" value={hs3totNominateForm.hoTen} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hoTen: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp: *</label>
-                    <select
+                    <select id="nct_adminandhonoredmodals_select_44" name="nct_adminandhonoredmodals_select_44"
                       value={hs3totNominateForm.lopId}
                       onChange={(e) => {
                         const cls = DEFAULT_CLASSES.find(c => String(c.id) === e.target.value) || { id: 1, ten_lop: '10A1', khoi: 10 };
@@ -1015,7 +1015,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Giới tính:</label>
-                    <select value={hs3totNominateForm.gioiTinh} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, gioiTinh: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
+                    <select id="nct_adminandhonoredmodals_select_45" name="nct_adminandhonoredmodals_select_45" value={hs3totNominateForm.gioiTinh} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, gioiTinh: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
                       <option value="Nam">Nam</option>
                       <option value="Nữ">Nữ</option>
                     </select>
@@ -1025,15 +1025,15 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày sinh:</label>
-                    <input type="date" value={hs3totNominateForm.ngaySinh} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, ngaySinh: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_46" name="nct_adminandhonoredmodals_input_46" type="date" value={hs3totNominateForm.ngaySinh} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, ngaySinh: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày vào Đoàn:</label>
-                    <input type="text" placeholder="Ví dụ: 26/03/2024" value={hs3totNominateForm.ngayVaoDoan} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, ngayVaoDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_47" name="nct_adminandhonoredmodals_input_47" type="text" placeholder="Ví dụ: 26/03/2024" value={hs3totNominateForm.ngayVaoDoan} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, ngayVaoDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', paddingTop: '20px' }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: '#0369a1', cursor: 'pointer' }}>
-                      <input type="checkbox" checked={hs3totNominateForm.doanVienXuatSac} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, doanVienXuatSac: e.target.checked })} />
+                      <input id="nct_adminandhonoredmodals_input_48" name="nct_adminandhonoredmodals_input_48" type="checkbox" checked={hs3totNominateForm.doanVienXuatSac} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, doanVienXuatSac: e.target.checked })} />
                       Đoàn viên HT xuất sắc nhiệm vụ
                     </label>
                   </div>
@@ -1048,14 +1048,14 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Xếp loại hạnh kiểm cả năm: *</label>
-                    <select value={hs3totNominateForm.hanhKiem} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hanhKiem: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
+                    <select id="nct_adminandhonoredmodals_select_49" name="nct_adminandhonoredmodals_select_49" value={hs3totNominateForm.hanhKiem} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hanhKiem: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
                       <option value="Tốt">Tốt (Đạt tiêu chuẩn)</option>
                       <option value="Khá">Khá (Chưa đạt tiêu chuẩn)</option>
                     </select>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', paddingTop: '22px' }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: '#166534', cursor: 'pointer' }}>
-                      <input type="checkbox" checked={!hs3totNominateForm.viPham} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, viPham: !e.target.checked })} />
+                      <input id="nct_adminandhonoredmodals_input_50" name="nct_adminandhonoredmodals_input_50" type="checkbox" checked={!hs3totNominateForm.viPham} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, viPham: !e.target.checked })} />
                       Không vi phạm nội quy, kỷ luật, pháp luật
                     </label>
                   </div>
@@ -1063,17 +1063,17 @@ export default function AdminAndHonoredModals({ ctx }) {
 
                 <div style={{ marginBottom: '10px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Giải cuộc thi tìm hiểu Đảng/Đoàn/Bác Hồ/Lịch sử cấp trường trở lên: *</label>
-                  <input type="text" required placeholder="Ví dụ: Giải Nhất Hội thi Tìm hiểu Lịch sử Đoàn TNCS Hồ Chí Minh" value={hs3totNominateForm.giaiCuocThi} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, giaiCuocThi: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_51" name="nct_adminandhonoredmodals_input_51" type="text" required placeholder="Ví dụ: Giải Nhất Hội thi Tìm hiểu Lịch sử Đoàn TNCS Hồ Chí Minh" value={hs3totNominateForm.giaiCuocThi} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, giaiCuocThi: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
 
                 <div style={{ marginBottom: '10px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tiêu chí bổ sung đạo đức (Tình nguyện / Thanh niên tiên tiến / Gương người tốt việc tốt): *</label>
-                  <input type="text" required placeholder="Ví dụ: Khen thưởng Chiến dịch Hoa Phượng Đỏ hoặc Gương người tốt việc tốt" value={hs3totNominateForm.tieuChiBoSungDaoDuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, tieuChiBoSungDaoDuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_52" name="nct_adminandhonoredmodals_input_52" type="text" required placeholder="Ví dụ: Khen thưởng Chiến dịch Hoa Phượng Đỏ hoặc Gương người tốt việc tốt" value={hs3totNominateForm.tieuChiBoSungDaoDuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, tieuChiBoSungDaoDuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link Google Drive minh chứng đạo đức:</label>
-                  <input type="text" placeholder="Dán link Drive ảnh giấy khen, chứng nhận..." value={hs3totNominateForm.linkMinhChungDaoDuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, linkMinhChungDaoDuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_53" name="nct_adminandhonoredmodals_input_53" type="text" placeholder="Dán link Drive ảnh giấy khen, chứng nhận..." value={hs3totNominateForm.linkMinhChungDaoDuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, linkMinhChungDaoDuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
@@ -1085,33 +1085,33 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Học lực cả năm: *</label>
-                    <select value={hs3totNominateForm.hocLuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hocLuc: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
+                    <select id="nct_adminandhonoredmodals_select_54" name="nct_adminandhonoredmodals_select_54" value={hs3totNominateForm.hocLuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hocLuc: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
                       <option value="Tốt">Tốt (Đạt)</option>
                       <option value="Khá">Khá (Không đạt)</option>
                     </select>
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>ĐTB Toán (≥8.0): *</label>
-                    <input type="number" step="0.1" min="0" max="10" required placeholder="Ví dụ: 9.2" value={hs3totNominateForm.diemToan} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, diemToan: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_55" name="nct_adminandhonoredmodals_input_55" type="number" step="0.1" min="0" max="10" required placeholder="Ví dụ: 9.2" value={hs3totNominateForm.diemToan} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, diemToan: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>ĐTB Ngữ văn (≥8.0): *</label>
-                    <input type="number" step="0.1" min="0" max="10" required placeholder="Ví dụ: 8.5" value={hs3totNominateForm.diemVan} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, diemVan: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_56" name="nct_adminandhonoredmodals_input_56" type="number" step="0.1" min="0" max="10" required placeholder="Ví dụ: 8.5" value={hs3totNominateForm.diemVan} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, diemVan: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>ĐTB Ngoại ngữ (≥8.0): *</label>
-                    <input type="number" step="0.1" min="0" max="10" required placeholder="Ví dụ: 9.0" value={hs3totNominateForm.diemAnh} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, diemAnh: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_57" name="nct_adminandhonoredmodals_input_57" type="number" step="0.1" min="0" max="10" required placeholder="Ví dụ: 9.0" value={hs3totNominateForm.diemAnh} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, diemAnh: e.target.value })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                 </div>
 
                 <div style={{ marginBottom: '10px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Giải HSG cấp Thành phố trở lên HOẶC Giải KHKT cấp trường trở lên: *</label>
-                  <input type="text" required placeholder="Ví dụ: Giải Nhì Kỳ thi Học sinh giỏi cấp Thành phố môn Toán" value={hs3totNominateForm.giaiHocTap} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, giaiHocTap: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_58" name="nct_adminandhonoredmodals_input_58" type="text" required placeholder="Ví dụ: Giải Nhì Kỳ thi Học sinh giỏi cấp Thành phố môn Toán" value={hs3totNominateForm.giaiHocTap} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, giaiHocTap: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link Google Drive minh chứng học tập (bảng điểm/giấy khen):</label>
-                  <input type="text" placeholder="Dán link Drive bảng điểm hoặc giấy khen HSG/KHKT..." value={hs3totNominateForm.linkMinhChungHocTap} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, linkMinhChungHocTap: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_59" name="nct_adminandhonoredmodals_input_59" type="text" placeholder="Dán link Drive bảng điểm hoặc giấy khen HSG/KHKT..." value={hs3totNominateForm.linkMinhChungHocTap} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, linkMinhChungHocTap: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
@@ -1123,27 +1123,27 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px', marginBottom: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Đánh giá Thể lực: *</label>
-                    <select value={hs3totNominateForm.theLucDat ? 'dat' : 'khong'} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, theLucDat: e.target.value === 'dat' })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
+                    <select id="nct_adminandhonoredmodals_select_60" name="nct_adminandhonoredmodals_select_60" value={hs3totNominateForm.theLucDat ? 'dat' : 'khong'} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, theLucDat: e.target.value === 'dat' })} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
                       <option value="dat">Đạt yêu cầu thể lực</option>
                       <option value="khong">Chưa đạt</option>
                     </select>
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Danh hiệu Thanh niên khỏe HOẶC Giải thể thao phong trào trường trở lên: *</label>
-                    <input type="text" required placeholder="Ví dụ: Đạt danh hiệu Thanh niên khỏe cấp trường hoặc Giải Nhất Bơi lội" value={hs3totNominateForm.tieuChiBoSungTheLuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, tieuChiBoSungTheLuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <input id="nct_adminandhonoredmodals_input_61" name="nct_adminandhonoredmodals_input_61" type="text" required placeholder="Ví dụ: Đạt danh hiệu Thanh niên khỏe cấp trường hoặc Giải Nhất Bơi lội" value={hs3totNominateForm.tieuChiBoSungTheLuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, tieuChiBoSungTheLuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link Google Drive minh chứng thể lực:</label>
-                  <input type="text" placeholder="Dán link Drive giấy chứng nhận hoặc biên bản thi đấu..." value={hs3totNominateForm.linkMinhChungTheLuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, linkMinhChungTheLuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_adminandhonoredmodals_input_62" name="nct_adminandhonoredmodals_input_62" type="text" placeholder="Dán link Drive giấy chứng nhận hoặc biên bản thi đấu..." value={hs3totNominateForm.linkMinhChungTheLuc} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, linkMinhChungTheLuc: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
               {/* TÓM TẮT THÀNH TÍCH */}
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tóm tắt ngắn gọn thành tích nổi bật:</label>
-                <textarea rows="2" placeholder="Tóm tắt điểm mạnh nổi trội của học sinh..." value={hs3totNominateForm.tomTatThanhTich} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, tomTatThanhTich: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                <textarea id="nct_adminandhonoredmodals_textarea_63" name="nct_adminandhonoredmodals_textarea_63" rows="2" placeholder="Tóm tắt điểm mạnh nổi trội của học sinh..." value={hs3totNominateForm.tomTatThanhTich} onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, tomTatThanhTich: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
               </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -1184,7 +1184,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                     </div>
                     {userRole === 'admin' && (
                       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: '#15803d', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={hs3totAuditForm.daoDucDuyet} onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, daoDucDuyet: e.target.checked })} />
+                        <input id="nct_adminandhonoredmodals_input_64" name="nct_adminandhonoredmodals_input_64" type="checkbox" checked={hs3totAuditForm.daoDucDuyet} onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, daoDucDuyet: e.target.checked })} />
                         ✓ Duyệt Đạo đức tốt
                       </label>
                     )}
@@ -1204,7 +1204,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                     </div>
                     {userRole === 'admin' && (
                       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: '#1e40af', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={hs3totAuditForm.hocTapDuyet} onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, hocTapDuyet: e.target.checked })} />
+                        <input id="nct_adminandhonoredmodals_input_65" name="nct_adminandhonoredmodals_input_65" type="checkbox" checked={hs3totAuditForm.hocTapDuyet} onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, hocTapDuyet: e.target.checked })} />
                         ✓ Duyệt Học tập tốt
                       </label>
                     )}
@@ -1223,7 +1223,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                     </div>
                     {userRole === 'admin' && (
                       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: '#854d0e', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={hs3totAuditForm.theLucDuyet} onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, theLucDuyet: e.target.checked })} />
+                        <input id="nct_adminandhonoredmodals_input_66" name="nct_adminandhonoredmodals_input_66" type="checkbox" checked={hs3totAuditForm.theLucDuyet} onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, theLucDuyet: e.target.checked })} />
                         ✓ Duyệt Thể lực tốt
                       </label>
                     )}
@@ -1239,7 +1239,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <>
                   <div style={{ marginBottom: '14px' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Kết luận thẩm định của BCH Đoàn trường: *</label>
-                    <select
+                    <select id="nct_adminandhonoredmodals_select_67" name="nct_adminandhonoredmodals_select_67"
                       value={hs3totAuditForm.ketLuan}
                       onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, ketLuan: e.target.value })}
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
@@ -1252,7 +1252,7 @@ export default function AdminAndHonoredModals({ ctx }) {
 
                   <div style={{ marginBottom: '18px' }}>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Nhận xét / Ghi chú thẩm định:</label>
-                    <textarea
+                    <textarea id="nct_adminandhonoredmodals_textarea_68" name="nct_adminandhonoredmodals_textarea_68"
                       rows="3"
                       placeholder="Ghi nhận xét đánh giá hồ sơ..."
                       value={hs3totAuditForm.ghiChu}
@@ -1311,7 +1311,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Tháng vinh danh: *
                   </label>
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_69" name="nct_adminandhonoredmodals_select_69"
                     value={honoredForm.thang}
                     onChange={(e) => setHonoredForm({ ...honoredForm, thang: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
@@ -1328,14 +1328,14 @@ export default function AdminAndHonoredModals({ ctx }) {
                     Chi đoàn lớp: *
                   </label>
                   {userRole === 'chidoan' && currentClass ? (
-                    <input
+                    <input id="nct_adminandhonoredmodals_input_70" name="nct_adminandhonoredmodals_input_70"
                       type="text"
                       disabled
                       value={`Chi đoàn ${currentClass.ten_lop}`}
                       style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f1f5f9', fontWeight: 'bold', color: '#005baa', boxSizing: 'border-box' }}
                     />
                   ) : (
-                    <select
+                    <select id="nct_adminandhonoredmodals_select_71" name="nct_adminandhonoredmodals_select_71"
                       value={honoredForm.lopId}
                       onChange={(e) => {
                         const targetCls = DEFAULT_CLASSES.find(c => String(c.id) === e.target.value) || DEFAULT_CLASSES[0];
@@ -1356,7 +1356,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Hạng mục vinh danh tiêu biểu: *
                 </label>
-                <select
+                <select id="nct_adminandhonoredmodals_select_72" name="nct_adminandhonoredmodals_select_72"
                   value={honoredForm.danhMuc}
                   onChange={(e) => setHonoredForm({ ...honoredForm, danhMuc: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold' }}
@@ -1375,7 +1375,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Họ và tên học sinh: *
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_73" name="nct_adminandhonoredmodals_input_73"
                     type="text"
                     required
                     placeholder="Ví dụ: Nguyễn Văn An"
@@ -1389,7 +1389,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Giới tính:
                   </label>
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_74" name="nct_adminandhonoredmodals_select_74"
                     value={honoredForm.gioiTinh}
                     onChange={(e) => setHonoredForm({ ...honoredForm, gioiTinh: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -1406,7 +1406,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Ngày sinh:
                   </label>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_75" name="nct_adminandhonoredmodals_input_75"
                     type="date"
                     value={honoredForm.ngaySinh}
                     onChange={(e) => setHonoredForm({ ...honoredForm, ngaySinh: e.target.value })}
@@ -1420,7 +1420,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       Ngày vào Đoàn:
                     </label>
                     <label style={{ fontSize: '11px', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <input
+                      <input id="nct_adminandhonoredmodals_input_76" name="nct_adminandhonoredmodals_input_76"
                         type="checkbox"
                         checked={honoredForm.chuaVaoDoan}
                         onChange={(e) => setHonoredForm({ ...honoredForm, chuaVaoDoan: e.target.checked, ngayVaoDoan: e.target.checked ? '' : honoredForm.ngayVaoDoan })}
@@ -1428,7 +1428,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       Chưa vào Đoàn
                     </label>
                   </div>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_77" name="nct_adminandhonoredmodals_input_77"
                     type="date"
                     disabled={honoredForm.chuaVaoDoan}
                     value={honoredForm.ngayVaoDoan}
@@ -1443,7 +1443,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Tóm tắt ngắn gọn thành tích của học sinh: *
                 </label>
-                <textarea
+                <textarea id="nct_adminandhonoredmodals_textarea_78" name="nct_adminandhonoredmodals_textarea_78"
                   rows="3"
                   required
                   placeholder="Ghi rõ thành tích nổi bật trong tháng: Điểm số, xếp hạng, giải thưởng, việc tốt hoặc đóng góp tích cực cho phong trào..."
@@ -1499,7 +1499,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Chọn Đợt đối thoại: *
                   </label>
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_79" name="nct_adminandhonoredmodals_select_79"
                     value={newDialogueForm.dot}
                     onChange={(e) => setNewDialogueForm({ ...newDialogueForm, dot: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -1514,7 +1514,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Nhóm chuyên đề đóng góp: *
                   </label>
-                  <select
+                  <select id="nct_adminandhonoredmodals_select_80" name="nct_adminandhonoredmodals_select_80"
                     value={newDialogueForm.chuDe}
                     onChange={(e) => setNewDialogueForm({ ...newDialogueForm, chuDe: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -1530,7 +1530,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Tiêu đề ý kiến / tóm tắt vấn đề: *
                 </label>
-                <input
+                <input id="nct_adminandhonoredmodals_input_81" name="nct_adminandhonoredmodals_input_81"
                   type="text"
                   required
                   placeholder="Ví dụ: Đề xuất bổ sung thùng rác phân loại hành lang Khu B..."
@@ -1544,7 +1544,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Nội dung chi tiết tâm tư, nguyện vọng hoặc đề xuất giải pháp: *
                 </label>
-                <textarea
+                <textarea id="nct_adminandhonoredmodals_textarea_82" name="nct_adminandhonoredmodals_textarea_82"
                   rows="4"
                   required
                   placeholder="Trình bày cụ thể sự việc, tình trạng thực tế và ý kiến đề xuất giải pháp của bạn hoặc tập thể lớp gửi đến thầy cô..."
@@ -1557,7 +1557,7 @@ export default function AdminAndHonoredModals({ ctx }) {
               {/* Tùy chọn ẩn danh / công khai */}
               <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'bold', color: '#1e293b', fontSize: '13px' }}>
-                  <input
+                  <input id="nct_adminandhonoredmodals_input_83" name="nct_adminandhonoredmodals_input_83"
                     type="checkbox"
                     checked={newDialogueForm.isAnonymous}
                     onChange={(e) => setNewDialogueForm({ ...newDialogueForm, isAnonymous: e.target.checked })}
@@ -1572,7 +1572,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 {!newDialogueForm.isAnonymous && (
                   <div style={{ marginTop: '10px', marginLeft: '24px' }}>
                     <label style={{ display: 'block', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>Họ và tên hoặc Đơn vị gửi (Tùy chọn):</label>
-                    <input
+                    <input id="nct_adminandhonoredmodals_input_84" name="nct_adminandhonoredmodals_input_84"
                       type="text"
                       placeholder="Ví dụ: Nguyễn Văn An - 11A1 hoặc Tập thể Chi đoàn 12A1"
                       value={newDialogueForm.nguoiGui}

@@ -19,7 +19,7 @@ export default function ClubAndLoginModals({ ctx }) {
             <form onSubmit={handleAddMemberSubmit}>
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên học sinh: *</label>
-                <input
+                <input id="nct_clubandloginmodals_input_1" name="nct_clubandloginmodals_input_1"
                   type="text"
                   required
                   placeholder="Nhập họ tên đầy đủ..."
@@ -31,7 +31,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp: *</label>
-                <select
+                <select id="nct_clubandloginmodals_select_2" name="nct_clubandloginmodals_select_2"
                   value={newMemberForm.lopId}
                   onChange={(e) => setNewMemberForm({ ...newMemberForm, lopId: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -44,7 +44,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
               <div style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại / Zalo liên hệ (Tùy chọn):</label>
-                <input
+                <input id="nct_clubandloginmodals_input_3" name="nct_clubandloginmodals_input_3"
                   type="text"
                   placeholder="Ví dụ: 0908xxxxxx"
                   value={newMemberForm.sdt || ''}
@@ -105,7 +105,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#005baa' }}>
                   📅 Chọn Tuần Sinh Hoạt (Năm học 2026 - 2027): *
                 </label>
-                <select
+                <select id="nct_clubandloginmodals_select_4" name="nct_clubandloginmodals_select_4"
                   value={newSessionForm.tuanThu || 'Tuần 01'}
                   onChange={(e) => {
                     const selWeek = ACADEMIC_WEEKS_2026_2027.find(w => w.ten === e.target.value);
@@ -138,7 +138,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   {newSessionForm.loaiLich === 'nghi_sinh_hoat' ? 'Thời điểm áp dụng nghỉ: *' : 'Ngày sinh hoạt chuyên môn: *'}
                 </label>
-                <input
+                <input id="nct_clubandloginmodals_input_5" name="nct_clubandloginmodals_input_5"
                   type="date"
                   required
                   value={newSessionForm.ngay}
@@ -152,7 +152,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#92400e' }}>
                     Lý do CLB tạm nghỉ sinh hoạt tuần này: *
                   </label>
-                  <select
+                  <select id="nct_clubandloginmodals_select_6" name="nct_clubandloginmodals_select_6"
                     value={newSessionForm.lyDoNghi || 'Ôn thi tập trung / Kiểm tra học kỳ'}
                     onChange={(e) => setNewSessionForm({ ...newSessionForm, lyDoNghi: e.target.value, noiDung: `[BÁO NGHỈ] ${e.target.value}` })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', marginBottom: '8px' }}
@@ -163,7 +163,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <option value="Hoạt động giao lưu ngoài trường">Hoạt động chuyên môn ngoài khuôn viên trường</option>
                     <option value="Lý do chuyên môn nội bộ khác">Lý do chuyên môn nội bộ khác (Ghi rõ bên dưới)</option>
                   </select>
-                  <input
+                  <input id="nct_clubandloginmodals_input_7" name="nct_clubandloginmodals_input_7"
                     type="text"
                     placeholder="Ghi chú chi tiết lý do nghỉ gửi Thầy Trợ lý thanh niên..."
                     value={newSessionForm.noiDung}
@@ -186,7 +186,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                       <div>
                         <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>⏰ Giờ bắt đầu:</label>
-                        <input
+                        <input id="nct_clubandloginmodals_input_8" name="nct_clubandloginmodals_input_8"
                           type="time"
                           required
                           value={newSessionForm.gioBatDau || '15:30'}
@@ -196,7 +196,7 @@ export default function ClubAndLoginModals({ ctx }) {
                       </div>
                       <div>
                         <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>🏁 Giờ kết thúc:</label>
-                        <input
+                        <input id="nct_clubandloginmodals_input_9" name="nct_clubandloginmodals_input_9"
                           type="time"
                           required
                           value={newSessionForm.gioKetThuc || '17:00'}
@@ -226,7 +226,7 @@ export default function ClubAndLoginModals({ ctx }) {
                         </button>
                       )}
                     </div>
-                    <input
+                    <input id="nct_clubandloginmodals_input_10" name="nct_clubandloginmodals_input_10"
                       type="text"
                       required
                       placeholder="Ví dụ: Phòng đa năng Khu B, Sân bóng rổ, Sân cờ..."
@@ -241,7 +241,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
                   <div style={{ marginBottom: '18px' }}>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chủ đề / Nội dung trọng tâm buổi sinh hoạt: *</label>
-                    <textarea
+                    <textarea id="nct_clubandloginmodals_textarea_11" name="nct_clubandloginmodals_textarea_11"
                       rows="3"
                       required
                       placeholder="Kế hoạch chi tiết của buổi sinh hoạt chuyên môn..."
@@ -278,7 +278,7 @@ export default function ClubAndLoginModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số lượng có mặt: *</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_12" name="nct_clubandloginmodals_input_12"
                     type="number"
                     required
                     min="0"
@@ -289,7 +289,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tổng quân số CLB:</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_13" name="nct_clubandloginmodals_input_13"
                     type="number"
                     required
                     min="1"
@@ -302,7 +302,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link Google Drive ảnh/video minh chứng:</label>
-                <input
+                <input id="nct_clubandloginmodals_input_14" name="nct_clubandloginmodals_input_14"
                   type="text"
                   placeholder="Dán link thư mục Google Drive..."
                   value={reportSessionForm.linkMinhChung}
@@ -313,7 +313,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tóm tắt kết quả đạt được & Tuyên dương:</label>
-                <textarea
+                <textarea id="nct_clubandloginmodals_textarea_15" name="nct_clubandloginmodals_textarea_15"
                   rows="3"
                   required
                   placeholder="Ghi nhận thành tích, mức độ hoàn thành bài tập, cá nhân tích cực..."
@@ -394,7 +394,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn của bạn:</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <span style={{ fontSize: '11px', color: '#64748b' }}>Năm học:</span>
-                      <select
+                      <select id="nct_clubandloginmodals_select_16" name="nct_clubandloginmodals_select_16"
                         value={selectedAcademicYear}
                         onChange={(e) => setSelectedAcademicYear(e.target.value)}
                         style={{ padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '11px', background: '#f8fafc', fontWeight: 'bold', color: '#005baa' }}
@@ -405,7 +405,7 @@ export default function ClubAndLoginModals({ ctx }) {
                       </select>
                     </div>
                   </div>
-                  <select
+                  <select id="nct_clubandloginmodals_select_17" name="nct_clubandloginmodals_select_17"
                     value={selectedClassId}
                     onChange={(e) => setSelectedClassId(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff' }}
@@ -433,7 +433,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu Chi đoàn:</label>
                     <span style={{ fontSize: '12px', color: '#64748b' }}>Mật khẩu Đoàn trường cấp</span>
                   </div>
-                  <input
+                  <input id="nct_clubandloginmodals_input_18" name="nct_clubandloginmodals_input_18"
                     type="password"
                     placeholder="Nhập mật khẩu Đoàn trường cấp (hoặc đã đổi)..."
                     value={loginPass}
@@ -459,7 +459,7 @@ export default function ClubAndLoginModals({ ctx }) {
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Tên đăng nhập hoặc Email cán bộ:</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_19" name="nct_clubandloginmodals_input_19"
                     type="text"
                     placeholder="Nhập tên đăng nhập hoặc email cán bộ..."
                     value={adminUser}
@@ -473,7 +473,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu:</label>
                     <span style={{ fontSize: '12px', color: '#64748b' }}>Mật khẩu Đoàn trường cấp</span>
                   </div>
-                  <input
+                  <input id="nct_clubandloginmodals_input_20" name="nct_clubandloginmodals_input_20"
                     type="password"
                     placeholder="Nhập mật khẩu của đồng chí..."
                     value={adminPass}
@@ -499,7 +499,7 @@ export default function ClubAndLoginModals({ ctx }) {
               <form onSubmit={handleLogin}>
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>Chọn Câu lạc bộ:</label>
-                  <select
+                  <select id="nct_clubandloginmodals_select_21" name="nct_clubandloginmodals_select_21"
                     value={clbSelectedId}
                     onChange={(e) => setClbSelectedId(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
@@ -519,7 +519,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Mật khẩu Câu Lạc Bộ:</label>
                     <span style={{ fontSize: '12px', color: '#64748b' }}>Mật khẩu Đoàn trường cấp</span>
                   </div>
-                  <input
+                  <input id="nct_clubandloginmodals_input_22" name="nct_clubandloginmodals_input_22"
                     type="password"
                     placeholder="Nhập mật khẩu CLB Đoàn trường cấp (hoặc đã đổi)..."
                     value={clbLoginPass}
@@ -574,7 +574,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
                   Chọn tiêu chí đề nghị phúc khảo: *
                 </label>
-                <select
+                <select id="nct_clubandloginmodals_select_23" name="nct_clubandloginmodals_select_23"
                   value={newAppealForm.tieuChiMa}
                   onChange={(e) => setNewAppealForm({ ...newAppealForm, tieuChiMa: e.target.value })}
                   style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", background: "#fff" }}
@@ -591,7 +591,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
                   Lý do khiếu nại & nội dung giải trình chi tiết: *
                 </label>
-                <textarea
+                <textarea id="nct_clubandloginmodals_textarea_24" name="nct_clubandloginmodals_textarea_24"
                   rows="4"
                   required
                   placeholder="Trình bày rõ lý do lớp đề nghị xem xét lại điểm (ví dụ: bổ sung minh chứng còn thiếu, lý do vắng có giấy phép, thời gian nộp bài...)"
@@ -605,7 +605,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
                   Link Google Drive minh chứng bổ sung (nếu có):
                 </label>
-                <input
+                <input id="nct_clubandloginmodals_input_25" name="nct_clubandloginmodals_input_25"
                   type="text"
                   placeholder="Dán link Google Drive chia sẻ công khai..."
                   value={newAppealForm.linkMinhChung}
@@ -710,7 +710,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#15803d" }}>
                       Điểm thẩm định chính thức sau phúc khảo (0 - 10đ): *
                     </label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_26" name="nct_clubandloginmodals_input_26"
                       type="number"
                       step="0.1"
                       required
@@ -726,7 +726,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", marginBottom: "4px", color: "#334155" }}>
                     Ý kiến phản hồi / Giải trình gửi về cho Chi đoàn: *
                   </label>
-                  <textarea
+                  <textarea id="nct_clubandloginmodals_textarea_27" name="nct_clubandloginmodals_textarea_27"
                     rows="3"
                     required
                     placeholder="Nhập lời giải thích của Ban Giám khảo gửi về cho lớp..."
@@ -819,7 +819,7 @@ export default function ClubAndLoginModals({ ctx }) {
             <form onSubmit={handleAwardPrizeSubmit}>
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tên phong trào / Hội thi / Giải đấu: *</label>
-                <input
+                <input id="nct_clubandloginmodals_input_28" name="nct_clubandloginmodals_input_28"
                   type="text"
                   required
                   placeholder="Ví dụ: Hội trại truyền thống 9/1, Hội thao thanh niên, Cuộc thi Sáng tạo Robot..."
@@ -832,7 +832,7 @@ export default function ClubAndLoginModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Cấp bậc giải thưởng: *</label>
-                  <select
+                  <select id="nct_clubandloginmodals_select_29" name="nct_clubandloginmodals_select_29"
                     value={newPrizeForm.capGiai}
                     onChange={(e) => setNewPrizeForm({ ...newPrizeForm, capGiai: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
@@ -848,7 +848,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hạng giải thưởng: *</label>
-                  <select
+                  <select id="nct_clubandloginmodals_select_30" name="nct_clubandloginmodals_select_30"
                     value={newPrizeForm.hangGiai}
                     onChange={(e) => setNewPrizeForm({ ...newPrizeForm, hangGiai: e.target.value })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
@@ -864,7 +864,7 @@ export default function ClubAndLoginModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn đạt giải: *</label>
-                  <select
+                  <select id="nct_clubandloginmodals_select_31" name="nct_clubandloginmodals_select_31"
                     value={newPrizeForm.lopId}
                     onChange={(e) => setNewPrizeForm({ ...newPrizeForm, lopId: parseInt(e.target.value, 10) })}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
@@ -877,7 +877,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày quyết định công nhận:</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_32" name="nct_clubandloginmodals_input_32"
                     type="date"
                     value={newPrizeForm.ngayQuyetDinh}
                     onChange={(e) => setNewPrizeForm({ ...newPrizeForm, ngayQuyetDinh: e.target.value })}
@@ -889,7 +889,7 @@ export default function ClubAndLoginModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số Quyết định / Văn bản khen thưởng:</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_33" name="nct_clubandloginmodals_input_33"
                     type="text"
                     placeholder="Ví dụ: QĐ-ĐTN-01/2026..."
                     value={newPrizeForm.soQuyetDinh}
@@ -900,7 +900,7 @@ export default function ClubAndLoginModals({ ctx }) {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link minh chứng / Giấy khen (Google Drive):</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_34" name="nct_clubandloginmodals_input_34"
                     type="url"
                     placeholder="https://drive.google.com/..."
                     value={newPrizeForm.minhChung}
@@ -962,7 +962,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#005baa' }}>
                     Sĩ số học sinh cả lớp: *
                   </label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_35" name="nct_clubandloginmodals_input_35"
                     type="number"
                     min="1"
                     max="60"
@@ -978,7 +978,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#16a34a' }}>
                     Số lượng Đoàn viên: *
                   </label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_36" name="nct_clubandloginmodals_input_36"
                     type="number"
                     min="0"
                     max="60"
@@ -1000,7 +1000,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 </div>
                 <div style={{ marginBottom: '8px' }}>
                   <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Bí thư: *</label>
-                  <input
+                  <input id="nct_clubandloginmodals_input_37" name="nct_clubandloginmodals_input_37"
                     type="text"
                     required
                     placeholder="Ví dụ: Nguyễn Văn An"
@@ -1012,7 +1012,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Số điện thoại (Zalo): *</label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_38" name="nct_clubandloginmodals_input_38"
                       type="tel"
                       required
                       placeholder="Số điện thoại..."
@@ -1023,7 +1023,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Email liên hệ:</label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_39" name="nct_clubandloginmodals_input_39"
                       type="email"
                       placeholder="Email bí thư..."
                       value={classOrgForm.emailBiThu}
@@ -1042,7 +1042,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Phó Bí thư:</label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_40" name="nct_clubandloginmodals_input_40"
                       type="text"
                       placeholder="Ví dụ: Trần Thị Bích"
                       value={classOrgForm.phoBiThu}
@@ -1052,7 +1052,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Số điện thoại (Zalo):</label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_41" name="nct_clubandloginmodals_input_41"
                       type="tel"
                       placeholder="SĐT Phó Bí thư..."
                       value={classOrgForm.sdtPhoBiThu}
@@ -1071,7 +1071,7 @@ export default function ClubAndLoginModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Ủy viên BCH:</label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_42" name="nct_clubandloginmodals_input_42"
                       type="text"
                       placeholder="Ví dụ: Lê Hoàng Nam"
                       value={classOrgForm.uyVienBCH}
@@ -1081,7 +1081,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Số điện thoại (Zalo):</label>
-                    <input
+                    <input id="nct_clubandloginmodals_input_43" name="nct_clubandloginmodals_input_43"
                       type="tel"
                       placeholder="SĐT Ủy viên..."
                       value={classOrgForm.sdtUyVien}

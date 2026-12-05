@@ -164,7 +164,7 @@ export default function NominateTab({ ctx }) {
                       {userRole === 'admin' ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn:</label>
-                          <select
+                          <select id="nct_nominatetab_select_1" name="nct_nominatetab_select_1"
                             value={adminSelectedClassHonored}
                             onChange={(e) => setAdminSelectedClassHonored(e.target.value)}
                             style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
@@ -194,7 +194,7 @@ export default function NominateTab({ ctx }) {
                       )}
 
                       {/* Ô tìm kiếm */}
-                      <input
+                      <input id="nct_nominatetab_input_2" name="nct_nominatetab_input_2"
                         type="text"
                         placeholder="🔍 Tìm theo tên học sinh, thành tích..."
                         value={honoredSearch}
@@ -418,7 +418,7 @@ export default function NominateTab({ ctx }) {
                       </button>
                     </div>
 
-                    <input
+                    <input id="nct_nominatetab_input_3" name="nct_nominatetab_input_3"
                       type="text"
                       placeholder="🔍 Tìm tên học sinh, lớp..."
                       value={honoredSearch}
@@ -671,13 +671,13 @@ export default function NominateTab({ ctx }) {
                           title="Hệ thống tự động đọc và đối soát 3 tiêu chuẩn từ file CSV đã điền"
                         >
                           <span>📁</span> Nộp File Đề Cử (.csv)
-                          <input type="file" accept=".csv" onChange={handleHs3totFileUpload} style={{ display: 'none' }} />
+                          <input id="nct_nominatetab_input_4" name="nct_nominatetab_input_4" type="file" accept=".csv" onChange={handleHs3totFileUpload} style={{ display: 'none' }} />
                         </label>
                       </div>
 
                       {/* Bộ lọc tìm kiếm & Khối */}
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <select
+                        <select id="nct_nominatetab_select_5" name="nct_nominatetab_select_5"
                           value={hs3totFilterGrade}
                           onChange={(e) => setHs3totFilterGrade(e.target.value)}
                           style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -688,7 +688,7 @@ export default function NominateTab({ ctx }) {
                           <option value="12">Khối 12 (20 lớp)</option>
                         </select>
 
-                        <select
+                        <select id="nct_nominatetab_select_6" name="nct_nominatetab_select_6"
                           value={hs3totFilterStatus}
                           onChange={(e) => setHs3totFilterStatus(e.target.value)}
                           style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -700,7 +700,7 @@ export default function NominateTab({ ctx }) {
                           <option value="chua_dat">✕ Chưa đạt tiêu chuẩn</option>
                         </select>
 
-                        <input
+                        <input id="nct_nominatetab_input_7" name="nct_nominatetab_input_7"
                           type="text"
                           placeholder="🔍 Tìm kiếm học sinh, lớp, giải..."
                           value={hs3totSearch}
@@ -926,7 +926,7 @@ export default function NominateTab({ ctx }) {
 
                         <label style={{ flex: 1, padding: '8px 12px', background: '#f0fdf4', color: '#166534', border: '1px dashed #16a34a', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}>
                           📁 Nộp File DS (.csv)
-                          <input
+                          <input id="nct_nominatetab_input_8" name="nct_nominatetab_input_8"
                             type="file"
                             accept=".csv"
                             onChange={(e) => {
@@ -942,10 +942,10 @@ export default function NominateTab({ ctx }) {
 
                       <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào hệ thống Đoàn trường!'); }}>
                         <div style={{ marginBottom: '10px' }}>
-                          <input type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                          <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                         </div>
                         <div style={{ marginBottom: '10px' }}>
-                          <textarea rows="2" placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                          <textarea id="nct_nominatetab_textarea_10" name="nct_nominatetab_textarea_10" rows="2" placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
                         </div>
                         <button type="submit" style={{ width: '100%', background: '#005baa', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
                           Gửi Đề Cử Đoàn Viên Ưu Tú ➜
@@ -993,7 +993,7 @@ export default function NominateTab({ ctx }) {
 
                         <label style={{ flex: 1, padding: '8px 12px', background: '#fffbeb', color: '#b45309', border: '1px dashed #f59e0b', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}>
                           📁 Nộp File DS (.csv)
-                          <input
+                          <input id="nct_nominatetab_input_11" name="nct_nominatetab_input_11"
                             type="file"
                             accept=".csv"
                             onChange={(e) => {
@@ -1009,15 +1009,15 @@ export default function NominateTab({ ctx }) {
 
                       <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã gửi hồ sơ giới thiệu Đoàn viên ưu tú học Nhận thức về Đảng đến Chi bộ và Đoàn trường!'); }}>
                         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px', marginBottom: '10px' }}>
-                          <input type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
-                          <select style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
+                          <input id="nct_nominatetab_input_12" name="nct_nominatetab_input_12" type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                          <select id="nct_nominatetab_select_13" name="nct_nominatetab_select_13" style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
                             <option value="12">Khối 12</option>
                             <option value="11">Khối 11</option>
                             <option value="10">Khối 10</option>
                           </select>
                         </div>
                         <div style={{ marginBottom: '10px' }}>
-                          <textarea rows="2" placeholder="Quá trình rèn luyện, hạnh kiểm Tốt, học lực Giỏi và tinh thần tự nguyện rèn luyện..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                          <textarea id="nct_nominatetab_textarea_14" name="nct_nominatetab_textarea_14" rows="2" placeholder="Quá trình rèn luyện, hạnh kiểm Tốt, học lực Giỏi và tinh thần tự nguyện rèn luyện..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
                         </div>
                         <button type="submit" style={{ width: '100%', background: '#b91c1c', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
                           Gửi Hồ Sơ Giới Thiệu Sang Chi Bộ ➜

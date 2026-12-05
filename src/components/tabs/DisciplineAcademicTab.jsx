@@ -337,7 +337,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                         <label style={{ fontSize: '13.5px', fontWeight: 'bold', color: '#005baa' }}>
                           📅 Chọn Tuần Học:
                         </label>
-                        <select
+                        <select id="nct_disciplineacademictab_select_1" name="nct_disciplineacademictab_select_1"
                           value={selectedDisciplineWeek}
                           onChange={(e) => setSelectedDisciplineWeek(e.target.value)}
                           style={{ padding: '8px 14px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '13.5px', fontWeight: 'bold', color: '#005baa', background: '#fff' }}
@@ -407,7 +407,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                             </button>
                             <label style={{ padding: '8px 12px', borderRadius: '6px', border: '1px dashed #0284c7', background: '#f0f9ff', color: '#0284c7', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}>
                               📁 Nhập File CSV
-                              <input type="file" accept=".csv" onChange={handleUploadDisciplineCsv} style={{ display: 'none' }} />
+                              <input id="nct_disciplineacademictab_input_2" name="nct_disciplineacademictab_input_2" type="file" accept=".csv" onChange={handleUploadDisciplineCsv} style={{ display: 'none' }} />
                             </label>
                           </>
                         )}
@@ -474,7 +474,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                                 <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
                                 <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
                                 <td style={{ padding: '10px', textAlign: 'center' }}>
-                                  <input
+                                  <input id="nct_disciplineacademictab_input_3" name="nct_disciplineacademictab_input_3"
                                     type="number"
                                     step="0.1"
                                     min="0"
@@ -495,7 +495,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                                   />
                                 </td>
                                 <td style={{ padding: '10px' }}>
-                                  <input
+                                  <input id="nct_disciplineacademictab_input_4" name="nct_disciplineacademictab_input_4"
                                     type="text"
                                     placeholder="Nhập lỗi vi phạm: đi trễ, đồng phục, vệ sinh..."
                                     value={curNote}
@@ -598,7 +598,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                               <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
                               <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
                               <td style={{ padding: '10px', textAlign: 'center' }}>
-                                <input
+                                <input id="nct_disciplineacademictab_input_5" name="nct_disciplineacademictab_input_5"
                                   type="number"
                                   step="0.1"
                                   min="0"
@@ -609,7 +609,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                                 />
                               </td>
                               <td style={{ padding: '10px' }}>
-                                <input
+                                <input id="nct_disciplineacademictab_input_6" name="nct_disciplineacademictab_input_6"
                                   type="text"
                                   placeholder="Nhận xét hoa điểm 10, tiết học tốt..."
                                   value={curNote}

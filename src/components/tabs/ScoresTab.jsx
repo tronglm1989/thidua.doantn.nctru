@@ -294,7 +294,7 @@ export default function ScoresTab({ ctx }) {
                             </div>
                           </div>
                         ) : (
-                          <input
+                          <input id="nct_scorestab_input_1" name="nct_scorestab_input_1"
                             type="number"
                             step="0.1"
                             min="0"
@@ -314,7 +314,7 @@ export default function ScoresTab({ ctx }) {
                           </div>
                         ) : (
                           <>
-                            <input
+                            <input id="nct_scorestab_input_2" name="nct_scorestab_input_2"
                               type="text"
                               placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
                               value={scores[c.id]?.minhChung || ""}

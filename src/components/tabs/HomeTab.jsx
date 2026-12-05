@@ -402,7 +402,7 @@ export default function HomeTab({ ctx }) {
                   </div>
 
                   {/* Lọc loại mốc */}
-                  <select
+                  <select id="nct_hometab_select_1" name="nct_hometab_select_1"
                     value={timelineTypeFilter}
                     onChange={(e) => setTimelineTypeFilter(e.target.value)}
                     style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#fff', fontWeight: '500' }}

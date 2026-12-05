@@ -241,7 +241,7 @@ export default function ReviewTab({ ctx }) {
                             )}
                           </td>
                           <td style={{ padding: '10px 8px', textAlign: 'center' }}>
-                            <input
+                            <input id="nct_reviewtab_input_1" name="nct_reviewtab_input_1"
                               type="number"
                               step="0.1"
                               min="0"
@@ -253,7 +253,7 @@ export default function ReviewTab({ ctx }) {
                             />
                           </td>
                           <td style={{ padding: '10px 8px' }}>
-                            <input
+                            <input id="nct_reviewtab_input_2" name="nct_reviewtab_input_2"
                               type="text"
                               placeholder="Nhập lý do trừ/cộng..."
                               value={reviewScores[reviewClassId]?.[c.id]?.ghiChu || ''}

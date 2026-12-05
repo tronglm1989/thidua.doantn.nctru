@@ -496,7 +496,7 @@ export default function DialogueTab({ ctx }) {
                 {/* Ô Tìm kiếm & Trạng thái */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div style={{ flex: 1, minWidth: '260px' }}>
-                    <input
+                    <input id="nct_dialoguetab_input_1" name="nct_dialoguetab_input_1"
                       type="text"
                       placeholder="🔍 Tìm kiếm theo tiêu đề, nội dung ý kiến, câu trả lời của BGH, tên lớp..."
                       value={dialogueSearch}
@@ -507,7 +507,7 @@ export default function DialogueTab({ ctx }) {
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '12.5px', color: '#64748b', fontWeight: 'bold' }}>Trạng thái:</span>
-                    <select
+                    <select id="nct_dialoguetab_select_2" name="nct_dialoguetab_select_2"
                       value={dialogueStatusFilter}
                       onChange={(e) => setDialogueStatusFilter(e.target.value)}
                       style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}

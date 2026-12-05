@@ -79,7 +79,7 @@ export default function ClubsTab({ ctx }) {
                   {(userRole === 'admin' || userRole === 'chidoan') && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn CLB:</label>
-                      <select
+                      <select id="nct_clubstab_select_1" name="nct_clubstab_select_1"
                         value={adminSelectedClbId}
                         onChange={(e) => setAdminSelectedClbId(parseInt(e.target.value))}
                         style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
@@ -213,7 +213,7 @@ export default function ClubsTab({ ctx }) {
                           </button>
                           <label style={{ background: '#f0fdf4', color: '#16a34a', border: '1px dashed #16a34a', padding: '8px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
                             📤 Nạp sao lưu (.json)
-                            <input
+                            <input id="nct_clubstab_input_2" name="nct_clubstab_input_2"
                               type="file"
                               accept=".json"
                               onChange={(e) => {
@@ -534,14 +534,14 @@ export default function ClubsTab({ ctx }) {
                   {/* Thanh công cụ tìm kiếm và lọc */}
                   <div style={{ background: '#fff', borderRadius: '10px', padding: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                     <div style={{ display: 'flex', gap: '10px', flex: 1, minWidth: '280px' }}>
-                      <input
+                      <input id="nct_clubstab_input_3" name="nct_clubstab_input_3"
                         type="text"
                         placeholder="🔍 Tìm theo họ tên thành viên, chi đoàn..."
                         value={clbMemberSearch}
                         onChange={(e) => setClbMemberSearch(e.target.value)}
                         style={{ flex: 1, padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                       />
-                      <select
+                      <select id="nct_clubstab_select_4" name="nct_clubstab_select_4"
                         value={clbMemberRoleFilter}
                         onChange={(e) => setClbMemberRoleFilter(e.target.value)}
                         style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -789,7 +789,7 @@ export default function ClubsTab({ ctx }) {
                                 </td>
                                 <td style={{ padding: '10px', textAlign: 'center' }}>
                                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: (userRole === 'clb' || userRole === 'admin') ? 'pointer' : 'default' }}>
-                                    <input
+                                    <input id="nct_clubstab_input_5" name="nct_clubstab_input_5"
                                       type="checkbox"
                                       checked={Boolean(m.laNongCot)}
                                       disabled={!(userRole === 'clb' || userRole === 'admin')}

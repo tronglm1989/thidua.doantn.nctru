@@ -214,7 +214,7 @@ export default function LeaderboardTab({ ctx }) {
                 </div>
 
                 <div style={{ minWidth: "260px" }}>
-                  <input
+                  <input id="nct_leaderboardtab_input_1" name="nct_leaderboardtab_input_1"
                     type="text"
                     placeholder="🔍 Tìm kiếm tên lớp, GVCN, BCH..."
                     value={leaderboardSearch}

@@ -41,7 +41,7 @@ export default function HeaderNav({ ctx }) {
           {/* BỘ CHỌN NĂM HỌC TOÀN HỆ THỐNG */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.18)', padding: '5px 12px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.3)', backdropFilter: 'blur(4px)' }}>
             <span style={{ fontSize: '14px' }}>🎓</span>
-            <select
+            <select id="nct_headernav_select_1" name="nct_headernav_select_1"
               value={selectedAcademicYear}
               onChange={(e) => setSelectedAcademicYear(e.target.value)}
               style={{

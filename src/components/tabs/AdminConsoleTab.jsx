@@ -273,7 +273,7 @@ export default function AdminConsoleTab({ ctx }) {
                         {f.label}
                       </button>
                     ))}
-                    <select
+                    <select id="nct_adminconsoletab_select_1" name="nct_adminconsoletab_select_1"
                       value={progressFilterGrade}
                       onChange={(e) => setProgressFilterGrade(e.target.value)}
                       style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: 'bold' }}
@@ -460,7 +460,7 @@ export default function AdminConsoleTab({ ctx }) {
                   </div>
 
                   <div style={{ width: '280px' }}>
-                    <input 
+                    <input id="nct_adminconsoletab_input_2" name="nct_adminconsoletab_input_2" 
                       type="text" 
                       placeholder="Tìm theo tên, lớp, CLB, user, SĐT..." 
                       value={adminSearchText}
@@ -713,7 +713,7 @@ export default function AdminConsoleTab({ ctx }) {
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                         Lý do tạm dừng sinh hoạt toàn trường:
                       </label>
-                      <input
+                      <input id="nct_adminconsoletab_input_3" name="nct_adminconsoletab_input_3"
                         type="text"
                         value={clbGlobalSuspension.lyDo}
                         onChange={(e) => {
@@ -732,7 +732,7 @@ export default function AdminConsoleTab({ ctx }) {
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                         Thời gian áp dụng:
                       </label>
-                      <input
+                      <input id="nct_adminconsoletab_input_4" name="nct_adminconsoletab_input_4"
                         type="text"
                         value={clbGlobalSuspension.thoiGianApDung}
                         onChange={(e) => {
@@ -756,7 +756,7 @@ export default function AdminConsoleTab({ ctx }) {
 
                   <div style={{ marginBottom: '16px' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Tên Đợt Thi Đua:</label>
-                    <input 
+                    <input id="nct_adminconsoletab_input_5" name="nct_adminconsoletab_input_5" 
                       type="text" 
                       value={systemConfig.tenDotThiDua} 
                       onChange={(e) => setSystemConfig(prev => ({ ...prev, tenDotThiDua: e.target.value }))}
@@ -766,7 +766,7 @@ export default function AdminConsoleTab({ ctx }) {
 
                   <div style={{ marginBottom: '16px' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Hạn Chót Nộp Báo Cáo Tự Đánh Giá:</label>
-                    <input 
+                    <input id="nct_adminconsoletab_input_6" name="nct_adminconsoletab_input_6" 
                       type="text" 
                       value={systemConfig.hanChotNop} 
                       onChange={(e) => setSystemConfig(prev => ({ ...prev, hanChotNop: e.target.value }))}
@@ -801,7 +801,7 @@ export default function AdminConsoleTab({ ctx }) {
 
                   <div style={{ marginBottom: '20px' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Thông Báo Cho Toàn Trường (Hiện trên banner):</label>
-                    <textarea 
+                    <textarea id="nct_adminconsoletab_textarea_7" name="nct_adminconsoletab_textarea_7" 
                       rows="3"
                       value={systemConfig.thongBaoToanTruong} 
                       onChange={(e) => setSystemConfig(prev => ({ ...prev, thongBaoToanTruong: e.target.value }))}
@@ -1135,7 +1135,7 @@ export default function AdminConsoleTab({ ctx }) {
                       </button>
                       <label style={{ background: '#16a34a', color: '#fff', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}>
                         <span>📁</span> Nạp Danh Sách Học Sinh (.csv UTF-8)
-                        <input type="file" accept=".csv" onChange={handleUploadMasterStudentsCsv} style={{ display: 'none' }} />
+                        <input id="nct_adminconsoletab_input_8" name="nct_adminconsoletab_input_8" type="file" accept=".csv" onChange={handleUploadMasterStudentsCsv} style={{ display: 'none' }} />
                       </label>
                       {masterStudents.length > 0 && (
                         <button
@@ -1207,14 +1207,14 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
                   {/* Form thêm lẻ 1 học sinh giữa năm */}
                   <form onSubmit={handleAddSingleStudent} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
                     <strong style={{ fontSize: '12.5px', color: '#005baa' }}>➕ Thêm lẻ HS mới:</strong>
-                    <input
+                    <input id="nct_adminconsoletab_input_9" name="nct_adminconsoletab_input_9"
                       type="text"
                       placeholder="Mã HS (tùy chọn)"
                       value={newSingleStudentForm.maHs}
                       onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, maHs: e.target.value })}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', width: '130px' }}
                     />
-                    <input
+                    <input id="nct_adminconsoletab_input_10" name="nct_adminconsoletab_input_10"
                       type="text"
                       required
                       placeholder="Họ và tên học sinh *"
@@ -1222,7 +1222,7 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
                       onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, hoTen: e.target.value })}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', flex: '1', minWidth: '180px' }}
                     />
-                    <select
+                    <select id="nct_adminconsoletab_select_11" name="nct_adminconsoletab_select_11"
                       value={newSingleStudentForm.lopId}
                       onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, lopId: parseInt(e.target.value, 10) })}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold' }}
@@ -1230,7 +1230,7 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
                       {DEFAULT_CLASSES.map(c => <option key={c.id} value={c.id}>{c.ten_lop}</option>)}
                     </select>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', cursor: 'pointer' }}>
-                      <input
+                      <input id="nct_adminconsoletab_input_12" name="nct_adminconsoletab_input_12"
                         type="checkbox"
                         checked={newSingleStudentForm.laDoanVien}
                         onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, laDoanVien: e.target.checked })}
@@ -1244,7 +1244,7 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
 
                   {/* Bộ lọc */}
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
-                    <select
+                    <select id="nct_adminconsoletab_select_13" name="nct_adminconsoletab_select_13"
                       value={studentFilterGrade}
                       onChange={e => { setStudentFilterGrade(e.target.value); setStudentFilterClass('all'); }}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold' }}
@@ -1254,7 +1254,7 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
                       <option value="11">Khối 11</option>
                       <option value="12">Khối 12</option>
                     </select>
-                    <select
+                    <select id="nct_adminconsoletab_select_14" name="nct_adminconsoletab_select_14"
                       value={studentFilterClass}
                       onChange={e => setStudentFilterClass(e.target.value)}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold' }}
@@ -1264,7 +1264,7 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
                         <option key={c.id} value={c.id}>{c.ten_lop}</option>
                       ))}
                     </select>
-                    <input
+                    <input id="nct_adminconsoletab_input_15" name="nct_adminconsoletab_input_15"
                       type="text"
                       placeholder="🔍 Tìm theo Họ tên hoặc Mã HS..."
                       value={studentSearchQuery}
@@ -1305,7 +1305,7 @@ CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING
                               <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{stu.tenLop}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                                 <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', color: stu.laDoanVien ? '#16a34a' : '#64748b' }}>
-                                  <input
+                                  <input id="nct_adminconsoletab_input_16" name="nct_adminconsoletab_input_16"
                                     type="checkbox"
                                     checked={Boolean(stu.laDoanVien)}
                                     onChange={() => handleToggleStudentDoanVien(stu.id)}

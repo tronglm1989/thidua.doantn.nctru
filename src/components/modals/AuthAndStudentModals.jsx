@@ -33,7 +33,7 @@ export default function AuthAndStudentModals({ ctx }) {
               {userRole === 'chidoan' && (
                 <div style={{ marginBottom: '12px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>Họ tên đại diện (Bí thư/Lớp trưởng):</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_1" name="nct_authandstudentmodals_input_1"
                     type="text"
                     value={profileForm.hoTen}
                     onChange={(e) => setProfileForm({ ...profileForm, hoTen: e.target.value })}
@@ -45,7 +45,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>Email liên kết:</label>
-                <input
+                <input id="nct_authandstudentmodals_input_2" name="nct_authandstudentmodals_input_2"
                   type="email"
                   value={profileForm.email}
                   onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
@@ -56,7 +56,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
               <div style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>Số điện thoại liên kết:</label>
-                <input
+                <input id="nct_authandstudentmodals_input_3" name="nct_authandstudentmodals_input_3"
                   type="tel"
                   value={profileForm.sdt}
                   onChange={(e) => setProfileForm({ ...profileForm, sdt: e.target.value })}
@@ -70,7 +70,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
                 <div style={{ marginBottom: '10px' }}>
                   <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu hiện tại:</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_4" name="nct_authandstudentmodals_input_4"
                     type="password"
                     value={profileForm.oldPass}
                     onChange={(e) => setProfileForm({ ...profileForm, oldPass: e.target.value })}
@@ -81,7 +81,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
                 <div style={{ marginBottom: '10px' }}>
                   <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu mới (tối thiểu 6 ký tự):</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_5" name="nct_authandstudentmodals_input_5"
                     type="password"
                     value={profileForm.newPass}
                     onChange={(e) => setProfileForm({ ...profileForm, newPass: e.target.value })}
@@ -92,7 +92,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
                 <div style={{ marginBottom: '16px' }}>
                   <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Xác nhận mật khẩu mới:</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_6" name="nct_authandstudentmodals_input_6"
                     type="password"
                     value={profileForm.confirmPass}
                     onChange={(e) => setProfileForm({ ...profileForm, confirmPass: e.target.value })}
@@ -136,7 +136,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
             <div style={{ marginBottom: '14px' }}>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>Nhập mật khẩu mới tùy ý:</label>
-              <input
+              <input id="nct_authandstudentmodals_input_7" name="nct_authandstudentmodals_input_7"
                 type="text"
                 placeholder="VD: Matkhau@123"
                 value={newAdminAssignedPass}
@@ -195,7 +195,7 @@ export default function AuthAndStudentModals({ ctx }) {
               ) : (
                 <>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                    <input
+                    <input id="nct_authandstudentmodals_input_8" name="nct_authandstudentmodals_input_8"
                       type="text"
                       placeholder="🔍 Tìm nhanh tên học sinh trong lớp..."
                       value={tickDvSearch}
@@ -239,7 +239,7 @@ export default function AuthAndStudentModals({ ctx }) {
                             <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
                             <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
                             <td style={{ padding: '8px 10px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-                              <input
+                              <input id="nct_authandstudentmodals_input_9" name="nct_authandstudentmodals_input_9"
                                 type="checkbox"
                                 checked={Boolean(stu.laDoanVien)}
                                 onChange={() => handleToggleStudentDoanVien(stu.id)}
@@ -300,7 +300,7 @@ export default function AuthAndStudentModals({ ctx }) {
               ) : (
                 <>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
-                    <select
+                    <select id="nct_authandstudentmodals_select_10" name="nct_authandstudentmodals_select_10"
                       value={pickMemberClassFilter}
                       onChange={e => setPickMemberClassFilter(e.target.value)}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', fontWeight: 'bold' }}
@@ -310,7 +310,7 @@ export default function AuthAndStudentModals({ ctx }) {
                         <option key={c.id} value={c.id}>{c.ten_lop}</option>
                       ))}
                     </select>
-                    <input
+                    <input id="nct_authandstudentmodals_input_11" name="nct_authandstudentmodals_input_11"
                       type="text"
                       placeholder="🔍 Gõ tên học sinh hoặc Mã HS..."
                       value={pickMemberSearch}
@@ -318,7 +318,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       style={{ flex: 1, minWidth: '200px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                     />
                     <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', fontWeight: 'bold', color: '#15803d', cursor: 'pointer', background: '#f0fdf4', padding: '6px 10px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>
-                      <input
+                      <input id="nct_authandstudentmodals_input_12" name="nct_authandstudentmodals_input_12"
                         type="checkbox"
                         checked={pickMemberNongCot}
                         onChange={e => setPickMemberNongCot(e.target.checked)}
@@ -430,7 +430,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#0369a1' }}>
                   Chọn lớp chuyển đến: *
                 </label>
-                <select
+                <select id="nct_authandstudentmodals_select_13" name="nct_authandstudentmodals_select_13"
                   value={transferTargetClassId}
                   onChange={(e) => setTransferTargetClassId(parseInt(e.target.value, 10))}
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1.5px solid #0284c7', fontSize: '13.5px', fontWeight: 'bold', boxSizing: 'border-box' }}
@@ -490,7 +490,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#166534' }}>
                   Họ và tên Giáo viên Chủ nhiệm MỚI: *
                 </label>
-                <input
+                <input id="nct_authandstudentmodals_input_14" name="nct_authandstudentmodals_input_14"
                   type="text"
                   required
                   placeholder="Nhập họ và tên thầy/cô..."
@@ -504,7 +504,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
                   Số điện thoại / Zalo liên hệ GVCN (Tùy chọn):
                 </label>
-                <input
+                <input id="nct_authandstudentmodals_input_15" name="nct_authandstudentmodals_input_15"
                   type="text"
                   placeholder="Số điện thoại GVCN để Đoàn trường liên hệ..."
                   value={editGvcnForm.sdtGv}
@@ -517,7 +517,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
                   Căn cứ / Lý do thay đổi (Ghi nhận vào Nhật ký lưu vết):
                 </label>
-                <textarea
+                <textarea id="nct_authandstudentmodals_textarea_16" name="nct_authandstudentmodals_textarea_16"
                   rows="2"
                   placeholder="VD: Theo Quyết định phân công BGH ngày... / Thay giáo viên nghỉ thai sản..."
                   value={editGvcnForm.lyDo}
@@ -563,7 +563,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
                   Tên hoạt động / phong trào: *
                 </label>
-                <input
+                <input id="nct_authandstudentmodals_input_17" name="nct_authandstudentmodals_input_17"
                   type="text"
                   required
                   placeholder="Ví dụ: Hội trại 9/1, Hội thao thanh niên..."
@@ -576,7 +576,7 @@ export default function AuthAndStudentModals({ ctx }) {
               {/* CẤU HÌNH HOẠT ĐỘNG QUÁ KHỨ (NHẬP BÙ) */}
               <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', padding: '12px 14px', borderRadius: '8px', marginBottom: '16px' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 'bold', color: '#6d28d9', cursor: 'pointer' }}>
-                  <input
+                  <input id="nct_authandstudentmodals_input_18" name="nct_authandstudentmodals_input_18"
                     type="checkbox"
                     checked={newActForm.isPastActivity}
                     onChange={(e) => setNewActForm({ ...newActForm, isPastActivity: e.target.checked, trangThai: e.target.checked ? 'da_tong_ket' : 'dang_mo' })}
@@ -592,7 +592,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', color: '#4c1d95', marginBottom: '4px' }}>
                     Trạng thái ban đầu:
                   </label>
-                  <select
+                  <select id="nct_authandstudentmodals_select_19" name="nct_authandstudentmodals_select_19"
                     value={newActForm.trangThai}
                     onChange={(e) => setNewActForm({ ...newActForm, trangThai: e.target.value })}
                     style={{ padding: '6px 10px', borderRadius: '4px', border: '1px solid #c4b5fd', fontSize: '12px', background: '#fff' }}
@@ -611,7 +611,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
                     1. Tính chất hoạt động:
                   </label>
-                  <select
+                  <select id="nct_authandstudentmodals_select_20" name="nct_authandstudentmodals_select_20"
                     value={newActForm.tinhChat}
                     onChange={(e) => setNewActForm({ ...newActForm, tinhChat: e.target.value })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: newActForm.tinhChat === 'BAT_BUOC' ? '#b91c1c' : '#15803d' }}
@@ -625,7 +625,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
                     2. Đối tượng được phép đăng ký:
                   </label>
-                  <select
+                  <select id="nct_authandstudentmodals_select_21" name="nct_authandstudentmodals_select_21"
                     value={newActForm.doiTuong}
                     onChange={(e) => setNewActForm({ ...newActForm, doiTuong: e.target.value })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold' }}
@@ -645,7 +645,7 @@ export default function AuthAndStudentModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hạn chót đăng ký:</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_22" name="nct_authandstudentmodals_input_22"
                     type="datetime-local"
                     required
                     value={newActForm.hanChot}
@@ -655,7 +655,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ngày công bố kết quả:</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_23" name="nct_authandstudentmodals_input_23"
                     type="date"
                     value={newActForm.ngayCongBo}
                     onChange={(e) => setNewActForm({ ...newActForm, ngayCongBo: e.target.value })}
@@ -667,7 +667,7 @@ export default function AuthAndStudentModals({ ctx }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thời gian bắt đầu:</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_24" name="nct_authandstudentmodals_input_24"
                     type="datetime-local"
                     value={newActForm.thoiGianBatDau}
                     onChange={(e) => setNewActForm({ ...newActForm, thoiGianBatDau: e.target.value })}
@@ -676,7 +676,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Thời gian kết thúc:</label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_25" name="nct_authandstudentmodals_input_25"
                     type="datetime-local"
                     value={newActForm.thoiGianKetThuc}
                     onChange={(e) => setNewActForm({ ...newActForm, thoiGianKetThuc: e.target.value })}
@@ -688,7 +688,7 @@ export default function AuthAndStudentModals({ ctx }) {
               {/* Địa điểm tổ chức */}
               <div style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa điểm tổ chức:</label>
-                <input
+                <input id="nct_authandstudentmodals_input_26" name="nct_authandstudentmodals_input_26"
                   type="text"
                   placeholder="Sân trường THPT Nguyễn Công Trứ, Hội trường..."
                   value={newActForm.diaDiem}
@@ -713,7 +713,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   </div>
 
                   {!newActForm.isCustomTieuChi ? (
-                    <select
+                    <select id="nct_authandstudentmodals_select_27" name="nct_authandstudentmodals_select_27"
                       value={newActForm.tieuChiLienKet}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -743,7 +743,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       <option value="CUSTOM">⚡ Tiêu chí kết hợp / Tùy chỉnh khác...</option>
                     </select>
                   ) : (
-                    <input
+                    <input id="nct_authandstudentmodals_input_28" name="nct_authandstudentmodals_input_28"
                       type="text"
                       placeholder="Nhập tiêu chí kết hợp (Ví dụ: II.2 & V.2)..."
                       value={newActForm.tieuChiLienKet}
@@ -760,7 +760,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#1e293b' }}>
                     Điểm cộng mặc định:
                   </label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_29" name="nct_authandstudentmodals_input_29"
                     type="number"
                     step="0.5"
                     value={newActForm.diemCong}
@@ -775,7 +775,7 @@ export default function AuthAndStudentModals({ ctx }) {
 
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Mô tả chi tiết thể lệ & yêu cầu:</label>
-                <textarea
+                <textarea id="nct_authandstudentmodals_textarea_30" name="nct_authandstudentmodals_textarea_30"
                   rows="3"
                   placeholder="Nội dung, thể lệ, quân số bắt buộc..."
                   value={newActForm.moTa}
@@ -889,7 +889,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: '#334155' }}>
                   Tên hoạt động / phong trào: *
                 </label>
-                <input
+                <input id="nct_authandstudentmodals_input_31" name="nct_authandstudentmodals_input_31"
                   type="text"
                   required
                   value={editActForm.ten}
@@ -904,7 +904,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
                     Trạng thái hiện tại:
                   </label>
-                  <select
+                  <select id="nct_authandstudentmodals_select_32" name="nct_authandstudentmodals_select_32"
                     value={editActForm.trangThai}
                     onChange={(e) => setEditActForm({ ...editActForm, trangThai: e.target.value })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -921,7 +921,7 @@ export default function AuthAndStudentModals({ ctx }) {
                     Phân loại quá khứ:
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#475569', marginTop: '6px', cursor: 'pointer' }}>
-                    <input
+                    <input id="nct_authandstudentmodals_input_33" name="nct_authandstudentmodals_input_33"
                       type="checkbox"
                       checked={Boolean(editActForm.isPastActivity)}
                       onChange={(e) => setEditActForm({ ...editActForm, isPastActivity: e.target.checked })}
@@ -938,7 +938,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
                     Tính chất:
                   </label>
-                  <select
+                  <select id="nct_authandstudentmodals_select_34" name="nct_authandstudentmodals_select_34"
                     value={editActForm.tinhChat}
                     onChange={(e) => setEditActForm({ ...editActForm, tinhChat: e.target.value })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -952,7 +952,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#1e293b' }}>
                     Đối tượng tham gia:
                   </label>
-                  <select
+                  <select id="nct_authandstudentmodals_select_35" name="nct_authandstudentmodals_select_35"
                     value={editActForm.doiTuong}
                     onChange={(e) => setEditActForm({ ...editActForm, doiTuong: e.target.value })}
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
@@ -974,7 +974,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Hạn chót đăng ký:
                   </label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_36" name="nct_authandstudentmodals_input_36"
                     type="datetime-local"
                     value={editActForm.hanChot}
                     onChange={(e) => setEditActForm({ ...editActForm, hanChot: e.target.value })}
@@ -985,7 +985,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Thời gian bắt đầu diễn ra:
                   </label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_37" name="nct_authandstudentmodals_input_37"
                     type="datetime-local"
                     value={editActForm.thoiGianBatDau}
                     onChange={(e) => setEditActForm({ ...editActForm, thoiGianBatDau: e.target.value })}
@@ -996,7 +996,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Thời gian kết thúc:
                   </label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_38" name="nct_authandstudentmodals_input_38"
                     type="datetime-local"
                     value={editActForm.thoiGianKetThuc}
                     onChange={(e) => setEditActForm({ ...editActForm, thoiGianKetThuc: e.target.value })}
@@ -1007,7 +1007,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                     Ngày công bố kết quả:
                   </label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_39" name="nct_authandstudentmodals_input_39"
                     type="date"
                     value={editActForm.ngayCongBo}
                     onChange={(e) => setEditActForm({ ...editActForm, ngayCongBo: e.target.value })}
@@ -1021,7 +1021,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Địa điểm tổ chức:
                 </label>
-                <input
+                <input id="nct_authandstudentmodals_input_40" name="nct_authandstudentmodals_input_40"
                   type="text"
                   value={editActForm.diaDiem}
                   onChange={(e) => setEditActForm({ ...editActForm, diaDiem: e.target.value })}
@@ -1045,7 +1045,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   </div>
 
                   {!editActForm.isCustomTieuChi ? (
-                    <select
+                    <select id="nct_authandstudentmodals_select_41" name="nct_authandstudentmodals_select_41"
                       value={editActForm.tieuChiLienKet}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -1075,7 +1075,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       <option value="CUSTOM">⚡ Tiêu chí kết hợp / Tùy chỉnh khác...</option>
                     </select>
                   ) : (
-                    <input
+                    <input id="nct_authandstudentmodals_input_42" name="nct_authandstudentmodals_input_42"
                       type="text"
                       placeholder="Nhập tiêu chí kết hợp (Ví dụ: II.2 & V.2)..."
                       value={editActForm.tieuChiLienKet}
@@ -1092,7 +1092,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#1e293b' }}>
                     Điểm cộng mặc định:
                   </label>
-                  <input
+                  <input id="nct_authandstudentmodals_input_43" name="nct_authandstudentmodals_input_43"
                     type="number"
                     step="0.5"
                     value={editActForm.diemCong}
@@ -1110,7 +1110,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Nội dung tóm tắt & Quy chế:
                 </label>
-                <textarea
+                <textarea id="nct_authandstudentmodals_textarea_44" name="nct_authandstudentmodals_textarea_44"
                   rows="3"
                   value={editActForm.moTa}
                   onChange={(e) => setEditActForm({ ...editActForm, moTa: e.target.value })}
@@ -1267,7 +1267,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>GV: {cls.gv}</div>
                         </td>
                         <td style={{ padding: '8px', textAlign: 'center' }}>
-                          <input
+                          <input id="nct_authandstudentmodals_input_45" name="nct_authandstudentmodals_input_45"
                             type="checkbox"
                             checked={Boolean(rowData.thamGia)}
                             onChange={(e) => {
@@ -1285,7 +1285,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           />
                         </td>
                         <td style={{ padding: '8px 10px' }}>
-                          <select
+                          <select id="nct_authandstudentmodals_select_46" name="nct_authandstudentmodals_select_46"
                             disabled={!rowData.thamGia}
                             value={rowData.giaiThuong || 'KhongGiai'}
                             onChange={(e) => {
@@ -1320,7 +1320,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           </select>
                         </td>
                         <td style={{ padding: '8px 10px' }}>
-                          <input
+                          <input id="nct_authandstudentmodals_input_47" name="nct_authandstudentmodals_input_47"
                             type="number"
                             step="0.1"
                             disabled={!rowData.thamGia}
@@ -1339,7 +1339,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           />
                         </td>
                         <td style={{ padding: '8px 10px' }}>
-                          <input
+                          <input id="nct_authandstudentmodals_input_48" name="nct_authandstudentmodals_input_48"
                             type="text"
                             disabled={!rowData.thamGia}
                             placeholder="Ghi chú giải thưởng..."
@@ -1413,29 +1413,29 @@ export default function AuthAndStudentModals({ ctx }) {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                       📁 Tải ảnh Logo từ máy tính / điện thoại:
                     </label>
-                    <input type="file" accept="image/*" onChange={handleLogoFileUpload} style={{ fontSize: '12px' }} />
+                    <input id="nct_authandstudentmodals_input_49" name="nct_authandstudentmodals_input_49" type="file" accept="image/*" onChange={handleLogoFileUpload} style={{ fontSize: '12px' }} />
                     <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Hỗ trợ file PNG, JPG, WebP (tự động chuyển Base64 an toàn)</div>
                   </div>
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', marginBottom: '2px', color: '#64748b' }}>Hoặc dán đường dẫn ảnh trực tuyến (URL):</label>
-                  <input type="text" placeholder="/logo-truong.png hoặc link ảnh online..." value={editClbInfoForm.logo} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, logo: e.target.value })} style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }} />
+                  <input id="nct_authandstudentmodals_input_50" name="nct_authandstudentmodals_input_50" type="text" placeholder="/logo-truong.png hoặc link ảnh online..." value={editClbInfoForm.logo} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, logo: e.target.value })} style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Địa chỉ Fanpage chính thức của CLB (URL):</label>
-                <input type="text" placeholder="Đường dẫn Fanpage..." value={editClbInfoForm.fanpage} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, fanpage: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                <input id="nct_authandstudentmodals_input_51" name="nct_authandstudentmodals_input_51" type="text" placeholder="Đường dẫn Fanpage..." value={editClbInfoForm.fanpage} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, fanpage: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Email liên hệ CLB:</label>
-                  <input type="text" placeholder="Email liên hệ..." value={editClbInfoForm.email} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, email: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_authandstudentmodals_input_52" name="nct_authandstudentmodals_input_52" type="text" placeholder="Email liên hệ..." value={editClbInfoForm.email} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, email: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Hotline / Số điện thoại:</label>
-                  <input type="tel" placeholder="Số hotline liên hệ..." value={editClbInfoForm.sdt} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                  <input id="nct_authandstudentmodals_input_53" name="nct_authandstudentmodals_input_53" type="tel" placeholder="Số hotline liên hệ..." value={editClbInfoForm.sdt} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                 </div>
               </div>
 
@@ -1444,7 +1444,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#166534' }}>
                   📍 Địa điểm sinh hoạt cố định / mặc định của CLB: *
                 </label>
-                <input
+                <input id="nct_authandstudentmodals_input_54" name="nct_authandstudentmodals_input_54"
                   type="text"
                   required
                   placeholder="Ví dụ: Phòng đa năng Khu B, Sân bóng rổ, Sân cờ, Phòng Tin học 1..."
@@ -1465,28 +1465,28 @@ export default function AuthAndStudentModals({ ctx }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', marginBottom: '8px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Họ và tên Giáo viên hướng dẫn:</label>
-                    <input type="text" placeholder="Ví dụ: Cô Trần Thị Lan Anh" value={editClbInfoForm.gvHuongDan} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, gvHuongDan: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                    <input id="nct_authandstudentmodals_input_55" name="nct_authandstudentmodals_input_55" type="text" placeholder="Ví dụ: Cô Trần Thị Lan Anh" value={editClbInfoForm.gvHuongDan} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, gvHuongDan: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Tổ chuyên môn:</label>
-                    <input type="text" placeholder="Ví dụ: Tổ Tiếng Anh" value={editClbInfoForm.toChuyenMon} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, toChuyenMon: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                    <input id="nct_authandstudentmodals_input_56" name="nct_authandstudentmodals_input_56" type="text" placeholder="Ví dụ: Tổ Tiếng Anh" value={editClbInfoForm.toChuyenMon} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, toChuyenMon: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>SĐT/Zalo GV hướng dẫn:</label>
-                    <input type="tel" placeholder="Số điện thoại..." value={editClbInfoForm.sdtGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdtGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                    <input id="nct_authandstudentmodals_input_57" name="nct_authandstudentmodals_input_57" type="tel" placeholder="Số điện thoại..." value={editClbInfoForm.sdtGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, sdtGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '11px', color: '#334155', marginBottom: '2px', fontWeight: '600' }}>Email GV hướng dẫn:</label>
-                    <input type="email" placeholder="Email giáo viên..." value={editClbInfoForm.emailGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, emailGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                    <input id="nct_authandstudentmodals_input_58" name="nct_authandstudentmodals_input_58" type="email" placeholder="Email giáo viên..." value={editClbInfoForm.emailGv} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, emailGv: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
                   </div>
                 </div>
               </div>
 
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tôn chỉ, mục tiêu & Giới thiệu hoạt động:</label>
-                <textarea rows="3" placeholder="Mô tả mục tiêu, định hướng và hoạt động chuyên môn của CLB..." value={editClbInfoForm.moTa} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, moTa: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                <textarea id="nct_authandstudentmodals_textarea_59" name="nct_authandstudentmodals_textarea_59" rows="3" placeholder="Mô tả mục tiêu, định hướng và hoạt động chuyên môn của CLB..." value={editClbInfoForm.moTa} onChange={(e) => setEditClbInfoForm({ ...editClbInfoForm, moTa: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
               </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>

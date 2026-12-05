@@ -282,7 +282,7 @@ export default function ActivitiesTab({ ctx }) {
                         </div>
 
                         <div style={{ minWidth: '240px' }}>
-                          <input
+                          <input id="nct_activitiestab_input_1" name="nct_activitiestab_input_1"
                             type="text"
                             placeholder="🔍 Tìm theo tên học sinh, lớp..."
                             value={rosterSearch}
@@ -598,7 +598,7 @@ export default function ActivitiesTab({ ctx }) {
                             </button>
                           </div>
 
-                          <input
+                          <input id="nct_activitiestab_input_2" name="nct_activitiestab_input_2"
                             type="text"
                             placeholder="Tìm kiếm lớp, GVCN..."
                             value={actClassSearch}
@@ -763,7 +763,7 @@ export default function ActivitiesTab({ ctx }) {
                                     </button>
                                     <label style={{ background: '#16a34a', color: '#fff', padding: '6px 12px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', display: 'inline-block' }}>
                                       📁 Nộp File (.csv)
-                                      <input type="file" accept=".csv,.txt" onChange={(e) => handleRosterFileUpload(e, act.id)} style={{ display: 'none' }} />
+                                      <input id="nct_activitiestab_input_3" name="nct_activitiestab_input_3" type="file" accept=".csv,.txt" onChange={(e) => handleRosterFileUpload(e, act.id)} style={{ display: 'none' }} />
                                     </label>
                                   </div>
                                   {previewExtractedList.length > 0 && (
@@ -790,24 +790,24 @@ export default function ActivitiesTab({ ctx }) {
 
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số lượng đoàn viên tham gia:</label>
-                                  <input type="number" min="1" max="55" required value={classRegData.soLuong} onChange={(e) => setClassRegData({ ...classRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                  <input id="nct_activitiestab_input_4" name="nct_activitiestab_input_4" type="number" min="1" max="55" required value={classRegData.soLuong} onChange={(e) => setClassRegData({ ...classRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                 </div>
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Người phụ trách / Trưởng đoàn:</label>
-                                  <input type="text" placeholder="Họ và tên Bí thư hoặc Lớp trưởng..." value={classRegData.truongDoan} onChange={(e) => setClassRegData({ ...classRegData, truongDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                  <input id="nct_activitiestab_input_5" name="nct_activitiestab_input_5" type="text" placeholder="Họ và tên Bí thư hoặc Lớp trưởng..." value={classRegData.truongDoan} onChange={(e) => setClassRegData({ ...classRegData, truongDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                 </div>
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại liên hệ (Zalo):</label>
-                                  <input type="tel" placeholder="Số điện thoại nhận thông báo..." value={classRegData.sdt} onChange={(e) => setClassRegData({ ...classRegData, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                  <input id="nct_activitiestab_input_6" name="nct_activitiestab_input_6" type="tel" placeholder="Số điện thoại nhận thông báo..." value={classRegData.sdt} onChange={(e) => setClassRegData({ ...classRegData, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                 </div>
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link bài thi / Danh sách (Google Drive):</label>
-                                  <input type="text" placeholder="Dán link Drive..." value={classRegData.linkMinhChung} onChange={(e) => setClassRegData({ ...classRegData, linkMinhChung: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                  <input id="nct_activitiestab_input_7" name="nct_activitiestab_input_7" type="text" placeholder="Dán link Drive..." value={classRegData.linkMinhChung} onChange={(e) => setClassRegData({ ...classRegData, linkMinhChung: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                   <div style={{ fontSize: '11px', color: '#dc2626', marginTop: '3px' }}>* Bắt buộc mở quyền: Bất kỳ ai có liên kết đều xem được</div>
                                 </div>
                                 <div style={{ marginBottom: '16px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ghi chú gửi Ban Tổ Chức:</label>
-                                  <textarea rows="2" placeholder="Tên tiết mục, danh sách phụ, lưu ý..." value={classRegData.ghiChu} onChange={(e) => setClassRegData({ ...classRegData, ghiChu: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}></textarea>
+                                  <textarea id="nct_activitiestab_textarea_8" name="nct_activitiestab_textarea_8" rows="2" placeholder="Tên tiết mục, danh sách phụ, lưu ý..." value={classRegData.ghiChu} onChange={(e) => setClassRegData({ ...classRegData, ghiChu: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}></textarea>
                                 </div>
                                 <button type="submit" style={{ width: '100%', padding: '10px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>
                                   Nộp Đăng Ký Tham Gia ➜
@@ -859,24 +859,24 @@ export default function ActivitiesTab({ ctx }) {
                                 <form onSubmit={(e) => handleRegisterActivitySubmitClb(e, act.id)}>
                                   <div style={{ marginBottom: '12px' }}>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số lượng thành viên CLB tham gia:</label>
-                                    <input type="number" min="1" max="100" required value={clbActivityRegData.soLuong} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                    <input id="nct_activitiestab_input_9" name="nct_activitiestab_input_9" type="number" min="1" max="100" required value={clbActivityRegData.soLuong} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                   </div>
                                   <div style={{ marginBottom: '12px' }}>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Đại diện Ban Chủ Nhiệm / Trưởng đoàn:</label>
-                                    <input type="text" placeholder="Họ và tên người phụ trách CLB..." value={clbActivityRegData.truongDoan} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, truongDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                    <input id="nct_activitiestab_input_10" name="nct_activitiestab_input_10" type="text" placeholder="Họ và tên người phụ trách CLB..." value={clbActivityRegData.truongDoan} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, truongDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                   </div>
                                   <div style={{ marginBottom: '12px' }}>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại liên hệ (Zalo):</label>
-                                    <input type="tel" placeholder="Số điện thoại..." value={clbActivityRegData.sdt} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                    <input id="nct_activitiestab_input_11" name="nct_activitiestab_input_11" type="tel" placeholder="Số điện thoại..." value={clbActivityRegData.sdt} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                   </div>
                                   <div style={{ marginBottom: '12px' }}>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link Google Drive kế hoạch / bài thi CLB:</label>
-                                    <input type="text" placeholder="Dán link Drive..." value={clbActivityRegData.linkMinhChung} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, linkMinhChung: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                    <input id="nct_activitiestab_input_12" name="nct_activitiestab_input_12" type="text" placeholder="Dán link Drive..." value={clbActivityRegData.linkMinhChung} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, linkMinhChung: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                     <div style={{ fontSize: '11px', color: '#dc2626', marginTop: '3px' }}>* Bắt buộc mở quyền: Bất kỳ ai có liên kết đều xem được</div>
                                   </div>
                                   <div style={{ marginBottom: '16px' }}>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Nội dung đăng ký / Tiết mục / Gian hàng:</label>
-                                    <textarea rows="2" placeholder="Mô tả tiết mục, gian hàng trải nghiệm hoặc nội dung tham gia..." value={clbActivityRegData.ghiChu} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, ghiChu: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}></textarea>
+                                    <textarea id="nct_activitiestab_textarea_13" name="nct_activitiestab_textarea_13" rows="2" placeholder="Mô tả tiết mục, gian hàng trải nghiệm hoặc nội dung tham gia..." value={clbActivityRegData.ghiChu} onChange={(e) => setClbActivityRegData({ ...clbActivityRegData, ghiChu: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}></textarea>
                                   </div>
                                   <button type="submit" style={{ width: '100%', padding: '10px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>
                                     Nộp Đăng Ký Tham Gia CLB ➜
