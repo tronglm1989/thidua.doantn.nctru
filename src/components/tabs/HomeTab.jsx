@@ -834,7 +834,13 @@ export default function HomeTab({ ctx }) {
                   const gradeClasses = DEFAULT_CLASSES
                     .filter(c => c.khoi === khoi)
                     .map(cls => ({ cls, comp: getComprehensiveEmulationData(cls, leaderboardPeriod) }))
-                    .sort((a, b) => parseFloat(b.comp.finalScore) - parseFloat(a.comp.finalScore));
+                    .sort((a, b) => {
+                      const rawA = parseFloat(a.comp.finalScore);
+                      const rawB = parseFloat(b.comp.finalScore);
+                      const sA = isNaN(rawA) ? -Infinity : rawA;
+                      const sB = isNaN(rawB) ? -Infinity : rawB;
+                      return sB - sA;
+                    });
 
                   return (
                     <div key={khoi} style={{ marginBottom: '24px' }}>
@@ -858,8 +864,8 @@ export default function HomeTab({ ctx }) {
                           <tbody>
                             {gradeClasses.map(({ cls, comp }, idx) => (
                               <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
-                                <td style={{ padding: '8px', textAlign: 'center', fontWeight: 'bold', color: idx < 3 ? '#d97706' : '#64748b' }}>
-                                  {idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1}
+                                <td style={{ padding: '8px', textAlign: 'center', fontWeight: 'bold', color: comp.hasScore && idx < 3 ? '#d97706' : '#64748b' }}>
+                                  {!comp.hasScore ? '—' : (idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1)}
                                 </td>
                                 <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
                                 <td style={{ padding: '8px 10px', color: '#334155' }}>{cls.gv}</td>

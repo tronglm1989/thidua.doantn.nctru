@@ -577,7 +577,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                         {DEFAULT_CLASSES.map((cls, idx) => {
                           const curScore = academicSemesterScores[academicTargetSemester]?.[cls.id] !== undefined 
                             ? academicSemesterScores[academicTargetSemester][cls.id] 
-                            : 95.0;
+                            : '';
                           return (
                             <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
                               <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
@@ -590,6 +590,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                                   step="0.1"
                                   min="0"
                                   max="100"
+                                  placeholder="—"
                                   value={curScore}
                                   onChange={(e) => handleAcademicScoreChange(cls.id, e.target.value)}
                                   style={{ width: '90px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold', color: '#0284c7', background: '#fff' }}
@@ -634,7 +635,8 @@ export default function DisciplineAcademicTab({ ctx }) {
                   const rows = summaryClasses.map((cls, idx) => {
                     const stHK1 = getClassDisciplineStats(cls.id, 'HK1');
                     const stHK2 = getClassDisciplineStats(cls.id, 'HK2');
-                    const klYear = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+                    const hasYear = stHK1.hasData && stHK2.hasData;
+                    const klYear = hasYear ? parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1)) : null;
                     const weekVals = visibleWeeks.map(w => {
                       const wd = disciplineWeeklyScores[w.id];
                       if (wd?.isSkipped) return 'Nghi';
@@ -644,7 +646,9 @@ export default function DisciplineAcademicTab({ ctx }) {
                     return [
                       idx + 1, cls.ten_lop, `Khối ${cls.khoi}`, `"${cls.gv}"`,
                       ...weekVals,
-                      stHK1.average.toFixed(1), stHK2.average.toFixed(1), klYear.toFixed(1)
+                      stHK1.hasData ? stHK1.average.toFixed(1) : '—',
+                      stHK2.hasData ? stHK2.average.toFixed(1) : '—',
+                      hasYear ? klYear.toFixed(1) : '—'
                     ];
                   });
                   const csvContent = "\ufeff" + [
@@ -745,7 +749,8 @@ export default function DisciplineAcademicTab({ ctx }) {
                           {summaryClasses.map((cls, idx) => {
                             const stHK1 = getClassDisciplineStats(cls.id, 'HK1');
                             const stHK2 = getClassDisciplineStats(cls.id, 'HK2');
-                            const klYear = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+                            const hasYear = stHK1.hasData && stHK2.hasData;
+                            const klYear = hasYear ? parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1)) : null;
                             const rowBg = idx % 2 === 0 ? '#fff' : '#fafafa';
                             return (
                               <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: rowBg }}>
@@ -779,14 +784,14 @@ export default function DisciplineAcademicTab({ ctx }) {
                                     </td>
                                   );
                                 })}
-                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: '#15803d', background: '#f0fdf4', borderLeft: '2px solid #86efac' }}>
-                                  {stHK1.average.toFixed(1)}
+                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: stHK1.hasData ? '#15803d' : '#94a3b8', background: '#f0fdf4', borderLeft: '2px solid #86efac' }}>
+                                  {stHK1.hasData ? stHK1.average.toFixed(1) : '—'}
                                 </td>
-                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: '#15803d', background: '#f0fdf4' }}>
-                                  {stHK2.average.toFixed(1)}
+                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: stHK2.hasData ? '#15803d' : '#94a3b8', background: '#f0fdf4' }}>
+                                  {stHK2.hasData ? stHK2.average.toFixed(1) : '—'}
                                 </td>
-                                <td style={{ padding: '7px 8px', fontWeight: '800', color: '#005baa', background: '#eff6ff', borderLeft: '1px solid #bfdbfe' }}>
-                                  {klYear.toFixed(1)}
+                                <td style={{ padding: '7px 8px', fontWeight: 'bold', color: hasYear ? '#005baa' : '#94a3b8', background: '#eff6ff', borderLeft: '1px solid #bfdbfe' }}>
+                                  {hasYear ? klYear.toFixed(1) : '—'}
                                 </td>
                               </tr>
                             );

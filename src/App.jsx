@@ -1798,14 +1798,7 @@ const isCurrentClassEligible = (act) => {
       const saved = localStorage.getItem('nct_academic_semester_scores_2026_2027');
       if (saved) return JSON.parse(saved);
     } catch(e) {}
-    const init = { HK1: {}, HK2: {}, notesHK1: {}, notesHK2: {} };
-    DEFAULT_CLASSES.forEach(c => {
-      init.HK1[c.id] = c.id % 6 === 0 ? 92.0 : (c.id % 4 === 0 ? 94.5 : (c.id % 2 === 0 ? 96.0 : 98.0));
-      init.HK2[c.id] = Math.min(100.0, init.HK1[c.id] + 1.0);
-      init.notesHK1[c.id] = 'Hoàn thành tốt chỉ tiêu học tập HK1';
-      init.notesHK2[c.id] = 'Hoàn thành tốt chỉ tiêu học tập HK2';
-    });
-    return init;
+    return { HK1: {}, HK2: {}, notesHK1: {}, notesHK2: {} };
   });
 
   const [selectedDisciplineWeek, setSelectedDisciplineWeek] = useState('HK1-T01');
@@ -1838,8 +1831,10 @@ const isCurrentClassEligible = (act) => {
       }
     });
 
-    const average = countedWeeks > 0 ? parseFloat((totalScore / countedWeeks).toFixed(1)) : 98.0;
+    const hasData = countedWeeks > 0;
+    const average = hasData ? parseFloat((totalScore / countedWeeks).toFixed(1)) : null;
     return {
+      hasData,
       average,
       countedWeeks,
       totalWeeks: weeksOfSemester.length,
@@ -1847,12 +1842,14 @@ const isCurrentClassEligible = (act) => {
     };
   };
 
-  // Helper tính Điểm Kỷ luật Cả năm = (HK1 + HK2 * 2) / 3
+  // Helper tính Điểm Kỷ luật Cả năm = (HK1 + HK2 * 2) / 3 (Chỉ tính khi có đủ dữ liệu HK1 và HK2)
   const getClassDisciplineYearStats = (classId) => {
     const stHK1 = getClassDisciplineStats(classId, 'HK1');
     const stHK2 = getClassDisciplineStats(classId, 'HK2');
-    const yearAvg = parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1));
+    const hasYearData = stHK1.hasData && stHK2.hasData;
+    const yearAvg = hasYearData ? parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1)) : null;
     return {
+      hasYearData,
       yearAvg,
       avgHK1: stHK1.average,
       avgHK2: stHK2.average,
@@ -1913,23 +1910,35 @@ const isCurrentClassEligible = (act) => {
   const getComprehensiveEmulationData = (cls, period = 'HK1') => {
     const kyLuatStatsHK1 = getClassDisciplineStats(cls.id, 'HK1');
     const kyLuatStatsHK2 = getClassDisciplineStats(cls.id, 'HK2');
-    const hocTapHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
-    const hocTapHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
+    const rawHt1 = academicSemesterScores.HK1?.[cls.id];
+    const rawHt2 = academicSemesterScores.HK2?.[cls.id];
+    const hocTapHK1 = (rawHt1 !== undefined && rawHt1 !== null && rawHt1 !== '' && !isNaN(parseFloat(rawHt1))) ? parseFloat(rawHt1) : null;
+    const hocTapHK2 = (rawHt2 !== undefined && rawHt2 !== null && rawHt2 !== '' && !isNaN(parseFloat(rawHt2))) ? parseFloat(rawHt2) : null;
+
     const movementData = getClassEmulationData(cls, 0, '2026-2027');
     const parsedMove = parseFloat(movementData.officialScore);
-    const phongTraoHK1 = !isNaN(parsedMove) ? parsedMove : 0;
-    const phongTraoHK2 = phongTraoHK1; // Điểm phong trào HK2 căn cứ theo kết quả thẩm định
+    const hasPhongTrao = movementData.hasEvaluated && !isNaN(parsedMove);
+    const phongTraoHK1 = hasPhongTrao ? parsedMove : null;
+    const phongTraoHK2 = (kyLuatStatsHK2.hasData || hocTapHK2 !== null) && hasPhongTrao ? parsedMove : null;
 
-    // Tính điểm HK1
-    const toanDienHK1 = parseFloat(((kyLuatStatsHK1.average * 3 + hocTapHK1 * 3 + phongTraoHK1) / 7).toFixed(3));
-    // Tính điểm HK2
-    const toanDienHK2 = parseFloat(((kyLuatStatsHK2.average * 3 + hocTapHK2 * 3 + phongTraoHK2) / 7).toFixed(3));
-    // Tính điểm Cả năm = (HK1 + HK2 * 2) / 3
-    const toanDienCaNam = parseFloat(((toanDienHK1 + toanDienHK2 * 2) / 3).toFixed(3));
+    const toanDienHK1 = (kyLuatStatsHK1.hasData && hocTapHK1 !== null)
+      ? parseFloat(((kyLuatStatsHK1.average * 3 + hocTapHK1 * 3 + (phongTraoHK1 || 0)) / 7).toFixed(3))
+      : null;
+    const toanDienHK2 = (kyLuatStatsHK2.hasData && hocTapHK2 !== null)
+      ? parseFloat(((kyLuatStatsHK2.average * 3 + hocTapHK2 * 3 + (phongTraoHK2 || 0)) / 7).toFixed(3))
+      : null;
+    const hasCaNam = toanDienHK1 !== null && toanDienHK2 !== null;
+    const toanDienCaNam = hasCaNam ? parseFloat(((toanDienHK1 + toanDienHK2 * 2) / 3).toFixed(3)) : null;
 
-    const kyLuatAvgCaNam = parseFloat(((kyLuatStatsHK1.average + kyLuatStatsHK2.average * 2) / 3).toFixed(1));
-    const hocTapAvgCaNam = parseFloat(((hocTapHK1 + hocTapHK2 * 2) / 3).toFixed(1));
-    const phongTraoAvgCaNam = parseFloat(((phongTraoHK1 + phongTraoHK2 * 2) / 3).toFixed(1));
+    const kyLuatAvgCaNam = (kyLuatStatsHK1.hasData && kyLuatStatsHK2.hasData)
+      ? parseFloat(((kyLuatStatsHK1.average + kyLuatStatsHK2.average * 2) / 3).toFixed(1))
+      : null;
+    const hocTapAvgCaNam = (hocTapHK1 !== null && hocTapHK2 !== null)
+      ? parseFloat(((hocTapHK1 + hocTapHK2 * 2) / 3).toFixed(1))
+      : null;
+    const phongTraoAvgCaNam = (hasCaNam && phongTraoHK1 !== null && phongTraoHK2 !== null)
+      ? parseFloat(((phongTraoHK1 + phongTraoHK2 * 2) / 3).toFixed(1))
+      : null;
 
     let activeScore = toanDienHK1;
     let activeKyLuat = kyLuatStatsHK1.average;
@@ -1948,22 +1957,26 @@ const isCurrentClassEligible = (act) => {
       activePhongTrao = phongTraoAvgCaNam;
     }
 
-    let xepLoai = 'Khá';
-    if (activeScore >= 95.0 && activeKyLuat >= 90.0) xepLoai = 'Xuất sắc toàn diện';
-    else if (activeScore >= 90.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
-    else if (activeScore >= 80.0) xepLoai = 'Chi đoàn Tiên tiến';
+    let xepLoai = period === 'CANAM' ? 'Chưa đủ dữ liệu HK2' : (period === 'HK2' ? 'Chưa có dữ liệu HK2' : 'Chưa đủ dữ liệu');
+    if (activeScore !== null && activeKyLuat !== null) {
+      if (activeScore >= 95.0 && activeKyLuat >= 90.0) xepLoai = 'Xuất sắc toàn diện';
+      else if (activeScore >= 90.0) xepLoai = 'Chi đoàn Vững mạnh xuất sắc';
+      else if (activeScore >= 80.0) xepLoai = 'Chi đoàn Tiên tiến';
+      else xepLoai = 'Khá';
+    }
 
     return {
       period,
-      kyLuat: activeKyLuat.toFixed(1),
-      hocTap: activeHocTap.toFixed(1),
-      phongTrao: activePhongTrao.toFixed(1),
-      finalScore: activeScore.toFixed(3),
-      toanDienHK1: toanDienHK1.toFixed(3),
-      toanDienHK2: toanDienHK2.toFixed(3),
-      toanDienCaNam: toanDienCaNam.toFixed(3),
-      countedWeeks: period === 'HK2' ? kyLuatStatsHK2.countedWeeks : kyLuatStatsHK1.countedWeeks,
-      totalWeeks: period === 'HK2' ? kyLuatStatsHK2.totalWeeks : kyLuatStatsHK1.totalWeeks,
+      hasScore: activeScore !== null,
+      kyLuat: activeKyLuat !== null ? activeKyLuat.toFixed(1) : '—',
+      hocTap: activeHocTap !== null ? activeHocTap.toFixed(1) : '—',
+      phongTrao: activePhongTrao !== null ? activePhongTrao.toFixed(1) : '—',
+      finalScore: activeScore !== null ? activeScore.toFixed(3) : '—',
+      toanDienHK1: toanDienHK1 !== null ? toanDienHK1.toFixed(3) : '—',
+      toanDienHK2: toanDienHK2 !== null ? toanDienHK2.toFixed(3) : '—',
+      toanDienCaNam: toanDienCaNam !== null ? toanDienCaNam.toFixed(3) : '—',
+      countedWeeks: period === 'HK2' ? kyLuatStatsHK2.countedWeeks : (period === 'CANAM' ? (kyLuatStatsHK1.countedWeeks + kyLuatStatsHK2.countedWeeks) : kyLuatStatsHK1.countedWeeks),
+      totalWeeks: period === 'HK2' ? kyLuatStatsHK2.totalWeeks : (period === 'CANAM' ? (kyLuatStatsHK1.totalWeeks + kyLuatStatsHK2.totalWeeks) : kyLuatStatsHK1.totalWeeks),
       xepLoai,
       bchName: movementData.bchName
     };
@@ -6018,8 +6031,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         const listInGrade = classesToExport
           .filter(c => c.khoi === khoi)
           .sort((a, b) => {
-            const sA = parseFloat(getComprehensiveEmulationData(a, period).finalScore);
-            const sB = parseFloat(getComprehensiveEmulationData(b, period).finalScore);
+            const rawA = parseFloat(getComprehensiveEmulationData(a, period).finalScore);
+            const rawB = parseFloat(getComprehensiveEmulationData(b, period).finalScore);
+            const sA = isNaN(rawA) ? -Infinity : rawA;
+            const sB = isNaN(rawB) ? -Infinity : rawB;
             return sB - sA;
           });
         if (listInGrade.length === 0) return [];

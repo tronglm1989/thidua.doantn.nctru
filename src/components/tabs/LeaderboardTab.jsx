@@ -13,25 +13,45 @@ export default function LeaderboardTab({ ctx }) {
           const effectiveMode = (!isDisciplinePublished && userRole !== 'admin') ? 'movement' : leaderboardMode;
 
           // Sắp xếp danh sách 58 lớp tùy theo chế độ xem (Toàn diện, Phong trào, Kỷ luật hay Học tập)
+          const numOrMin = (v) => {
+            const n = parseFloat(v);
+            return isNaN(n) ? -Infinity : n;
+          };
           const sortedClasses = [...DEFAULT_CLASSES].sort((a, b) => {
             if (effectiveMode === 'comprehensive') {
-              const sA = parseFloat(getComprehensiveEmulationData(a, leaderboardPeriod).finalScore);
-              const sB = parseFloat(getComprehensiveEmulationData(b, leaderboardPeriod).finalScore);
+              const sA = numOrMin(getComprehensiveEmulationData(a, leaderboardPeriod).finalScore);
+              const sB = numOrMin(getComprehensiveEmulationData(b, leaderboardPeriod).finalScore);
               return sB - sA;
             } else if (effectiveMode === 'discipline') {
-              const sem = leaderboardPeriod === 'CANAM' ? 'HK1' : leaderboardPeriod;
-              const sA = getClassDisciplineStats(a.id, sem).average;
-              const sB = getClassDisciplineStats(b.id, sem).average;
+              let sA, sB;
+              if (leaderboardPeriod === 'CANAM') {
+                sA = numOrMin(getClassDisciplineYearStats(a.id).yearAvg);
+                sB = numOrMin(getClassDisciplineYearStats(b.id).yearAvg);
+              } else {
+                sA = numOrMin(getClassDisciplineStats(a.id, leaderboardPeriod).average);
+                sB = numOrMin(getClassDisciplineStats(b.id, leaderboardPeriod).average);
+              }
               return sB - sA;
             } else if (effectiveMode === 'academic') {
-              const sem = leaderboardPeriod === 'CANAM' ? 'HK1' : leaderboardPeriod;
-              const sA = parseFloat(academicSemesterScores[sem]?.[a.id] || 95.0);
-              const sB = parseFloat(academicSemesterScores[sem]?.[b.id] || 95.0);
+              const getAcadVal = (cid, sem) => {
+                const raw = academicSemesterScores[sem]?.[cid];
+                return (raw !== undefined && raw !== null && raw !== '' && !isNaN(parseFloat(raw))) ? parseFloat(raw) : null;
+              };
+              let sA, sB;
+              if (leaderboardPeriod === 'CANAM') {
+                const a1 = getAcadVal(a.id, 'HK1'), a2 = getAcadVal(a.id, 'HK2');
+                const b1 = getAcadVal(b.id, 'HK1'), b2 = getAcadVal(b.id, 'HK2');
+                sA = (a1 !== null && a2 !== null) ? (a1 + a2 * 2) / 3 : -Infinity;
+                sB = (b1 !== null && b2 !== null) ? (b1 + b2 * 2) / 3 : -Infinity;
+              } else {
+                sA = numOrMin(getAcadVal(a.id, leaderboardPeriod));
+                sB = numOrMin(getAcadVal(b.id, leaderboardPeriod));
+              }
               return sB - sA;
             } else {
               // movement 29 tiêu chí
-              const sA = parseFloat(getClassEmulationData(a, 0, selectedAcademicYear).officialScore);
-              const sB = parseFloat(getClassEmulationData(b, 0, selectedAcademicYear).officialScore);
+              const sA = numOrMin(getClassEmulationData(a, 0, selectedAcademicYear).officialScore);
+              const sB = numOrMin(getClassEmulationData(b, 0, selectedAcademicYear).officialScore);
               return sB - sA;
             }
           });
@@ -283,9 +303,11 @@ export default function LeaderboardTab({ ctx }) {
                       const discHK1 = getClassDisciplineStats(cls.id, 'HK1');
                       const discHK2 = getClassDisciplineStats(cls.id, 'HK2');
                       const discYear = getClassDisciplineYearStats(cls.id);
-                      const htHK1 = parseFloat(academicSemesterScores.HK1?.[cls.id] || 95.0);
-                      const htHK2 = parseFloat(academicSemesterScores.HK2?.[cls.id] || 96.0);
-                      const htYear = parseFloat(((htHK1 + htHK2 * 2) / 3).toFixed(1));
+                      const rawHt1 = academicSemesterScores.HK1?.[cls.id];
+                      const rawHt2 = academicSemesterScores.HK2?.[cls.id];
+                      const htHK1 = (rawHt1 !== undefined && rawHt1 !== null && rawHt1 !== '' && !isNaN(parseFloat(rawHt1))) ? parseFloat(rawHt1) : null;
+                      const htHK2 = (rawHt2 !== undefined && rawHt2 !== null && rawHt2 !== '' && !isNaN(parseFloat(rawHt2))) ? parseFloat(rawHt2) : null;
+                      const htYear = (htHK1 !== null && htHK2 !== null) ? parseFloat(((htHK1 + htHK2 * 2) / 3).toFixed(1)) : null;
 
                       const tier = effectiveMode === 'movement' ? moveData.xepLoai : compData.xepLoai;
                       let tierColor = "#64748b";
@@ -330,8 +352,10 @@ export default function LeaderboardTab({ ctx }) {
                               <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#7c3aed", background: "#f5f3ff" }}>
                                 {compData.phongTrao}
                               </td>
-                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "800", fontSize: "15px", color: "#005baa", background: "#eff6ff" }}>
-                                {compData.finalScore} <span style={{ fontSize: "11px", color: "#64748b" }}>/ 100</span>
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "800", fontSize: "15px", color: compData.hasScore ? "#005baa" : "#94a3b8", background: "#eff6ff" }}>
+                                {compData.hasScore ? (
+                                  <>{compData.finalScore} <span style={{ fontSize: "11px", color: "#64748b" }}>/ 100</span></>
+                                ) : '—'}
                               </td>
                               <td style={{ padding: "10px", textAlign: "center" }}>
                                 <span style={{ background: tierBg, color: tierColor, padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: "bold", whiteSpace: "nowrap" }}>
@@ -370,14 +394,14 @@ export default function LeaderboardTab({ ctx }) {
                               <td style={{ padding: "10px", textAlign: "center" }}>
                                 {discYear.totalCounted} tuần
                               </td>
-                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a" }}>
-                                {discHK1.average.toFixed(1)}
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: discHK1.hasData ? "#16a34a" : "#94a3b8" }}>
+                                {discHK1.hasData ? discHK1.average.toFixed(1) : '—'}
                               </td>
-                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#16a34a" }}>
-                                {discHK2.average.toFixed(1)}
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: discHK2.hasData ? "#16a34a" : "#94a3b8" }}>
+                                {discHK2.hasData ? discHK2.average.toFixed(1) : '—'}
                               </td>
-                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa" }}>
-                                {discYear.yearAvg.toFixed(1)} đ
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: discYear.hasYearData ? "#005baa" : "#94a3b8" }}>
+                                {discYear.hasYearData ? `${discYear.yearAvg.toFixed(1)} đ` : '—'}
                               </td>
                             </>
                           )}
@@ -385,14 +409,14 @@ export default function LeaderboardTab({ ctx }) {
                           {/* DỮ LIỆU CHẾ ĐỘ HỌC TẬP */}
                           {effectiveMode === 'academic' && (
                             <>
-                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#b45309" }}>
-                                {htHK1.toFixed(1)}
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: htHK1 !== null ? "#b45309" : "#94a3b8" }}>
+                                {htHK1 !== null ? htHK1.toFixed(1) : '—'}
                               </td>
-                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: "#b45309" }}>
-                                {htHK2.toFixed(1)}
+                              <td style={{ padding: "10px", textAlign: "center", fontWeight: "bold", color: htHK2 !== null ? "#b45309" : "#94a3b8" }}>
+                                {htHK2 !== null ? htHK2.toFixed(1) : '—'}
                               </td>
-                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: "#005baa" }}>
-                                {htYear.toFixed(1)} đ
+                              <td style={{ padding: "10px", textAlign: "right", fontWeight: "bold", color: htYear !== null ? "#005baa" : "#94a3b8" }}>
+                                {htYear !== null ? `${htYear.toFixed(1)} đ` : '—'}
                               </td>
                             </>
                           )}
