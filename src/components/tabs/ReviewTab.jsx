@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, bchProfile, classOrgData, currentClass, handleOpenClassOrgModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, handleOpenClassOrgModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   return (
