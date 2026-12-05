@@ -964,14 +964,17 @@ export default function ClubAndLoginModals({ ctx }) {
                   </label>
                   <input id="nct_clubandloginmodals_input_35" name="nct_clubandloginmodals_input_35"
                     type="number"
-                    min="1"
-                    max="60"
+                    min="0"
+                    max="70"
                     required
+                    readOnly={Boolean(classOrgForm.fromMasterList)}
                     value={classOrgForm.siSo}
-                    onChange={(e) => setClassOrgForm({ ...classOrgForm, siSo: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa' }}
+                    onChange={(e) => { if (!classOrgForm.fromMasterList) setClassOrgForm({ ...classOrgForm, siSo: e.target.value }); }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#005baa', background: classOrgForm.fromMasterList ? '#f1f5f9' : '#fff', cursor: classOrgForm.fromMasterList ? 'not-allowed' : 'text' }}
                   />
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Tổng số học sinh hiện diện</div>
+                  <div style={{ fontSize: '11px', color: classOrgForm.fromMasterList ? '#0369a1' : '#64748b', marginTop: '3px' }}>
+                    {classOrgForm.fromMasterList ? '🔒 Tự động đồng bộ từ Danh sách HS toàn trường' : 'Tổng số học sinh hiện diện'}
+                  </div>
                 </div>
 
                 <div>
@@ -981,14 +984,16 @@ export default function ClubAndLoginModals({ ctx }) {
                   <input id="nct_clubandloginmodals_input_36" name="nct_clubandloginmodals_input_36"
                     type="number"
                     min="0"
-                    max="60"
+                    max="70"
                     required
+                    readOnly={Boolean(classOrgForm.fromMasterList)}
                     value={classOrgForm.soDoanVien}
-                    onChange={(e) => setClassOrgForm({ ...classOrgForm, soDoanVien: e.target.value })}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#16a34a' }}
+                    onChange={(e) => { if (!classOrgForm.fromMasterList) setClassOrgForm({ ...classOrgForm, soDoanVien: e.target.value }); }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontWeight: 'bold', color: '#16a34a', background: classOrgForm.fromMasterList ? '#f1f5f9' : '#fff', cursor: classOrgForm.fromMasterList ? 'not-allowed' : 'text' }}
                   />
-                  <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: '#16a34a', marginTop: '3px' }}>
                     Tỷ lệ ĐV: <strong>{classOrgForm.siSo > 0 ? ((classOrgForm.soDoanVien / classOrgForm.siSo) * 100).toFixed(1) : 0}%</strong> (Tiêu chí IV.3: ≥80% đạt trọn 4.0đ)
+                    {classOrgForm.fromMasterList && <span style={{ display: 'block', color: '#0369a1' }}>Tick Đoàn viên tại nút "DS HS & ĐV" để cập nhật</span>}
                   </div>
                 </div>
               </div>

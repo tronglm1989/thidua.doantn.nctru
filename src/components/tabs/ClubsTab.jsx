@@ -17,7 +17,7 @@ export default function ClubsTab({ ctx }) {
           const isMyOwnClub = userRole === 'clb' && currentClb?.id === activeClb.id;
           const isViewingOtherClub = userRole === 'clb' && clbViewingId && clbViewingId !== currentClb?.id;
           
-          const clubMembersList = clbMembers.filter(m => m.clbId === activeClubTarget.id);
+          const clubMembersList = clbMembers.filter(m => String(m.clbId) === String(activeClubTarget.id));
           const filteredClubMembers = clubMembersList.filter(m => {
             if (clbMemberRoleFilter !== 'all') {
               const roleVal = (m.vaiTro || '').toLowerCase();
@@ -41,7 +41,7 @@ export default function ClubsTab({ ctx }) {
           const uniqueClassesCount = new Set(clubMembersList.map(m => m.tenLop)).size;
           const totalPointsGiven = (activeCoreCount * 0.1).toFixed(1);
 
-          const clubSessionsList = clbSessions.filter(s => s.clbId === activeClb.id);
+          const clubSessionsList = clbSessions.filter(s => String(s.clbId) === String(activeClb.id));
           const completedSessions = clubSessionsList.filter(s => s.trangThai === 'da_duyet').length;
           const avgAttendance = clubSessionsList.length > 0 
             ? Math.round((clubSessionsList.reduce((acc, s) => acc + ((s.coMat || s.tongSo || 25) / (s.tongSo || 25)), 0) / clubSessionsList.length) * 100) 
@@ -450,7 +450,7 @@ export default function ClubsTab({ ctx }) {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '14px' }}>
                       {clbList.map(c => {
                         const isCurrent = c.id === activeClb.id;
-                        const cMembers = clbMembers.filter(m => m.clbId === c.id);
+                        const cMembers = clbMembers.filter(m => String(m.clbId) === String(c.id));
                         return (
                           <div
                             key={c.id}
@@ -1141,8 +1141,8 @@ export default function ClubsTab({ ctx }) {
                         </thead>
                         <tbody>
                           {clbList.map((c, idx) => {
-                            const cMembers = clbMembers.filter(m => m.clbId === c.id);
-                            const cSessionsList = clbSessions.filter(s => s.clbId === c.id);
+                            const cMembers = clbMembers.filter(m => String(m.clbId) === String(c.id));
+                            const cSessionsList = clbSessions.filter(s => String(s.clbId) === String(c.id));
                             const latestSession = cSessionsList[0] || null;
                             const isOdd = idx % 2 === 0;
                             return (

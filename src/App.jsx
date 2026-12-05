@@ -4071,7 +4071,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const isOff = newSessionForm.loaiLich === 'nghi_sinh_hoat';
     if (!isOff && !newSessionForm.noiDung.trim()) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
-    const activeMembersCount = clbMembers.filter(m => m.clbId === targetClbId).length || 0;
+    const activeMembersCount = clbMembers.filter(m => String(m.clbId) === String(targetClbId)).length || 0;
 
     const khungGio = isOff 
       ? 'Cả tuần'
@@ -4641,6 +4641,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const org = getLiveClassOrg(clsId);
     setClassOrgForm({
       lopId: clsId,
+      fromMasterList: Boolean(org.fromMasterList),
       siSo: org.siSo ?? 0,
       soDoanVien: org.soDoanVien ?? 0,
       biThu: org.biThu || '',
@@ -5051,7 +5052,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
     const existingKeys = new Set(
       clbMembers
-        .filter(m => m.clbId === targetClbId)
+        .filter(m => String(m.clbId) === String(targetClbId))
         .map(m => `${(m.tenLop || '').toLowerCase()}__${(m.hoTen || '').toLowerCase()}`)
     );
 
@@ -5108,11 +5109,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   const handleSaveClassOrg = async (e) => {
     e.preventDefault();
+    const classStus = (masterStudents || []).filter(s => String(s.lopId) === String(classOrgForm.lopId));
+    const finalSiSo = classStus.length > 0 ? classStus.length : (parseInt(classOrgForm.siSo, 10) || 0);
+    const finalSoDv = classStus.length > 0 ? classStus.filter(s => s.laDoanVien).length : (parseInt(classOrgForm.soDoanVien, 10) || 0);
     const updated = {
       ...classOrgData,
       [classOrgForm.lopId]: {
-        siSo: parseInt(classOrgForm.siSo, 10) || 45,
-        soDoanVien: parseInt(classOrgForm.soDoanVien, 10) || 42,
+        siSo: finalSiSo,
+        soDoanVien: finalSoDv,
         biThu: classOrgForm.biThu.trim(),
         sdtBiThu: classOrgForm.sdtBiThu.trim(),
         emailBiThu: classOrgForm.emailBiThu.trim(),
@@ -5154,7 +5158,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     clbMembers.forEach(m => {
       if (map[m.lopId]) {
-        const clbObj = clbList.find(c => c.id === m.clbId);
+        const clbObj = clbList.find(c => String(c.id) === String(m.clbId));
         if (clbObj && clbObj.trangThai === 'giai_the' && clbObj.giaiTheBoDiem) {
           return;
         }

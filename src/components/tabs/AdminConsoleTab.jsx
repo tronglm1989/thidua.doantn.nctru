@@ -87,8 +87,8 @@ export default function AdminConsoleTab({ ctx }) {
 
     const activeClbs = clbList.filter(c => c.trangThai !== 'giai_the');
     const clbProgress = activeClbs.map(c => {
-      const mems = clbMembers.filter(m => m.clbId === c.id);
-      const sess = clbSessions.filter(s => s.clbId === c.id);
+      const mems = clbMembers.filter(m => String(m.clbId) === String(c.id));
+      const sess = clbSessions.filter(s => String(s.clbId) === String(c.id));
       return {
         id: c.id,
         ten: c.ten,

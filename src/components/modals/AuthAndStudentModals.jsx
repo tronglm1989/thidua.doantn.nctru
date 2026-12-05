@@ -304,7 +304,7 @@ export default function AuthAndStudentModals({ ctx }) {
         const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
         const existingKeys = new Set(
           clbMembers
-            .filter(m => m.clbId === targetClbId)
+            .filter(m => String(m.clbId) === String(targetClbId))
             .map(m => `${(m.tenLop || '').toLowerCase()}__${(m.hoTen || '').toLowerCase()}`)
         );
         const filteredMaster = masterStudents.filter(s => {

@@ -485,7 +485,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Chọn thành viên trong CLB để bổ nhiệm: *
                 </label>
-                {clbMembers.filter(m => m.clbId === activeClubTarget.id).length === 0 ? (
+                {clbMembers.filter(m => String(m.clbId) === String(activeClubTarget.id)).length === 0 ? (
                   <div style={{ color: '#b91c1c', fontSize: '12px', padding: '8px', background: '#fef2f2', borderRadius: '6px' }}>
                     ⚠️ CLB chưa có thành viên nào! Vui lòng thêm học sinh vào danh sách thành viên CLB trước khi bổ nhiệm vào Ban Chủ nhiệm.
                   </div>
@@ -493,7 +493,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                   <select id="nct_adminandhonoredmodals_select_23" name="nct_adminandhonoredmodals_select_23"
                     value={newBcnForm.hoTen}
                     onChange={(e) => {
-                      const selectedMem = clbMembers.find(m => m.clbId === activeClubTarget.id && m.hoTen === e.target.value);
+                      const selectedMem = clbMembers.find(m => String(m.clbId) === String(activeClubTarget.id) && m.hoTen === e.target.value);
                       setNewBcnForm({
                         ...newBcnForm,
                         hoTen: e.target.value,
@@ -503,7 +503,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
                   >
                     <option value="">-- Chọn thành viên CLB --</option>
-                    {clbMembers.filter(m => m.clbId === activeClubTarget.id).map(m => (
+                    {clbMembers.filter(m => String(m.clbId) === String(activeClubTarget.id)).map(m => (
                       <option key={m.id} value={m.hoTen}>{m.hoTen} — Chi đoàn {m.tenLop}</option>
                     ))}
                   </select>
@@ -564,7 +564,7 @@ export default function AdminAndHonoredModals({ ctx }) {
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" onClick={() => setShowAddBcnModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy bỏ</button>
-                <button type="submit" disabled={clbMembers.filter(m => m.clbId === activeClubTarget.id).length === 0} style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu Bổ Nhiệm ➜</button>
+                <button type="submit" disabled={clbMembers.filter(m => String(m.clbId) === String(activeClubTarget.id)).length === 0} style={{ flex: 2, padding: '10px', background: '#005baa', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '14px', cursor: 'pointer' }}>Lưu Bổ Nhiệm ➜</button>
               </div>
             </form>
           </div>
