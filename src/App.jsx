@@ -747,6 +747,9 @@ export default function App() {
     tenPhongTrao: '',
     capGiai: 'truong',
     hangGiai: 'nhat',
+    hinhThuc: 'tap_the',
+    thanhVienIds: [],
+    thanhVienNames: [],
     lopId: 1,
     ngayQuyetDinh: new Date().toISOString().slice(0, 10),
     soQuyetDinh: '',
@@ -6429,6 +6432,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         tenPhongTrao: prizeObj.tenPhongTrao || '',
         capGiai: prizeObj.capGiai || 'truong',
         hangGiai: prizeObj.hangGiai || 'nhat',
+        hinhThuc: prizeObj.hinhThuc || 'tap_the',
+        thanhVienIds: Array.isArray(prizeObj.thanhVienIds) ? prizeObj.thanhVienIds : [],
+        thanhVienNames: Array.isArray(prizeObj.thanhVienNames) ? prizeObj.thanhVienNames : [],
         lopId: prizeObj.lopId || (currentClass?.id || 1),
         ngayQuyetDinh: prizeObj.ngayQuyetDinh || new Date().toISOString().slice(0, 10),
         soQuyetDinh: prizeObj.soQuyetDinh === 'Đang cập nhật' ? '' : (prizeObj.soQuyetDinh || ''),
@@ -6440,6 +6446,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         tenPhongTrao: '',
         capGiai: 'truong',
         hangGiai: 'nhat',
+        hinhThuc: 'tap_the',
+        thanhVienIds: [],
+        thanhVienNames: [],
         lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
         ngayQuyetDinh: new Date().toISOString().slice(0, 10),
         soQuyetDinh: '',
@@ -6456,6 +6465,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       alert('⚠️ Vui lòng nhập Link minh chứng / Giấy khen để Trợ lý Thanh niên kiểm tra và phê duyệt!');
       return;
     }
+
+    const hinhThuc = newPrizeForm.hinhThuc || 'tap_the';
+    const cleanNames = (newPrizeForm.thanhVienNames || []).map(n => String(n || '').trim()).filter(Boolean);
+    if (hinhThuc === 'ca_nhan' && cleanNames.length === 0) {
+      alert('⚠️ Vui lòng chọn học sinh đạt giải cá nhân!');
+      return;
+    }
+    if (hinhThuc === 'nhom_tac_gia' && cleanNames.length < 2) {
+      alert('⚠️ Giải Nhóm tác giả cần chọn ít nhất 2 học sinh tham gia (hoặc chọn Giải Cá nhân nếu chỉ có 1 học sinh)!');
+      return;
+    }
+    const hinhThucLabel = hinhThuc === 'ca_nhan' ? 'Cá nhân' : (hinhThuc === 'nhom_tac_gia' ? 'Nhóm tác giả' : 'Tập thể');
 
     const capInfo = PRIZE_SCORE_RATES[newPrizeForm.capGiai] || PRIZE_SCORE_RATES.truong;
     const diemCong = capInfo[newPrizeForm.hangGiai] || 0.1;
@@ -6487,6 +6508,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         capGiaiLabel: capInfo.label,
         hangGiai: newPrizeForm.hangGiai,
         hangGiaiLabel,
+        hinhThuc,
+        hinhThucLabel,
+        thanhVienIds: hinhThuc === 'tap_the' ? [] : (newPrizeForm.thanhVienIds || []),
+        thanhVienNames: hinhThuc === 'tap_the' ? [] : cleanNames,
         lopId: targetCls ? targetCls.id : existing.lopId,
         tenLop: targetCls ? targetCls.ten_lop : existing.tenLop,
         khoi: targetCls ? targetCls.khoi : existing.khoi,
@@ -6535,6 +6560,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         capGiaiLabel: capInfo.label,
         hangGiai: newPrizeForm.hangGiai,
         hangGiaiLabel,
+        hinhThuc,
+        hinhThucLabel,
+        thanhVienIds: hinhThuc === 'tap_the' ? [] : (newPrizeForm.thanhVienIds || []),
+        thanhVienNames: hinhThuc === 'tap_the' ? [] : cleanNames,
         lopId: targetCls ? targetCls.id : 1,
         tenLop: targetCls ? targetCls.ten_lop : '10A1',
         khoi: targetCls ? targetCls.khoi : 10,
@@ -6578,15 +6607,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
     }
 
-    setNewPrizeForm({
-      tenPhongTrao: '',
-      capGiai: 'truong',
-      hangGiai: 'nhat',
-      lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
-      ngayQuyetDinh: new Date().toISOString().slice(0, 10),
-      soQuyetDinh: '',
-      minhChung: ''
-    });
+      setNewPrizeForm({
+        tenPhongTrao: '',
+        capGiai: 'truong',
+        hangGiai: 'nhat',
+        hinhThuc: 'tap_the',
+        thanhVienIds: [],
+        thanhVienNames: [],
+        lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
+        ngayQuyetDinh: new Date().toISOString().slice(0, 10),
+        soQuyetDinh: '',
+        minhChung: ''
+      });
   };
 
   const handleDeletePrize = (prizeId) => {

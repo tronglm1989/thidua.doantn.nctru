@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { getActivityDeadlineInfo } from '../../data/criteriaAndYears';
 
@@ -6,6 +6,7 @@ export default function ActivitiesTab({ ctx }) {
   const {
     actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleApprovePrize, handleDeleteActivity, handleDeletePrize, handleOpenPrizeModal, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
   } = ctx;
+  const [prizeTypeFilter, setPrizeTypeFilter] = useState('all');
 
   return (
     <>
@@ -75,6 +76,36 @@ export default function ActivitiesTab({ ctx }) {
                   </div>
                 </div>
 
+                {movementPrizesList.length > 0 && (
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginRight: '4px' }}>Lọc hình thức:</span>
+                    {[
+                      { id: 'all', label: `Tất cả (${movementPrizesList.length})` },
+                      { id: 'tap_the', label: `🏆 Tập thể (${movementPrizesList.filter(p => (p.hinhThuc || 'tap_the') === 'tap_the').length})` },
+                      { id: 'ca_nhan', label: `👤 Cá nhân (${movementPrizesList.filter(p => p.hinhThuc === 'ca_nhan').length})` },
+                      { id: 'nhom_tac_gia', label: `👥 Nhóm tác giả (${movementPrizesList.filter(p => p.hinhThuc === 'nhom_tac_gia').length})` }
+                    ].map(f => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setPrizeTypeFilter(f.id)}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          cursor: 'pointer',
+                          background: prizeTypeFilter === f.id ? '#b45309' : '#fef3c7',
+                          color: prizeTypeFilter === f.id ? '#fff' : '#92400e'
+                        }}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {(() => {
                   const pendingCount = movementPrizesList.filter(p => p.trangThai === 'cho_duyet').length;
                   if (pendingCount > 0 && (userRole === 'admin' || userRole === 'chidoan')) {
@@ -99,7 +130,7 @@ export default function ActivitiesTab({ ctx }) {
                   </div>
                 ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-                    {movementPrizesList.map(pz => {
+                    {movementPrizesList.filter(pz => prizeTypeFilter === 'all' || (pz.hinhThuc || 'tap_the') === prizeTypeFilter).map(pz => {
                       const st = pz.trangThai || 'da_duyet';
                       const isPending = st === 'cho_duyet';
                       const isRejected = st === 'tu_choi';
@@ -123,9 +154,21 @@ export default function ActivitiesTab({ ctx }) {
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                              {pz.capGiaiLabel}
-                            </span>
+                            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
+                              <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                {pz.capGiaiLabel}
+                              </span>
+                              <span style={{
+                                background: pz.hinhThuc === 'ca_nhan' ? '#e0f2fe' : (pz.hinhThuc === 'nhom_tac_gia' ? '#f3e8ff' : '#f1f5f9'),
+                                color: pz.hinhThuc === 'ca_nhan' ? '#0369a1' : (pz.hinhThuc === 'nhom_tac_gia' ? '#7e22ce' : '#475569'),
+                                padding: '2px 7px',
+                                borderRadius: '4px',
+                                fontSize: '11px',
+                                fontWeight: 'bold'
+                              }}>
+                                {pz.hinhThuc === 'ca_nhan' ? '👤 Cá nhân' : (pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả' : '🏆 Tập thể')}
+                              </span>
+                            </div>
                             {isApproved ? (
                               <span style={{ fontWeight: '800', color: '#16a34a', fontSize: '12.5px' }}>
                                 ✅ +{pz.diemCong} đ (Mục VI.6)
@@ -144,6 +187,12 @@ export default function ActivitiesTab({ ctx }) {
                           <div style={{ fontSize: '15px', fontWeight: '800', color: '#005baa' }}>
                             {pz.hangGiaiLabel}: Chi đoàn {pz.tenLop}
                           </div>
+
+                          {Array.isArray(pz.thanhVienNames) && pz.thanhVienNames.length > 0 && (
+                            <div style={{ fontSize: '12px', color: '#0f172a', background: '#f8fafc', padding: '4px 8px', borderRadius: '5px', border: '1px solid #e2e8f0' }}>
+                              <strong>{pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả:' : '👤 Học sinh đạt giải:'}</strong> {pz.thanhVienNames.join(', ')}
+                            </div>
+                          )}
 
                           <div style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
                             {pz.tenPhongTrao}

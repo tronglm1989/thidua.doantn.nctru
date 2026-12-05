@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { ACADEMIC_WEEKS_2026_2027, ACADEMIC_YEARS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ClubAndLoginModals({ ctx }) {
   const {
-    activeClubTarget, adminPass, adminUser, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
+    activeClubTarget, adminPass, adminUser, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, masterStudents, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
   } = ctx;
+  const [prizeStuSearch, setPrizeStuSearch] = useState('');
 
   return (
     <>
@@ -879,7 +880,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   ) : (
                     <select id="nct_clubandloginmodals_select_31" name="nct_clubandloginmodals_select_31"
                       value={newPrizeForm.lopId}
-                      onChange={(e) => setNewPrizeForm({ ...newPrizeForm, lopId: parseInt(e.target.value, 10) })}
+                      onChange={(e) => setNewPrizeForm({ ...newPrizeForm, lopId: parseInt(e.target.value, 10), thanhVienIds: [], thanhVienNames: [] })}
                       style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                     >
                       {DEFAULT_CLASSES.map(cls => (
@@ -898,6 +899,158 @@ export default function ClubAndLoginModals({ ctx }) {
                     style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
+              </div>
+
+              {/* PHÂN LOẠI HÌNH THỨC GIẢI: TẬP THỂ / CÁ NHÂN / NHÓM TÁC GIẢ */}
+              <div style={{ marginBottom: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px', color: '#334155' }}>
+                  Hình thức đạt giải: *
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: newPrizeForm.hinhThuc && newPrizeForm.hinhThuc !== 'tap_the' ? '12px' : '0' }}>
+                  {[
+                    { id: 'tap_the', label: '🏆 Giải Tập thể' },
+                    { id: 'ca_nhan', label: '👤 Giải Cá nhân' },
+                    { id: 'nhom_tac_gia', label: '👥 Nhóm tác giả' }
+                  ].map(opt => {
+                    const active = (newPrizeForm.hinhThuc || 'tap_the') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setPrizeStuSearch('');
+                          setNewPrizeForm({ ...newPrizeForm, hinhThuc: opt.id, thanhVienIds: [], thanhVienNames: [] });
+                        }}
+                        style={{
+                          padding: '8px 6px',
+                          borderRadius: '6px',
+                          border: active ? '2px solid #005baa' : '1px solid #cbd5e1',
+                          background: active ? '#eff6ff' : '#fff',
+                          color: active ? '#005baa' : '#475569',
+                          fontWeight: 'bold',
+                          fontSize: '12.5px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {(() => {
+                  const ht = newPrizeForm.hinhThuc || 'tap_the';
+                  if (ht === 'tap_the') return null;
+                  const targetLopId = (userRole === 'chidoan' && currentClass) ? currentClass.id : newPrizeForm.lopId;
+                  const classStudents = (masterStudents || []).filter(s => String(s.lopId) === String(targetLopId));
+
+                  if (ht === 'ca_nhan') {
+                    return (
+                      <div>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#005baa' }}>
+                          Chọn học sinh đạt giải cá nhân: *
+                        </label>
+                        {classStudents.length > 0 ? (
+                          <select
+                            id="nct_prize_single_student"
+                            value={newPrizeForm.thanhVienIds?.[0] || ''}
+                            onChange={(e) => {
+                              const stu = classStudents.find(s => String(s.id) === String(e.target.value));
+                              setNewPrizeForm({
+                                ...newPrizeForm,
+                                thanhVienIds: stu ? [stu.id] : [],
+                                thanhVienNames: stu ? [stu.hoTen] : []
+                              });
+                            }}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #93c5fd', fontSize: '13px', background: '#fff' }}
+                          >
+                            <option value="">-- Chọn học sinh từ danh sách lớp ({classStudents.length} HS) --</option>
+                            {classStudents.map(stu => (
+                              <option key={stu.id} value={stu.id}>
+                                {stu.hoTen}{stu.laDoanVien ? ' (Đoàn viên)' : ''}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            type="text"
+                            placeholder="Nhập họ tên học sinh đạt giải (lớp chưa nạp DS HS)..."
+                            value={newPrizeForm.thanhVienNames?.[0] || ''}
+                            onChange={(e) => setNewPrizeForm({ ...newPrizeForm, thanhVienIds: [], thanhVienNames: e.target.value ? [e.target.value] : [] })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                          />
+                        )}
+                      </div>
+                    );
+                  }
+
+                  // Nhóm tác giả
+                  const filteredStu = classStudents.filter(s => !prizeStuSearch.trim() || s.hoTen.toLowerCase().includes(prizeStuSearch.trim().toLowerCase()));
+                  return (
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa' }}>
+                          Chọn các học sinh trong Nhóm tác giả (tối thiểu 2 HS): *
+                        </label>
+                        <span style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#16a34a' }}>
+                          Đã chọn: {(newPrizeForm.thanhVienNames || []).length} HS
+                        </span>
+                      </div>
+                      {classStudents.length > 0 ? (
+                        <>
+                          <input
+                            type="text"
+                            placeholder="🔍 Tìm nhanh tên học sinh trong lớp..."
+                            value={prizeStuSearch}
+                            onChange={(e) => setPrizeStuSearch(e.target.value)}
+                            style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', marginBottom: '6px', boxSizing: 'border-box' }}
+                          />
+                          <div style={{ maxHeight: '140px', overflowY: 'auto', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#fff', padding: '6px' }}>
+                            {filteredStu.map(stu => {
+                              const checked = (newPrizeForm.thanhVienIds || []).includes(stu.id);
+                              return (
+                                <label key={stu.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 6px', fontSize: '12.5px', cursor: 'pointer', borderRadius: '4px', background: checked ? '#eff6ff' : 'transparent' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) => {
+                                      const curIds = newPrizeForm.thanhVienIds || [];
+                                      const curNames = newPrizeForm.thanhVienNames || [];
+                                      if (e.target.checked) {
+                                        setNewPrizeForm({ ...newPrizeForm, thanhVienIds: [...curIds, stu.id], thanhVienNames: [...curNames, stu.hoTen] });
+                                      } else {
+                                        const nextIds = curIds.filter(id => id !== stu.id);
+                                        const nextNames = classStudents.filter(s => nextIds.includes(s.id)).map(s => s.hoTen);
+                                        setNewPrizeForm({ ...newPrizeForm, thanhVienIds: nextIds, thanhVienNames: nextNames });
+                                      }
+                                    }}
+                                  />
+                                  <span style={{ fontWeight: checked ? 'bold' : 'normal', color: '#1e293b' }}>{stu.hoTen}</span>
+                                  {stu.laDoanVien && <span style={{ fontSize: '10.5px', color: '#0284c7', background: '#e0f2fe', padding: '1px 6px', borderRadius: '8px' }}>ĐV</span>}
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </>
+                      ) : (
+                        <input
+                          type="text"
+                          placeholder="Nhập tên các học sinh cách nhau bằng dấu phẩy..."
+                          value={(newPrizeForm.thanhVienNames || []).join(', ')}
+                          onChange={(e) => setNewPrizeForm({
+                            ...newPrizeForm,
+                            thanhVienIds: [],
+                            thanhVienNames: e.target.value.split(',').map(x => x.trim()).filter(Boolean)
+                          })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                        />
+                      )}
+                      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '5px' }}>
+                        ℹ️ Giải Nhóm tác giả chỉ tính <strong>1 lần điểm</strong> theo hạng giải cho Chi đoàn, không cộng nhân theo số lượng thành viên.
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
