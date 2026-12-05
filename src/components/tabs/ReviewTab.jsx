@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getIv3AutoStats, getLiveClassOrg, handleOpenClassOrgModal, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, partyNomineesList, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   const [reviewSearch, setReviewSearch] = useState('');
@@ -331,6 +331,66 @@ export default function ReviewTab({ ctx }) {
                                   </div>
                                 );
                               })()}
+
+                              {c.ma === 'II.6' && getIi6AutoStats && (() => {
+                                const ii6 = getIi6AutoStats(reviewClassId);
+                                if (!ii6.hasData) return null;
+                                return (
+                                  <div style={{ marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', background: '#eff6ff', color: '#1e40af', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                    <span>🛡️ Kỷ luật: {ii6.hasDiscipline ? `${ii6.avgDisc}đ➜${ii6.discScore}đ/3` : 'chưa chấm'} + Thứ 4 TB: {ii6.t4tbScore}đ/2 ➜ {ii6.totalScore}đ</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleReviewScoreChange(reviewClassId, c.id, 'diem', String(ii6.totalScore));
+                                        handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', `✓ BCH nghiệm thu (Tự động II.6): Kỷ luật ${ii6.discScore}đ + Thứ 4 TB ${ii6.t4tbScore}đ`);
+                                      }}
+                                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '2px 7px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      ⚡ Áp dụng
+                                    </button>
+                                  </div>
+                                );
+                              })()}
+                              {c.ma === 'VI.5' && getVi5StreakStats && (() => {
+                                const vi5 = getVi5StreakStats(reviewClassId);
+                                const actBonus = classActivityBonusStats?.[reviewClassId]?.totalBonus || 0;
+                                if (vi5.streakScore <= 0 && actBonus <= 0) return null;
+                                const totalVi5 = Number(Math.min(10.0, vi5.streakScore + actBonus).toFixed(2));
+                                return (
+                                  <div style={{ marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', background: '#fef3c7', color: '#92400e', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                    <span>🏆 Nề nếp: {vi5.streakCount} đợt 4 tuần 100đ (+{vi5.streakScore}đ{vi5.achievedRuns.length > 0 ? `: ${vi5.achievedRuns.join(', ')}` : ''}) + Giải HĐ (+{actBonus.toFixed(1)}đ) ➜ {totalVi5}đ</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleReviewScoreChange(reviewClassId, c.id, 'diem', String(totalVi5));
+                                        handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', `✓ BCH nghiệm thu (VI.5): ${vi5.streakCount} đợt 4 tuần 100đ (+${vi5.streakScore}đ) + Giải HĐ (+${actBonus.toFixed(1)}đ)`);
+                                      }}
+                                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '2px 7px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      ⚡ Áp dụng
+                                    </button>
+                                  </div>
+                                );
+                              })()}
+                              {c.ma === 'VI.4' && classClbStats?.[reviewClassId] && parseFloat(classClbStats[reviewClassId].score || 0) > 0 && (() => {
+                                const clbPt = parseFloat(classClbStats[reviewClassId].score);
+                                const actCnt = classClbStats[reviewClassId].activeCount || 0;
+                                return (
+                                  <div style={{ marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', background: '#f0fdf4', color: '#166534', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                    <span>🎭 20 CLB: {actCnt} TV nòng cốt ➜ +{clbPt.toFixed(1)}đ</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleReviewScoreChange(reviewClassId, c.id, 'diem', String(clbPt));
+                                        handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', `✓ BCH nghiệm thu (20 CLB): ${actCnt} thành viên nòng cốt (+${clbPt.toFixed(1)}đ)`);
+                                      }}
+                                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '2px 7px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      ⚡ Áp dụng
+                                    </button>
+                                  </div>
+                                );
+                              })()}
                             </td>
                             <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
                             <td style={{ padding: '9px 8px', textAlign: 'center', color: selfScoreVal !== null ? '#0284c7' : '#94a3b8', fontWeight: 'bold' }}>
@@ -421,6 +481,14 @@ export default function ReviewTab({ ctx }) {
                   title="Tự động tính và chuyển điểm mục IV.3 theo 4 mốc: ≥80% (+4đ), 65–<80% (+3đ), 50–<65% (+2đ), 1–<50% (+1đ)"
                 >
                   <span>⚡</span> Chuyển điểm IV.3 (DS ĐV)
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSyncAllAutoCriteria}
+                  style={{ background: "#7e22ce", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px" }}
+                  title="Tự động chuyển điểm cho 58 lớp các mục: II.6 (Kỷ luật + Thứ 4 tình bạn), IV.3 (Đoàn viên), VI.1a (Đảng), VI.2 (HS3T), VI.4 (CLB), VI.5 (Chuỗi 4 tuần 100đ + Giải thưởng)"
+                >
+                  <span>🔄</span> Đồng bộ toàn bộ điểm tự động
                 </button>
                 <button
                   type="button"

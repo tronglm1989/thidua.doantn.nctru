@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ScoresTab({ ctx }) {
   const {
-    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getIv3AutoStats, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
+    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
   } = ctx;
 
   return (
@@ -318,7 +318,19 @@ export default function ScoresTab({ ctx }) {
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
                       <td style={{ padding: '12px 8px', textAlign: 'center' }}>
-                        {c.ma === 'IV.3' && cid && getIv3AutoStats(cid).hasData ? (() => {
+                        {c.ma === 'II.6' && cid && getIi6AutoStats && getIi6AutoStats(cid).hasData ? (() => {
+                          const ii6 = getIi6AutoStats(cid);
+                          return (
+                            <div>
+                              <div style={{ fontWeight: '800', color: '#005baa', fontSize: '15px' }}>
+                                {ii6.totalScore.toFixed(1)} đ
+                              </div>
+                              <div style={{ fontSize: '10.5px', color: '#0284c7', marginTop: '2px', lineHeight: 1.3 }}>
+                                Kỷ luật: {ii6.discScore}đ/3 • Thứ 4 TB: {ii6.t4tbScore}đ/2
+                              </div>
+                            </div>
+                          );
+                        })() : c.ma === 'IV.3' && cid && getIv3AutoStats(cid).hasData ? (() => {
                           const iv3 = getIv3AutoStats(cid);
                           return (
                             <div>
@@ -436,13 +448,20 @@ export default function ScoresTab({ ctx }) {
                           if (c.ma === 'VI.5') {
                             const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
                             const actCount = classActivityBonusStats[cid]?.activitiesCount || 0;
+                            const vi5 = getVi5StreakStats ? getVi5StreakStats(cid) : { streakCount: 0, streakScore: 0, achievedRuns: [] };
+                            const totalVi5 = Math.min(10.0, actBonus + vi5.streakScore);
                             return (
                               <div>
-                                <div style={{ fontWeight: '800', color: actBonus > 0 ? '#d97706' : '#64748b', fontSize: '15px' }}>
-                                  +{actBonus.toFixed(1)} đ
+                                <div style={{ fontWeight: '800', color: totalVi5 > 0 ? '#d97706' : '#64748b', fontSize: '15px' }}>
+                                  +{totalVi5.toFixed(2).replace(/\.00$/, '.0')} đ
                                 </div>
+                                {vi5.streakScore > 0 && (
+                                  <div style={{ fontSize: '10.5px', color: '#15803d', marginTop: '2px', fontWeight: 'bold' }}>
+                                    ✓ {vi5.streakCount} đợt 4 tuần 100đ (+{vi5.streakScore}đ: {vi5.achievedRuns.join(', ')})
+                                  </div>
+                                )}
                                 <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
-                                  ✓ {actCount > 0 ? `${actCount} giải thưởng phong trào Đoàn` : 'Chưa có giải thưởng'}
+                                  ✓ {actCount > 0 ? `${actCount} giải thưởng phong trào (+${actBonus.toFixed(1)}đ)` : 'Chưa có giải thưởng HĐ'}
                                 </div>
                                 {rev?.diem !== undefined && (
                                   <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>

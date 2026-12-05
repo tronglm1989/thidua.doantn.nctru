@@ -54,7 +54,7 @@ export const DEFAULT_CRITERIA = [
   { id: 9, ma: 'II.3', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Chuyển đổi số & Năng lực số', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Bình dân học vụ số, sinh hoạt chi đoàn ứng dụng CNTT' },
   { id: 10, ma: 'II.4', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Xây dựng "Trường học Xanh" & Môi trường', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Chủ nhật xanh, chăm sóc mảng xanh (trừ 0.5đ/lần vi phạm)' },
   { id: 11, ma: 'II.5', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Tương thân tương ái & Bảo hiểm y tế (BHYT)', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Chăm lo bạn khó khăn + 100% HS tham gia BHYT' },
-  { id: 12, ma: 'II.6', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Kỷ luật nề nếp & Giờ ra chơi không điện thoại', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Tủ điện thoại nề nếp (trừ 1.0đ/lượt vi phạm nề nếp)' },
+  { id: 12, ma: 'II.6', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Kỷ luật nề nếp & Giờ ra chơi không điện thoại', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'ĐTB Kỷ luật tuần (tối đa 3.0đ) + Tham gia hoạt động Thứ tư tình bạn (tối đa 2.0đ)' },
   // Mục III
   { id: 13, ma: 'III.1', nhom: 'III. Đồng hành với học sinh', ten: 'Tư vấn hướng nghiệp, tâm lý & khởi nghiệp', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Khảo sát tâm lý, chuyên đề định hướng nghề nghiệp' },
   { id: 14, ma: 'III.2', nhom: 'III. Đồng hành với học sinh', ten: 'Rèn luyện TDTT & Văn hóa văn nghệ', diemMax: 5.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tham gia đầy đủ giải thể thao, hội diễn cấp trường' },
