@@ -1297,50 +1297,67 @@ const isCurrentClassEligible = (act) => {
     setTimeout(() => setActMsg({ type: '', text: '' }), 4500);
   };
 
-  // Lưu chỉnh sửa thông tin CLB
-  const handleSaveClbInfo = (e) => {
+  // Lưu chỉnh sửa thông tin CLB (Đồng bộ 2 tầng: LocalStorage + Supabase du_lieu_he_thong & tai_khoan_clb)
+  const handleSaveClbInfo = async (e) => {
     e.preventDefault();
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
-    const target = clbList.find(c => c.id === targetClbId);
+    const target = clbList.find(c => String(c.id) === String(targetClbId));
     if (!target) return;
 
     const updated = {
       ...target,
       logo: editClbInfoForm.logo || target.logo || '/logo-truong.png',
-      fanpage: editClbInfoForm.fanpage || target.fanpage || '',
-      email: editClbInfoForm.email || target.email || '',
-      sdt: editClbInfoForm.sdt || target.sdt || '',
-      moTa: editClbInfoForm.moTa || target.moTa || '',
+      fanpage: editClbInfoForm.fanpage !== undefined ? editClbInfoForm.fanpage : (target.fanpage || ''),
+      email: editClbInfoForm.email !== undefined ? editClbInfoForm.email : (target.email || ''),
+      sdt: editClbInfoForm.sdt !== undefined ? editClbInfoForm.sdt : (target.sdt || ''),
+      moTa: editClbInfoForm.moTa !== undefined ? editClbInfoForm.moTa : (target.moTa || ''),
       diaDiemMacDinh: editClbInfoForm.diaDiemMacDinh !== undefined ? editClbInfoForm.diaDiemMacDinh : (target.diaDiemMacDinh || ''),
-      gvHuongDan: editClbInfoForm.gvHuongDan || target.gvHuongDan || '',
-      toChuyenMon: editClbInfoForm.toChuyenMon || target.toChuyenMon || '',
-      sdtGv: editClbInfoForm.sdtGv || target.sdtGv || '',
-      emailGv: editClbInfoForm.emailGv || target.emailGv || ''
+      gvHuongDan: editClbInfoForm.gvHuongDan !== undefined ? editClbInfoForm.gvHuongDan : (target.gvHuongDan || ''),
+      toChuyenMon: editClbInfoForm.toChuyenMon !== undefined ? editClbInfoForm.toChuyenMon : (target.toChuyenMon || ''),
+      sdtGv: editClbInfoForm.sdtGv !== undefined ? editClbInfoForm.sdtGv : (target.sdtGv || ''),
+      emailGv: editClbInfoForm.emailGv !== undefined ? editClbInfoForm.emailGv : (target.emailGv || '')
     };
 
     setClbList(prev => {
-      const nextList = prev.map(c => c.id === targetClbId ? updated : c);
+      const nextList = prev.map(c => String(c.id) === String(targetClbId) ? updated : c);
       try {
-        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList)); localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
       } catch (err) {}
       return nextList;
     });
-    if (userRole === 'clb' && currentClb?.id === targetClbId) {
+    if (userRole === 'clb' && String(currentClb?.id) === String(targetClbId)) {
       setCurrentClb(updated);
       try {
         localStorage.setItem(`clb_auth_${updated.id}`, JSON.stringify(updated));
       } catch (err) {}
     }
+
+    const syncRes = await syncStateToSupabase(`clb_profile_${updated.id}`, updated);
+    try {
+      await supabase.from('tai_khoan_clb').upsert({
+        clb_id: updated.id,
+        ten_clb: updated.ten,
+        email: updated.email,
+        sdt: updated.sdt,
+        chu_nhiem: updated.chuNhiem
+      });
+    } catch (err) {}
+
     setShowEditClbInfoModal(false);
-    alert(`✓ Đã lưu thành công thông tin Câu lạc bộ ${updated.ten}!`);
+    if (syncRes?.ok) {
+      alert(`✓ Đã lưu và đồng bộ thông tin Câu lạc bộ ${updated.ten} lên máy chủ Supabase!`);
+    } else {
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes?.error || 'Lỗi kết nối'}).`);
+    }
   };
 
-  // Thêm thành viên Ban Chủ Nhiệm (BCN)
-  const handleAddBcnMember = (e) => {
+  // Thêm thành viên Ban Chủ Nhiệm (BCN) + Đồng bộ Supabase
+  const handleAddBcnMember = async (e) => {
     e.preventDefault();
     if (!newBcnForm.hoTen.trim()) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
-    const target = clbList.find(c => c.id === targetClbId);
+    const target = clbList.find(c => String(c.id) === String(targetClbId));
     if (!target) return;
 
     const banStr = (newBcnForm.banPhuTrach || '').trim();
@@ -1359,46 +1376,55 @@ const isCurrentClassEligible = (act) => {
     const updatedClb = { ...target, bcnMembers: updatedBcn };
 
     setClbList(prev => {
-      const nextList = prev.map(c => c.id === targetClbId ? updatedClb : c);
+      const nextList = prev.map(c => String(c.id) === String(targetClbId) ? updatedClb : c);
       try {
-        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList)); localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
       } catch (err) {}
       return nextList;
     });
-    if (userRole === 'clb' && currentClb?.id === targetClbId) {
+    if (userRole === 'clb' && String(currentClb?.id) === String(targetClbId)) {
       setCurrentClb(updatedClb);
       try {
         localStorage.setItem(`clb_auth_${updatedClb.id}`, JSON.stringify(updatedClb));
       } catch (err) {}
     }
+
+    const syncRes = await syncStateToSupabase(`clb_profile_${updatedClb.id}`, updatedClb);
     setShowAddBcnModal(false);
     setNewBcnForm({ hoTen: '', chucVu: 'Thành viên', banPhuTrach: '', lop: '10A1', sdt: '', email: '' });
-    alert(`✓ Đã thêm đồng chí ${newMember.hoTen} (${newMember.chucVu}) vào Ban Chủ Nhiệm CLB ${target.ten}!`);
+    if (syncRes?.ok) {
+      alert(`✓ Đã thêm đồng chí ${newMember.hoTen} (${newMember.chucVu}) vào BCN CLB ${target.ten} và đồng bộ lên máy chủ!`);
+    } else {
+      alert(`⚠️ Đã thêm trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes?.error || 'Lỗi kết nối'}).`);
+    }
   };
 
-  // Xóa thành viên BCN
-  const handleDeleteBcnMember = (bcnId) => {
+  // Xóa thành viên BCN + Đồng bộ Supabase
+  const handleDeleteBcnMember = async (bcnId) => {
     if (!window.confirm('Đồng chí có chắc chắn muốn xóa thành viên này khỏi Ban Chủ Nhiệm CLB?')) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
-    const target = clbList.find(c => c.id === targetClbId);
+    const target = clbList.find(c => String(c.id) === String(targetClbId));
     if (!target) return;
 
     const updatedBcn = (target.bcnMembers || []).filter(m => m.id !== bcnId);
     const updatedClb = { ...target, bcnMembers: updatedBcn };
 
     setClbList(prev => {
-      const nextList = prev.map(c => c.id === targetClbId ? updatedClb : c);
+      const nextList = prev.map(c => String(c.id) === String(targetClbId) ? updatedClb : c);
       try {
-        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList)); localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+        localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
       } catch (err) {}
       return nextList;
     });
-    if (userRole === 'clb' && currentClb?.id === targetClbId) {
+    if (userRole === 'clb' && String(currentClb?.id) === String(targetClbId)) {
       setCurrentClb(updatedClb);
       try {
         localStorage.setItem(`clb_auth_${updatedClb.id}`, JSON.stringify(updatedClb));
       } catch (err) {}
     }
+    await syncStateToSupabase(`clb_profile_${updatedClb.id}`, updatedClb);
   };
 
   const handleCreateActivitySubmit = async (e) => {
@@ -3091,6 +3117,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const reviewPatches = {};
           const orgPatches = {};
           const bchAuthPatches = {};
+          const clbProfilePatches = {};
 
           dbSysData.forEach(row => {
             const k = row.key_id;
@@ -3106,6 +3133,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } else if (k.startsWith('org_cls_')) {
               const cid = k.replace('org_cls_', '');
               orgPatches[cid] = d;
+            } else if (k.startsWith('clb_profile_') && typeof d === 'object') {
+              const clbIdKey = k.replace('clb_profile_', '');
+              clbProfilePatches[clbIdKey] = d;
+            } else if (k === 'clb_sessions' && Array.isArray(d)) {
+              setClbSessions(d);
+              try { localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'clb_members_all' && Array.isArray(d)) {
+              setClbMembers(prev => {
+                if (prev && prev.length > 0 && d.length === 0) return prev;
+                try { localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(d)); } catch (err) {}
+                return d;
+              });
             } else if (k === 'discipline_weekly_scores' && typeof d === 'object') {
               setDisciplineWeeklyScores(d);
               try { localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(d)); } catch (err) {}
@@ -3169,6 +3208,26 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               const next = { ...prev, ...orgPatches };
               try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (err) {}
               return next;
+            });
+          }
+          if (Object.keys(clbProfilePatches).length > 0) {
+            setClbList(prev => {
+              const nextList = prev.map(c => {
+                const p = clbProfilePatches[String(c.id)];
+                if (!p) return c;
+                return {
+                  ...c,
+                  ...p,
+                  id: c.id,
+                  ma: p.ma || c.ma,
+                  bcnMembers: Array.isArray(p.bcnMembers) ? p.bcnMembers : (c.bcnMembers || [])
+                };
+              });
+              try {
+                localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(nextList));
+                localStorage.setItem('nct_clb_details_master_data', JSON.stringify(nextList));
+              } catch (err) {}
+              return nextList;
             });
           }
         }
@@ -3898,7 +3957,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
 
     if (isClbPassOk) {
-      const activeClb = savedAuth ? { ...targetClb, ...savedAuth } : targetClb;
+      const activeClb = savedAuth ? { ...savedAuth, ...targetClb } : targetClb;
+      try {
+        localStorage.setItem(`clb_auth_${activeClb.id}`, JSON.stringify(activeClb));
+      } catch (e) {}
       createAuthSession('clb', activeClb.id, activeClb.ten);
       setUserRole('clb');
       setCurrentClb(activeClb);
@@ -3934,6 +3996,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       try {
         localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
       } catch (err) {}
+      syncStateToSupabase('clb_members_all', nextMems);
       return nextMems;
     });
     try {
@@ -3961,6 +4024,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         try {
           localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
         } catch (err) {}
+        syncStateToSupabase('clb_members_all', nextMems);
         return nextMems;
       });
       try {
@@ -3983,6 +4047,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       try {
         localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
       } catch (err) {}
+      syncStateToSupabase('clb_members_all', nextMems);
       return nextMems;
     });
     if (nextNongCot !== null) {
@@ -4059,6 +4124,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         try {
           localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
         } catch (e) {}
+        syncStateToSupabase('clb_sessions', updated);
         return updated;
       });
       alert('✓ Đã xóa lịch đăng ký thành công! Bạn có thể thực hiện đăng ký mới.');
@@ -4096,7 +4162,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       trangThai: 'cho_duyet'
     };
 
-    setClbSessions(prev => [newSess, ...prev]);
+    setClbSessions(prev => {
+      const updated = [newSess, ...prev];
+      try {
+        localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
+      } catch (err) {}
+      syncStateToSupabase('clb_sessions', updated);
+      return updated;
+    });
     setShowAddSessionModal(false);
     setNewSessionForm({
       ngay: new Date().toISOString().slice(0, 10),
@@ -4139,6 +4212,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       try {
         localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
       } catch (e) {}
+      syncStateToSupabase('clb_sessions', updated);
       return updated;
     });
 
@@ -4153,6 +4227,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       try {
         localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
       } catch (e) {}
+      syncStateToSupabase('clb_sessions', updated);
       return updated;
     });
     alert('✓ Đã phê duyệt lịch sinh hoạt của Câu lạc bộ!');
@@ -5412,6 +5487,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       try {
         localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(nextMems));
       } catch (err) {}
+      syncStateToSupabase('clb_members_all', nextMems);
       return nextMems;
     });
     try {

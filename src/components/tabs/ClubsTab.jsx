@@ -718,6 +718,7 @@ export default function ClubsTab({ ctx }) {
                                         try {
                                           localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(updated));
                                         } catch (err) {}
+                                        syncStateToSupabase('clb_members_all', updated);
                                         return updated;
                                       });
                                       try {
