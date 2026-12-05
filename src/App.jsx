@@ -11,7 +11,7 @@ import {
   DEFAULT_DIALOGUE_TOPICS, DEFAULT_DIALOGUE_EVENTS, DEFAULT_DIALOGUE_DELEGATES,
   DEFAULT_DIALOGUES, DEFAULT_ACTIVITY_ROSTER
 } from './data/criteriaAndYears';
-import { syncStateToSupabase, syncDebouncedToSupabase } from './services/systemSyncService';
+import { syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData } from './services/systemSyncService';
 import { hashPassword, verifyPassword, createAuthSession, clearAuthSession } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
 import NavTabBar from './components/NavTabBar';
@@ -4340,6 +4340,35 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
+  // Tải đồng bộ tức thì dữ liệu mới nhất của Chi đoàn (Hồ sơ BCH, Tự chấm, Thẩm định) từ Supabase
+  const refreshClassDataFromCloud = async (classId) => {
+    if (!classId) return;
+    const live = await fetchClassLiveData(classId);
+    if (!live) return;
+    const cid = String(classId);
+    if (live.org && typeof live.org === 'object') {
+      setClassOrgData(prev => {
+        const next = { ...prev, [cid]: live.org };
+        try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (e) {}
+        return next;
+      });
+    }
+    if (live.scores && typeof live.scores === 'object') {
+      setScores(prev => {
+        const next = { ...prev, [cid]: live.scores };
+        try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
+        return next;
+      });
+    }
+    if (live.review && typeof live.review === 'object') {
+      setReviewScores(prev => {
+        const next = { ...prev, [cid]: live.review };
+        try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
+        return next;
+      });
+    }
+  };
+
   // Xử lý Đăng nhập
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -4364,6 +4393,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             setCurrentClass({ ...cls, email: dbCls.email, hoTen: dbCls.ho_ten_dai_dien });
             setShowLoginModal(false);
             setActiveTab('scores');
+            refreshClassDataFromCloud(cls.id);
             return;
           } else {
             setLoginError(`Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác!`);
@@ -4382,6 +4412,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           setCurrentClass({ ...cls, email: localAuth.email, hoTen: localAuth.hoTen });
           setShowLoginModal(false);
           setActiveTab('scores');
+          refreshClassDataFromCloud(cls.id);
           return;
         } else {
           setLoginError(`Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác!`);
@@ -4395,6 +4426,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         setCurrentClass(cls);
         setShowLoginModal(false);
         setActiveTab('scores');
+        refreshClassDataFromCloud(cls.id);
       } else {
         setLoginError(`Mật khẩu không chính xác! Nếu chưa đổi mật khẩu, vui lòng thử '123456' hoặc bấm "Kích hoạt lần đầu" để thiết lập.`);
       }
@@ -5049,7 +5081,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     alert(`✓ Đã thêm thành công ${newMembers.length} thành viên vào CLB!`);
   };
 
-  const handleSaveClassOrg = (e) => {
+  const handleSaveClassOrg = async (e) => {
     e.preventDefault();
     const updated = {
       ...classOrgData,
@@ -5068,10 +5100,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setClassOrgData(updated);
     try {
       localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(updated));
-      syncStateToSupabase(`org_cls_${classOrgForm.lopId}`, updated[classOrgForm.lopId]);
     } catch (err) {}
+    const syncRes = await syncStateToSupabase(`org_cls_${classOrgForm.lopId}`, updated[classOrgForm.lopId]);
     setShowClassOrgModal(false);
-    alert('✓ Đã cập nhật thành công Sĩ số, Số lượng Đoàn viên và BCH Chi đoàn!');
+    if (syncRes && syncRes.ok) {
+      alert('✓ Đã cập nhật và đồng bộ thành công Sĩ số, Số lượng Đoàn viên & BCH Chi đoàn lên máy chủ (điện thoại & máy tính đều thấy ngay)!');
+    } else {
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes?.error || 'Lỗi kết nối'}). Thiết bị khác sẽ chưa thấy thông tin mới!`);
+    }
   };
 
   // Tính tổng điểm theo công thức
@@ -5492,7 +5528,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     alert("✓ Đã giải quyết đơn phúc khảo và lưu kết quả thành công!");
   };
 
-  const handleSaveReview = () => {
+  const handleSaveReview = async () => {
+    let syncOk = true;
+    let syncErr = '';
     if (reviewClassId) {
       const targetClass = classesList.find(c => c.id === reviewClassId);
       const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "Ban Giám Khảo";
@@ -5526,11 +5564,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
       try {
         localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(reviewScores));
-        syncStateToSupabase(`review_cls_${reviewClassId}`, curClassReviews);
       } catch (e) {}
+      const res = await syncStateToSupabase(`review_cls_${reviewClassId}`, curClassReviews);
+      if (!res?.ok) {
+        syncOk = false;
+        syncErr = res?.error || 'Lỗi kết nối';
+      }
     }
-    setReviewSaveStatus("✓ Đã lưu kết quả thẩm định và ghi nhận nhật ký lưu vết!");
-    setTimeout(() => setReviewSaveStatus(""), 4000);
+    setReviewSaveStatus(syncOk
+      ? "✓ Đã lưu và đồng bộ kết quả thẩm định lên máy chủ Supabase!"
+      : `⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ được lên Supabase (${syncErr})!`);
+    setTimeout(() => setReviewSaveStatus(""), 5000);
   };
 
   const handleSaveAssessment = async () => {
@@ -5542,9 +5586,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     try {
       localStorage.setItem('nct_scores_2026_2027', JSON.stringify(scores));
       const cid = currentClass?.id || 1;
-      await syncStateToSupabase(`scores_cls_${cid}`, scores[cid] || {});
-      setSaveStatus('✓ Đã lưu thành công bảng tự đánh giá của Chi đoàn lên hệ thống (Đồng bộ đám mây)!');
-      setTimeout(() => setSaveStatus(''), 4500);
+      const res = await syncStateToSupabase(`scores_cls_${cid}`, scores[cid] || {});
+      if (res && res.ok) {
+        setSaveStatus('✓ Đã lưu và đồng bộ thành công bảng tự đánh giá lên máy chủ Supabase!');
+      } else {
+        setSaveStatus(`⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ lên Supabase (${res?.error || 'Lỗi kết nối'})!`);
+      }
+      setTimeout(() => setSaveStatus(''), 5500);
     } catch (err) {
       setSaveStatus('Đã lưu dữ liệu vào bộ nhớ máy.');
       setTimeout(() => setSaveStatus(''), 4500);
