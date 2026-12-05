@@ -3582,6 +3582,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   });
 
   // Tự động load dữ liệu từ Supabase (nếu có kết nối)
+  // =========================================================================
+  // BƯỚC 1: ĐỒNG BỘ DỮ LIỆU THI ĐUA ĐA THIẾT BỊ LÊN SUPABASE (du_lieu_he_thong)
+  // Phân mảnh theo từng lớp (scores_cls_X, review_cls_X, org_cls_X) để không ghi đè chéo
+  // =========================================================================
+  const syncStateToSupabase = async (keyId, dataObj) => {
+    try {
+      await supabase.from('du_lieu_he_thong').upsert({
+        key_id: String(keyId),
+        data: dataObj,
+        updated_at: new Date().toISOString()
+      });
+    } catch (err) {}
+  };
+
+  const syncDebouncedToSupabase = (keyId, dataObj, delayMs = 1200) => {
+    try {
+      if (typeof window !== 'undefined') {
+        if (!window.__nctSyncTimers) window.__nctSyncTimers = {};
+        if (window.__nctSyncTimers[keyId]) clearTimeout(window.__nctSyncTimers[keyId]);
+        window.__nctSyncTimers[keyId] = setTimeout(() => {
+          syncStateToSupabase(keyId, dataObj);
+        }, delayMs);
+      }
+    } catch (err) {}
+  };
+
   useEffect(() => {
     async function fetchInitialData() {
       // 1. Tải cấu hình hệ thống
@@ -3726,6 +3752,73 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } catch (err) {}
             return merged;
           });
+        }
+      } catch (e) {}
+
+      // 2e. Tải toàn bộ dữ liệu thi đua từ bảng du_lieu_he_thong trên Supabase
+      try {
+        const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
+        if (dbSysData && dbSysData.length > 0) {
+          const scorePatches = {};
+          const reviewPatches = {};
+          const orgPatches = {};
+
+          dbSysData.forEach(row => {
+            const k = row.key_id;
+            const d = row.data;
+            if (!k || d === undefined || d === null) return;
+
+            if (k.startsWith('scores_cls_')) {
+              const cid = k.replace('scores_cls_', '');
+              scorePatches[cid] = d;
+            } else if (k.startsWith('review_cls_')) {
+              const cid = k.replace('review_cls_', '');
+              reviewPatches[cid] = d;
+            } else if (k.startsWith('org_cls_')) {
+              const cid = k.replace('org_cls_', '');
+              orgPatches[cid] = d;
+            } else if (k === 'discipline_weekly_scores' && typeof d === 'object') {
+              setDisciplineWeeklyScores(d);
+              try { localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'academic_semester_scores' && typeof d === 'object') {
+              setAcademicSemesterScores(d);
+              try { localStorage.setItem('nct_academic_semester_scores_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'is_discipline_published') {
+              const pubVal = Boolean(typeof d === 'object' ? d.published : d);
+              setIsDisciplinePublished(pubVal);
+              try { localStorage.setItem('nct_is_discipline_published_2026_2027', JSON.stringify(pubVal)); } catch (err) {}
+            } else if (k === 'gvcn_assignments' && typeof d === 'object') {
+              setClassesList(prev => {
+                const updated = prev.map(c => d[c.id] ? { ...c, gv: d[c.id].gv || c.gv, sdtGv: d[c.id].sdtGv !== undefined ? d[c.id].sdtGv : c.sdtGv } : c);
+                try { localStorage.setItem('nct_gvcn_assignments_2026_2027', JSON.stringify(updated)); } catch (err) {}
+                return updated;
+              });
+            } else if (k === 'audit_logs' && Array.isArray(d)) {
+              setAuditLogs(d);
+            }
+          });
+
+          if (Object.keys(scorePatches).length > 0) {
+            setScores(prev => {
+              const next = { ...prev, ...scorePatches };
+              try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(next)); } catch (err) {}
+              return next;
+            });
+          }
+          if (Object.keys(reviewPatches).length > 0) {
+            setReviewScores(prev => {
+              const next = { ...prev, ...reviewPatches };
+              try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(next)); } catch (err) {}
+              return next;
+            });
+          }
+          if (Object.keys(orgPatches).length > 0) {
+            setClassOrgData(prev => {
+              const next = { ...prev, ...orgPatches };
+              try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (err) {}
+              return next;
+            });
+          }
         }
       } catch (e) {}
 
@@ -4481,6 +4574,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     try {
       localStorage.setItem('nct_is_discipline_published_2026_2027', JSON.stringify(nextState));
     } catch(e) {}
+    syncStateToSupabase('is_discipline_published', { published: nextState });
     alert(nextState 
       ? '📢 ĐÃ CHÍNH THỨC CÔNG BỐ ĐIỂM THI ĐUA TOÀN DIỆN!\n\nToàn thể 58 Chi đoàn lớp và học sinh toàn trường hiện đã có thể tra cứu xếp hạng Toàn diện (Kỷ luật x3 + Học tập x3 + Phong trào) tại Mục 04.' 
       : '🔒 ĐÃ TẠM KHÓA CÔNG BỐ ĐIỂM TOÀN DIỆN!\n\nCác lớp sẽ chỉ xem được Điểm Phong trào 28 tiêu chí, không xem được Điểm Kỷ luật và Học tập khi Hội đồng thi đua đang thẩm định.');
@@ -4500,6 +4594,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const nextList = prev.map(c => c.id === targetId ? { ...c, gv: gvMoiTen, sdtGv: editGvcnForm.sdtGv.trim() } : c);
       try {
         localStorage.setItem('nct_gvcn_assignments_2026_2027', JSON.stringify(nextList));
+        const gvMap = {};
+        nextList.forEach(c => { gvMap[c.id] = { gv: c.gv, sdtGv: c.sdtGv || '' }; });
+        syncStateToSupabase('gvcn_assignments', gvMap);
       } catch(err) {}
       return nextList;
     });
@@ -4990,6 +5087,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       };
       try {
         localStorage.setItem('nct_scores_2026_2027', JSON.stringify(updated));
+        syncDebouncedToSupabase(`scores_cls_${cid}`, updated[cid]);
       } catch (e) {}
       return updated;
     });
@@ -5044,6 +5142,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       });
       try {
         localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next));
+        targetClasses.forEach(c => {
+          if (next[c.id]) syncDebouncedToSupabase(`org_cls_${c.id}`, next[c.id], 800);
+        });
       } catch (e) {}
       return next;
     });
@@ -5482,6 +5583,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setClassOrgData(updated);
     try {
       localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(updated));
+      syncStateToSupabase(`org_cls_${classOrgForm.lopId}`, updated[classOrgForm.lopId]);
     } catch (err) {}
     setShowClassOrgModal(false);
     alert('✓ Đã cập nhật thành công Sĩ số, Số lượng Đoàn viên và BCH Chi đoàn!');
@@ -5674,6 +5776,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       };
       try {
         localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(updated));
+        syncDebouncedToSupabase(`review_cls_${classId}`, updated[classId]);
       } catch (e) {}
       return updated;
     });
@@ -5930,10 +6033,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       });
       if (newLogs.length > 0) {
-        setAuditLogs(prev => [...newLogs, ...prev]);
+        setAuditLogs(prev => {
+          const nextLogs = [...newLogs, ...prev].slice(0, 300);
+          syncStateToSupabase('audit_logs', nextLogs);
+          return nextLogs;
+        });
       }
       try {
         localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(reviewScores));
+        syncStateToSupabase(`review_cls_${reviewClassId}`, curClassReviews);
       } catch (e) {}
     }
     setReviewSaveStatus("✓ Đã lưu kết quả thẩm định và ghi nhận nhật ký lưu vết!");
@@ -5948,7 +6056,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setSaveStatus('Đang lưu kết quả tự đánh giá...');
     try {
       localStorage.setItem('nct_scores_2026_2027', JSON.stringify(scores));
-      setSaveStatus('✓ Đã lưu thành công bảng tự đánh giá của Chi đoàn lên hệ thống!');
+      const cid = currentClass?.id || 1;
+      await syncStateToSupabase(`scores_cls_${cid}`, scores[cid] || {});
+      setSaveStatus('✓ Đã lưu thành công bảng tự đánh giá của Chi đoàn lên hệ thống (Đồng bộ đám mây)!');
       setTimeout(() => setSaveStatus(''), 4500);
     } catch (err) {
       setSaveStatus('Đã lưu dữ liệu vào bộ nhớ máy.');
@@ -7258,6 +7368,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               };
               try {
                 localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(updated));
+                syncStateToSupabase('discipline_weekly_scores', updated);
               } catch(e) {}
               return updated;
             });
@@ -7284,6 +7395,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               };
               try {
                 localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(updated));
+                syncStateToSupabase('discipline_weekly_scores', updated);
               } catch(e) {}
               return updated;
             });
@@ -7296,6 +7408,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const handleSaveWeeklyDiscipline = () => {
             try {
               localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(disciplineWeeklyScores));
+              syncStateToSupabase('discipline_weekly_scores', disciplineWeeklyScores);
             } catch(e) {}
             alert(`✓ Đã lưu thành công dữ liệu Kỷ luật nề nếp ${currentWeekObj.ten} (${currentWeekObj.tuNgay} - ${currentWeekObj.denNgay}) vào hệ thống!`);
           };
@@ -7366,6 +7479,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                   };
                   try {
                     localStorage.setItem('nct_discipline_weekly_scores_2026_2027', JSON.stringify(updated));
+                    syncStateToSupabase('discipline_weekly_scores', updated);
                   } catch(e) {}
                   return updated;
                 });
@@ -7413,6 +7527,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               };
               try {
                 localStorage.setItem('nct_academic_semester_scores_2026_2027', JSON.stringify(updated));
+                syncStateToSupabase('academic_semester_scores', updated);
               } catch(e) {}
               return updated;
             });
@@ -7422,6 +7537,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const handleSaveAcademic = () => {
             try {
               localStorage.setItem('nct_academic_semester_scores_2026_2027', JSON.stringify(academicSemesterScores));
+              syncStateToSupabase('academic_semester_scores', academicSemesterScores);
             } catch(e) {}
             alert(`✓ Đã lưu thành công Bảng điểm Học tập ${academicTargetSemester === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} cho 58 Chi đoàn!`);
           };
@@ -8677,7 +8793,16 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
 ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS linh_vuc TEXT;
 ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS ma_clb TEXT;
 ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS trang_thai TEXT DEFAULT 'hoat_dong';
-ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS giai_the_bo_diem BOOLEAN DEFAULT FALSE;`}
+ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS giai_the_bo_diem BOOLEAN DEFAULT FALSE;
+
+-- 4. Bảng Đồng bộ dữ liệu thi đua đa thiết bị (Điểm 28 tiêu chí, Thẩm định BCH, Kỷ luật, Học tập, Công bố)
+CREATE TABLE IF NOT EXISTS du_lieu_he_thong (
+  key_id TEXT PRIMARY KEY,
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE du_lieu_he_thong ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING (true) WITH CHECK (true);`}
                     </pre>
                   </details>
 
