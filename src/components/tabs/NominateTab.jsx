@@ -539,7 +539,7 @@ export default function NominateTab({ ctx }) {
                             QUY TRÌNH XÉT CHỌN & THẨM ĐỊNH DANH HIỆU "HỌC SINH 3 TỐT" CẤP TRƯỜNG
                           </h2>
                           <p style={{ margin: 0, fontSize: '13.5px', opacity: 0.95, maxWidth: '850px', lineHeight: 1.5 }}>
-                            Căn cứ Tiêu chuẩn cụ thể do Đoàn trường ban hành: Xét chọn học sinh tiêu biểu toàn diện trên 3 trụ cột <strong>Đạo đức tốt</strong> — <strong>Học tập tốt</strong> — <strong>Thể lực tốt</strong>. Học sinh được công nhận cấp trường sẽ được tự động cộng <strong>+1.0 điểm vào Tiêu chí VI.2</strong> của Chi đoàn.
+                            Căn cứ Tiêu chuẩn cụ thể do Đoàn trường ban hành: Xét chọn học sinh tiêu biểu toàn diện trên 3 trụ cột <strong>Đạo đức tốt</strong> — <strong>Học tập tốt</strong> — <strong>Thể lực tốt</strong>. Học sinh được công nhận cấp trường sẽ được tự động cộng <strong>+0.5 điểm vào Tiêu chí VI.2</strong> (Phường +1.0đ, TP +1.5đ, TW +3.0đ) của Chi đoàn.
                           </p>
                         </div>
 
@@ -807,7 +807,7 @@ export default function NominateTab({ ctx }) {
                                           🌟 ĐÃ CÔNG NHẬN
                                         </span>
                                         <div style={{ fontSize: '10.5px', color: '#16a34a', marginTop: '3px', fontWeight: 'bold' }}>
-                                          ✓ +1.0đ Mục VI.2
+                                          ✓ +0.5đ Mục VI.2
                                         </div>
                                       </div>
                                     ) : isPending ? (
@@ -966,7 +966,7 @@ export default function NominateTab({ ctx }) {
                       </div>
 
                       <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6, marginBottom: '16px' }}>
-                        Không giới hạn chỉ riêng khối 12. Đoàn viên tiêu biểu khối 10, 11 và 12 có lập trường tư tưởng vững vàng, học lực Tốt, hạnh kiểm Tốt đều được giới thiệu để Chi bộ cử tham gia Lớp bồi dưỡng nhận thức về Đảng (+1.0đ Mục VI.1a).
+                        Không giới hạn chỉ riêng khối 12. Đoàn viên tiêu biểu khối 10, 11 và 12 có lập trường tư tưởng vững vàng, học lực Tốt, hạnh kiểm Tốt đều được giới thiệu để Chi bộ cử tham gia Lớp bồi dưỡng nhận thức về Đảng (+2.0đ Mục VI.1a).
                       </p>
 
                       <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>

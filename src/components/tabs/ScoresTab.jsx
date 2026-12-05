@@ -33,7 +33,7 @@ export default function ScoresTab({ ctx }) {
                       CHẾ ĐỘ QUẢN TRỊ VIÊN / TRỢ LÝ THANH NIÊN XEM BẢNG ĐIỂM CHI ĐOÀN
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748b' }}>
-                      Đang xem bảng tự đánh giá 28 tiêu chí và minh chứng của lớp. Cán bộ BCH có thể đối soát nhanh hoặc chấm trực tiếp tại tab Thẩm Định.
+                      Đang xem bảng tự đánh giá 29 tiêu chí và minh chứng của lớp. Cán bộ BCH có thể đối soát nhanh hoặc chấm trực tiếp tại tab Thẩm Định.
                     </div>
                   </div>
                 </div>
@@ -64,7 +64,7 @@ export default function ScoresTab({ ctx }) {
             {isGuest && (
               <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px 16px', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                 <div style={{ fontSize: '13px', color: '#92400e' }}>
-                  👁️ <strong>Chế độ xem mẫu:</strong> Quý Thầy/Cô, đoàn viên đang xem khung 28 tiêu chí thi đua năm học 2026 - 2027. Để tự chấm điểm và đính kèm link minh chứng, vui lòng đăng nhập tài khoản Chi đoàn lớp.
+                  👁️ <strong>Chế độ xem mẫu:</strong> Quý Thầy/Cô, đoàn viên đang xem khung 29 tiêu chí thi đua năm học 2026 - 2027. Để tự chấm điểm và đính kèm link minh chứng, vui lòng đăng nhập tài khoản Chi đoàn lớp.
                 </div>
                 <button
                   type="button"
@@ -136,7 +136,7 @@ export default function ScoresTab({ ctx }) {
                 return (
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', padding: '10px 16px', borderRadius: '8px', textAlign: 'right' }}>
-                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>TỰ CHẤM (28 TIÊU CHÍ):</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: 'bold' }}>TỰ CHẤM (29 TIÊU CHÍ):</div>
                       <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#005baa' }}>
                         {totalSummary.total} <span style={{ fontSize: '13px', color: '#64748b' }}>/ 110 đ</span>
                       </div>
@@ -302,7 +302,7 @@ export default function ScoresTab({ ctx }) {
                     const rev = (cid && reviewScores[cid]?.[c.id]) || null;
                     const isBchActivityDirect = (rev?.ghiChu && rev.ghiChu.includes('nghiệm thu')) || 
                                                (c.ma === 'VI.4' && parseFloat(classClbStats[cid]?.score || 0) > 0) ||
-                                               (c.ma === 'VI.5' && (classActivityBonusStats[cid]?.totalBonus || 0) > 0) ||
+                                               ((c.ma === 'VI.6' && (classActivityBonusStats[cid]?.totalBonus || 0) > 0)) ||
                                                (c.ma === 'VI.2' && (hs3totList || []).some(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet')) ||
                                                (c.ma === 'VI.1a' && (partyNomineesList || []).some(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)));
 
@@ -446,22 +446,34 @@ export default function ScoresTab({ ctx }) {
                           }
 
                           if (c.ma === 'VI.5') {
-                            const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
-                            const actCount = classActivityBonusStats[cid]?.activitiesCount || 0;
                             const vi5 = getVi5StreakStats ? getVi5StreakStats(cid) : { streakCount: 0, streakScore: 0, achievedRuns: [] };
-                            const totalVi5 = Math.min(10.0, actBonus + vi5.streakScore);
                             return (
                               <div>
-                                <div style={{ fontWeight: '800', color: totalVi5 > 0 ? '#d97706' : '#64748b', fontSize: '15px' }}>
-                                  +{totalVi5.toFixed(2).replace(/\.00$/, '.0')} đ
+                                <div style={{ fontWeight: '800', color: vi5.streakScore > 0 ? '#15803d' : '#64748b', fontSize: '15px' }}>
+                                  +{vi5.streakScore.toFixed(1)} đ <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>/ 2.0đ</span>
                                 </div>
-                                {vi5.streakScore > 0 && (
-                                  <div style={{ fontSize: '10.5px', color: '#15803d', marginTop: '2px', fontWeight: 'bold' }}>
-                                    ✓ {vi5.streakCount} đợt 4 tuần 100đ (+{vi5.streakScore}đ: {vi5.achievedRuns.join(', ')})
+                                <div style={{ fontSize: '11px', color: vi5.streakCount > 0 ? '#15803d' : '#64748b', marginTop: '2px', fontWeight: '600' }}>
+                                  {vi5.streakCount > 0 ? `🔥 ${vi5.streakCount} đợt 4 tuần Nhất (+1đ/lần: ${vi5.achievedRuns.join(', ')})` : 'Chưa đạt chuỗi 4 tuần 100đ'}
+                                </div>
+                                {rev?.diem !== undefined && (
+                                  <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
+                                    BCH chốt: {rev.diem}đ {rev.ghiChu ? `(${rev.ghiChu})` : ''}
                                   </div>
                                 )}
+                              </div>
+                            );
+                          }
+
+                          if (c.ma === 'VI.6') {
+                            const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
+                            const actCount = classActivityBonusStats[cid]?.activitiesCount || 0;
+                            return (
+                              <div>
+                                <div style={{ fontWeight: '800', color: actBonus > 0 ? '#d97706' : '#64748b', fontSize: '15px' }}>
+                                  +{actBonus.toFixed(1)} đ
+                                </div>
                                 <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
-                                  ✓ {actCount > 0 ? `${actCount} giải thưởng phong trào (+${actBonus.toFixed(1)}đ)` : 'Chưa có giải thưởng HĐ'}
+                                  ✓ {actCount > 0 ? `${actCount} giải thưởng hội thi / phong trào` : 'Chưa có giải thưởng hội thi'}
                                 </div>
                                 {rev?.diem !== undefined && (
                                   <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
@@ -473,14 +485,23 @@ export default function ScoresTab({ ctx }) {
                           }
 
                           if (c.ma === 'VI.2') {
-                            const hs3totCount = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet').length;
+                            const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
+                            const hs3totCount = hs3totApproved.length;
+                            let hsScore = 0;
+                            hs3totApproved.forEach(h => {
+                              const cap = String(h.capDanhHieu || '').toLowerCase();
+                              if (cap.includes('trung') || cap.includes('tw')) hsScore += 3.0;
+                              else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsScore += 1.5;
+                              else if (cap.includes('phuong')) hsScore += 1.0;
+                              else hsScore += 0.5;
+                            });
                             return (
                               <div>
-                                <div style={{ fontWeight: '800', color: hs3totCount > 0 ? '#16a34a' : '#64748b', fontSize: '15px' }}>
-                                  +{(hs3totCount * 1.0).toFixed(1)} đ
+                                <div style={{ fontWeight: '800', color: hsScore > 0 ? '#16a34a' : '#64748b', fontSize: '15px' }}>
+                                  +{Math.min(10.0, hsScore).toFixed(1)} đ
                                 </div>
                                 <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
-                                  ✓ {hs3totCount} HS 3 tốt cấp trường đã duyệt
+                                  ✓ {hs3totCount} HS 3 tốt đã duyệt
                                 </div>
                                 {rev?.diem !== undefined && (
                                   <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
@@ -496,7 +517,7 @@ export default function ScoresTab({ ctx }) {
                             return (
                               <div>
                                 <div style={{ fontWeight: '800', color: partyCount > 0 ? '#b91c1c' : '#64748b', fontSize: '15px' }}>
-                                  +{(partyCount * 1.0).toFixed(1)} đ
+                                  +{Math.min(10.0, partyCount * 2.0).toFixed(1)} đ
                                 </div>
                                 <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
                                   ✓ {partyCount} ĐV ưu tú giới thiệu học Đảng

@@ -719,7 +719,7 @@ export default function HomeTab({ ctx }) {
                   <div style={{ fontSize: '26px', fontWeight: '800', color: '#16a34a', marginBottom: '6px' }}>02</div>
                   <h3 style={{ margin: '0 0 8px', fontSize: '17px' }}>Tự đánh giá 28 Tiêu chí</h3>
                   <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, marginBottom: '14px' }}>
-                    Chi đoàn tự chấm điểm 28 tiêu chí (thang điểm 100 + tối đa 10đ thưởng), đính kèm minh chứng Google Drive theo quy chế.
+                    Chi đoàn tự chấm điểm 29 tiêu chí (thang điểm 100 + tối đa 10đ thưởng), đính kèm minh chứng Google Drive theo quy chế.
                   </p>
                   <button onClick={() => { if (!userRole) { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); } else { setActiveTab('scores'); } }} style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
                     Vào chấm điểm ➜
@@ -760,7 +760,7 @@ export default function HomeTab({ ctx }) {
                       Cổng Thông Tin & Đánh Giá Thi Đua Chi Đoàn THPT Nguyễn Công Trứ
                     </h3>
                     <p style={{ margin: 0, color: '#475569', fontSize: '13.5px', lineHeight: 1.5 }}>
-                      Đăng nhập bằng tài khoản và mật khẩu do Đoàn trường cấp để tiến hành tự chấm điểm 28 tiêu chí, đăng ký hoạt động phong trào và cử đại biểu đối thoại.
+                      Đăng nhập bằng tài khoản và mật khẩu do Đoàn trường cấp để tiến hành tự chấm điểm 29 tiêu chí, đăng ký hoạt động phong trào và cử đại biểu đối thoại.
                     </p>
                   </div>
                   <div>

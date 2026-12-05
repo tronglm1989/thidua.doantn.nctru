@@ -241,7 +241,7 @@ export default function AdminConsoleTab({ ctx }) {
                 {/* 3 THẺ KPI TIẾN ĐỘ */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '22px' }}>
                   <div style={{ background: 'linear-gradient(135deg, #eff6ff, #dbeafe)', border: '1.5px solid #93c5fd', borderRadius: '10px', padding: '16px' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e40af', textTransform: 'uppercase' }}>📝 Chi đoàn tự chấm 28 tiêu chí</div>
+                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e40af', textTransform: 'uppercase' }}>📝 Chi đoàn tự chấm 29 tiêu chí</div>
                     <div style={{ fontSize: '26px', fontWeight: '800', color: '#005baa', margin: '6px 0' }}>
                       {progressData.submittedCount} / 58 lớp
                     </div>
@@ -331,8 +331,8 @@ ${parts.join('\n')}
                         onClick={() => {
                           const notSub = progressData.classRows.filter(r => !r.isSelfSubmitted).map(r => r.ten_lop);
                           const msgText = notSub.length > 0
-                            ? `⚠️ NHẮC NHỞ THI ĐUA ĐOÀN: Hiện còn ${notSub.length} Chi đoàn chưa nộp bảng tự đánh giá 28 tiêu chí: ${notSub.join(', ')}. Đề nghị Bí thư các lớp hoàn thành gấp!`
-                            : '✅ Tuyệt vời! Toàn bộ 58/58 Chi đoàn đã hoàn thành tự đánh giá 28 tiêu chí.';
+                            ? `⚠️ NHẮC NHỞ THI ĐUA ĐOÀN: Hiện còn ${notSub.length} Chi đoàn chưa nộp bảng tự đánh giá 29 tiêu chí: ${notSub.join(', ')}. Đề nghị Bí thư các lớp hoàn thành gấp!`
+                            : '✅ Tuyệt vời! Toàn bộ 58/58 Chi đoàn đã hoàn thành tự đánh giá 29 tiêu chí.';
                           if (navigator.clipboard && navigator.clipboard.writeText) {
                             navigator.clipboard.writeText(msgText);
                           }
@@ -1348,7 +1348,7 @@ ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS ma_clb TEXT;
 ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS trang_thai TEXT DEFAULT 'hoat_dong';
 ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS giai_the_bo_diem BOOLEAN DEFAULT FALSE;
 
--- 4. Bảng Đồng bộ dữ liệu thi đua đa thiết bị (Điểm 28 tiêu chí, Thẩm định BCH, Kỷ luật, Học tập, Công bố)
+-- 4. Bảng Đồng bộ dữ liệu thi đua đa thiết bị (Điểm 29 tiêu chí, Thẩm định BCH, Kỷ luật, Học tập, Công bố)
 CREATE TABLE IF NOT EXISTS du_lieu_he_thong (
   key_id TEXT PRIMARY KEY,
   data JSONB NOT NULL,

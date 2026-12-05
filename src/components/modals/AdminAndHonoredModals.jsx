@@ -1244,7 +1244,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                       onChange={(e) => setHs3totAuditForm({ ...hs3totAuditForm, ketLuan: e.target.value })}
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
                     >
-                      <option value="da_duyet">🌟 PHÊ DUYỆT CÔNG NHẬN DANH HIỆU "HỌC SINH 3 TỐT" CẤP TRƯỜNG (+1.0đ VI.2)</option>
+                      <option value="da_duyet">🌟 PHÊ DUYỆT CÔNG NHẬN DANH HIỆU "HỌC SINH 3 TỐT" CẤP TRƯỜNG (+0.5đ VI.2)</option>
                       <option value="yeu_cau_bo_sung">📝 YÊU CẦU CHI ĐOÀN BỔ SUNG MINH CHỨNG</option>
                       <option value="chua_dat">✕ CHƯA ĐẠT TIÊU CHUẨN CÔNG NHẬN</option>
                     </select>

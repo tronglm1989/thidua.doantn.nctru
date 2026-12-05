@@ -1,4 +1,4 @@
-// Thang điểm 28 tiêu chí, Năm học, Tuần kỷ luật, Đối thoại & Tiện ích
+// Thang điểm 29 tiêu chí, Năm học, Tuần kỷ luật, Đối thoại & Tiện ích
 
 export const HONORED_CATEGORIES = [
   {
@@ -41,40 +41,41 @@ export const HONORED_CATEGORIES = [
 export const DEFAULT_HONORED_STUDENTS = [];
 
 export const DEFAULT_CRITERIA = [
-  // Mục I
-  { id: 1, ma: 'I.1', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Học tập làm theo Bác & Không gian VH HCM', diemMax: 6.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Ít nhất 01 mô hình (4đ) + tương tác fanpage (2đ)' },
-  { id: 2, ma: 'I.2', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Giáo dục truyền thống & Địa chỉ đỏ', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tham gia kỷ niệm, về nguồn; >=80% quân số đạt 4đ' },
-  { id: 3, ma: 'I.3', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Tuyên truyền pháp luật, ATGT & Phòng chống tệ nạn', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: '100% ĐVTN ký cam kết; không vi phạm GT, thuốc lá điện tử' },
-  { id: 4, ma: 'I.4', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Văn hóa đọc & Trường học hạnh phúc', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Mỗi tháng 1 quyển sách / góc thư viện + review sách' },
-  { id: 5, ma: 'I.5', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Mỗi ngày 1 tin tốt, mỗi tuần 1 câu chuyện đẹp', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tối thiểu 01 tin/tháng vinh danh gương tốt' },
-  { id: 6, ma: 'I.6', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Sinh hoạt chi đoàn chủ điểm & Tình bạn đẹp', diemMax: 5.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Đủ số kỳ sinh hoạt + diễn đàn phòng chống bạo lực học đường' },
-  // Mục II
-  { id: 7, ma: 'II.1', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Phong trào "Học sinh 3 tốt"', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: '100% ĐV đăng ký rèn luyện (2đ); bồi dưỡng, lập hồ sơ đề cử (2đ)' },
-  { id: 8, ma: 'II.2', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Hoạt động tình nguyện vì cộng đồng', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Ít nhất 02 hoạt động tình nguyện trong năm (2đ/lần)' },
-  { id: 9, ma: 'II.3', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Chuyển đổi số & Năng lực số', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Bình dân học vụ số, sinh hoạt chi đoàn ứng dụng CNTT' },
-  { id: 10, ma: 'II.4', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Xây dựng "Trường học Xanh" & Môi trường', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Chủ nhật xanh, chăm sóc mảng xanh (trừ 0.5đ/lần vi phạm)' },
-  { id: 11, ma: 'II.5', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Tương thân tương ái & Bảo hiểm y tế (BHYT)', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Chăm lo bạn khó khăn + 100% HS tham gia BHYT' },
-  { id: 12, ma: 'II.6', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Kỷ luật nề nếp & Giờ ra chơi không điện thoại', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'ĐTB Kỷ luật tuần (tối đa 3.0đ) + Tham gia hoạt động Thứ tư tình bạn (tối đa 2.0đ)' },
-  // Mục III
-  { id: 13, ma: 'III.1', nhom: 'III. Đồng hành với học sinh', ten: 'Tư vấn hướng nghiệp, tâm lý & khởi nghiệp', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Khảo sát tâm lý, chuyên đề định hướng nghề nghiệp' },
-  { id: 14, ma: 'III.2', nhom: 'III. Đồng hành với học sinh', ten: 'Rèn luyện TDTT & Văn hóa văn nghệ', diemMax: 5.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tham gia đầy đủ giải thể thao, hội diễn cấp trường' },
-  // Mục IV
-  { id: 15, ma: 'IV.1', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Đại hội / Hội nghị Chi đoàn', diemMax: 5.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Đúng quy trình, nộp đủ biên bản, nghị quyết đúng hạn' },
-  { id: 16, ma: 'IV.2', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Học 4 bài LLCT trên App Thanh niên VN', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: '100% đoàn viên mới hoàn thành kiểm tra trên App' },
+  // Mục I (25.0đ)
+  { id: 1, ma: 'I.1', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Học tập và làm theo Bác & Không gian văn hóa HCM', diemMax: 6.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Thực hiện ít nhất 01 mô hình/Không gian VH HCM (4đ) + tương tác fanpage 1 bài/tháng (2đ)' },
+  { id: 2, ma: 'I.2', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Giáo dục truyền thống, lịch sử và văn hóa địa phương', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tham gia kỷ niệm ngày lễ lớn, về nguồn, địa chỉ đỏ; >=80% quân số đạt 4.0đ' },
+  { id: 3, ma: 'I.3', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Tuyên truyền pháp luật, ATGT & Phòng chống tệ nạn', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: '100% ĐVTN ký cam kết; không vi phạm GT, ma túy, thuốc lá điện tử, tệ nạn' },
+  { id: 4, ma: 'I.4', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Văn hóa đọc & Trường học hạnh phúc', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Duy trì "Mỗi tháng 1 quyển sách"/góc thư viện (1.5đ) + video/bài review & lớp học hạnh phúc (1.5đ)' },
+  { id: 5, ma: 'I.5', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Cuộc vận động "Mỗi ngày 1 tin tốt, mỗi tuần 1 câu chuyện đẹp"', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tối thiểu 01 tin/tháng vinh danh gương tốt + 100% tương tác văn minh trên fanpage' },
+  { id: 6, ma: 'I.6', nhom: 'I. Giáo dục chính trị tư tưởng & đạo đức lối sống', ten: 'Sinh hoạt chi đoàn chủ điểm & Phòng chống bạo lực học đường', diemMax: 5.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Đủ số kỳ sinh hoạt chủ điểm + diễn đàn "Tình bạn đẹp, nói không với bạo lực học đường"' },
+  // Mục II (25.0đ)
+  { id: 7, ma: 'II.1', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Phong trào "Học sinh 3 tốt"', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: '100% ĐV đăng ký rèn luyện (2.0đ); kế hoạch bồi dưỡng & hoàn thiện hồ sơ đề cử (2.0đ)' },
+  { id: 8, ma: 'II.2', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Hoạt động tình nguyện vì cộng đồng', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tham gia ít nhất 02 hoạt động tình nguyện trong năm (2.0đ/hoạt động)' },
+  { id: 9, ma: 'II.3', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Chuyển đổi số & Năng lực số', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Bình dân học vụ số, Ngày hội kỹ năng số, ứng dụng CNTT quản lý & sinh hoạt chi đoàn' },
+  { id: 10, ma: 'II.4', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Xây dựng "Trường học Xanh" & Môi trường', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Ngày Chủ nhật xanh, vệ sinh cuối tuần, chăm sóc mảng xanh, nói không với rác thải nhựa' },
+  { id: 11, ma: 'II.5', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Tương thân tương ái & Bảo hiểm y tế (BHYT)', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Chăm lo bạn khó khăn + 100% học sinh tham gia BHYT bắt buộc' },
+  { id: 12, ma: 'II.6', nhom: 'II. Phong trào, nề nếp & Trường học an toàn', ten: 'Nề nếp kỷ luật & Giờ ra chơi không điện thoại', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Mô hình Tủ điện thoại & kỷ luật tuần (3.0đ) + Hưởng ứng Thứ Tư tình bạn (+0.5đ/lần, tối đa 2.0đ)' },
+  // Mục III (10.0đ)
+  { id: 13, ma: 'III.1', nhom: 'III. Đồng hành với học sinh', ten: 'Tư vấn hướng nghiệp, tâm lý & khởi nghiệp', diemMax: 5.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Chuyên đề tư vấn hướng nghiệp, khảo sát sức khỏe tâm thần, giáo dục khởi nghiệp' },
+  { id: 14, ma: 'III.2', nhom: 'III. Đồng hành với học sinh', ten: 'Rèn luyện TDTT & Văn hóa văn nghệ', diemMax: 5.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tham gia đầy đủ giải thể thao, hội diễn văn nghệ, trò chơi dân gian cấp trường' },
+  // Mục IV (20.0đ)
+  { id: 15, ma: 'IV.1', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Đại hội / Hội nghị Chi đoàn', diemMax: 5.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Đúng quy trình, nộp đủ biên bản, nghị quyết đúng tiến độ (trễ hạn trừ 1.0đ/ngày)' },
+  { id: 16, ma: 'IV.2', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Học lý luận chính trị trên App Thanh niên VN', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: '100% đoàn viên mới kết nạp hoàn thành học & kiểm tra 4 bài LLCT trên ứng dụng' },
   { id: 17, ma: 'IV.3', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Công tác phát triển đoàn viên mới', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tỷ lệ ĐV: ≥80% (+4đ); 65–<80% (+3đ); 50–<65% (+2đ); 1–<50% (+1đ)' },
-  { id: 18, ma: 'IV.4', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Phần mềm QLĐV & Nộp đoàn phí', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Cập nhật QLĐV (2đ) + Nộp đoàn phí đầy đủ, đúng hạn (2đ)' },
-  { id: 19, ma: 'IV.5', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Tuyên dương khen thưởng nội bộ lớp', diemMax: 3.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Bình xét, biểu dương học sinh tiêu biểu hàng tuần/tháng' },
-  // Mục V
-  { id: 20, ma: 'V.1', nhom: 'V. Tham mưu, hội họp & Phối hợp', ten: 'Giao ban & Báo cáo thi đua', diemMax: 8.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Họp giao ban đầy đủ (vắng trừ 2đ) + nộp báo cáo đúng hạn' },
-  { id: 21, ma: 'V.2', nhom: 'V. Tham mưu, hội họp & Phối hợp', ten: 'Huy động quân số hoạt động tập trung', diemMax: 8.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Đảm bảo quân số lễ chào cờ, hội thao, cổ vũ tập trung' },
-  { id: 22, ma: 'V.3', nhom: 'V. Tham mưu, hội họp & Phối hợp', ten: 'Tinh thần đoàn kết liên chi đoàn', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Hỗ trợ việc chung của trường; tương trợ các lớp bạn' },
-  // Mục VI
-  { id: 23, ma: 'VI.1a', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Phát triển Đảng: Học lớp nhận thức về Đảng', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: '+1.0đ/học sinh được cử đi học bồi dưỡng Đảng' },
-  { id: 24, ma: 'VI.1b', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Phát triển Đảng: Kết nạp Đảng viên mới', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: '+5.0đ/đoàn viên ưu tú được kết nạp vào Đảng' },
-  { id: 25, ma: 'VI.2', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Danh hiệu "Học sinh 3 tốt" các cấp', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Cấp Phường (+1đ), cấp Quận/TP (+1.5đ), Trung ương (+3đ)' },
-  { id: 26, ma: 'VI.3', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Chứng nhận "Đại sứ số học đường"', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Lớp có từ 90% hoàn thành chứng nhận (+3.0đ)' },
-  { id: 27, ma: 'VI.4', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thành viên nòng cốt 20 CLB của trường', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: '+0.1đ/thành viên nòng cốt sinh hoạt tích cực (tối đa 3đ)' },
-  { id: 28, ma: 'VI.5', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thi đua nề nếp tuần xuất sắc & Giải thưởng', diemMax: 10.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Nhất tuần 4 tuần liên tục (+0.25đ/lần) + Giải thưởng các cấp' }
+  { id: 18, ma: 'IV.4', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Quản lý đoàn viên (QLĐV) & Thu nộp Đoàn phí', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Cập nhật đầy đủ QLĐV (2.0đ) + Thu nộp đoàn phí đầy đủ, đúng hạn (2.0đ)' },
+  { id: 19, ma: 'IV.5', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Tuyên dương, khen thưởng nội bộ chi đoàn', diemMax: 3.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Bình xét, biểu dương học sinh tiêu biểu hàng tuần/tháng tại lớp' },
+  // Mục V (20.0đ)
+  { id: 20, ma: 'V.1', nhom: 'V. Tham mưu, hội họp & Phối hợp', ten: 'Chế độ giao ban & Báo cáo thi đua', diemMax: 8.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Họp giao ban đầy đủ (vắng không phép trừ 2.0đ/lần) + nộp báo cáo đúng hạn (trễ trừ 1.0đ/ngày)' },
+  { id: 21, ma: 'V.2', nhom: 'V. Tham mưu, hội họp & Phối hợp', ten: 'Huy động quân số hoạt động tập trung', diemMax: 8.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Đảm bảo quân số lễ, tập huấn, chuyên đề, cổ vũ hội thi (thiếu trừ theo tỷ lệ %)' },
+  { id: 22, ma: 'V.3', nhom: 'V. Tham mưu, hội họp & Phối hợp', ten: 'Tinh thần đoàn kết, phối hợp liên chi đoàn', diemMax: 4.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Hỗ trợ hoạt động Đoàn trường; phối hợp, tương trợ các chi đoàn khác' },
+  // Mục VI (Trần tối đa toàn mục 10.0đ)
+  { id: 23, ma: 'VI.1a', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Phát triển Đảng: Học lớp nhận thức về Đảng', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: '+2.0đ/học sinh được Chi bộ cử đi học lớp bồi dưỡng nhận thức về Đảng' },
+  { id: 24, ma: 'VI.1b', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Phát triển Đảng: Kết nạp Đảng viên mới', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: '+5.0đ/đoàn viên ưu tú là học sinh được kết nạp vào Đảng' },
+  { id: 25, ma: 'VI.2', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Vinh danh danh hiệu "Học sinh 3 tốt"', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Trường (+0.5đ), Phường (+1.0đ), Thành phố (+1.5đ), Trung ương (+3.0đ) — tính mức cao nhất/HS' },
+  { id: 26, ma: 'VI.3', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Chứng nhận "Đại sứ số học đường"', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Chi đoàn có từ 90% học sinh trở lên hoàn thành chứng nhận (+3.0đ)' },
+  { id: 27, ma: 'VI.4', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thành viên nòng cốt Câu lạc bộ trường', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: '+0.25đ/học sinh là thành viên nòng cốt sinh hoạt tích cực (tối đa 3.0đ)' },
+  { id: 28, ma: 'VI.5', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thi đua nề nếp tuần xuất sắc', diemMax: 2.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Tập thể lớp đạt hạng Nhất thi đua tuần liên tục 04 tuần (+1.0đ/lần, tối đa 2.0đ)' },
+  { id: 29, ma: 'VI.6', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Đạt giải các hội thi, cuộc thi các cấp', diemMax: 10.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Trường (III/KK +0.1đ, II +0.3đ, I +0.5đ); Phường (+0.2/+0.5/+0.7đ); Cụm/TP/QG (+0.5/+1.0/+1.5đ)' }
 ];
 
 // 6 NHÓM TIÊU CHÍ THI ĐUA CHUẨN ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ

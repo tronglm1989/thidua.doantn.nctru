@@ -9,7 +9,7 @@ export default function LeaderboardTab({ ctx }) {
   return (
     <>
         {activeTab === "leaderboard" && (() => {
-          // Nếu chưa công bố điểm toàn diện và người xem không phải Admin/Trợ lý thì khóa các cột Kỷ luật & Học tập, chỉ hiển thị Phong trào 28 tiêu chí
+          // Nếu chưa công bố điểm toàn diện và người xem không phải Admin/Trợ lý thì khóa các cột Kỷ luật & Học tập, chỉ hiển thị Phong trào 29 tiêu chí
           const effectiveMode = (!isDisciplinePublished && userRole !== 'admin') ? 'movement' : leaderboardMode;
 
           // Sắp xếp danh sách 58 lớp tùy theo chế độ xem (Toàn diện, Phong trào, Kỷ luật hay Học tập)
@@ -29,7 +29,7 @@ export default function LeaderboardTab({ ctx }) {
               const sB = parseFloat(academicSemesterScores[sem]?.[b.id] || 95.0);
               return sB - sA;
             } else {
-              // movement 28 tiêu chí
+              // movement 29 tiêu chí
               const sA = parseFloat(getClassEmulationData(a, 0, selectedAcademicYear).officialScore);
               const sB = parseFloat(getClassEmulationData(b, 0, selectedAcademicYear).officialScore);
               return sB - sA;
@@ -58,7 +58,7 @@ export default function LeaderboardTab({ ctx }) {
                       KẾT QUẢ THI ĐUA TOÀN DIỆN ĐANG TRONG GIAI ĐOẠN THẨM ĐỊNH NỘI BỘ (CHƯA CÔNG BỐ)
                     </div>
                     <div style={{ fontSize: '12.5px', color: '#78350f', marginTop: '2px', lineHeight: 1.5 }}>
-                      Điểm Trật tự Kỷ luật và Điểm Học tập đang được Ban Quản lý học sinh & Ban Giám hiệu tổng hợp, đối soát. Hiện tại hệ thống <strong>chỉ hiển thị Điểm Phong trào Đoàn (28 tiêu chí)</strong> để các Chi đoàn theo dõi minh chứng. Kết quả xếp hạng Toàn diện chính thức sẽ được công bố sau khi Hội đồng thi đua nhà trường phê duyệt.
+                      Điểm Trật tự Kỷ luật và Điểm Học tập đang được Ban Quản lý học sinh & Ban Giám hiệu tổng hợp, đối soát. Hiện tại hệ thống <strong>chỉ hiển thị Điểm Phong trào Đoàn (29 tiêu chí)</strong> để các Chi đoàn theo dõi minh chứng. Kết quả xếp hạng Toàn diện chính thức sẽ được công bố sau khi Hội đồng thi đua nhà trường phê duyệt.
                     </div>
                   </div>
                 </div>

@@ -890,7 +890,7 @@ export default function App() {
   const [actClassSearch, setActClassSearch] = useState('');
   const [actMsg, setActMsg] = useState({ type: '', text: '' });
 
-  // Form tạo hoạt động mới của Admin (có gán tiêu chí chuẩn từ danh sách 28 tiêu chí)
+  // Form tạo hoạt động mới của Admin (có gán tiêu chí chuẩn từ danh sách 29 tiêu chí)
   const [newActForm, setNewActForm] = useState({
     ten: '',
     loai: 'chinh_tri',
@@ -1547,7 +1547,7 @@ const isCurrentClassEligible = (act) => {
       thoiGianKetThuc: act.thoiGianKetThuc || '',
       ngayCongBo: act.ngayCongBo || '',
       diaDiem: act.diaDiem || '',
-      tieuChiLienKet: act.tieuChiLienKet || 'VI.5 (10.0đ) — Thi đua nề nếp tuần xuất sắc & Giải thưởng',
+      tieuChiLienKet: act.tieuChiLienKet || 'VI.6 (10.0đ) — Đạt giải các hội thi, cuộc thi các cấp',
       isCustomTieuChi: false,
       diemCong: act.diemCong || 1.0,
       moTa: act.moTa || '',
@@ -4152,7 +4152,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     syncStateToSupabase('is_discipline_published', { published: nextState });
     alert(nextState 
       ? '📢 ĐÃ CHÍNH THỨC CÔNG BỐ ĐIỂM THI ĐUA TOÀN DIỆN!\n\nToàn thể 58 Chi đoàn lớp và học sinh toàn trường hiện đã có thể tra cứu xếp hạng Toàn diện (Kỷ luật x3 + Học tập x3 + Phong trào) tại Mục 04.' 
-      : '🔒 ĐÃ TẠM KHÓA CÔNG BỐ ĐIỂM TOÀN DIỆN!\n\nCác lớp sẽ chỉ xem được Điểm Phong trào 28 tiêu chí, không xem được Điểm Kỷ luật và Học tập khi Hội đồng thi đua đang thẩm định.');
+      : '🔒 ĐÃ TẠM KHÓA CÔNG BỐ ĐIỂM TOÀN DIỆN!\n\nCác lớp sẽ chỉ xem được Điểm Phong trào 29 tiêu chí, không xem được Điểm Kỷ luật và Học tập khi Hội đồng thi đua đang thẩm định.');
   };
 
   // ADMIN / TRỢ LÝ: Lưu thay đổi phân công Giáo viên Chủ nhiệm (GVCN)
@@ -4897,7 +4897,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
     });
 
-    const streakScore = Number(Math.min(2.0, streakCount * 0.25).toFixed(2));
+    const streakScore = Number(Math.min(2.0, streakCount * 1.0).toFixed(2));
     return {
       hasData: countedWeeks > 0,
       countedWeeks,
@@ -4968,7 +4968,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const handleSyncAllAutoCriteria = async () => {
     const updatedReviews = { ...reviewScores };
     const changedClassIds = new Set();
-    const counts = { ii6: 0, iv3: 0, vi1a: 0, vi2: 0, vi4: 0, vi5: 0 };
+    const counts = { ii6: 0, iv3: 0, vi1a: 0, vi2: 0, vi4: 0, vi5: 0, vi6: 0 };
 
     DEFAULT_CLASSES.forEach(cls => {
       const cid = cls.id;
@@ -4997,18 +4997,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         changed = true;
       }
 
-      // 3. Mục VI.1a (Học lớp nhận thức về Đảng)
+      // 3. Mục VI.1a (Học lớp nhận thức về Đảng: +2.0đ/HS)
       const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || p.tenLop === cls.ten_lop)).length;
       if (partyCount > 0) {
         clsRev[23] = {
-          diem: Math.min(10.0, partyCount * 1.0),
-          ghiChu: `✓ BCH nghiệm thu (Phát triển Đảng): ${partyCount} ĐV ưu tú (+${Math.min(10.0, partyCount * 1.0).toFixed(1)}đ)`
+          diem: Math.min(10.0, partyCount * 2.0),
+          ghiChu: `✓ BCH nghiệm thu (Phát triển Đảng): ${partyCount} ĐV ưu tú (+${Math.min(10.0, partyCount * 2.0).toFixed(1)}đ)`
         };
         counts.vi1a++;
         changed = true;
       }
 
-      // 4. Mục VI.2 (Học sinh 3 tốt đã duyệt)
+      // 4. Mục VI.2 (Học sinh 3 tốt đã duyệt: Trường +0.5đ, Phường +1.0đ, TP +1.5đ, TW +3.0đ)
       const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === cls.ten_lop) && h.trangThai === 'da_duyet');
       if (hs3totApproved.length > 0) {
         let hsScore = 0;
@@ -5016,7 +5016,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const cap = String(h.capDanhHieu || '').toLowerCase();
           if (cap.includes('trung') || cap.includes('tw')) hsScore += 3.0;
           else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsScore += 1.5;
-          else hsScore += 1.0;
+          else if (cap.includes('phuong')) hsScore += 1.0;
+          else hsScore += 0.5;
         });
         hsScore = Math.min(10.0, hsScore);
         clsRev[25] = {
@@ -5027,31 +5028,42 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         changed = true;
       }
 
-      // 5. Mục VI.4 (Thành viên nòng cốt 20 CLB)
+      // 5. Mục VI.4 (Thành viên nòng cốt CLB: +0.25đ/HS, tối đa 3.0đ)
       const clbScoreNum = parseFloat(classClbStats[cid]?.score || 0);
       const clbActiveCount = classClbStats[cid]?.activeCount || 0;
       if (clbScoreNum > 0) {
         clsRev[27] = {
           diem: clbScoreNum,
-          ghiChu: `✓ BCH nghiệm thu (20 CLB): ${clbActiveCount} thành viên nòng cốt (+${clbScoreNum.toFixed(1)}đ)`
+          ghiChu: `✓ BCH nghiệm thu (20 CLB): ${clbActiveCount} thành viên nòng cốt (+${clbScoreNum}đ)`
         };
         counts.vi4++;
         changed = true;
       }
 
-      // 6. Mục VI.5 (Chuỗi 4 tuần 100đ Kỷ luật + Giải thưởng phong trào)
+      // 6. Mục VI.5 (Thi đua nề nếp tuần xuất sắc: 4 tuần Nhất liên tục +1.0đ/lần, tối đa 2.0đ)
       const vi5 = getVi5StreakStats(cid);
-      const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
-      if (vi5.streakScore > 0 || actBonus > 0) {
-        const totalVi5 = Number(Math.min(10.0, vi5.streakScore + actBonus).toFixed(2));
-        const parts = [];
-        if (vi5.streakScore > 0) parts.push(`${vi5.streakCount} đợt 4 tuần 100đ (+${vi5.streakScore}đ: ${vi5.achievedRuns.join(', ')})`);
-        if (actBonus > 0) parts.push(`Giải thưởng HĐ (+${actBonus.toFixed(1)}đ)`);
+      if (vi5.streakScore > 0) {
         clsRev[28] = {
-          diem: totalVi5,
-          ghiChu: `✓ BCH nghiệm thu (VI.5): ${parts.join(' + ')}`
+          diem: vi5.streakScore,
+          ghiChu: `✓ BCH nghiệm thu (VI.5 Nề nếp tuần): ${vi5.streakCount} đợt 4 tuần 100đ (+${vi5.streakScore}đ: ${vi5.achievedRuns.join(', ')})`
         };
         counts.vi5++;
+        changed = true;
+      }
+
+      // 7. Mục VI.6 (Đạt giải các hội thi, cuộc thi các cấp)
+      const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
+      const prizeBonus = (movementPrizeScores && movementPrizeScores[cid]) || 0;
+      const totalVi6 = Number(Math.min(10.0, actBonus + prizeBonus).toFixed(2));
+      if (totalVi6 > 0) {
+        const parts6 = [];
+        if (actBonus > 0) parts6.push(`Hoạt động phong trào (+${actBonus.toFixed(1)}đ)`);
+        if (prizeBonus > 0) parts6.push(`Giải hội thi (+${prizeBonus.toFixed(1)}đ)`);
+        clsRev[29] = {
+          diem: totalVi6,
+          ghiChu: `✓ BCH nghiệm thu (VI.6 Giải thưởng): ${parts6.join(' + ')}`
+        };
+        counts.vi6 = (counts.vi6 || 0) + 1;
         changed = true;
       }
 
@@ -5664,7 +5676,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     DEFAULT_CLASSES.forEach(c => {
       const active = map[c.id].activeCount;
-      map[c.id].score = Math.min(3.0, active * 0.1).toFixed(1);
+      map[c.id].score = Number(Math.min(3.0, active * 0.25).toFixed(2)).toString();
     });
 
     return map;
@@ -5690,19 +5702,31 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         const manualVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem);
         userVal = ii6.hasData ? ii6.totalScore : (isNaN(manualVal) ? 0 : manualVal);
       } else if (c.ma === 'VI.5' && cid) {
-        const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
         const vi5 = getVi5StreakStats(cid);
-        const autoTotal = Math.min(10.0, actBonus + vi5.streakScore);
         const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = autoTotal > 0 ? autoTotal : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
+        userVal = vi5.streakScore > 0 ? vi5.streakScore : (!isNaN(manualVal) && manualVal > 0 ? Math.min(2.0, manualVal) : 0);
+      } else if (c.ma === 'VI.6' && cid) {
+        const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
+        const prizeBonus = (movementPrizeScores && movementPrizeScores[cid]) || 0;
+        const autoVi6 = Math.min(10.0, actBonus + prizeBonus);
+        const manualVal = parseFloat(myScores[c.id]?.diem);
+        userVal = autoVi6 > 0 ? autoVi6 : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
       } else if (c.ma === 'VI.2' && cid) {
-        const hs3totCount = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet').length;
+        const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
+        let hsScore = 0;
+        hs3totApproved.forEach(h => {
+          const cap = String(h.capDanhHieu || '').toLowerCase();
+          if (cap.includes('trung') || cap.includes('tw')) hsScore += 3.0;
+          else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsScore += 1.5;
+          else if (cap.includes('phuong')) hsScore += 1.0;
+          else hsScore += 0.5;
+        });
         const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = !isNaN(manualVal) && manualVal > 0 ? manualVal : hs3totCount * 1.0;
+        userVal = hsScore > 0 ? Math.min(10.0, hsScore) : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
       } else if (c.ma === 'VI.1a' && cid) {
         const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)).length;
         const manualVal = parseFloat(myScores[c.id]?.diem);
-        userVal = !isNaN(manualVal) && manualVal > 0 ? manualVal : partyCount * 1.0;
+        userVal = partyCount > 0 ? Math.min(10.0, partyCount * 2.0) : (!isNaN(manualVal) && manualVal > 0 ? manualVal : 0);
       } else {
         userVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem || 0);
       }
@@ -5719,7 +5743,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       bonus: finalBonus.toFixed(1),
       total: (baseScore + finalBonus).toFixed(1)
     };
-  }, [scores, currentClass, classClbStats, classActivityBonusStats, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
+  }, [scores, currentClass, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
 
   // Lưu bảng điểm lên Supabase
     // Lọc danh sách lớp theo thẩm quyền của cán bộ BCH đang đăng nhập

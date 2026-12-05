@@ -39,7 +39,7 @@ export default function ClubsTab({ ctx }) {
 
           const activeCoreCount = clubMembersList.filter(m => m.laNongCot && m.trangThai === 'tich_cuc').length;
           const uniqueClassesCount = new Set(clubMembersList.map(m => m.tenLop)).size;
-          const totalPointsGiven = (activeCoreCount * 0.1).toFixed(1);
+          const totalPointsGiven = Number((activeCoreCount * 0.25).toFixed(2)).toString();
 
           const clubSessionsList = clbSessions.filter(s => String(s.clbId) === String(activeClb.id));
           const completedSessions = clubSessionsList.filter(s => s.trangThai === 'da_duyet').length;

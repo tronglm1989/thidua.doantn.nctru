@@ -743,7 +743,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       onClick={() => setNewActForm(prev => ({ ...prev, isCustomTieuChi: !prev.isCustomTieuChi }))}
                       style={{ fontSize: '11px', color: '#0284c7', cursor: 'pointer', fontWeight: 'bold' }}
                     >
-                      {newActForm.isCustomTieuChi ? '← Chọn từ 28 tiêu chí' : '⚡ Tự nhập tiêu chí kết hợp'}
+                      {newActForm.isCustomTieuChi ? '← Chọn từ 29 tiêu chí' : '⚡ Tự nhập tiêu chí kết hợp'}
                     </span>
                   </div>
 
@@ -765,7 +765,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       }}
                       style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
                     >
-                      <option value="">-- Chọn 1 trong 28 tiêu chí thi đua chuẩn --</option>
+                      <option value="">-- Chọn 1 trong 29 tiêu chí thi đua chuẩn --</option>
                       {CRITERIA_GROUPS.map(grp => (
                         <optgroup key={grp} label={grp}>
                           {DEFAULT_CRITERIA.filter(c => c.nhom === grp).map(c => (
@@ -1075,7 +1075,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       onClick={() => setEditActForm(prev => ({ ...prev, isCustomTieuChi: !prev.isCustomTieuChi }))}
                       style={{ fontSize: '11px', color: '#0284c7', cursor: 'pointer', fontWeight: 'bold' }}
                     >
-                      {editActForm.isCustomTieuChi ? '← Chọn từ 28 tiêu chí' : '⚡ Tự nhập tiêu chí kết hợp'}
+                      {editActForm.isCustomTieuChi ? '← Chọn từ 29 tiêu chí' : '⚡ Tự nhập tiêu chí kết hợp'}
                     </span>
                   </div>
 
@@ -1097,7 +1097,7 @@ export default function AuthAndStudentModals({ ctx }) {
                       }}
                       style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
                     >
-                      <option value="">-- Chọn 1 trong 28 tiêu chí thi đua chuẩn --</option>
+                      <option value="">-- Chọn 1 trong 29 tiêu chí thi đua chuẩn --</option>
                       {CRITERIA_GROUPS.map(grp => (
                         <optgroup key={grp} label={grp}>
                           {DEFAULT_CRITERIA.filter(c => c.nhom === grp).map(c => (
