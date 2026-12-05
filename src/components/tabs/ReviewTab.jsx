@@ -441,11 +441,27 @@ export default function ReviewTab({ ctx }) {
                             <td style={{ padding: '10px' }}>{cls.gv}</td>
                             <td style={{ padding: '10px', textAlign: 'center', fontSize: '12.5px' }}>
                               {liveOrg.siSo > 0 ? (
-                                <span style={{ fontWeight: '600', color: '#1e293b' }}>
-                                  {liveOrg.siSo} HS • <span style={{ color: '#16a34a' }}>{liveOrg.soDoanVien} ĐV</span> ({tyLeDv}%)
-                                </span>
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                                  <span style={{ fontWeight: '600', color: '#1e293b' }}>
+                                    {liveOrg.siSo} HS • <span style={{ color: '#16a34a' }}>{liveOrg.soDoanVien} ĐV</span> ({tyLeDv}%)
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenClassStudentsModal(cls.id)}
+                                    style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}
+                                    title="Xem danh sách học sinh & Đoàn viên cụ thể của lớp này"
+                                  >
+                                    👨‍🎓 DS HS & ĐV
+                                  </button>
+                                </div>
                               ) : (
-                                <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>Chưa có DS</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenClassStudentsModal(cls.id)}
+                                  style={{ background: '#f8fafc', color: '#64748b', border: '1px dashed #cbd5e1', padding: '3px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '11px' }}
+                                >
+                                  Chưa có DS
+                                </button>
                               )}
                             </td>
                             <td style={{ padding: '10px', textAlign: 'center' }}>
@@ -467,14 +483,6 @@ export default function ReviewTab({ ctx }) {
                               {coDiem ? `${tongDiemTuCham.toFixed(1)} đ` : '—'}
                             </td>
                             <td style={{ padding: '10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenClassStudentsModal(cls.id)}
-                                style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '5px 9px', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px', marginRight: '6px' }}
-                                title="Xem danh sách học sinh & Đoàn viên cụ thể của lớp này"
-                              >
-                                👨‍🎓 DS HS & ĐV
-                              </button>
                               <button
                                 type="button"
                                 onClick={() => openReviewForClass(cls.id)}
