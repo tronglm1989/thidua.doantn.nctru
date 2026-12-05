@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, handleOpenClassOrgModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   return (
@@ -64,6 +64,7 @@ export default function ReviewTab({ ctx }) {
                     <th style={{ padding: '12px 10px', width: '90px' }}>Chi đoàn</th>
                     <th style={{ padding: '12px 10px', width: '80px' }}>Khối</th>
                     <th style={{ padding: '12px 10px' }}>Giáo viên chủ nhiệm</th>
+                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Sĩ số / ĐV</th>
                     <th style={{ padding: '12px 10px', textAlign: 'center' }}>Tiến độ tự chấm</th>
                     <th style={{ padding: '12px 10px', textAlign: 'center' }}>Điểm tự chấm</th>
                     <th style={{ padding: '12px 10px', textAlign: 'center' }}>Thao tác</th>
@@ -104,11 +105,23 @@ export default function ReviewTab({ ctx }) {
                       }
                     });
 
+                    const liveOrg = getLiveClassOrg(cls.id);
+                    const tyLeDv = liveOrg.siSo > 0 ? ((liveOrg.soDoanVien / liveOrg.siSo) * 100).toFixed(0) : 0;
+
                     return (
                       <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isSelected ? '#eff6ff' : 'transparent' }}>
                         <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
                         <td style={{ padding: '12px 10px' }}>Khối {cls.khoi}</td>
                         <td style={{ padding: '12px 10px' }}>{cls.gv}</td>
+                        <td style={{ padding: '12px 10px', textAlign: 'center', fontSize: '12.5px' }}>
+                          {liveOrg.siSo > 0 ? (
+                            <span style={{ fontWeight: '600', color: '#1e293b' }}>
+                              {liveOrg.siSo} HS • <span style={{ color: '#16a34a' }}>{liveOrg.soDoanVien} ĐV</span> ({tyLeDv}%)
+                            </span>
+                          ) : (
+                            <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>Chưa có DS</span>
+                          )}
+                        </td>
                         <td style={{ padding: '12px 10px', textAlign: 'center' }}>
                           {daThamDinh ? (
                             <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
@@ -127,7 +140,15 @@ export default function ReviewTab({ ctx }) {
                         <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: 'bold', color: coDiem ? '#005baa' : '#94a3b8' }}>
                           {coDiem ? `${tongDiemTuCham.toFixed(1)} đ` : '—'}
                         </td>
-                        <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                        <td style={{ padding: '12px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenClassStudentsModal(cls.id)}
+                            style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '6px 10px', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px', marginRight: '6px' }}
+                            title="Xem danh sách học sinh & Đoàn viên cụ thể của lớp này"
+                          >
+                            👨‍🎓 DS HS & ĐV
+                          </button>
                           <button
                             onClick={() => setReviewClassId(cls.id)}
                             style={{ 
@@ -163,7 +184,14 @@ export default function ReviewTab({ ctx }) {
                       Cán bộ thẩm định: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu})
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenClassStudentsModal(reviewClassId)}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                    >
+                      👨‍🎓 Xem DS Học Sinh & Đoàn Viên
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleOpenClassOrgModal(reviewClassId)}
@@ -179,9 +207,7 @@ export default function ReviewTab({ ctx }) {
 
                 {/* THẺ TỔ CHỨC VÀ NHÂN SỰ CHI ĐOÀN ĐANG THẨM ĐỊNH */}
                 {(() => {
-                  const org = classOrgData[reviewClassId] || {
-                    siSo: 45, soDoanVien: 42, biThu: 'Chưa cập nhật', sdtBiThu: '—', emailBiThu: '—', phoBiThu: '—', sdtPhoBiThu: '—', uyVienBCH: '—', sdtUyVien: '—'
-                  };
+                  const org = getLiveClassOrg(reviewClassId);
                   const tyLe = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
                   return (
                     <div style={{ background: '#fff', padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>

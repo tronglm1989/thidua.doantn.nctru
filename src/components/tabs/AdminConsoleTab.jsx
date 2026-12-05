@@ -6,7 +6,7 @@ import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
-    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, handleAddSingleStudent, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
+    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
   } = ctx;
 
   const [progressFilterStatus, setProgressFilterStatus] = useState('all'); // 'all' | 'not_submitted' | 'pending_review' | 'completed'
@@ -292,6 +292,7 @@ export default function AdminConsoleTab({ ctx }) {
                           <th style={{ padding: '9px 10px' }}>Chi đoàn</th>
                           <th style={{ padding: '9px 10px' }}>GVCN</th>
                           <th style={{ padding: '9px 10px' }}>BCH Phụ trách</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center' }}>Sĩ số / ĐV</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>Lớp tự chấm</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>BCH thẩm định</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>Thao tác</th>
@@ -303,6 +304,19 @@ export default function AdminConsoleTab({ ctx }) {
                             <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{r.ten_lop}</td>
                             <td style={{ padding: '8px 10px', color: '#334155' }}>{r.gv}</td>
                             <td style={{ padding: '8px 10px', color: '#475569' }}>{r.bchPhuTrach}</td>
+                            <td style={{ padding: '8px 10px', textAlign: 'center', fontSize: '12px', whiteSpace: 'nowrap' }}>
+                              {(() => {
+                                const liveOrg = getLiveClassOrg(r.id);
+                                const tyLe = liveOrg.siSo > 0 ? ((liveOrg.soDoanVien / liveOrg.siSo) * 100).toFixed(0) : 0;
+                                return liveOrg.siSo > 0 ? (
+                                  <span style={{ fontWeight: '600', color: '#1e293b' }}>
+                                    {liveOrg.siSo} HS • <strong style={{ color: '#16a34a' }}>{liveOrg.soDoanVien} ĐV</strong> ({tyLe}%)
+                                  </span>
+                                ) : (
+                                  <span style={{ color: '#94a3b8' }}>Chưa có DS</span>
+                                );
+                              })()}
+                            </td>
                             <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                               {r.isSelfSubmitted ? (
                                 <span style={{ background: '#dcfce7', color: '#166534', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
@@ -326,6 +340,14 @@ export default function AdminConsoleTab({ ctx }) {
                               )}
                             </td>
                             <td style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenClassStudentsModal(r.id)}
+                                style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '4px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', marginRight: '5px' }}
+                                title="Xem danh sách học sinh & Đoàn viên lớp này"
+                              >
+                                👨‍🎓 DS HS
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -562,6 +584,16 @@ export default function AdminConsoleTab({ ctx }) {
                           </td>
                           <td style={{ padding: '10px', textAlign: 'center' }}>
                             <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center' }}>
+                              {acc.type === 'chidoan' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenClassStudentsModal(acc.id)}
+                                  style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '6px 9px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                  title="Xem danh sách học sinh & Đoàn viên cụ thể của lớp này"
+                                >
+                                  👨‍🎓 DS HS
+                                </button>
+                              )}
                               {acc.type === 'chidoan' && (
                                 <button
                                   type="button"

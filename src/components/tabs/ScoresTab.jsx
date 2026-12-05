@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ScoresTab({ ctx }) {
   const {
-    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, handleOpenClassOrgModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
+    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
   } = ctx;
 
   return (
@@ -130,8 +130,8 @@ export default function ScoresTab({ ctx }) {
 
             {/* 2. THẺ HỒ SƠ TỔ CHỨC CHI ĐOÀN & BAN CHẤP HÀNH LỚP */}
             {(() => {
-              const org = (currentClass && classOrgData[currentClass.id]) || {
-                siSo: 45, soDoanVien: 42, biThu: 'Chưa cập nhật', sdtBiThu: '—', emailBiThu: '—', phoBiThu: '—', sdtPhoBiThu: '—', uyVienBCH: '—', sdtUyVien: '—'
+              const org = currentClass ? getLiveClassOrg(currentClass.id) : {
+                siSo: 0, soDoanVien: 0, biThu: 'Chưa cập nhật', sdtBiThu: '—', emailBiThu: '—', phoBiThu: '—', sdtPhoBiThu: '—', uyVienBCH: '—', sdtUyVien: '—'
               };
               const tyLeDoanVien = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
               return (
@@ -149,7 +149,7 @@ export default function ScoresTab({ ctx }) {
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       <button
                         type="button"
-                        onClick={() => { setTickDvSearch(''); setShowTickDoanVienModal(true); }}
+                        onClick={() => handleOpenClassStudentsModal(currentClass?.id)}
                         style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
                       >
                         <span>☑️</span> Tick Chọn Đoàn Viên (Từ DS Lớp)

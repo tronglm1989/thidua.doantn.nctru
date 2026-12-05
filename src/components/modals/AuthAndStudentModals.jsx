@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { CRITERIA_GROUPS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function AuthAndStudentModals({ ctx }) {
   const {
-    adminResetMsg, adminSelectedClbId, bchProfile, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
+    adminResetMsg, adminSelectedClbId, bchProfile, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
   } = ctx;
+
+  const [tickDvStatusFilter, setTickDvStatusFilter] = useState('all');
 
   return (
     <>
@@ -167,14 +169,22 @@ export default function AuthAndStudentModals({ ctx }) {
 
       
       {/* MODAL ĐIỀU CHỈNH PHÂN CÔNG GIÁO VIÊN CHỦ NHIỆM (GVCN) */}
-      {/* MODAL TICK CHỌN ĐOÀN VIÊN TỪ DANH SÁCH LỚP */}
+      {/* MODAL TICK CHỌN / XEM DANH SÁCH ĐOÀN VIÊN & HỌC SINH TỪNG LỚP */}
       {showTickDoanVienModal && (() => {
-        const clsObj = currentClass || DEFAULT_CLASSES[0];
+        const targetClsId = tickDoanVienTargetClassId || currentClass?.id || DEFAULT_CLASSES[0].id;
+        const clsObj = DEFAULT_CLASSES.find(c => String(c.id) === String(targetClsId)) || DEFAULT_CLASSES[0];
         const classStudents = masterStudents.filter(s => String(s.lopId) === String(clsObj.id));
-        const filteredClassStudents = classStudents.filter(s =>
-          !tickDvSearch.trim() || (s.hoTen || '').toLowerCase().includes(tickDvSearch.trim().toLowerCase()) || (s.maHs || '').toLowerCase().includes(tickDvSearch.trim().toLowerCase())
-        );
         const dvCount = classStudents.filter(s => s.laDoanVien).length;
+        const nonDvCount = classStudents.length - dvCount;
+        const filteredClassStudents = classStudents.filter(s => {
+          if (tickDvStatusFilter === 'dv' && !s.laDoanVien) return false;
+          if (tickDvStatusFilter === 'non_dv' && s.laDoanVien) return false;
+          if (tickDvSearch.trim()) {
+            const q = tickDvSearch.trim().toLowerCase();
+            return (s.hoTen || '').toLowerCase().includes(q) || (s.maHs || '').toLowerCase().includes(q);
+          }
+          return true;
+        });
 
         return (
           <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1120, padding: '20px' }}>
@@ -194,10 +204,35 @@ export default function AuthAndStudentModals({ ctx }) {
                 </div>
               ) : (
                 <>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                    {[
+                      { id: 'all', label: `Tất cả (${classStudents.length})` },
+                      { id: 'dv', label: `✓ Đoàn viên (${dvCount})` },
+                      { id: 'non_dv', label: `Chưa kết nạp (${nonDvCount})` }
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setTickDvStatusFilter(tab.id)}
+                        style={{
+                          padding: '5px 11px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          cursor: 'pointer',
+                          background: tickDvStatusFilter === tab.id ? '#005baa' : '#f1f5f9',
+                          color: tickDvStatusFilter === tab.id ? '#fff' : '#475569'
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
                     <input id="nct_authandstudentmodals_input_8" name="nct_authandstudentmodals_input_8"
                       type="text"
-                      placeholder="🔍 Tìm nhanh tên học sinh trong lớp..."
+                      placeholder="🔍 Tìm nhanh tên hoặc mã học sinh trong lớp..."
                       value={tickDvSearch}
                       onChange={e => setTickDvSearch(e.target.value)}
                       style={{ flex: 1, minWidth: '180px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}

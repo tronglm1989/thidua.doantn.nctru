@@ -2009,6 +2009,7 @@ const isCurrentClassEligible = (act) => {
   const [studentSearchQuery, setStudentSearchQuery] = useState('');
   const [newSingleStudentForm, setNewSingleStudentForm] = useState({ maHs: '', hoTen: '', lopId: 1, laDoanVien: false });
   const [showTickDoanVienModal, setShowTickDoanVienModal] = useState(false);
+  const [tickDoanVienTargetClassId, setTickDoanVienTargetClassId] = useState(null);
   const [tickDvSearch, setTickDvSearch] = useState('');
   const [showPickMasterMemberModal, setShowPickMasterMemberModal] = useState(false);
   const [pickMemberClassFilter, setPickMemberClassFilter] = useState('all');
@@ -2954,11 +2955,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       } catch (e) {}
 
-      // 2b. Tải danh sách học sinh toàn trường từ Supabase (nếu đã tạo bảng hoc_sinh_toan_truong)
+      // 2b. Tải danh sách học sinh toàn trường từ Supabase (phân trang từng 1000 dòng để lấy đủ ~2600+ HS)
       try {
-        const { data: dbStudents } = await supabase.from('hoc_sinh_toan_truong').select('*').limit(4000);
-        if (dbStudents && dbStudents.length > 0) {
-          const mapped = dbStudents.map(s => ({
+        let allDbStudents = [];
+        let fromIdx = 0;
+        const pageSize = 1000;
+        while (true) {
+          const { data: chunk, error } = await supabase
+            .from('hoc_sinh_toan_truong')
+            .select('*')
+            .range(fromIdx, fromIdx + pageSize - 1);
+          if (error || !chunk || chunk.length === 0) break;
+          allDbStudents = allDbStudents.concat(chunk);
+          if (chunk.length < pageSize) break;
+          fromIdx += pageSize;
+          if (fromIdx > 10000) break;
+        }
+        if (allDbStudents.length > 0) {
+          const mapped = allDbStudents.map(s => ({
             id: s.id,
             maHs: s.ma_hs || '',
             hoTen: s.ho_ten || '',
@@ -2970,14 +2984,28 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           try {
             localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(mapped));
           } catch (err) {}
+          syncClassOrgCountsFromStudents(mapped);
         }
       } catch (e) {}
 
-      // 2c. Tải danh sách thành viên 20 CLB từ Supabase (nếu đã tạo bảng thanh_vien_clb)
+      // 2c. Tải danh sách thành viên 20 CLB từ Supabase (phân trang từng 1000 dòng)
       try {
-        const { data: dbClbMembers } = await supabase.from('thanh_vien_clb').select('*').limit(5000);
-        if (dbClbMembers && dbClbMembers.length > 0) {
-          const mappedMems = dbClbMembers.map(m => ({
+        let allDbMems = [];
+        let fromM = 0;
+        const pageM = 1000;
+        while (true) {
+          const { data: chunkM, error: errM } = await supabase
+            .from('thanh_vien_clb')
+            .select('*')
+            .range(fromM, fromM + pageM - 1);
+          if (errM || !chunkM || chunkM.length === 0) break;
+          allDbMems = allDbMems.concat(chunkM);
+          if (chunkM.length < pageM) break;
+          fromM += pageM;
+          if (fromM > 10000) break;
+        }
+        if (allDbMems.length > 0) {
+          const mappedMems = allDbMems.map(m => ({
             id: isNaN(Number(m.id)) ? m.id : Number(m.id),
             clbId: m.clb_id,
             hoTen: m.ho_ten || '',
@@ -4414,14 +4442,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     });
   };
 
-  const handleOpenClassOrgModal = (clsId = currentClass?.id || 1) => {
-    const org = classOrgData[clsId] || {
-      siSo: 45, soDoanVien: 42, biThu: '', sdtBiThu: '', emailBiThu: '', phoBiThu: '', sdtPhoBiThu: '', uyVienBCH: '', sdtUyVien: ''
+  // Lấy thông tin Sĩ số & Đoàn viên thực tế từ danh sách học sinh (nếu đã nạp DS trường)
+  const getLiveClassOrg = (clsId) => {
+    const base = classOrgData[clsId] || {
+      siSo: 0, soDoanVien: 0, biThu: 'Chưa cập nhật', sdtBiThu: '—', emailBiThu: '—', phoBiThu: '—', sdtPhoBiThu: '—', uyVienBCH: '—', sdtUyVien: '—'
     };
+    if (masterStudents && masterStudents.length > 0) {
+      const classStus = masterStudents.filter(s => String(s.lopId) === String(clsId));
+      return {
+        ...base,
+        siSo: classStus.length,
+        soDoanVien: classStus.filter(s => s.laDoanVien).length,
+        fromMasterList: true
+      };
+    }
+    return { ...base, fromMasterList: false };
+  };
+
+  // Mở modal xem danh sách học sinh & Đoàn viên của bất kỳ lớp nào (dành cho Admin, BCH, Chi đoàn)
+  const handleOpenClassStudentsModal = (clsId) => {
+    setTickDoanVienTargetClassId(clsId || currentClass?.id || DEFAULT_CLASSES[0].id);
+    setTickDvSearch('');
+    setShowTickDoanVienModal(true);
+  };
+
+  const handleOpenClassOrgModal = (clsId = currentClass?.id || 1) => {
+    const org = getLiveClassOrg(clsId);
     setClassOrgForm({
       lopId: clsId,
-      siSo: org.siSo || 45,
-      soDoanVien: org.soDoanVien || 42,
+      siSo: org.siSo ?? 0,
+      soDoanVien: org.soDoanVien ?? 0,
       biThu: org.biThu || '',
       sdtBiThu: org.sdtBiThu || '',
       emailBiThu: org.emailBiThu || '',
@@ -5855,6 +5905,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     showReportSessionModal,
     showResetModal,
     showResultModal,
+    getLiveClassOrg,
+    handleOpenClassStudentsModal,
+    tickDoanVienTargetClassId,
+    setTickDoanVienTargetClassId,
     showTickDoanVienModal,
     showTransferStudentModal,
     sortedClassesByScore,
