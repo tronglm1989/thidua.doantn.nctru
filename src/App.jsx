@@ -1602,7 +1602,8 @@ export default function App() {
   const [showAddBcnModal, setShowAddBcnModal] = useState(false);
   const [newBcnForm, setNewBcnForm] = useState({
     hoTen: '',
-    chucVu: 'Chủ nhiệm CLB',
+    chucVu: 'Chủ nhiệm',
+    banPhuTrach: '',
     lop: '11A1',
     sdt: '',
     email: ''
@@ -2021,10 +2022,13 @@ const isCurrentClassEligible = (act) => {
     const target = clbList.find(c => c.id === targetClbId);
     if (!target) return;
 
+    const banStr = (newBcnForm.banPhuTrach || '').trim();
+    const finalChucVu = banStr ? `${newBcnForm.chucVu} — ${banStr}` : newBcnForm.chucVu;
+
     const newMember = {
       id: Date.now(),
       hoTen: newBcnForm.hoTen.trim(),
-      chucVu: newBcnForm.chucVu,
+      chucVu: finalChucVu,
       lop: newBcnForm.lop,
       sdt: newBcnForm.sdt.trim(),
       email: newBcnForm.email.trim()
@@ -2047,7 +2051,7 @@ const isCurrentClassEligible = (act) => {
       } catch (err) {}
     }
     setShowAddBcnModal(false);
-    setNewBcnForm({ hoTen: '', chucVu: 'Ủy viên Ban Chủ Nhiệm', lop: '10A1', sdt: '', email: '' });
+    setNewBcnForm({ hoTen: '', chucVu: 'Thành viên', banPhuTrach: '', lop: '10A1', sdt: '', email: '' });
     alert(`✓ Đã thêm đồng chí ${newMember.hoTen} (${newMember.chucVu}) vào Ban Chủ Nhiệm CLB ${target.ten}!`);
   };
 
@@ -10247,7 +10251,17 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
           
           const clubMembersList = clbMembers.filter(m => m.clbId === activeClubTarget.id);
           const filteredClubMembers = clubMembersList.filter(m => {
-            if (clbMemberRoleFilter !== 'all' && m.vaiTro !== clbMemberRoleFilter) return false;
+            if (clbMemberRoleFilter !== 'all') {
+              const roleVal = (m.vaiTro || '').toLowerCase();
+              const filterVal = clbMemberRoleFilter.toLowerCase();
+              if (filterVal === 'trưởng ban') {
+                if (!roleVal.includes('trưởng ban') || roleVal.includes('phó trưởng ban')) return false;
+              } else if (filterVal === 'thành viên') {
+                if (!roleVal.includes('thành viên')) return false;
+              } else if (m.vaiTro !== clbMemberRoleFilter) {
+                return false;
+              }
+            }
             if (clbMemberSearch) {
               const s = clbMemberSearch.toLowerCase();
               return m.hoTen.toLowerCase().includes(s) || m.tenLop.toLowerCase().includes(s);
@@ -10648,7 +10662,7 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                         <button
                           type="button"
                           onClick={() => {
-                            setNewBcnForm({ hoTen: '', chucVu: 'Phó Chủ nhiệm', lop: '11A1', sdt: '', email: '' });
+                            setNewBcnForm({ hoTen: '', chucVu: 'Phó Chủ nhiệm', banPhuTrach: '', lop: '11A1', sdt: '', email: '' });
                             setShowAddBcnModal(true);
                           }}
                           style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
@@ -10765,8 +10779,9 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                         <option value="all">Tất cả chức danh</option>
                         <option value="Chủ nhiệm">Chủ nhiệm</option>
                         <option value="Phó Chủ nhiệm">Phó Chủ nhiệm</option>
-                        <option value="Trưởng ban chuyên môn">Trưởng ban chuyên môn</option>
-                        <option value="Thành viên nòng cốt">Thành viên nòng cốt</option>
+                        <option value="Trưởng Ban">Trưởng Ban</option>
+                        <option value="Phó Trưởng Ban">Phó Trưởng Ban</option>
+                        <option value="Thành viên">Thành viên</option>
                       </select>
                     </div>
 
@@ -16547,9 +16562,9 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                   >
                     <option value="Chủ nhiệm">Chủ nhiệm</option>
                     <option value="Phó Chủ nhiệm">Phó Chủ nhiệm</option>
-                    <option value="Trưởng ban Chuyên môn">Trưởng ban Chuyên môn</option>
-                    <option value="Trưởng ban Truyền thông">Trưởng ban Truyền thông</option>
-                    <option value="Trưởng ban Hậu cần - Tài chính">Trưởng ban Hậu cần - Tài chính</option>
+                    <option value="Trưởng Ban">Trưởng Ban</option>
+                    <option value="Phó Trưởng Ban">Phó Trưởng Ban</option>
+                    <option value="Thành viên">Thành viên</option>
                   </select>
                 </div>
 
@@ -16557,6 +16572,24 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp:</label>
                   <input type="text" readOnly value={newBcnForm.lop || 'Theo thành viên đã chọn'} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#f8fafc', boxSizing: 'border-box' }} />
                 </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                  Ban / Bộ phận phụ trách (Tùy chọn — tự gõ):
+                </label>
+                <input
+                  type="text"
+                  placeholder="VD: Truyền thông, Chuyên môn, Hậu cần, Sự kiện..."
+                  value={newBcnForm.banPhuTrach || ''}
+                  onChange={(e) => setNewBcnForm({ ...newBcnForm, banPhuTrach: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+                {(newBcnForm.banPhuTrach || '').trim() && (
+                  <div style={{ fontSize: '11.5px', color: '#0284c7', marginTop: '4px' }}>
+                    Chức danh hiển thị: <strong>{newBcnForm.chucVu} — {newBcnForm.banPhuTrach.trim()}</strong>
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
