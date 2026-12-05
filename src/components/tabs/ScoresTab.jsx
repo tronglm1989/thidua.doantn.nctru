@@ -251,6 +251,11 @@ export default function ScoresTab({ ctx }) {
               </button>
             </div>
 
+            {saveStatus && (saveStatus.startsWith('⚠️') || saveStatus.startsWith('⛔')) && (
+              <div style={{ background: '#fef2f2', border: '1.5px solid #ef4444', color: '#b91c1c', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px', fontWeight: 'bold', fontSize: '13px' }}>
+                {saveStatus}
+              </div>
+            )}
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
                 <thead>
                   <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
@@ -294,17 +299,30 @@ export default function ScoresTab({ ctx }) {
                             </div>
                           </div>
                         ) : (
-                          <input id="nct_scorestab_input_1" name="nct_scorestab_input_1"
-                            type="number"
-                            step="0.1"
-                            min="0"
-                            max={c.diemMax}
-                            placeholder="0.0"
-                            disabled={systemConfig.daKhoaNopBai}
-                            value={scores[c.id]?.diem || ''}
-                            onChange={(e) => handleScoreChange(c.id, 'diem', e.target.value)}
-                            style={{ width: '70px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold', background: systemConfig.daKhoaNopBai ? '#f1f5f9' : '#fff' }}
-                          />
+                          (() => {
+                            const critData = (cid && scores[cid]?.[c.id]) || scores[c.id] || {};
+                            const rawVal = critData.diem ?? '';
+                            const isOver = rawVal !== '' && parseFloat(rawVal) > c.diemMax;
+                            return (
+                              <div>
+                                <input id={`nct_scorestab_input_${c.id}`} name={`nct_scorestab_input_${c.id}`}
+                                  type="number"
+                                  step="0.1"
+                                  min="0"
+                                  max={c.diemMax}
+                                  placeholder="0.0"
+                                  disabled={systemConfig.daKhoaNopBai}
+                                  value={rawVal}
+                                  onWheel={(e) => e.target.blur()}
+                                  onChange={(e) => handleScoreChange(c.id, 'diem', e.target.value)}
+                                  style={{ width: '74px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: isOver ? '2px solid #dc2626' : '1px solid #cbd5e1', fontWeight: 'bold', background: systemConfig.daKhoaNopBai ? '#f1f5f9' : (isOver ? '#fef2f2' : '#fff'), color: isOver ? '#dc2626' : '#1e293b' }}
+                                />
+                                <div style={{ fontSize: '10.5px', color: isOver ? '#dc2626' : '#64748b', marginTop: '2px', fontWeight: isOver ? 'bold' : 'normal' }}>
+                                  {isOver ? `⛔ Tối đa ${c.diemMax}đ` : `Tối đa ${c.diemMax}đ`}
+                                </div>
+                              </div>
+                            );
+                          })()
                         )}
                       </td>
                       <td style={{ padding: '12px 10px' }}>
@@ -314,29 +332,37 @@ export default function ScoresTab({ ctx }) {
                           </div>
                         ) : (
                           <>
-                            <input id="nct_scorestab_input_2" name="nct_scorestab_input_2"
-                              type="text"
-                              placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
-                              value={scores[c.id]?.minhChung || ""}
-                              onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
-                              style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box" }}
-                            />
-                            {scores[c.id]?.minhChung && (
-                              <div style={{ marginTop: "4px", fontSize: "11px" }}>
-                                {scores[c.id]?.minhChung.includes("drive.google.com") ? (
-                                  <a
-                                    href={scores[c.id]?.minhChung}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    style={{ color: "#0284c7", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "3px" }}
-                                  >
-                                    👁️ Mở thử link Drive để kiểm tra quyền truy cập ↗
-                                  </a>
-                                ) : (
-                                  <span style={{ color: "#64748b" }}>✓ Đã nhập giải trình</span>
-                                )}
-                              </div>
-                            )}
+                            {(() => {
+                              const critData = (cid && scores[cid]?.[c.id]) || scores[c.id] || {};
+                              const proofVal = critData.minhChung || "";
+                              return (
+                                <>
+                                  <input id={`nct_scorestab_proof_${c.id}`} name={`nct_scorestab_proof_${c.id}`}
+                                    type="text"
+                                    placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
+                                    value={proofVal}
+                                    onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
+                                    style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box" }}
+                                  />
+                                  {proofVal && (
+                                    <div style={{ marginTop: "4px", fontSize: "11px" }}>
+                                      {proofVal.includes("drive.google.com") ? (
+                                        <a
+                                          href={proofVal}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          style={{ color: "#0284c7", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "3px" }}
+                                        >
+                                          👁️ Mở thử link Drive để kiểm tra quyền truy cập ↗
+                                        </a>
+                                      ) : (
+                                        <span style={{ color: "#64748b" }}>✓ Đã nhập giải trình</span>
+                                      )}
+                                    </div>
+                                  )}
+                                </>
+                              );
+                            })()}
                           </>
                         )}
                       </td>
@@ -466,7 +492,7 @@ export default function ScoresTab({ ctx }) {
             </div>
 
             <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
-              <div style={{ color: '#16a34a', fontWeight: 'bold' }}>{saveStatus}</div>
+              <div style={{ color: saveStatus && (saveStatus.startsWith('⚠️') || saveStatus.startsWith('⛔')) ? '#dc2626' : '#16a34a', fontWeight: 'bold' }}>{saveStatus}</div>
               {!systemConfig.daKhoaNopBai && !isArchiveYear && (
                 <button
                   onClick={handleSaveAssessment}

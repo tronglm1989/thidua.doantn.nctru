@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
@@ -7,36 +7,334 @@ export default function ReviewTab({ ctx }) {
     activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
+  const [reviewSearch, setReviewSearch] = useState('');
+  const [reviewGradeFilter, setReviewGradeFilter] = useState('all');
+  const [reviewStatusFilter, setReviewStatusFilter] = useState('all');
+  const [collapseClassList, setCollapseClassList] = useState(false);
+  const reviewPanelRef = useRef(null);
+
+  const openReviewForClass = (clsId) => {
+    setReviewClassId(clsId);
+    setTimeout(() => {
+      if (reviewPanelRef.current && reviewPanelRef.current.scrollIntoView) {
+        reviewPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+  };
+
+  // Tính toán trạng thái từng lớp được phân công
+  const enrichedClasses = (assignedClasses || []).map((cls) => {
+    const classScoresObj = scores[cls.id] || (currentClass && currentClass.id === cls.id ? scores : null);
+    let tongDiemTuCham = 0;
+    let coDiem = false;
+    if (classScoresObj) {
+      Object.keys(classScoresObj).forEach(k => {
+        const val = classScoresObj[k];
+        if (typeof val === 'number' && val > 0) {
+          tongDiemTuCham += val;
+          coDiem = true;
+        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
+          tongDiemTuCham += val.diem;
+          coDiem = true;
+        } else if (val && typeof val === 'object' && !isNaN(parseFloat(val.diem)) && parseFloat(val.diem) > 0) {
+          tongDiemTuCham += parseFloat(val.diem);
+          coDiem = true;
+        }
+      });
+    }
+
+    const curClassReviews = reviewScores[cls.id] || {};
+    let tongDiemThamDinh = 0;
+    let daThamDinh = false;
+    Object.keys(curClassReviews).forEach(k => {
+      const entry = curClassReviews[k];
+      if (entry && entry.diem !== '' && entry.diem !== undefined && !isNaN(parseFloat(entry.diem))) {
+        tongDiemThamDinh += parseFloat(entry.diem);
+        daThamDinh = true;
+      }
+    });
+
+    const statusKey = daThamDinh ? 'reviewed' : (coDiem ? 'pending' : 'not_submitted');
+    return { cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, statusKey };
+  });
+
+  const filteredClasses = enrichedClasses.filter(({ cls, statusKey }) => {
+    if (reviewGradeFilter !== 'all' && String(cls.khoi) !== String(reviewGradeFilter)) return false;
+    if (reviewStatusFilter !== 'all' && statusKey !== reviewStatusFilter) return false;
+    if (reviewSearch.trim()) {
+      const q = reviewSearch.trim().toLowerCase();
+      const matchName = (cls.ten_lop || '').toLowerCase().includes(q);
+      const matchGv = (cls.gv || '').toLowerCase().includes(q);
+      if (!matchName && !matchGv) return false;
+    }
+    return true;
+  });
+
+  const reviewedCount = enrichedClasses.filter(x => x.daThamDinh).length;
+  const pendingCount = enrichedClasses.filter(x => x.statusKey === 'pending').length;
+  const notSubmittedCount = enrichedClasses.filter(x => x.statusKey === 'not_submitted').length;
+
+  const currentIdx = (assignedClasses || []).findIndex(c => c.id === reviewClassId);
+  const prevClass = currentIdx > 0 ? assignedClasses[currentIdx - 1] : null;
+  const nextClass = currentIdx >= 0 && currentIdx < (assignedClasses || []).length - 1 ? assignedClasses[currentIdx + 1] : null;
+
   return (
     <>
         {activeTab === 'review' && userRole === 'admin' && (
           <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             
             {/* Banner thông tin phân công */}
-            <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '10px', padding: '18px 20px', marginBottom: '25px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+            <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
               <div>
-                <div style={{ fontSize: '13px', color: '#166534', fontWeight: 'bold', textTransform: 'uppercase' }}>Cán bộ phụ trách thẩm định:</div>
-                <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#15803d', marginTop: '2px' }}>
-                  {bchProfile?.hoTen} — <span style={{ fontSize: '16px', fontWeight: 'normal' }}>{bchProfile?.chucVu}</span>
+                <div style={{ fontSize: '12px', color: '#166534', fontWeight: 'bold', textTransform: 'uppercase' }}>Cán bộ phụ trách thẩm định:</div>
+                <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#15803d', marginTop: '2px' }}>
+                  {bchProfile?.hoTen} — <span style={{ fontSize: '15px', fontWeight: 'normal' }}>{bchProfile?.chucVu}</span>
                 </div>
-                <div style={{ fontSize: '14px', color: '#166534', marginTop: '6px' }}>
+                <div style={{ fontSize: '13.5px', color: '#166534', marginTop: '4px' }}>
                   <strong>Nhiệm vụ:</strong> {bchProfile?.moTa}
                 </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '12px', color: '#166534' }}>Số lớp thuộc thẩm quyền:</div>
-                <div style={{ fontSize: '26px', fontWeight: 'bold', color: '#15803d' }}>
-                  {assignedClasses.length} <span style={{ fontSize: '14px' }}>/ 58 lớp</span>
+              <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ textAlign: 'center', background: '#fff', padding: '8px 14px', borderRadius: '8px', border: '1px solid #bbf7d0' }}>
+                  <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Đã thẩm định</div>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#15803d' }}>
+                    {reviewedCount} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>/ {assignedClasses.length}</span>
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: '#fff', padding: '8px 14px', borderRadius: '8px', border: '1px solid #bae6fd' }}>
+                  <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Chờ duyệt</div>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#0284c7' }}>
+                    {pendingCount}
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Danh sách lớp phụ trách */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
-              <h3 style={{ margin: 0, color: "#005baa" }}>
-                DANH SÁCH CHI ĐOÀN ĐƯỢC PHÂN CÔNG PHỤ TRÁCH ({assignedClasses.length} LỚP)
-              </h3>
-              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            {/* KHUNG BÀN THẨM ĐỊNH CHI TIẾT (ĐẶT NGAY PHÍA TRÊN ĐỂ KHÔNG PHẢI KÉO XUỐNG DÀI) */}
+            {reviewClassId && (() => {
+              const targetCls = DEFAULT_CLASSES.find(c => c.id === reviewClassId);
+              const curClassReviews = reviewScores[reviewClassId] || {};
+              let sumRev = 0;
+              Object.keys(curClassReviews).forEach(k => {
+                const v = parseFloat(curClassReviews[k]?.diem);
+                if (!isNaN(v)) sumRev += v;
+              });
+              const targetSelfObj = scores[reviewClassId] || {};
+              let sumSelf = 0;
+              Object.keys(targetSelfObj).forEach(k => {
+                const v = targetSelfObj[k];
+                const num = typeof v === 'object' ? parseFloat(v?.diem) : parseFloat(v);
+                if (!isNaN(num)) sumSelf += num;
+              });
+
+              return (
+                <div ref={reviewPanelRef} style={{ border: '2px solid #005baa', borderRadius: '10px', padding: '18px', marginBottom: '22px', background: '#f8fafc', boxShadow: '0 4px 14px rgba(0,91,170,0.12)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                          ★ BÀN THẨM ĐỊNH: CHI ĐOÀN {targetCls?.ten_lop}
+                        </h3>
+                        <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                          Tự chấm: {sumSelf.toFixed(1)}đ
+                        </span>
+                        <span style={{ background: '#dcfce7', color: '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
+                          Thẩm định: {sumRev.toFixed(1)}đ
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '3px' }}>
+                        GVCN: <strong>{targetCls?.gv}</strong> • Cán bộ thẩm định: <strong>{bchProfile?.hoTen}</strong>
+                      </div>
+                    </div>
+
+                    {/* Bộ điều hướng chuyển nhanh giữa các lớp + Thao tác */}
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        disabled={!prevClass}
+                        onClick={() => prevClass && openReviewForClass(prevClass.id)}
+                        style={{ background: prevClass ? '#fff' : '#f1f5f9', color: prevClass ? '#005baa' : '#94a3b8', border: '1px solid #cbd5e1', padding: '6px 10px', borderRadius: '5px', cursor: prevClass ? 'pointer' : 'not-allowed', fontWeight: 'bold', fontSize: '12px' }}
+                        title="Chuyển sang lớp trước"
+                      >
+                        ◀ {prevClass ? prevClass.ten_lop : 'Đầu'}
+                      </button>
+                      <select
+                        id="nct_reviewtab_quick_class"
+                        name="nct_reviewtab_quick_class"
+                        value={reviewClassId}
+                        onChange={(e) => openReviewForClass(parseInt(e.target.value, 10))}
+                        style={{ padding: '6px 8px', borderRadius: '5px', border: '1px solid #005baa', fontWeight: 'bold', fontSize: '12.5px', color: '#005baa', background: '#fff' }}
+                      >
+                        {assignedClasses.map(c => (
+                          <option key={c.id} value={c.id}>Lớp {c.ten_lop}</option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!nextClass}
+                        onClick={() => nextClass && openReviewForClass(nextClass.id)}
+                        style={{ background: nextClass ? '#fff' : '#f1f5f9', color: nextClass ? '#005baa' : '#94a3b8', border: '1px solid #cbd5e1', padding: '6px 10px', borderRadius: '5px', cursor: nextClass ? 'pointer' : 'not-allowed', fontWeight: 'bold', fontSize: '12px' }}
+                        title="Chuyển sang lớp tiếp theo"
+                      >
+                        {nextClass ? nextClass.ten_lop : 'Cuối'} ▶
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenClassStudentsModal(reviewClassId)}
+                        style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                      >
+                        👨‍🎓 DS HS & ĐV
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenClassOrgModal(reviewClassId)}
+                        style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                      >
+                        ✏️ BCH lớp
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSaveReview}
+                        style={{ background: '#15803d', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                      >
+                        💾 Lưu điểm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReviewClassId(null)}
+                        style={{ background: '#e2e8f0', color: '#334155', border: 'none', padding: '6px 10px', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                      >
+                        Đóng ✕
+                      </button>
+                    </div>
+                  </div>
+
+                  {reviewSaveStatus && (
+                    <div style={{ background: reviewSaveStatus.includes('CHƯA') ? '#fee2e2' : '#dcfce7', color: reviewSaveStatus.includes('CHƯA') ? '#b91c1c' : '#166534', padding: '8px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', marginBottom: '12px', border: reviewSaveStatus.includes('CHƯA') ? '1px solid #fca5a5' : '1px solid #86efac' }}>
+                      {reviewSaveStatus}
+                    </div>
+                  )}
+
+                  {/* THẺ TỔ CHỨC VÀ NHÂN SỰ CHI ĐOÀN ĐANG THẨM ĐỊNH */}
+                  {(() => {
+                    const org = getLiveClassOrg(reviewClassId);
+                    const tyLe = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
+                    return (
+                      <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '12.5px' }}>
+                          <div><strong>Sĩ số:</strong> {org.siSo} HS • <strong>Đoàn viên:</strong> {org.soDoanVien} ĐV ({tyLe}%) {parseFloat(tyLe) >= 80 ? '✓ Đạt chuẩn IV.3' : '⚠️ <80%'}</div>
+                          <div>|</div>
+                          <div><strong>Bí thư:</strong> {org.biThu} (📞 {org.sdtBiThu || 'Chưa có'})</div>
+                          <div>|</div>
+                          <div><strong>Phó BT:</strong> {org.phoBiThu || 'Chưa có'}</div>
+                          <div>|</div>
+                          <div><strong>UV BCH:</strong> {org.uyVienBCH || 'Chưa có'}</div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  <div style={{ overflowX: 'auto', maxHeight: '560px', overflowY: 'auto', border: '1px solid #cbd5e1', borderRadius: '8px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', background: '#fff' }}>
+                      <thead style={{ position: 'sticky', top: 0, zIndex: 2 }}>
+                        <tr style={{ background: '#005baa', color: '#fff' }}>
+                          <th style={{ padding: '10px 8px', width: '55px' }}>Mã</th>
+                          <th style={{ padding: '10px 8px' }}>Tiêu chí</th>
+                          <th style={{ padding: '10px 8px', width: '60px', textAlign: 'center' }}>Tối đa</th>
+                          <th style={{ padding: '10px 8px', width: '70px', textAlign: 'center' }}>Tự chấm</th>
+                          <th style={{ padding: '10px 8px', width: '210px' }}>Minh chứng chi đoàn</th>
+                          <th style={{ padding: '10px 8px', width: '95px', textAlign: 'center' }}>Điểm thẩm định</th>
+                          <th style={{ padding: '10px 8px', width: '180px' }}>Lý do cộng / trừ điểm</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {DEFAULT_CRITERIA.map((c) => {
+                          const targetClassScores = scores[reviewClassId] || {};
+                          const classCriterion = targetClassScores[c.id];
+                          const selfScoreVal = classCriterion !== undefined ? (typeof classCriterion === 'object' ? classCriterion.diem : classCriterion) : null;
+                          const selfProofLink = classCriterion && typeof classCriterion === 'object' ? classCriterion.minhChung : null;
+
+                          return (
+                          <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                            <td style={{ padding: '9px 8px', fontWeight: 'bold', color: '#005baa' }}>{c.ma}</td>
+                            <td style={{ padding: '9px 8px' }}>
+                              <div style={{ fontWeight: '600' }}>{c.ten}</div>
+                              <div style={{ fontSize: '11px', color: '#64748b' }}>Phụ trách: {c.thamDinh}</div>
+                            </td>
+                            <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
+                            <td style={{ padding: '9px 8px', textAlign: 'center', color: selfScoreVal !== null ? '#0284c7' : '#94a3b8', fontWeight: 'bold' }}>
+                              {selfScoreVal !== null ? selfScoreVal : '—'}
+                            </td>
+                            <td style={{ padding: '9px 8px' }}>
+                              {selfProofLink ? (
+                                <a href={selfProofLink} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline', fontSize: '12px', fontWeight: 'bold' }}>
+                                  Xem link minh chứng ↗
+                                </a>
+                              ) : (
+                                <span style={{ color: '#94a3b8', fontSize: '12px', fontStyle: 'italic' }}>
+                                  Chưa đính kèm link
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '9px 8px', textAlign: 'center' }}>
+                              <input id={`nct_reviewtab_diem_${c.id}`} name={`nct_reviewtab_diem_${c.id}`}
+                                type="number"
+                                step="0.1"
+                                min="0"
+                                max={c.diemMax}
+                                placeholder={c.diemMax.toString()}
+                                value={reviewScores[reviewClassId]?.[c.id]?.diem ?? ''}
+                                onWheel={(e) => e.currentTarget.blur()}
+                                onChange={(e) => handleReviewScoreChange(reviewClassId, c.id, 'diem', e.target.value)}
+                                style={{ width: '65px', padding: '5px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold' }}
+                              />
+                            </td>
+                            <td style={{ padding: '9px 8px' }}>
+                              <input id={`nct_reviewtab_note_${c.id}`} name={`nct_reviewtab_note_${c.id}`}
+                                type="text"
+                                placeholder="Nhập lý do trừ/cộng..."
+                                value={reviewScores[reviewClassId]?.[c.id]?.ghiChu || ''}
+                                onChange={(e) => handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', e.target.value)}
+                                style={{ width: '100%', padding: '5px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                              />
+                            </td>
+                          </tr>
+                        );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <div style={{ color: reviewSaveStatus?.includes('CHƯA') ? '#b91c1c' : '#16a34a', fontWeight: 'bold', fontSize: '13.5px' }}>{reviewSaveStatus}</div>
+                    <button
+                      type="button"
+                      onClick={handleSaveReview}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      ✓ Chốt & Lưu Điểm Thẩm Định Cho Chi Đoàn {targetCls?.ten_lop} ➜
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Tiêu đề danh sách lớp + Nút Nhật ký / Phúc khảo / Thu gọn */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "10px" }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <h3 style={{ margin: 0, color: "#005baa" }}>
+                  DANH SÁCH CHI ĐOÀN PHỤ TRÁCH ({filteredClasses.length}/{assignedClasses.length} LỚP)
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCollapseClassList(prev => !prev)}
+                  style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '5px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  {collapseClassList ? '🔽 Mở rộng DS lớp' : '🔼 Thu gọn DS lớp'}
+                </button>
+              </div>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -57,261 +355,154 @@ export default function ReviewTab({ ctx }) {
               </div>
             </div>
 
-            <div style={{ overflowX: 'auto', marginBottom: '25px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                    <th style={{ padding: '12px 10px', width: '90px' }}>Chi đoàn</th>
-                    <th style={{ padding: '12px 10px', width: '80px' }}>Khối</th>
-                    <th style={{ padding: '12px 10px' }}>Giáo viên chủ nhiệm</th>
-                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Sĩ số / ĐV</th>
-                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Tiến độ tự chấm</th>
-                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Điểm tự chấm</th>
-                    <th style={{ padding: '12px 10px', textAlign: 'center' }}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {assignedClasses.map((cls) => {
-                    const isSelected = reviewClassId === cls.id;
-                    // Kiểm tra dữ liệu tự chấm thực tế của lớp
-                    const classScoresObj = scores[cls.id] || (currentClass && currentClass.id === cls.id ? scores : null);
-                    let tongDiemTuCham = 0;
-                    let coDiem = false;
-                    if (classScoresObj) {
-                      Object.keys(classScoresObj).forEach(k => {
-                        const val = classScoresObj[k];
-                        if (typeof val === 'number' && val > 0) {
-                          tongDiemTuCham += val;
-                          coDiem = true;
-                        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
-                          tongDiemTuCham += val.diem;
-                          coDiem = true;
-                        } else if (val && typeof val === 'object' && !isNaN(parseFloat(val.diem)) && parseFloat(val.diem) > 0) {
-                          tongDiemTuCham += parseFloat(val.diem);
-                          coDiem = true;
-                        }
-                      });
-                    }
-
-                    // Kiểm tra xem đã có thẩm định chưa
-                    const curClassReviews = reviewScores[cls.id] || {};
-                    let tongDiemThamDinh = 0;
-                    let daThamDinh = false;
-                    Object.keys(curClassReviews).forEach(k => {
-                      const entry = curClassReviews[k];
-                      if (entry && !isNaN(parseFloat(entry.diem))) {
-                        tongDiemThamDinh += parseFloat(entry.diem);
-                        daThamDinh = true;
-                      }
-                    });
-
-                    const liveOrg = getLiveClassOrg(cls.id);
-                    const tyLeDv = liveOrg.siSo > 0 ? ((liveOrg.soDoanVien / liveOrg.siSo) * 100).toFixed(0) : 0;
-
-                    return (
-                      <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isSelected ? '#eff6ff' : 'transparent' }}>
-                        <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
-                        <td style={{ padding: '12px 10px' }}>Khối {cls.khoi}</td>
-                        <td style={{ padding: '12px 10px' }}>{cls.gv}</td>
-                        <td style={{ padding: '12px 10px', textAlign: 'center', fontSize: '12.5px' }}>
-                          {liveOrg.siSo > 0 ? (
-                            <span style={{ fontWeight: '600', color: '#1e293b' }}>
-                              {liveOrg.siSo} HS • <span style={{ color: '#16a34a' }}>{liveOrg.soDoanVien} ĐV</span> ({tyLeDv}%)
-                            </span>
-                          ) : (
-                            <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>Chưa có DS</span>
-                          )}
-                        </td>
-                        <td style={{ padding: '12px 10px', textAlign: 'center' }}>
-                          {daThamDinh ? (
-                            <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-                              ✓ Đã thẩm định ({tongDiemThamDinh.toFixed(1)}đ)
-                            </span>
-                          ) : coDiem ? (
-                            <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-                              Đã nộp tự chấm (Chờ duyệt)
-                            </span>
-                          ) : (
-                            <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-                              Chưa nộp tự đánh giá
-                            </span>
-                          )}
-                        </td>
-                        <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: 'bold', color: coDiem ? '#005baa' : '#94a3b8' }}>
-                          {coDiem ? `${tongDiemTuCham.toFixed(1)} đ` : '—'}
-                        </td>
-                        <td style={{ padding: '12px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenClassStudentsModal(cls.id)}
-                            style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '6px 10px', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px', marginRight: '6px' }}
-                            title="Xem danh sách học sinh & Đoàn viên cụ thể của lớp này"
-                          >
-                            👨‍🎓 DS HS & ĐV
-                          </button>
-                          <button
-                            onClick={() => setReviewClassId(cls.id)}
-                            style={{ 
-                              background: isSelected ? '#005baa' : '#f1f5f9', 
-                              color: isSelected ? '#fff' : '#005baa', 
-                              border: '1px solid #cbd5e1', 
-                              padding: '6px 14px', 
-                              borderRadius: '4px', 
-                              fontWeight: 'bold', 
-                              cursor: 'pointer',
-                              fontSize: '13px'
-                            }}
-                          >
-                            {isSelected ? 'Đang thẩm định ▼' : (daThamDinh ? 'Sửa điểm thẩm định ➜' : 'Chấm thẩm định ➜')}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Khung chấm thẩm định chi tiết khi chọn 1 lớp */}
-            {reviewClassId && (
-              <div style={{ border: '2px solid #005baa', borderRadius: '10px', padding: '20px', marginTop: '20px', background: '#f8fafc' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <div>
-                    <h3 style={{ margin: 0, color: '#005baa' }}>
-                      BÀN THẨM ĐỊNH MINH CHỨNG: CHI ĐOÀN {DEFAULT_CLASSES.find(c => c.id === reviewClassId)?.ten_lop}
-                    </h3>
-                    <div style={{ fontSize: '13px', color: '#64748b', marginTop: '3px' }}>
-                      Cán bộ thẩm định: <strong>{bchProfile?.hoTen}</strong> ({bchProfile?.chucVu})
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenClassStudentsModal(reviewClassId)}
-                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
-                    >
-                      👨‍🎓 Xem DS Học Sinh & Đoàn Viên
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenClassOrgModal(reviewClassId)}
-                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
-                    >
-                      ✏️ Cập nhật BCH lớp
-                    </button>
-                    <button onClick={() => setReviewClassId(null)} style={{ background: '#e2e8f0', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}>
-                      Đóng bàn chấm ✕
-                    </button>
+            {!collapseClassList && (
+              <>
+                {/* Thanh tìm kiếm & lọc nhanh 58 lớp */}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', background: '#f8fafc', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  <input
+                    id="nct_reviewtab_search"
+                    name="nct_reviewtab_search"
+                    type="text"
+                    placeholder="🔍 Tìm nhanh tên lớp (vd: 10A1) hoặc GVCN..."
+                    value={reviewSearch}
+                    onChange={(e) => setReviewSearch(e.target.value)}
+                    style={{ flex: '1 1 200px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                  />
+                  <select
+                    id="nct_reviewtab_grade_filter"
+                    name="nct_reviewtab_grade_filter"
+                    value={reviewGradeFilter}
+                    onChange={(e) => setReviewGradeFilter(e.target.value)}
+                    style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold', background: '#fff' }}
+                  >
+                    <option value="all">Tất cả Khối</option>
+                    <option value="10">Khối 10</option>
+                    <option value="11">Khối 11</option>
+                    <option value="12">Khối 12</option>
+                  </select>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {[
+                      { id: 'all', label: `Tất cả (${assignedClasses.length})` },
+                      { id: 'pending', label: `⏳ Chờ duyệt (${pendingCount})` },
+                      { id: 'reviewed', label: `✓ Đã chấm (${reviewedCount})` },
+                      { id: 'not_submitted', label: `⚠️ Chưa nộp (${notSubmittedCount})` }
+                    ].map(f => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setReviewStatusFilter(f.id)}
+                        style={{
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          cursor: 'pointer',
+                          background: reviewStatusFilter === f.id ? '#005baa' : '#e2e8f0',
+                          color: reviewStatusFilter === f.id ? '#fff' : '#334155'
+                        }}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* THẺ TỔ CHỨC VÀ NHÂN SỰ CHI ĐOÀN ĐANG THẨM ĐỊNH */}
-                {(() => {
-                  const org = getLiveClassOrg(reviewClassId);
-                  const tyLe = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
-                  return (
-                    <div style={{ background: '#fff', padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '12.5px' }}>
-                        <div><strong>Sĩ số:</strong> {org.siSo} HS • <strong>Đoàn viên:</strong> {org.soDoanVien} ĐV ({tyLe}%) {parseFloat(tyLe) >= 80 ? '✓ Đạt chuẩn IV.3' : '⚠️ <80%'}</div>
-                        <div>|</div>
-                        <div><strong>Bí thư:</strong> {org.biThu} (📞 {org.sdtBiThu || 'Chưa có'})</div>
-                        <div>|</div>
-                        <div><strong>Phó Bí thư:</strong> {org.phoBiThu || 'Chưa có'} (📞 {org.sdtPhoBiThu || '—'})</div>
-                        <div>|</div>
-                        <div><strong>UV BCH:</strong> {org.uyVienBCH || 'Chưa có'} (📞 {org.sdtUyVien || '—'})</div>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', background: '#fff', borderRadius: '8px', overflow: 'hidden' }}>
-                    <thead>
-                      <tr style={{ background: '#005baa', color: '#fff' }}>
-                        <th style={{ padding: '10px 8px', width: '55px' }}>Mã</th>
-                        <th style={{ padding: '10px 8px' }}>Tiêu chí</th>
-                        <th style={{ padding: '10px 8px', width: '60px', textAlign: 'center' }}>Tối đa</th>
-                        <th style={{ padding: '10px 8px', width: '70px', textAlign: 'center' }}>Tự chấm</th>
-                        <th style={{ padding: '10px 8px', width: '220px' }}>Minh chứng chi đoàn</th>
-                        <th style={{ padding: '10px 8px', width: '90px', textAlign: 'center' }}>Điểm thẩm định</th>
-                        <th style={{ padding: '10px 8px', width: '180px' }}>Lý do cộng / trừ điểm</th>
+                {/* Bảng danh sách lớp có chiều cao giới hạn + tiêu đề cố định */}
+                <div style={{ overflowX: 'auto', maxHeight: '360px', overflowY: 'auto', border: '1px solid #cbd5e1', borderRadius: '8px', marginBottom: '10px' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+                    <thead style={{ position: 'sticky', top: 0, zIndex: 2 }}>
+                      <tr style={{ background: '#f1f5f9', borderBottom: '2px solid #cbd5e1' }}>
+                        <th style={{ padding: '10px', width: '85px' }}>Chi đoàn</th>
+                        <th style={{ padding: '10px', width: '75px' }}>Khối</th>
+                        <th style={{ padding: '10px' }}>Giáo viên chủ nhiệm</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Sĩ số / ĐV</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Tiến độ tự chấm</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Điểm tự chấm</th>
+                        <th style={{ padding: '10px', textAlign: 'center' }}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {DEFAULT_CRITERIA.map((c) => {
-                        const targetClassScores = scores[reviewClassId] || {};
-                        const classCriterion = targetClassScores[c.id];
-                        const selfScoreVal = classCriterion !== undefined ? (typeof classCriterion === 'object' ? classCriterion.diem : classCriterion) : null;
-                        const selfProofLink = classCriterion && typeof classCriterion === 'object' ? classCriterion.minhChung : null;
-
-                        return (
-                        <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                          <td style={{ padding: '10px 8px', fontWeight: 'bold', color: '#005baa' }}>{c.ma}</td>
-                          <td style={{ padding: '10px 8px' }}>
-                            <div style={{ fontWeight: '600' }}>{c.ten}</div>
-                            <div style={{ fontSize: '11px', color: '#64748b' }}>Phụ trách: {c.thamDinh}</div>
-                          </td>
-                          <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
-                          <td style={{ padding: '10px 8px', textAlign: 'center', color: selfScoreVal !== null ? '#0284c7' : '#94a3b8', fontWeight: 'bold' }}>
-                            {selfScoreVal !== null ? selfScoreVal : '—'}
-                          </td>
-                          <td style={{ padding: '10px 8px' }}>
-                            {selfProofLink ? (
-                              <a href={selfProofLink} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline', fontSize: '12px', fontWeight: 'bold' }}>
-                                Xem link minh chứng chi đoàn ↗
-                              </a>
-                            ) : (
-                              <span style={{ color: '#94a3b8', fontSize: '12px', fontStyle: 'italic' }}>
-                                Chưa đính kèm link minh chứng
-                              </span>
-                            )}
-                          </td>
-                          <td style={{ padding: '10px 8px', textAlign: 'center' }}>
-                            <input id="nct_reviewtab_input_1" name="nct_reviewtab_input_1"
-                              type="number"
-                              step="0.1"
-                              min="0"
-                              max={c.diemMax}
-                              placeholder={c.diemMax.toString()}
-                              value={reviewScores[reviewClassId]?.[c.id]?.diem || ''}
-                              onChange={(e) => handleReviewScoreChange(reviewClassId, c.id, 'diem', e.target.value)}
-                              style={{ width: '65px', padding: '5px', textAlign: 'center', borderRadius: '4px', border: '1px solid #cbd5e1', fontWeight: 'bold' }}
-                            />
-                          </td>
-                          <td style={{ padding: '10px 8px' }}>
-                            <input id="nct_reviewtab_input_2" name="nct_reviewtab_input_2"
-                              type="text"
-                              placeholder="Nhập lý do trừ/cộng..."
-                              value={reviewScores[reviewClassId]?.[c.id]?.ghiChu || ''}
-                              onChange={(e) => handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', e.target.value)}
-                              style={{ width: '100%', padding: '5px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
-                            />
+                      {filteredClasses.length === 0 ? (
+                        <tr>
+                          <td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
+                            Không tìm thấy Chi đoàn nào khớp với bộ lọc hiện tại.
                           </td>
                         </tr>
-                      );
+                      ) : filteredClasses.map(({ cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh }) => {
+                        const isSelected = reviewClassId === cls.id;
+                        const liveOrg = getLiveClassOrg(cls.id);
+                        const tyLeDv = liveOrg.siSo > 0 ? ((liveOrg.soDoanVien / liveOrg.siSo) * 100).toFixed(0) : 0;
+
+                        return (
+                          <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isSelected ? '#eff6ff' : '#fff' }}>
+                            <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                            <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
+                            <td style={{ padding: '10px' }}>{cls.gv}</td>
+                            <td style={{ padding: '10px', textAlign: 'center', fontSize: '12.5px' }}>
+                              {liveOrg.siSo > 0 ? (
+                                <span style={{ fontWeight: '600', color: '#1e293b' }}>
+                                  {liveOrg.siSo} HS • <span style={{ color: '#16a34a' }}>{liveOrg.soDoanVien} ĐV</span> ({tyLeDv}%)
+                                </span>
+                              ) : (
+                                <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>Chưa có DS</span>
+                              )}
+                            </td>
+                            <td style={{ padding: '10px', textAlign: 'center' }}>
+                              {daThamDinh ? (
+                                <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                                  ✓ Đã thẩm định ({tongDiemThamDinh.toFixed(1)}đ)
+                                </span>
+                              ) : coDiem ? (
+                                <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                                  Đã nộp tự chấm (Chờ duyệt)
+                                </span>
+                              ) : (
+                                <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                                  Chưa nộp tự đánh giá
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: coDiem ? '#005baa' : '#94a3b8' }}>
+                              {coDiem ? `${tongDiemTuCham.toFixed(1)} đ` : '—'}
+                            </td>
+                            <td style={{ padding: '10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenClassStudentsModal(cls.id)}
+                                style={{ background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', padding: '5px 9px', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px', marginRight: '6px' }}
+                                title="Xem danh sách học sinh & Đoàn viên cụ thể của lớp này"
+                              >
+                                👨‍🎓 DS HS & ĐV
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openReviewForClass(cls.id)}
+                                style={{ 
+                                  background: isSelected ? '#005baa' : '#f1f5f9', 
+                                  color: isSelected ? '#fff' : '#005baa', 
+                                  border: '1px solid #cbd5e1', 
+                                  padding: '5px 12px', 
+                                  borderRadius: '4px', 
+                                  fontWeight: 'bold', 
+                                  cursor: 'pointer',
+                                  fontSize: '12.5px'
+                                }}
+                              >
+                                {isSelected ? 'Đang chấm ▲' : (daThamDinh ? 'Sửa điểm ➜' : 'Chấm thẩm định ➜')}
+                              </button>
+                            </td>
+                          </tr>
+                        );
                       })}
                     </tbody>
                   </table>
                 </div>
-
-                <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ color: '#16a34a', fontWeight: 'bold' }}>{reviewSaveStatus}</div>
-                  <button
-                    onClick={handleSaveReview}
-                    style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
-                  >
-                    ✓ Chốt & Lưu Điểm Thẩm Định Cho Chi Đoàn ➜
-                  </button>
-                </div>
-              </div>
+              </>
             )}
 
           </div>
         )}
-
-        {/* TAB 02: BẢNG TỰ ĐÁNH GIÁ 28 TIÊU CHÍ */}
-        
-
     </>
   );
 }

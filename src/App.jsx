@@ -4559,10 +4559,35 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setActiveTab('home');
   };
 
-  // Cập nhật điểm tự chấm
+  // Cập nhật điểm tự chấm (chặn tuyệt đối nhập vượt quá điểm tối đa quy định)
   const handleScoreChange = (criteriaId, field, value) => {
     if (systemConfig.daKhoaNopBai) return;
     const cid = currentClass?.id || 1;
+    let finalValue = value;
+
+    if (field === 'diem' && value !== '' && value !== null && value !== undefined) {
+      const crit = DEFAULT_CRITERIA.find(c => String(c.id) === String(criteriaId));
+      const maxDiem = crit ? Number(crit.diemMax) : 10;
+      const numVal = parseFloat(value);
+      if (!isNaN(numVal)) {
+        if (numVal > maxDiem) {
+          finalValue = String(maxDiem);
+          setSaveStatus(`⚠️ Bị chặn: Mục ${crit?.ma || criteriaId} có điểm tối đa là ${maxDiem}đ (không thể nhập ${numVal}đ)! Hệ thống đã giới hạn về ${maxDiem}đ.`);
+          if (typeof window !== 'undefined') {
+            if (window.__nctScoreWarnTimer) clearTimeout(window.__nctScoreWarnTimer);
+            window.__nctScoreWarnTimer = setTimeout(() => setSaveStatus(''), 4500);
+          }
+        } else if (numVal < 0) {
+          finalValue = '0';
+          setSaveStatus(`⚠️ Bị chặn: Điểm mục ${crit?.ma || criteriaId} không được nhỏ hơn 0!`);
+          if (typeof window !== 'undefined') {
+            if (window.__nctScoreWarnTimer) clearTimeout(window.__nctScoreWarnTimer);
+            window.__nctScoreWarnTimer = setTimeout(() => setSaveStatus(''), 4000);
+          }
+        }
+      }
+    }
+
     setScores(prev => {
       const clsScores = prev[cid] || {};
       const critObj = clsScores[criteriaId] || prev[criteriaId] || {};
@@ -4570,13 +4595,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         ...prev,
         [criteriaId]: {
           ...critObj,
-          [field]: value
+          [field]: finalValue
         },
         [cid]: {
           ...clsScores,
           [criteriaId]: {
             ...critObj,
-            [field]: value
+            [field]: finalValue
           }
         }
       };
@@ -5284,6 +5309,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const isExecutiveLeader = isSuperAdmin || bchProfile?.vaiTro === 'thuong_truc_doan' || bchProfile?.username === 'bithu.hathuyduong' || bchProfile?.username === 'phobithu.hoangtandat';
 
   const handleReviewScoreChange = (classId, criteriaId, field, value) => {
+    let finalValue = value;
+    if (field === 'diem' && value !== '' && value !== null && value !== undefined) {
+      const crit = DEFAULT_CRITERIA.find(c => String(c.id) === String(criteriaId));
+      const maxDiem = crit ? Number(crit.diemMax) : 10;
+      const numVal = parseFloat(value);
+      if (!isNaN(numVal)) {
+        if (numVal > maxDiem) {
+          finalValue = String(maxDiem);
+          setReviewSaveStatus(`⚠️ Điểm thẩm định mục ${crit?.ma || criteriaId} tối đa là ${maxDiem}đ (đã tự động giới hạn).`);
+        } else if (numVal < 0) {
+          finalValue = '0';
+        }
+      }
+    }
     setReviewScores(prev => {
       const updated = {
         ...prev,
@@ -5291,7 +5330,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           ...(prev[classId] || {}),
           [criteriaId]: {
             ...(prev[classId]?.[criteriaId] || {}),
-            [field]: value
+            [field]: finalValue
           }
         }
       };
@@ -5582,11 +5621,42 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       alert('Đợt nộp báo cáo đã bị khóa bởi Ban Thường Vụ Đoàn trường. Không thể lưu thay đổi!');
       return;
     }
+    const cid = currentClass?.id || 1;
+    const rawClsScores = { ...(scores[cid] || {}) };
+    const fixedItems = [];
+    const sanitizedScores = { ...scores };
+    const sanitizedClsScores = { ...rawClsScores };
+
+    DEFAULT_CRITERIA.forEach(c => {
+      const entry = sanitizedClsScores[c.id] || sanitizedScores[c.id];
+      if (entry && entry.diem !== undefined && entry.diem !== '') {
+        const numVal = parseFloat(entry.diem);
+        if (!isNaN(numVal)) {
+          if (numVal > c.diemMax) {
+            fixedItems.push(`${c.ma} (${numVal}đ ➜ tối đa ${c.diemMax}đ)`);
+            const nextEntry = { ...entry, diem: String(c.diemMax) };
+            sanitizedClsScores[c.id] = nextEntry;
+            sanitizedScores[c.id] = nextEntry;
+          } else if (numVal < 0) {
+            fixedItems.push(`${c.ma} (${numVal}đ ➜ 0đ)`);
+            const nextEntry = { ...entry, diem: '0' };
+            sanitizedClsScores[c.id] = nextEntry;
+            sanitizedScores[c.id] = nextEntry;
+          }
+        }
+      }
+    });
+
+    sanitizedScores[cid] = sanitizedClsScores;
+    if (fixedItems.length > 0) {
+      setScores(sanitizedScores);
+      alert(`⛔ Phát hiện mục điểm vượt quá quy định tối đa:\n• ${fixedItems.join('\n• ')}\n\nHệ thống đã tự động điều chỉnh về mức điểm tối đa cho phép trước khi lưu!`);
+    }
+
     setSaveStatus('Đang lưu kết quả tự đánh giá...');
     try {
-      localStorage.setItem('nct_scores_2026_2027', JSON.stringify(scores));
-      const cid = currentClass?.id || 1;
-      const res = await syncStateToSupabase(`scores_cls_${cid}`, scores[cid] || {});
+      localStorage.setItem('nct_scores_2026_2027', JSON.stringify(sanitizedScores));
+      const res = await syncStateToSupabase(`scores_cls_${cid}`, sanitizedClsScores);
       if (res && res.ok) {
         setSaveStatus('✓ Đã lưu và đồng bộ thành công bảng tự đánh giá lên máy chủ Supabase!');
       } else {
