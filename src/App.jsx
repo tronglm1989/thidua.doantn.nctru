@@ -1217,13 +1217,17 @@ const isCurrentClassEligible = (act) => {
       trangThai: 'hop_le'
     };
 
-    setActivityRegistrations(prev => ({
-      ...prev,
-      [actId]: {
-        ...(prev[actId] || {}),
-        [currentClass.id]: newRecord
-      }
-    }));
+    setActivityRegistrations(prev => {
+      const next = {
+        ...prev,
+        [actId]: {
+          ...(prev[actId] || {}),
+          [currentClass.id]: newRecord
+        }
+      };
+      syncStateToSupabase('activity_registrations', next);
+      return next;
+    });
 
     try {
       await supabase.from('dang_ky_hoat_dong').upsert({
@@ -1455,7 +1459,11 @@ const isCurrentClassEligible = (act) => {
       isPastActivity: Boolean(newActForm.isPastActivity)
     };
 
-    setActivitiesList(prev => [newAct, ...prev]);
+    setActivitiesList(prev => {
+      const next = [newAct, ...prev];
+      syncStateToSupabase('activities_list', next);
+      return next;
+    });
     setSelectedActId(newAct.id);
     setShowCreateActModal(false);
 
@@ -1491,15 +1499,21 @@ const isCurrentClassEligible = (act) => {
     );
     if (!confirmDelete) return;
 
-    setActivitiesList(prev => prev.filter(a => a.id !== actId));
+    setActivitiesList(prev => {
+      const next = prev.filter(a => a.id !== actId);
+      syncStateToSupabase('activities_list', next);
+      return next;
+    });
     setActivityRegistrations(prev => {
       const next = { ...prev };
       delete next[actId];
+      syncStateToSupabase('activity_registrations', next);
       return next;
     });
     setActivityResults(prev => {
       const next = { ...prev };
       delete next[actId];
+      syncStateToSupabase('activity_results', next);
       return next;
     });
 
@@ -1548,7 +1562,11 @@ const isCurrentClassEligible = (act) => {
     e.preventDefault();
     if (!editActForm || !editActForm.ten.trim()) return;
 
-    setActivitiesList(prev => prev.map(a => a.id === editActForm.id ? { ...a, ...editActForm } : a));
+    setActivitiesList(prev => {
+      const next = prev.map(a => a.id === editActForm.id ? { ...a, ...editActForm } : a);
+      syncStateToSupabase('activities_list', next);
+      return next;
+    });
     setShowEditActModal(false);
 
     try {
@@ -1604,11 +1622,15 @@ const isCurrentClassEligible = (act) => {
     if (!resultActTarget) return;
     const actId = resultActTarget.id;
 
-    // 1. Cập nhật state activityResults
-    setActivityResults(prev => ({
-      ...prev,
-      [actId]: resultFormMap
-    }));
+    // 1. Cập nhật state activityResults & đồng bộ Supabase
+    setActivityResults(prev => {
+      const next = {
+        ...prev,
+        [actId]: resultFormMap
+      };
+      syncStateToSupabase('activity_results', next);
+      return next;
+    });
 
     // 2. Tự động đồng bộ sang activityRegistrations cho các lớp có tham gia
     const newRegsForAct = {};
@@ -1679,13 +1701,22 @@ const isCurrentClassEligible = (act) => {
         });
         try {
           localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReview));
+          Object.values(resultFormMap).forEach(item => {
+            if (item.thamGia && nextReview[item.lopId]) {
+              syncStateToSupabase(`review_cls_${item.lopId}`, nextReview[item.lopId]);
+            }
+          });
         } catch(e) {}
         return nextReview;
       });
     }
 
     // 4. Đánh dấu hoạt động là 'da_tong_ket'
-    setActivitiesList(prev => prev.map(a => a.id === actId ? { ...a, trangThai: 'da_tong_ket' } : a));
+    setActivitiesList(prev => {
+      const next = prev.map(a => a.id === actId ? { ...a, trangThai: 'da_tong_ket' } : a);
+      syncStateToSupabase('activities_list', next);
+      return next;
+    });
 
     // 5. Lưu Supabase nếu có
     try {
@@ -2313,12 +2344,15 @@ const isCurrentClassEligible = (act) => {
 
     setHs3totList(prev => {
       const exists = prev.findIndex(item => item.id === newRecord.id);
+      let next;
       if (exists >= 0) {
-        const updated = [...prev];
-        updated[exists] = newRecord;
-        return updated;
+        next = [...prev];
+        next[exists] = newRecord;
+      } else {
+        next = [newRecord, ...prev];
       }
-      return [newRecord, ...prev];
+      syncStateToSupabase('hs3tot_list', next);
+      return next;
     });
 
     setShowHs3totModal(false);
@@ -2354,6 +2388,7 @@ Vui lòng bổ sung minh chứng hoặc cập nhật lại.`);
     });
 
     setHs3totList(updatedList);
+    syncStateToSupabase('hs3tot_list', updatedList);
     setShowHs3totAuditModal(false);
 
     if (hs3totAuditForm.ketLuan === 'da_duyet') {
@@ -2715,11 +2750,13 @@ Hệ thống đã tự động cộng +1.0 điểm vào Tiêu chí VI.2 cho Chi 
       ngayNop: new Date().toISOString().slice(0, 10)
     };
 
-    if (honoredForm.id) {
-      setHonoredStudents(prev => prev.map(item => item.id === honoredForm.id ? recordData : item));
-    } else {
-      setHonoredStudents(prev => [recordData, ...prev]);
-    }
+    setHonoredStudents(prev => {
+      const next = honoredForm.id
+        ? prev.map(item => item.id === honoredForm.id ? recordData : item)
+        : [recordData, ...prev];
+      syncStateToSupabase('honored_students', next);
+      return next;
+    });
 
     try {
       await supabase.from('vinh_danh_hoc_sinh').upsert({
@@ -2746,7 +2783,11 @@ Hệ thống đã tự động cộng +1.0 điểm vào Tiêu chí VI.2 cho Chi 
   // Xóa hồ sơ vinh danh
   const handleDeleteHonoredStudent = (id) => {
     if (window.confirm('Đồng chí có chắc chắn muốn xóa hồ sơ vinh danh này?')) {
-      setHonoredStudents(prev => prev.filter(item => item.id !== id));
+      setHonoredStudents(prev => {
+        const next = prev.filter(item => item.id !== id);
+        syncStateToSupabase('honored_students', next);
+        return next;
+      });
     }
   };
 
@@ -3161,6 +3202,28 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 try { localStorage.setItem('nct_gvcn_assignments_2026_2027', JSON.stringify(updated)); } catch (err) {}
                 return updated;
               });
+            } else if (k === 'system_config' && typeof d === 'object') {
+              setSystemConfig(prev => ({ ...prev, ...d }));
+              try { localStorage.setItem('nct_system_config', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'activities_list' && Array.isArray(d)) {
+              setActivitiesList(d);
+              try { localStorage.setItem('nct_activities_list_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'activity_registrations' && typeof d === 'object') {
+              setActivityRegistrations(d);
+              try { localStorage.setItem('nct_activity_regs_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'activity_results' && typeof d === 'object') {
+              setActivityResults(d);
+              try { localStorage.setItem('nct_activity_results_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'appeals_list' && Array.isArray(d)) {
+              setAppealsList(d);
+            } else if (k === 'hs3tot_list' && Array.isArray(d)) {
+              setHs3totList(d);
+            } else if (k === 'honored_students' && Array.isArray(d)) {
+              setHonoredStudents(d);
+            } else if (k === 'movement_prizes_list' && Array.isArray(d)) {
+              setMovementPrizesList(d);
+            } else if (k === 'movement_prize_scores' && typeof d === 'object') {
+              setMovementPrizeScores(d);
             } else if (k === 'audit_logs' && Array.isArray(d)) {
               setAuditLogs(d);
             } else if (k === 'clb_global_suspension' && typeof d === 'object') {
@@ -3233,23 +3296,44 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       } catch (e) {}
 
-      // 3. Tải danh sách tài khoản BCH
+      // 3. Tải danh sách tài khoản BCH (bao gồm cả tài khoản mới thêm)
       try {
         const { data: dbBCH } = await supabase.from('tai_khoan_bch').select('*');
         if (dbBCH && dbBCH.length > 0) {
-          setBchList(prev => prev.map(b => {
-            const m = dbBCH.find(d => d.username === b.username);
-            if (m) {
-              return {
-                ...b,
-                matKhau: m.mat_khau || b.matKhau,
-                email: m.email || b.email || '',
-                sdt: m.sdt || b.sdt || '',
-                daKichHoat: Boolean(m.da_kich_hoat)
-              };
-            }
-            return b;
-          }));
+          setBchList(prev => {
+            const updated = prev.map(b => {
+              const m = dbBCH.find(d => d.username === b.username);
+              if (m) {
+                return {
+                  ...b,
+                  hoTen: m.ho_ten || b.hoTen,
+                  chucVu: m.chuc_vu || b.chucVu,
+                  vaiTro: m.vai_tro || b.vaiTro,
+                  cacLop: Array.isArray(m.cac_lop_phu_trach) && m.cac_lop_phu_trach.length > 0 ? m.cac_lop_phu_trach : b.cacLop,
+                  matKhau: m.mat_khau || b.matKhau,
+                  email: m.email || b.email || '',
+                  sdt: m.sdt || b.sdt || '',
+                  daKichHoat: Boolean(m.da_kich_hoat)
+                };
+              }
+              return b;
+            });
+            const existingSet = new Set(updated.map(b => b.username));
+            const extraFromDb = dbBCH
+              .filter(d => d.username && !existingSet.has(d.username))
+              .map(d => ({
+                username: d.username,
+                hoTen: d.ho_ten || d.username,
+                chucVu: d.chuc_vu || 'BCH Đoàn trường',
+                vaiTro: d.vai_tro || 'bch_lop',
+                email: d.email || '',
+                sdt: d.sdt || '',
+                matKhau: d.mat_khau || 'NCT@2026',
+                daKichHoat: Boolean(d.da_kich_hoat),
+                cacLop: Array.isArray(d.cac_lop_phu_trach) ? d.cac_lop_phu_trach : []
+              }));
+            return [...extraFromDb, ...updated];
+          });
         }
       } catch (e) {}
     }
@@ -3344,7 +3428,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         remoteErrMsg = err?.message || '';
       }
       try {
-        const { error: errSys } = await supabase.from('du_lieu_hethong').upsert({
+        const { error: errSys } = await supabase.from('du_lieu_he_thong').upsert({
           key_id: `bch_auth_${bchProfile.username}`,
           data: updatedProfile,
           updated_at: new Date().toISOString()
@@ -3361,7 +3445,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         setProfileMsg({ type: 'success', text: '✓ Đã cập nhật và đồng bộ mật khẩu lên máy chủ Supabase (dùng chung mọi thiết bị)!' });
         setTimeout(() => setShowProfileModal(false), 1500);
       } else {
-        setProfileMsg({ type: 'error', text: `⚠️ Mới lưu trên máy này, CHƯA đồng bộ được lên Supabase (${remoteErrMsg || 'Chưa tạo bảng tai_khoan_bch / du_lieu_hethong'}). Điện thoại sẽ chưa nhận mật khẩu mới!` });
+        setProfileMsg({ type: 'error', text: `⚠️ Mới lưu trên máy này, CHƯA đồng bộ được lên Supabase (${remoteErrMsg || 'Chưa tạo bảng tai_khoan_bch / du_lieu_he_thong'}). Điện thoại sẽ chưa nhận mật khẩu mới!` });
       }
 
     } else if (userRole === 'clb' && currentClb) {
@@ -3871,6 +3955,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           thong_bao_toan_truong: systemConfig.thongBaoToanTruong,
           updated_at: new Date().toISOString()
         });
+      await syncStateToSupabase('system_config', systemConfig);
       localStorage.setItem('nct_system_config', JSON.stringify(systemConfig));
       setAdminConfigMsg('✓ Đã lưu cấu hình hoạt động hệ thống thành công!');
       setTimeout(() => setAdminConfigMsg(''), 4000);
@@ -4516,7 +4601,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const trimmedPass = adminPass.trim();
       let matchedBCH = null;
 
-      // 1. Kiểm tra trong Supabase (cả tai_khoan_bch và du_lieu_hethong)
+      // 1. Kiểm tra trong Supabase (cả tai_khoan_bch và du_lieu_he_thong)
       try {
         const { data: dbBCHList } = await supabase
           .from('tai_khoan_bch')
@@ -4531,7 +4616,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             let syncedRemote = {};
             try {
               const { data: remoteRow } = await supabase
-                .from('du_lieu_hethong')
+                .from('du_lieu_he_thong')
                 .select('data')
                 .eq('key_id', `bch_auth_${found.username}`)
                 .single();
@@ -4568,7 +4653,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       } catch (err) {}
 
-      // 2. Kiểm tra trong bchList (State / du_lieu_hethong / LocalStorage / DEFAULT)
+      // 2. Kiểm tra trong bchList (State / du_lieu_he_thong / LocalStorage / DEFAULT)
       if (!matchedBCH) {
         const found = bchList.find(b => 
           (b.username && b.username.toLowerCase() === trimmedUser) || 
@@ -4578,7 +4663,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           let syncedRemote = {};
           try {
             const { data: remoteRow } = await supabase
-              .from('du_lieu_hethong')
+              .from('du_lieu_he_thong')
               .select('data')
               .eq('key_id', `bch_auth_${found.username}`)
               .single();
@@ -5918,7 +6003,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       thoiGianXuLy: ""
     };
 
-    setAppealsList(prev => [newAppeal, ...prev]);
+    setAppealsList(prev => {
+      const next = [newAppeal, ...prev];
+      syncStateToSupabase('appeals_list', next);
+      return next;
+    });
     setShowAppealModal(false);
     setNewAppealForm({ tieuChiMa: "I.1", noiDung: "", linkMinhChung: "" });
     alert(`✓ Đã gửi đơn phúc khảo tiêu chí ${targetCrit.ma} đến Ban Chấp hành Đoàn trường thành công!`);
@@ -5936,19 +6025,23 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "Trợ lý thanh niên";
 
     // 1. Cập nhật trạng thái đơn phúc khảo
-    setAppealsList(prev => prev.map(a => {
-      if (a.id === selectedAppeal.id) {
-        return {
-          ...a,
-          trangThai: "da_giai_quyet",
-          nguoiXuLy: reviewerName,
-          traLoi: appealReplyForm.traLoi.trim() || (appealReplyForm.chapThuan ? "BCH đã xem xét và đồng ý điều chỉnh điểm." : "BCH giữ nguyên điểm sau khi đối soát."),
-          diemSauPhucKhao: appealReplyForm.chapThuan ? newScoreNum : a.diemThamDinh,
-          thoiGianXuLy: new Date().toLocaleString("vi-VN")
-        };
-      }
-      return a;
-    }));
+    setAppealsList(prev => {
+      const next = prev.map(a => {
+        if (a.id === selectedAppeal.id) {
+          return {
+            ...a,
+            trangThai: "da_giai_quyet",
+            nguoiXuLy: reviewerName,
+            traLoi: appealReplyForm.traLoi.trim() || (appealReplyForm.chapThuan ? "BCH đã xem xét và đồng ý điều chỉnh điểm." : "BCH giữ nguyên điểm sau khi đối soát."),
+            diemSauPhucKhao: appealReplyForm.chapThuan ? newScoreNum : a.diemThamDinh,
+            thoiGianXuLy: new Date().toLocaleString("vi-VN")
+          };
+        }
+        return a;
+      });
+      syncStateToSupabase('appeals_list', next);
+      return next;
+    });
 
     // 2. Nếu chấp thuận sửa điểm, cập nhật reviewScores
     const critObj = DEFAULT_CRITERIA.find(c => c.ma === selectedAppeal.tieuChiMa);
@@ -6212,15 +6305,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       nguoiXacNhan: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Ban Chấp Hành Đoàn trường'
     };
 
-    setMovementPrizesList(prev => [prizeRecord, ...prev]);
+    setMovementPrizesList(prev => {
+      const next = [prizeRecord, ...prev];
+      syncStateToSupabase('movement_prizes_list', next);
+      return next;
+    });
 
     setMovementPrizeScores(prev => {
       const curScore = prev[prizeRecord.lopId] || 0;
       const newScore = Math.min(10.0, curScore + diemCong);
-      return {
+      const next = {
         ...prev,
         [prizeRecord.lopId]: newScore
       };
+      syncStateToSupabase('movement_prize_scores', next);
+      return next;
     });
 
     setAuditLogs(prev => [{
