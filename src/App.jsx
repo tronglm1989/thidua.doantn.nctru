@@ -3090,6 +3090,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const scorePatches = {};
           const reviewPatches = {};
           const orgPatches = {};
+          const bchAuthPatches = {};
 
           dbSysData.forEach(row => {
             const k = row.key_id;
@@ -3123,8 +3124,31 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               });
             } else if (k === 'audit_logs' && Array.isArray(d)) {
               setAuditLogs(d);
+            } else if (k === 'clb_global_suspension' && typeof d === 'object') {
+              setClbGlobalSuspension(d);
+              try {
+                localStorage.setItem('nct_clb_global_suspension', JSON.stringify(d));
+                localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(d));
+              } catch (err) {}
+            } else if (k.startsWith('bch_auth_') && typeof d === 'object') {
+              const uname = k.replace('bch_auth_', '');
+              bchAuthPatches[uname] = d;
+              try {
+                localStorage.setItem(k, JSON.stringify(d));
+              } catch (err) {}
             }
           });
+
+          if (Object.keys(bchAuthPatches).length > 0) {
+            setBchList(prev => {
+              const updated = prev.map(b => bchAuthPatches[b.username] ? { ...b, ...bchAuthPatches[b.username] } : b);
+              const existingUnames = new Set(updated.map(b => b.username));
+              const extraBch = Object.keys(bchAuthPatches)
+                .filter(u => !existingUnames.has(u) && bchAuthPatches[u]?.username)
+                .map(u => bchAuthPatches[u]);
+              return [...extraBch, ...updated];
+            });
+          }
 
           if (Object.keys(scorePatches).length > 0) {
             setScores(prev => {
@@ -3232,18 +3256,6 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
       const finalPass = profileForm.newPass ? await hashPassword(profileForm.newPass) : currentRealPass;
 
-      try {
-        await supabase
-          .from('tai_khoan_bch')
-          .update({
-            email: profileForm.email,
-            sdt: profileForm.sdt,
-            mat_khau: finalPass,
-            da_kich_hoat: true
-          })
-          .eq('username', bchProfile.username);
-      } catch (err) {}
-
       const updatedProfile = {
         ...bchProfile,
         email: profileForm.email,
@@ -3251,6 +3263,23 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         matKhau: finalPass,
         daKichHoat: true
       };
+      try {
+        await supabase
+          .from('tai_khoan_bch')
+          .upsert({
+            username: bchProfile.username,
+            ho_ten: bchProfile.hoTen || bchProfile.username,
+            chuc_vu: bchProfile.chucVu || 'BCH Đoàn trường',
+            vai_tro: bchProfile.vaiTro || 'bch_lop',
+            email: profileForm.email,
+            sdt: profileForm.sdt,
+            mat_khau: finalPass,
+            da_kich_hoat: true,
+            cac_lop_phu_trach: bchProfile.cacLop || []
+          }, { onConflict: 'username' });
+      } catch (err) {}
+      syncStateToSupabase(`bch_auth_${bchProfile.username}`, updatedProfile);
+
       setBchProfile(updatedProfile);
       setBchList(prev => prev.map(b => b.username === bchProfile.username ? updatedProfile : b));
       localStorage.setItem(`bch_auth_${bchProfile.username}`, JSON.stringify(updatedProfile));
@@ -3367,6 +3396,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     setBchList(prev => [newAccount, ...prev]);
     localStorage.setItem('bch_auth_' + cleanUser, JSON.stringify(newAccount));
+    try {
+      await supabase.from('tai_khoan_bch').upsert({
+        username: cleanUser,
+        ho_ten: newAccount.hoTen,
+        chuc_vu: newAccount.chucVu,
+        vai_tro: newAccount.vaiTro,
+        email: '',
+        sdt: '',
+        mat_khau: newAccount.matKhau,
+        da_kich_hoat: true,
+        cac_lop_phu_trach: assignedClasses
+      }, { onConflict: 'username' });
+    } catch (err) {}
+    syncStateToSupabase(`bch_auth_${cleanUser}`, newAccount);
     setShowCreateBchModal(false);
     setNewBchForm({
       hoTen: '',
@@ -3686,25 +3729,54 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         localStorage.setItem('nct_clb_list_2026_2027', JSON.stringify(updatedClbList));
       } else {
         // bch
+        const targetUname = resetTarget.username || resetTarget.id || resetTarget.ma;
+        const targetBchObj = bchList.find(b => b.username === targetUname) || DEFAULT_BCH_ACCOUNTS.find(b => b.username === targetUname) || {};
+        const nextBchObj = {
+          ...targetBchObj,
+          ...(JSON.parse(localStorage.getItem(`bch_auth_${targetUname}`) || '{}')),
+          username: targetUname,
+          matKhau: finalPass,
+          daKichHoat: !isResetToDefault
+        };
         try {
           await supabase
             .from('tai_khoan_bch')
-            .update({ mat_khau: finalPass, da_kich_hoat: !isResetToDefault })
-            .eq('username', resetTarget.username || resetTarget.id || resetTarget.ma);
+            .upsert({
+              username: targetUname,
+              ho_ten: nextBchObj.hoTen || targetUname,
+              chuc_vu: nextBchObj.chucVu || 'BCH Đoàn trường',
+              vai_tro: nextBchObj.vaiTro || 'bch_lop',
+              email: nextBchObj.email || '',
+              sdt: nextBchObj.sdt || '',
+              mat_khau: finalPass,
+              da_kich_hoat: !isResetToDefault,
+              cac_lop_phu_trach: nextBchObj.cacLop || []
+            }, { onConflict: 'username' });
         } catch (e) {}
+        syncStateToSupabase(`bch_auth_${targetUname}`, nextBchObj);
 
-        setBchList(prev => prev.map(b => (b.username === resetTarget.username || b.username === resetTarget.id || b.username === resetTarget.ma) ? { ...b, matKhau: finalPass, daKichHoat: !isResetToDefault } : b));
-        localStorage.setItem(`bch_auth_${resetTarget.username || resetTarget.id || resetTarget.ma}`, JSON.stringify({
-          ...(JSON.parse(localStorage.getItem(`bch_auth_${resetTarget.username || resetTarget.id || resetTarget.ma}`) || '{}')),
-          matKhau: finalPass,
-          daKichHoat: !isResetToDefault
-        }));
+        setBchList(prev => prev.map(b => b.username === targetUname ? { ...b, matKhau: finalPass, daKichHoat: !isResetToDefault } : b));
+        localStorage.setItem(`bch_auth_${targetUname}`, JSON.stringify(nextBchObj));
       }
 
       setAdminResetMsg(`✓ Cấp lại mật khẩu thành công! Mật khẩu mới là: ${rawFinalPass} (Đã mã hóa SHA-256)`);
       setTimeout(() => setShowResetModal(false), 2200);
     } catch (err) {
       setAdminResetMsg('Lỗi cập nhật: ' + err.message);
+    }
+  };
+
+  // ADMIN: Cập nhật & đồng bộ Lệnh nghỉ sinh hoạt 20 CLB toàn trường lên Supabase
+  const handleUpdateClbGlobalSuspension = (updatedObj, immediate = true) => {
+    setClbGlobalSuspension(updatedObj);
+    try {
+      localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updatedObj));
+      localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updatedObj));
+    } catch (e) {}
+    if (immediate) {
+      syncStateToSupabase('clb_global_suspension', updatedObj);
+    } else {
+      syncDebouncedToSupabase('clb_global_suspension', updatedObj, 800);
     }
   };
 
@@ -4179,17 +4251,6 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
 
       const hashedBchPass = await hashPassword(bchRegData.matKhau);
-      // 2. Cập nhật vào Supabase
-      await supabase
-        .from('tai_khoan_bch')
-        .update({
-          email: bchRegData.email,
-          sdt: bchRegData.sdt,
-          mat_khau: hashedBchPass,
-          da_kich_hoat: true
-        })
-        .eq('username', bchRegData.username);
-
       const updatedBCH = {
         ...targetBch,
         email: bchRegData.email,
@@ -4197,6 +4258,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         matKhau: hashedBchPass,
         daKichHoat: true
       };
+      // 2. Cập nhật (upsert) vào Supabase
+      await supabase
+        .from('tai_khoan_bch')
+        .upsert({
+          username: bchRegData.username,
+          ho_ten: targetBch?.hoTen || bchRegData.username,
+          chuc_vu: targetBch?.chucVu || 'BCH Đoàn trường',
+          vai_tro: targetBch?.vaiTro || 'bch_lop',
+          email: bchRegData.email,
+          sdt: bchRegData.sdt,
+          mat_khau: hashedBchPass,
+          da_kich_hoat: true,
+          cac_lop_phu_trach: targetBch?.cacLop || []
+        }, { onConflict: 'username' });
+      syncStateToSupabase(`bch_auth_${bchRegData.username}`, updatedBCH);
 
       setBchList(prev => prev.map(b => b.username === bchRegData.username ? updatedBCH : b));
       localStorage.setItem(`bch_auth_${bchRegData.username}`, JSON.stringify(updatedBCH));
@@ -4328,7 +4404,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           if (found) {
             const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
             const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
-            const validPasses = [found.mat_khau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+            const isActivated = Boolean(found.da_kich_hoat || localSaved.daKichHoat);
+            const validPasses = isActivated
+              ? [found.mat_khau, localSaved.matKhau].filter(Boolean)
+              : [found.mat_khau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
             let isBchPassOk1 = false;
             for (const vp of validPasses) {
               if (await verifyPassword(trimmedPass, vp)) { isBchPassOk1 = true; break; }
@@ -4361,16 +4440,28 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           (b.email && b.email.toLowerCase() === trimmedUser)
         );
         if (found) {
+          let syncedRemote = {};
+          try {
+            const { data: remoteRow } = await supabase
+              .from('du_lieu_hethong')
+              .select('data')
+              .eq('key_id', `bch_auth_${found.username}`)
+              .single();
+            if (remoteRow?.data) syncedRemote = remoteRow.data;
+          } catch (e) {}
           const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
           const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
-          const validPasses = [found.matKhau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+          const isActivated = Boolean(syncedRemote.daKichHoat || found.daKichHoat || localSaved.daKichHoat);
+          const validPasses = isActivated
+            ? [syncedRemote.matKhau, found.matKhau, localSaved.matKhau].filter(Boolean)
+            : [syncedRemote.matKhau, found.matKhau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
           let isBchPassOk2 = false;
           for (const vp of validPasses) {
             if (await verifyPassword(trimmedPass, vp)) { isBchPassOk2 = true; break; }
           }
 
           if (isBchPassOk2) {
-            matchedBCH = { ...found, ...localSaved };
+            matchedBCH = { ...found, ...localSaved, ...syncedRemote };
           } else {
             setLoginError(`Mật khẩu tài khoản đồng chí ${found.hoTen} không chính xác!`);
             return;
@@ -5663,6 +5754,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleTogglePublishDiscipline,
     handleToggleStudentDoanVien,
     handleTransferStudent,
+    handleUpdateClbGlobalSuspension,
     handleUploadDelegateCsv,
     handleUploadMasterStudentsCsv,
     honoredCategoryFilter,

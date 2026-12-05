@@ -4,7 +4,7 @@ import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 
 export default function ClubsTab({ ctx }) {
   const {
-    activeClubTarget, activeTab, adminSelectedClbId, classClbStats, clbGlobalSuspension, clbList, clbMemberRoleFilter, clbMemberSearch, clbMembers, clbSessions, clbSubTab, clbViewingId, currentClass, currentClb, handleApproveSession, handleDeleteBcnMember, handleDeleteMember, handleDeleteSession, handleOpenReportModal, handleToggleMemberActive, setAdminSelectedClbId, setClbGlobalSuspension, setClbList, setClbMemberRoleFilter, setClbMemberSearch, setClbMembers, setClbSessions, setClbSubTab, setClbViewingId, setEditClbInfoForm, setNewBcnForm, setPickMemberClassFilter, setPickMemberSearch, setPickMemberSelectedIds, setShowAddBcnModal, setShowAddMemberModal, setShowAddSessionModal, setShowClbClassBreakdown, setShowEditClbInfoModal, setShowPickMasterMemberModal, showClbClassBreakdown, userRole
+    activeClubTarget, activeTab, adminSelectedClbId, classClbStats, clbGlobalSuspension, clbList, clbMemberRoleFilter, clbMemberSearch, clbMembers, clbSessions, clbSubTab, clbViewingId, currentClass, currentClb, handleApproveSession, handleDeleteBcnMember, handleDeleteMember, handleDeleteSession, handleOpenReportModal, handleToggleMemberActive, setAdminSelectedClbId, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setClbList, setClbMemberRoleFilter, setClbMemberSearch, setClbMembers, setClbSessions, setClbSubTab, setClbViewingId, setEditClbInfoForm, setNewBcnForm, setPickMemberClassFilter, setPickMemberSearch, setPickMemberSelectedIds, setShowAddBcnModal, setShowAddMemberModal, setShowAddSessionModal, setShowClbClassBreakdown, setShowEditClbInfoModal, setShowPickMasterMemberModal, showClbClassBreakdown, userRole
   } = ctx;
 
   return (
@@ -111,6 +111,96 @@ export default function ClubsTab({ ctx }) {
                     </div>
                   )}
                 </div>
+
+                  {/* KHỐI QUẢN TRỊ ADMIN: THIẾT LẬP NGHỈ SINH HOẠT TOÀN BỘ 20 CLB VÌ HOẠT ĐỘNG TRƯỜNG */}
+                  {userRole === 'admin' && (
+                    <div style={{ background: clbGlobalSuspension.isSuspended ? '#fffbeb' : '#f0fdf4', border: clbGlobalSuspension.isSuspended ? '2px solid #f59e0b' : '1.5px solid #86efac', borderRadius: '12px', padding: '18px 22px', marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', maxWidth: '720px' }}>
+                        <span style={{ fontSize: '32px', lineHeight: 1 }}>{clbGlobalSuspension.isSuspended ? '⏸️' : '🎪'}</span>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                            <span style={{ background: clbGlobalSuspension.isSuspended ? '#fef3c7' : '#dcfce7', color: clbGlobalSuspension.isSuspended ? '#b45309' : '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: clbGlobalSuspension.isSuspended ? '1px solid #fde68a' : '1px solid #86efac' }}>
+                              {clbGlobalSuspension.isSuspended ? '⏸️ ĐANG BẬT LỆNH NGHỈ SINH HOẠT TẤT CẢ CLB' : '🟢 20 CLB ĐANG MỞ ĐĂNG KÝ BÌNH THƯỜNG'}
+                            </span>
+                            <span style={{ fontSize: '12px', color: '#64748b' }}>Thẩm quyền: Thường trực Đoàn & Trợ lý thanh niên</span>
+                          </div>
+                          <h4 style={{ margin: '2px 0 4px', color: clbGlobalSuspension.isSuspended ? '#92400e' : '#166534', fontSize: '16px', fontWeight: '800' }}>
+                            {clbGlobalSuspension.isSuspended 
+                              ? `Toàn bộ 20 CLB tạm nghỉ sinh hoạt (${clbGlobalSuspension.thoiGianApDung})`
+                              : 'Thiết lập nghỉ sinh hoạt tất cả 20 CLB vì kế hoạch/hoạt động của trường'}
+                          </h4>
+                          <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
+                            {clbGlobalSuspension.isSuspended 
+                              ? `📌 Lý do: ${clbGlobalSuspension.lyDo}. Toàn bộ 20 CLB bị tạm khóa chức năng đăng ký tuần mới và thông báo công khai ra trang chủ cho học sinh toàn trường.`
+                              : 'Khi trường tổ chức các hoạt động lớn (Ôn thi học kỳ tập trung, Hội trại 26/3, Lễ hội Xuân, Ngày hội tư vấn...), Admin bật lệnh này để tạm hoãn toàn bộ lịch sinh hoạt CLB.'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextState = !clbGlobalSuspension.isSuspended;
+                            let promptReason = clbGlobalSuspension.lyDo;
+                            if (nextState) {
+                              const inputReason = prompt('Nhập lý do nghỉ sinh hoạt toàn bộ 20 CLB (hiển thị trên Trang chủ):', clbGlobalSuspension.lyDo || 'Toàn trường tập trung hoạt động chung của trường');
+                              if (inputReason && inputReason.trim()) {
+                                promptReason = inputReason.trim();
+                              }
+                            }
+                            const updated = {
+                              ...clbGlobalSuspension,
+                              isSuspended: nextState,
+                              lyDo: promptReason
+                            };
+                            if (handleUpdateClbGlobalSuspension) handleUpdateClbGlobalSuspension(updated, true);
+                            else setClbGlobalSuspension(updated);
+                            alert(nextState 
+                              ? '✓ Đã BẬT lệnh nghỉ sinh hoạt cho toàn bộ 20 CLB! Các CLB sẽ không thể gửi lịch đăng ký mới và thông báo công khai đã xuất hiện trên trang chủ.' 
+                              : '✓ Đã HỦY lệnh nghỉ sinh hoạt toàn trường! 20 CLB có thể tiếp tục đăng ký sinh hoạt bình thường.'
+                            );
+                          }}
+                          style={{
+                            background: clbGlobalSuspension.isSuspended ? '#16a34a' : '#d97706',
+                            color: '#fff',
+                            border: 'none',
+                            padding: '10px 18px',
+                            borderRadius: '8px',
+                            fontWeight: 'bold',
+                            fontSize: '13px',
+                            cursor: 'pointer',
+                            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          <span>{clbGlobalSuspension.isSuspended ? '🟢' : '⏸️'}</span>
+                          <span>{clbGlobalSuspension.isSuspended ? 'Hủy Lệnh Nghỉ (Mở Lại Đăng Ký)' : 'Thiết Lập Nghỉ Tất Cả CLB'}</span>
+                        </button>
+
+                        {clbGlobalSuspension.isSuspended && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newReason = prompt('Cập nhật lại lý do nghỉ toàn trường hiển thị trên Trang chủ:', clbGlobalSuspension.lyDo);
+                              if (newReason && newReason.trim()) {
+                                const updated = { ...clbGlobalSuspension, lyDo: newReason.trim() };
+                                if (handleUpdateClbGlobalSuspension) handleUpdateClbGlobalSuspension(updated, true);
+                                else setClbGlobalSuspension(updated);
+                              }
+                            }}
+                            style={{ background: '#fff', color: '#005baa', border: '1px solid #cbd5e1', padding: '10px 14px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                          >
+                            ✏️ Đổi Lý Do
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* CẢNH BÁO KHÓA ĐĂNG KÝ KHI ADMIN BẬT LỆNH NGHỈ TOÀN TRƯỜNG DÀNH CHO TÀI KHOẢN CLB */}
 
                 {/* THANH 4 TABS CHỨC NĂNG CỦA CÂU LẠC BỘ (CHỈ HIỂN THỊ VỚI VAI TRÒ CLB HOẶC ADMIN) */}
                 {userRole !== 'chidoan' && (
@@ -830,101 +920,6 @@ export default function ClubsTab({ ctx }) {
               {/* PHÂN HỆ 2: LỊCH SINH HOẠT TUẦN & ĐIỂM DANH / BÁO CÁO (KHÔNG HIỆN VỚI CHI ĐOÀN) */}
               {userRole !== 'chidoan' && clbSubTab === 'sessions' && (
                 <div>
-                  {/* KHỐI QUẢN TRỊ ADMIN: THIẾT LẬP NGHỈ SINH HOẠT TOÀN BỘ 20 CLB VÌ HOẠT ĐỘNG TRƯỜNG */}
-                  {userRole === 'admin' && (
-                    <div style={{ background: clbGlobalSuspension.isSuspended ? '#fffbeb' : '#f0fdf4', border: clbGlobalSuspension.isSuspended ? '2px solid #f59e0b' : '1.5px solid #86efac', borderRadius: '12px', padding: '18px 22px', marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', maxWidth: '720px' }}>
-                        <span style={{ fontSize: '32px', lineHeight: 1 }}>{clbGlobalSuspension.isSuspended ? '⏸️' : '🎪'}</span>
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                            <span style={{ background: clbGlobalSuspension.isSuspended ? '#fef3c7' : '#dcfce7', color: clbGlobalSuspension.isSuspended ? '#b45309' : '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: clbGlobalSuspension.isSuspended ? '1px solid #fde68a' : '1px solid #86efac' }}>
-                              {clbGlobalSuspension.isSuspended ? '⏸️ ĐANG BẬT LỆNH NGHỈ SINH HOẠT TẤT CẢ CLB' : '🟢 20 CLB ĐANG MỞ ĐĂNG KÝ BÌNH THƯỜNG'}
-                            </span>
-                            <span style={{ fontSize: '12px', color: '#64748b' }}>Thẩm quyền: Thường trực Đoàn & Trợ lý thanh niên</span>
-                          </div>
-                          <h4 style={{ margin: '2px 0 4px', color: clbGlobalSuspension.isSuspended ? '#92400e' : '#166534', fontSize: '16px', fontWeight: '800' }}>
-                            {clbGlobalSuspension.isSuspended 
-                              ? `Toàn bộ 20 CLB tạm nghỉ sinh hoạt (${clbGlobalSuspension.thoiGianApDung})`
-                              : 'Thiết lập nghỉ sinh hoạt tất cả 20 CLB vì kế hoạch/hoạt động của trường'}
-                          </h4>
-                          <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
-                            {clbGlobalSuspension.isSuspended 
-                              ? `📌 Lý do: ${clbGlobalSuspension.lyDo}. Toàn bộ 20 CLB bị tạm khóa chức năng đăng ký tuần mới và thông báo công khai ra trang chủ cho học sinh toàn trường.`
-                              : 'Khi trường tổ chức các hoạt động lớn (Ôn thi học kỳ tập trung, Hội trại 26/3, Lễ hội Xuân, Ngày hội tư vấn...), Admin bật lệnh này để tạm hoãn toàn bộ lịch sinh hoạt CLB.'}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextState = !clbGlobalSuspension.isSuspended;
-                            let promptReason = clbGlobalSuspension.lyDo;
-                            if (nextState) {
-                              const inputReason = prompt('Nhập lý do nghỉ sinh hoạt toàn bộ 20 CLB (hiển thị trên Trang chủ):', clbGlobalSuspension.lyDo || 'Toàn trường tập trung hoạt động chung của trường');
-                              if (inputReason && inputReason.trim()) {
-                                promptReason = inputReason.trim();
-                              }
-                            }
-                            const updated = {
-                              ...clbGlobalSuspension,
-                              isSuspended: nextState,
-                              lyDo: promptReason
-                            };
-                            setClbGlobalSuspension(updated);
-                            try {
-                              localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated));
-                              localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated));
-                            } catch (e) {}
-                            alert(nextState 
-                              ? '✓ Đã BẬT lệnh nghỉ sinh hoạt cho toàn bộ 20 CLB! Các CLB sẽ không thể gửi lịch đăng ký mới và thông báo công khai đã xuất hiện trên trang chủ.' 
-                              : '✓ Đã HỦY lệnh nghỉ sinh hoạt toàn trường! 20 CLB có thể tiếp tục đăng ký sinh hoạt bình thường.'
-                            );
-                          }}
-                          style={{
-                            background: clbGlobalSuspension.isSuspended ? '#16a34a' : '#d97706',
-                            color: '#fff',
-                            border: 'none',
-                            padding: '10px 18px',
-                            borderRadius: '8px',
-                            fontWeight: 'bold',
-                            fontSize: '13px',
-                            cursor: 'pointer',
-                            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px'
-                          }}
-                        >
-                          <span>{clbGlobalSuspension.isSuspended ? '🟢' : '⏸️'}</span>
-                          <span>{clbGlobalSuspension.isSuspended ? 'Hủy Lệnh Nghỉ (Mở Lại Đăng Ký)' : 'Thiết Lập Nghỉ Tất Cả CLB'}</span>
-                        </button>
-
-                        {clbGlobalSuspension.isSuspended && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const newReason = prompt('Cập nhật lại lý do nghỉ toàn trường hiển thị trên Trang chủ:', clbGlobalSuspension.lyDo);
-                              if (newReason && newReason.trim()) {
-                                const updated = { ...clbGlobalSuspension, lyDo: newReason.trim() };
-                                setClbGlobalSuspension(updated);
-                                try {
-                                  localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated));
-                                  localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated));
-                                } catch (e) {}
-                              }
-                            }}
-                            style={{ background: '#fff', color: '#005baa', border: '1px solid #cbd5e1', padding: '10px 14px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
-                          >
-                            ✏️ Đổi Lý Do
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* CẢNH BÁO KHÓA ĐĂNG KÝ KHI ADMIN BẬT LỆNH NGHỈ TOÀN TRƯỜNG DÀNH CHO TÀI KHOẢN CLB */}
                   {userRole === 'clb' && clbGlobalSuspension.isSuspended && (
                     <div style={{ background: '#fef3c7', border: '2px solid #f59e0b', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(245,158,11,0.1)' }}>
                       <span style={{ fontSize: '30px' }}>🔒</span>

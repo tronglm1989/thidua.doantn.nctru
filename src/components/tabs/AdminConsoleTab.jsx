@@ -6,7 +6,7 @@ import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
-    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
+    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
   } = ctx;
 
   const [progressFilterStatus, setProgressFilterStatus] = useState('all'); // 'all' | 'not_submitted' | 'pending_review' | 'completed'
@@ -720,8 +720,8 @@ export default function AdminConsoleTab({ ctx }) {
                       onClick={() => {
                         const nextState = !clbGlobalSuspension.isSuspended;
                         const updated = { ...clbGlobalSuspension, isSuspended: nextState };
-                        setClbGlobalSuspension(updated);
-                        try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(updated)); localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(updated)); } catch(e){}
+                        if (handleUpdateClbGlobalSuspension) handleUpdateClbGlobalSuspension(updated, true);
+                        else setClbGlobalSuspension(updated);
                         alert(nextState ? '✓ Đã kích hoạt lệnh TẠM DỪNG sinh hoạt 20 CLB toàn trường!' : '✓ Đã MỞ LẠI cho phép 20 CLB đăng ký sinh hoạt bình thường!');
                       }}
                       style={{
@@ -740,7 +740,7 @@ export default function AdminConsoleTab({ ctx }) {
                     </button>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                         Lý do tạm dừng sinh hoạt toàn trường:
@@ -750,11 +750,9 @@ export default function AdminConsoleTab({ ctx }) {
                         value={clbGlobalSuspension.lyDo}
                         onChange={(e) => {
                           const val = e.target.value;
-                          setClbGlobalSuspension(prev => {
-                            const up = { ...prev, lyDo: val };
-                            try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(up)); } catch(err){}
-                            return up;
-                          });
+                          const up = { ...clbGlobalSuspension, lyDo: val };
+                          if (handleUpdateClbGlobalSuspension) handleUpdateClbGlobalSuspension(up, false);
+                          else setClbGlobalSuspension(up);
                         }}
                         placeholder="Ví dụ: Ôn thi Học kỳ I / Hoạt động tập trung toàn trường..."
                         style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
@@ -769,11 +767,9 @@ export default function AdminConsoleTab({ ctx }) {
                         value={clbGlobalSuspension.thoiGianApDung}
                         onChange={(e) => {
                           const val = e.target.value;
-                          setClbGlobalSuspension(prev => {
-                            const up = { ...prev, thoiGianApDung: val };
-                            try { localStorage.setItem('nct_clb_global_suspension', JSON.stringify(up)); } catch(err){}
-                            return up;
-                          });
+                          const up = { ...clbGlobalSuspension, thoiGianApDung: val };
+                          if (handleUpdateClbGlobalSuspension) handleUpdateClbGlobalSuspension(up, false);
+                          else setClbGlobalSuspension(up);
                         }}
                         placeholder="Ví dụ: Tuần này / 15/12 - 21/12"
                         style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
