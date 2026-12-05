@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 
 export default function HomeTab({ ctx }) {
   const {
     academicSemesterScores, activeTab, clbGlobalSuspension, clbList, clbSessions, dashboardHonoredPeriod, dashboardKPIs, filteredMilestones, getComprehensiveEmulationData, isDisciplinePublished, leaderboardPeriod, schoolHonoredRankings, scores, selectedAcademicYear, setActiveTab, setChidoanAuthMode, setContactTargetClass, setDashboardHonoredPeriod, setLeaderboardPeriod, setLoginRoleTab, setSelectedActId, setShowContactModal, setShowLoginModal, setTimelineMonthFilter, setTimelineTypeFilter, systemConfig, timelineMonthFilter, timelineTypeFilter, topActiveClasses, topLaggingClasses, userRole
   } = ctx;
+
+  const [showSecondarySections, setShowSecondarySections] = useState(true);
 
   return (
     <>
@@ -126,6 +128,111 @@ export default function HomeTab({ ctx }) {
 
             </div>
 
+
+            {/* 7. BẢNG CÔNG KHAI KẾT QUẢ THI ĐUA CHÍNH THỨC (CHIA THEO KHỐI — CHỈ HIỆN KHI ĐÃ CÔNG BỐ) */}
+            {isDisciplinePublished && getComprehensiveEmulationData && (
+              <div id="nct_public_results_section" style={{ background: '#fff', borderRadius: '14px', padding: '24px', boxShadow: '0 4px 16px rgba(0,91,170,0.1)', border: '2px solid #0284c7', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '2px solid #e2e8f0', paddingBottom: '14px', marginBottom: '18px' }}>
+                  <div>
+                    <div style={{ display: 'inline-block', background: '#dcfce7', color: '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', marginBottom: '6px' }}>
+                      📢 ĐÃ CÔNG BỐ CHÍNH THỨC • XẾP HẠNG ĐỘC LẬP THEO KHỐI
+                    </div>
+                    <h2 style={{ margin: 0, color: '#005baa', fontSize: '20px' }}>
+                      BẢNG KẾT QUẢ XẾP HẠNG THI ĐUA CHI ĐOÀN NĂM HỌC {selectedAcademicYear}
+                    </h2>
+                    <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#64748b' }}>
+                      Công khai Điểm Trật tự Kỷ luật, Điểm Học tập, Điểm Phong trào Đoàn và Điểm Trung Bình Xếp Hạng (làm tròn đến 3 chữ số sau dấu phẩy).
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden' }}>
+                    {[
+                      { id: 'HK1', label: 'Học kỳ I' },
+                      { id: 'HK2', label: 'Học kỳ II' },
+                      { id: 'CANAM', label: '⭐ Cả Năm' }
+                    ].map(p => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setLeaderboardPeriod(p.id)}
+                        style={{ padding: '7px 14px', border: 'none', background: leaderboardPeriod === p.id ? '#005baa' : 'transparent', color: leaderboardPeriod === p.id ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {[10, 11, 12].map(khoi => {
+                  const gradeClasses = DEFAULT_CLASSES
+                    .filter(c => c.khoi === khoi)
+                    .map(cls => ({ cls, comp: getComprehensiveEmulationData(cls, leaderboardPeriod) }))
+                    .sort((a, b) => {
+                      const rawA = parseFloat(a.comp.finalScore);
+                      const rawB = parseFloat(b.comp.finalScore);
+                      const sA = isNaN(rawA) ? -Infinity : rawA;
+                      const sB = isNaN(rawB) ? -Infinity : rawB;
+                      return sB - sA;
+                    });
+
+                  return (
+                    <div key={khoi} style={{ marginBottom: '24px' }}>
+                      <div style={{ background: '#eff6ff', color: '#005baa', padding: '8px 14px', borderRadius: '8px 8px 0 0', border: '1px solid #bfdbfe', fontWeight: '800', fontSize: '14.5px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>🏅 KHỐI {khoi} ({gradeClasses.length} Chi đoàn)</span>
+                        <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#475569' }}>Xếp hạng độc lập 1 → {gradeClasses.length}</span>
+                      </div>
+                      <div style={{ overflowX: 'auto', border: '1px solid #cbd5e1', borderTop: 'none', borderRadius: '0 0 8px 8px' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                          <thead>
+                            <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                              <th style={{ padding: '9px 8px', width: '65px', textAlign: 'center' }}>Hạng</th>
+                              <th style={{ padding: '9px 10px' }}>Chi đoàn</th>
+                              <th style={{ padding: '9px 10px' }}>GVCN</th>
+                              <th style={{ padding: '9px 10px', textAlign: 'center', background: '#f0fdf4', color: '#166534' }}>🛡️ Trật tự Kỷ luật</th>
+                              <th style={{ padding: '9px 10px', textAlign: 'center', background: '#fffbeb', color: '#92400e' }}>📚 Học tập</th>
+                              <th style={{ padding: '9px 10px', textAlign: 'center', background: '#f5f3ff', color: '#6b21a8' }}>🎪 Phong trào</th>
+                              <th style={{ padding: '9px 10px', textAlign: 'right', background: '#eff6ff', color: '#1e40af' }}>⭐ Điểm TB Xếp Hạng</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {gradeClasses.map(({ cls, comp }, idx) => (
+                              <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                <td style={{ padding: '8px', textAlign: 'center', fontWeight: 'bold', color: comp.hasScore && idx < 3 ? '#d97706' : '#64748b' }}>
+                                  {!comp.hasScore ? '—' : (idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1)}
+                                </td>
+                                <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                                <td style={{ padding: '8px 10px', color: '#334155' }}>{cls.gv}</td>
+                                <td style={{ padding: '8px 10px', textAlign: 'center', fontWeight: 'bold', color: '#16a34a', background: '#f0fdf4' }}>{comp.kyLuat}</td>
+                                <td style={{ padding: '8px 10px', textAlign: 'center', fontWeight: 'bold', color: '#b45309', background: '#fffbeb' }}>{comp.hocTap}</td>
+                                <td style={{ padding: '8px 10px', textAlign: 'center', fontWeight: 'bold', color: '#7c3aed', background: '#f5f3ff' }}>{comp.phongTrao}</td>
+                                <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: '800', fontSize: '14.5px', color: '#005baa', background: '#eff6ff' }}>{comp.finalScore}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+
+            {/* NÚT THU GỌN / MỞ RỘNG CÁC BẢNG CHI TIẾT ĐỂ TRANG CHỦ GỌN HƠN */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', padding: '10px 16px', background: '#fff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+              <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>
+                📌 Bảng vàng, Lịch CLB, Timeline & Bảng theo dõi phong trào
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowSecondarySections(prev => !prev)}
+                style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '6px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+              >
+                {showSecondarySections ? '🔼 Thu gọn bớt Trang chủ' : '🔽 Mở rộng xem chi tiết'}
+              </button>
+            </div>
+
+            {showSecondarySections && (
+              <>
 
             {/* ========================================================================= */}
             {/* BẢNG VÀNG VINH DANH HỌC SINH TIÊU BIỂU CẤP TRƯỜNG (DASHBOARD CHÍNH) */}
@@ -304,7 +411,7 @@ export default function HomeTab({ ctx }) {
                 }
 
                 return (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
                     {approvedSessions.map(sess => {
                       const clubInfo = clbList.find(c => c.id === sess.clbId) || { ten: 'Câu Lạc Bộ', linhVuc: 'Học sinh', logo: '/logo-truong.png' };
                       return (
@@ -536,7 +643,7 @@ export default function HomeTab({ ctx }) {
             </div>
 
             {/* 5. HAI BẢNG THỐNG KÊ CHI TIẾT: TOP 10 TÍCH CỰC & TOP 5 CHẬM TIẾN ĐỘ */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: '24px', marginBottom: '35px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '24px', marginBottom: '35px' }}>
               
               {/* BẢNG VÀNG: TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT */}
               <div style={{ background: '#fff', borderRadius: '14px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #16a34a' }}>
@@ -707,6 +814,9 @@ export default function HomeTab({ ctx }) {
 
             </div>
 
+              </>
+            )}
+
             {/* 6. GIAO DIỆN 4 THẺ CỔNG CHỨC NĂNG CHÍNH */}
             <div style={{ marginBottom: '35px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '25px' }}>
@@ -740,7 +850,7 @@ export default function HomeTab({ ctx }) {
                   <div style={{ fontSize: '26px', fontWeight: '800', color: '#eab308', marginBottom: '6px' }}>03</div>
                   <h3 style={{ margin: '0 0 8px', fontSize: '17px' }}>Đề cử Khen thưởng</h3>
                   <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, marginBottom: '14px' }}>
-                    Đề cử danh hiệu "Học sinh 3 tốt" các cấp, đoàn viên ưu tú tham gia lớp nhận thức về Đảng để nhận điểm cộng mục VI.1 & VI.2.
+                    Đề cử danh hiệu "Học sinh 3 tốt" các cấp và bình chọn Đoàn viên ưu tú, Học sinh tiêu biểu cấp trường.
                   </p>
                   <button onClick={() => { if (!userRole) { setLoginRoleTab('chidoan'); setChidoanAuthMode('login'); setShowLoginModal(true); } else { setActiveTab('nominate'); } }} style={{ background: '#fefce8', color: '#ca8a04', border: '1px solid #fef08a', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
                     Gửi đề cử ➜
@@ -796,93 +906,6 @@ export default function HomeTab({ ctx }) {
               )}
             </div>
 
-
-            {/* 7. BẢNG CÔNG KHAI KẾT QUẢ THI ĐUA CHÍNH THỨC (CHIA THEO KHỐI — CHỈ HIỆN KHI ĐÃ CÔNG BỐ) */}
-            {isDisciplinePublished && getComprehensiveEmulationData && (
-              <div id="nct_public_results_section" style={{ background: '#fff', borderRadius: '14px', padding: '24px', boxShadow: '0 4px 16px rgba(0,91,170,0.1)', border: '2px solid #0284c7', marginBottom: '30px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '2px solid #e2e8f0', paddingBottom: '14px', marginBottom: '18px' }}>
-                  <div>
-                    <div style={{ display: 'inline-block', background: '#dcfce7', color: '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', marginBottom: '6px' }}>
-                      📢 ĐÃ CÔNG BỐ CHÍNH THỨC • XẾP HẠNG ĐỘC LẬP THEO KHỐI
-                    </div>
-                    <h2 style={{ margin: 0, color: '#005baa', fontSize: '20px' }}>
-                      BẢNG KẾT QUẢ XẾP HẠNG THI ĐUA CHI ĐOÀN NĂM HỌC {selectedAcademicYear}
-                    </h2>
-                    <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#64748b' }}>
-                      Công khai Điểm Trật tự Kỷ luật, Điểm Học tập, Điểm Phong trào Đoàn và Điểm Trung Bình Xếp Hạng (làm tròn đến 3 chữ số sau dấu phẩy).
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden' }}>
-                    {[
-                      { id: 'HK1', label: 'Học kỳ I' },
-                      { id: 'HK2', label: 'Học kỳ II' },
-                      { id: 'CANAM', label: '⭐ Cả Năm' }
-                    ].map(p => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => setLeaderboardPeriod(p.id)}
-                        style={{ padding: '7px 14px', border: 'none', background: leaderboardPeriod === p.id ? '#005baa' : 'transparent', color: leaderboardPeriod === p.id ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {[10, 11, 12].map(khoi => {
-                  const gradeClasses = DEFAULT_CLASSES
-                    .filter(c => c.khoi === khoi)
-                    .map(cls => ({ cls, comp: getComprehensiveEmulationData(cls, leaderboardPeriod) }))
-                    .sort((a, b) => {
-                      const rawA = parseFloat(a.comp.finalScore);
-                      const rawB = parseFloat(b.comp.finalScore);
-                      const sA = isNaN(rawA) ? -Infinity : rawA;
-                      const sB = isNaN(rawB) ? -Infinity : rawB;
-                      return sB - sA;
-                    });
-
-                  return (
-                    <div key={khoi} style={{ marginBottom: '24px' }}>
-                      <div style={{ background: '#eff6ff', color: '#005baa', padding: '8px 14px', borderRadius: '8px 8px 0 0', border: '1px solid #bfdbfe', fontWeight: '800', fontSize: '14.5px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span>🏅 KHỐI {khoi} ({gradeClasses.length} Chi đoàn)</span>
-                        <span style={{ fontSize: '12px', fontWeight: 'normal', color: '#475569' }}>Xếp hạng độc lập 1 → {gradeClasses.length}</span>
-                      </div>
-                      <div style={{ overflowX: 'auto', border: '1px solid #cbd5e1', borderTop: 'none', borderRadius: '0 0 8px 8px' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
-                          <thead>
-                            <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                              <th style={{ padding: '9px 8px', width: '65px', textAlign: 'center' }}>Hạng</th>
-                              <th style={{ padding: '9px 10px' }}>Chi đoàn</th>
-                              <th style={{ padding: '9px 10px' }}>GVCN</th>
-                              <th style={{ padding: '9px 10px', textAlign: 'center', background: '#f0fdf4', color: '#166534' }}>🛡️ Trật tự Kỷ luật</th>
-                              <th style={{ padding: '9px 10px', textAlign: 'center', background: '#fffbeb', color: '#92400e' }}>📚 Học tập</th>
-                              <th style={{ padding: '9px 10px', textAlign: 'center', background: '#f5f3ff', color: '#6b21a8' }}>🎪 Phong trào</th>
-                              <th style={{ padding: '9px 10px', textAlign: 'right', background: '#eff6ff', color: '#1e40af' }}>⭐ Điểm TB Xếp Hạng</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {gradeClasses.map(({ cls, comp }, idx) => (
-                              <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
-                                <td style={{ padding: '8px', textAlign: 'center', fontWeight: 'bold', color: comp.hasScore && idx < 3 ? '#d97706' : '#64748b' }}>
-                                  {!comp.hasScore ? '—' : (idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1)}
-                                </td>
-                                <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
-                                <td style={{ padding: '8px 10px', color: '#334155' }}>{cls.gv}</td>
-                                <td style={{ padding: '8px 10px', textAlign: 'center', fontWeight: 'bold', color: '#16a34a', background: '#f0fdf4' }}>{comp.kyLuat}</td>
-                                <td style={{ padding: '8px 10px', textAlign: 'center', fontWeight: 'bold', color: '#b45309', background: '#fffbeb' }}>{comp.hocTap}</td>
-                                <td style={{ padding: '8px 10px', textAlign: 'center', fontWeight: 'bold', color: '#7c3aed', background: '#f5f3ff' }}>{comp.phongTrao}</td>
-                                <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: '800', fontSize: '14.5px', color: '#005baa', background: '#eff6ff' }}>{comp.finalScore}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
 
           </div>
         )}

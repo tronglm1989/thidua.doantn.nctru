@@ -467,6 +467,19 @@ export default function ReviewTab({ ctx }) {
                       </button>
                     </div>
                   </div>
+                  {/* Thanh lưu nhanh cố định khi cuộn Bàn Thẩm Định */}
+                  <div style={{ position: 'sticky', bottom: '12px', zIndex: 40, marginTop: '14px', background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(6px)', border: '1.5px solid #005baa', borderRadius: '10px', padding: '9px 14px', boxShadow: '0 6px 20px rgba(0,91,170,0.16)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#005baa' }}>
+                      Chi đoàn {targetCls?.ten_lop} • Thẩm định: <span style={{ color: '#16a34a', fontSize: '15px' }}>{sumRev.toFixed(1)}đ</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSaveReview}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '7px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                    >
+                      💾 Lưu Nhanh Điểm Thẩm Định
+                    </button>
+                  </div>
                 </div>
               );
             })()}

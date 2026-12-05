@@ -678,6 +678,37 @@ export default function ScoresTab({ ctx }) {
               })()}
             </div>
           
+            {/* THANH LƯU NHANH CỐ ĐỊNH KHI CUỘN BẢNG 29 TIÊU CHÍ */}
+            {!systemConfig.daKhoaNopBai && !isArchiveYear && (() => {
+              const cidNow = currentClass?.id;
+              const isLockedBySubmit = cidNow && scores[cidNow]?._trangThaiNop === 'da_gui' && reviewScores[cidNow]?._trangThaiTraVe !== 'tra_ve';
+              if (isLockedBySubmit) return null;
+              return (
+                <div style={{ position: 'sticky', bottom: '12px', zIndex: 40, marginTop: '16px', background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(6px)', border: '1.5px solid #cbd5e1', borderRadius: '10px', padding: '10px 14px', boxShadow: '0 6px 20px rgba(0,0,0,0.12)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#005baa' }}>
+                    Tổng tự chấm: <span style={{ fontSize: '15px' }}>{totalSummary.total} / 110 đ</span>
+                    {saveStatus && <span style={{ marginLeft: '10px', fontSize: '12px', color: saveStatus.startsWith('⚠️') ? '#dc2626' : '#16a34a' }}>• {saveStatus}</span>}
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAssessment(false)}
+                      style={{ background: '#f1f5f9', color: '#0f172a', border: '1px solid #94a3b8', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                    >
+                      💾 Lưu Nháp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAssessment(true)}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '7px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                    >
+                      📤 Gửi Chính Thức
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* LỊCH SỬ ĐƠN PHẢN HỒI & PHÚC KHẢO ĐIỂM CỦA LỚP */}
             {(() => {
               const myAppeals = appealsList.filter(a => a.lopId === currentClass?.id);

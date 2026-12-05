@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
+
+  const [dvHoTen, setDvHoTen] = useState('');
+  const [dvThanhTich, setDvThanhTich] = useState('');
 
   return (
     <>
@@ -885,7 +888,7 @@ export default function NominateTab({ ctx }) {
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '22px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '22px' }}>
                     {/* CỘT 1: ĐỀ CỬ DANH SÁCH ĐOÀN VIÊN ƯU TÚ */}
                     <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
@@ -931,22 +934,54 @@ export default function NominateTab({ ctx }) {
                             accept=".csv"
                             onChange={(e) => {
                               const file = e.target.files && e.target.files[0];
-                              if (file) {
-                                alert(`✓ Đã tiếp nhận file danh sách đề cử Đoàn viên ưu tú: ${file.name}. Hồ sơ đã chuyển đến Thường trực Đoàn trường thẩm định!`);
-                              }
+                              if (!file) return;
+                              const reader = new FileReader();
+                              reader.onload = (evt) => {
+                                const text = String(evt.target?.result || '');
+                                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                                const parsed = [];
+                                lines.forEach(line => {
+                                  if (line.includes('STT') || line.includes('Ho_Va_Ten') || line.includes('DANH SÁCH')) return;
+                                  const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+                                  if (cols.length >= 2 && cols[1]) {
+                                    parsed.push({
+                                      hoTen: cols[1],
+                                      xepLoaiDv: cols[4] || 'Xuất sắc',
+                                      thanhTich: [cols[5] ? `Học lực: ${cols[5]}` : '', cols[6] ? `Hạnh kiểm: ${cols[6]}` : '', cols[7] || ''].filter(Boolean).join(' • ')
+                                    });
+                                  }
+                                });
+                                if (parsed.length > 0 && handleAddDvUuTu) {
+                                  handleAddDvUuTu(parsed);
+                                  alert(`✓ Đã nạp và lưu thành công ${parsed.length} Đoàn viên ưu tú từ file ${file.name}!`);
+                                } else {
+                                  alert('⚠️ Không đọc được dữ liệu hợp lệ từ file CSV. Vui lòng tải file mẫu để điền đúng cột.');
+                                }
+                              };
+                              reader.readAsText(file, 'utf-8');
+                              e.target.value = '';
                             }}
                             style={{ display: 'none' }}
                           />
                         </label>
                       </div>
 
-                      <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào hệ thống Đoàn trường!'); }}>
+                      <form onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!dvHoTen.trim()) return;
+                        if (handleAddDvUuTu) {
+                          handleAddDvUuTu([{ hoTen: dvHoTen.trim(), thanhTich: dvThanhTich.trim() }]);
+                        }
+                        setDvHoTen('');
+                        setDvThanhTich('');
+                        alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào hệ thống Đoàn trường!');
+                      }}>
                         <div style={{ marginBottom: '10px' }}>
                           {(() => {
                             const dvList = (masterStudents || []).filter(s => (!currentClass || String(s.lopId) === String(currentClass.id)) && s.laDoanVien);
                             if (dvList.length > 0) {
                               return (
-                                <select id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" required style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}>
+                                <select id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}>
                                   <option value="">-- Chọn Đoàn viên ưu tú từ danh sách Đoàn viên lớp ({dvList.length} ĐV) --</option>
                                   {dvList.map(s => (
                                     <option key={s.id} value={s.hoTen}>{s.hoTen} ({s.tenLop})</option>
@@ -955,18 +990,97 @@ export default function NominateTab({ ctx }) {
                               );
                             }
                             return (
-                              <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required placeholder="Họ và tên đoàn viên ưu tú (Chưa có DS Đoàn viên lớp)..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                              <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} placeholder="Họ và tên đoàn viên ưu tú (Chưa có DS Đoàn viên lớp)..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                             );
                           })()}
                         </div>
                         <div style={{ marginBottom: '10px' }}>
-                          <textarea id="nct_nominatetab_textarea_10" name="nct_nominatetab_textarea_10" rows="2" placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                          <textarea id="nct_nominatetab_textarea_10" name="nct_nominatetab_textarea_10" rows="2" value={dvThanhTich} onChange={(e) => setDvThanhTich(e.target.value)} placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
                         </div>
                         <button type="submit" style={{ width: '100%', background: '#005baa', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
                           Gửi Đề Cử Đoàn Viên Ưu Tú ➜
                         </button>
                       </form>
                     </div>
+
+                    {/* CỘT 2: DANH SÁCH ĐOÀN VIÊN ƯU TÚ ĐÃ LƯU TRÊN HỆ THỐNG */}
+                    {(() => {
+                      const visibleDvList = (dvUuTuList || []).filter(item => {
+                        if (item.namHoc && item.namHoc !== selectedAcademicYear) return false;
+                        if (userRole === 'chidoan' && currentClass) {
+                          return String(item.lopId) === String(currentClass.id);
+                        }
+                        return true;
+                      });
+                      return (
+                        <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+                            <div>
+                              <h3 style={{ color: '#15803d', margin: 0, fontSize: '16px', fontWeight: 'bold' }}>
+                                📋 Danh Sách Đã Đề Cử ({visibleDvList.length} ĐV)
+                              </h3>
+                              <div style={{ fontSize: '12px', color: '#64748b' }}>
+                                {userRole === 'chidoan' ? `Chi đoàn ${currentClass?.ten_lop}` : 'Tổng hợp tất cả các Chi đoàn gửi lên'}
+                              </div>
+                            </div>
+                            {userRole === 'admin' && visibleDvList.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const headers = ['STT', 'Ho_Va_Ten', 'Chi_Doan', 'Khoi', 'Thanh_Tich', 'Ngay_Gui'];
+                                  const rows = visibleDvList.map((d, i) => [i + 1, `"${d.hoTen}"`, d.tenLop, d.khoi, `"${(d.thanhTich || '').replace(/"/g, '""')}"`, d.ngayDeCu || '']);
+                                  const csv = "\ufeff" + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                                  const url = URL.createObjectURL(blob);
+                                  const a = document.createElement('a');
+                                  a.href = url;
+                                  a.download = `Tong_Hop_Doan_Vien_Uu_Tu_${selectedAcademicYear}.csv`;
+                                  a.click();
+                                }}
+                                style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                              >
+                                📥 Xuất Excel
+                              </button>
+                            )}
+                          </div>
+
+                          {visibleDvList.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '24px 12px', color: '#64748b', fontSize: '13px', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1' }}>
+                              Chưa có hồ sơ Đoàn viên ưu tú nào được gửi lên trong năm học này.
+                            </div>
+                          ) : (
+                            <div style={{ maxHeight: '340px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                              {visibleDvList.map((dv, idx) => (
+                                <div key={dv.id} style={{ padding: '10px 12px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                                  <div>
+                                    <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '13.5px' }}>
+                                      {idx + 1}. {dv.hoTen} <span style={{ color: '#475569', fontWeight: '600', fontSize: '12px' }}>({dv.tenLop})</span>
+                                    </div>
+                                    {dv.thanhTich && (
+                                      <div style={{ fontSize: '12px', color: '#334155', marginTop: '3px' }}>{dv.thanhTich}</div>
+                                    )}
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>Ngày gửi: {dv.ngayDeCu}</div>
+                                  </div>
+                                  {(userRole === 'admin' || (userRole === 'chidoan' && currentClass && String(dv.lopId) === String(currentClass.id))) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (window.confirm(`Xóa đề cử "${dv.hoTen}"?`) && handleDeleteDvUuTu) {
+                                          handleDeleteDvUuTu(dv.id);
+                                        }
+                                      }}
+                                      style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '4px 8px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}
+                                    >
+                                      🗑️
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                                       </div>
                 </div>

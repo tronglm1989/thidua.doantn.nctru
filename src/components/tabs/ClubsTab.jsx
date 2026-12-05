@@ -1071,7 +1071,7 @@ export default function ClubsTab({ ctx }) {
                       </div>
                     </div>
                   ) : (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '18px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '18px' }}>
                       {clubSessionsList.map(sess => {
                         const isOff = sess.loaiLich === 'nghi_sinh_hoat';
                         const percentAtt = sess.tongSo > 0 ? Math.round(((sess.coMat || sess.tongSo) / sess.tongSo) * 100) : 100;

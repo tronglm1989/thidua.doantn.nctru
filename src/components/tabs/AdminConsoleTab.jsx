@@ -500,7 +500,7 @@ ${parts.join('\n')}
                 </div>
 
                 {/* BẢNG 2 & BẢNG 3: TIẾN ĐỘ BCH & 20 CLB */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '20px' }}>
                   {/* Bảng 2: Tiến độ 16 Cán bộ BCH */}
                   <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '18px' }}>
                     <h3 style={{ margin: '0 0 12px', color: '#005baa', fontSize: '15.5px' }}>👥 2. TIẾN ĐỘ CHẤM CỦA CÁN BỘ BCH</h3>
@@ -1172,7 +1172,7 @@ ${parts.join('\n')}
                     : 'Đang tổng hợp';
 
                   return (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '20px', marginBottom: '28px' }}>
                       {/* Thẻ Năm học 2026 - 2027 Hiện hành */}
                       <div
                         style={{

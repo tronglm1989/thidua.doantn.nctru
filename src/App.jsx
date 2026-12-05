@@ -1063,26 +1063,43 @@ export default function App() {
 
 
 
-  // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — CHUẨN HÓA GVCN.DOCX
+  // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — ĐÚNG ĐỐI TƯỢNG & THÔNG TIN THẬT
   const topLaggingClasses = useMemo(() => {
     const list = [];
     const now = new Date();
-    
+    const seenClassIds = new Set();
+
+    const getEligibleForAct = (act) => {
+      if (!act) return [];
+      if (act.doiTuong === 'KHOI_10') return DEFAULT_CLASSES.filter(c => c.khoi === 10);
+      if (act.doiTuong === 'KHOI_11') return DEFAULT_CLASSES.filter(c => c.khoi === 11);
+      if (act.doiTuong === 'KHOI_12') return DEFAULT_CLASSES.filter(c => c.khoi === 12);
+      if (act.doiTuong === 'KHOI_10_11') return DEFAULT_CLASSES.filter(c => c.khoi === 10 || c.khoi === 11);
+      if (act.doiTuong === 'TUY_CHON') return DEFAULT_CLASSES.filter(c => (act.cacLopChiDinh || []).includes(c.ten_lop));
+      return DEFAULT_CLASSES;
+    };
+
     (activitiesList || []).forEach(act => {
       if (act.tinhChat === 'BAT_BUOC' && act.hanChot && new Date(act.hanChot) < now && !act.isPastActivity) {
         const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
-        DEFAULT_CLASSES.forEach(c => {
-          if (!regs[c.id]) {
+        getEligibleForAct(act).forEach(c => {
+          if (!regs[c.id] && !seenClassIds.has(`${act.id}_${c.id}`)) {
+            seenClassIds.add(`${act.id}_${c.id}`);
+            const bchName = getBchForClass(c.ten_lop);
+            const bchObj = (bchList || []).find(b => b.hoTen === bchName || (b.cacLop && b.cacLop.includes(c.ten_lop)));
+            const org = (classOrgData && classOrgData[c.id]) || {};
+            const clsObj = (classesList || []).find(cl => cl.id === c.id) || c;
             list.push({
-              id: c.id,
+              id: `${act.id}_${c.id}`,
+              classId: c.id,
               ten: c.ten_lop,
               khoi: c.khoi,
-              gv: c.gv,
-              bchPhuTrach: 'BCH Đoàn trường',
-              bchSdt: '0912.345.000',
+              gv: clsObj.gv || c.gv,
+              bchPhuTrach: bchName || 'BCH Đoàn trường',
+              bchSdt: bchObj?.sdt || 'Chưa cập nhật SĐT',
               bchCum: `Khối ${c.khoi}`,
-              sdtBiThu: 'Chưa cập nhật',
-              emailLop: `chidoan.${c.ten_lop.toLowerCase()}@thptnct.edu.vn`,
+              sdtBiThu: org.sdtBiThu || clsObj.sdt || 'Chưa cập nhật',
+              emailLop: org.emailBiThu || clsObj.email || `chidoan.${c.ten_lop.toLowerCase()}@thptnct.edu.vn`,
               nhiemVuCham: `Chưa đăng ký hoạt động bắt buộc: ${act.ten}`,
               tiendo: 'Chưa hoàn thành',
               mucDo: '🔴 Quá hạn / Cần đôn đốc',
@@ -1094,7 +1111,7 @@ export default function App() {
     });
 
     return list.slice(0, 5);
-  }, [activitiesList, activityRegistrations]);
+  }, [activitiesList, activityRegistrations, bchList, classOrgData, classesList]);
 
   // // Lấy danh sách lớp đủ điều kiện tham gia hoạt động
   const getEligibleClasses = (act) => {
@@ -2139,6 +2156,49 @@ const isCurrentClassEligible = (act) => {
     uyVienBCH: '',
     sdtUyVien: ''
   });
+
+  // Danh sách Đoàn viên ưu tú được Chi đoàn đề cử (Lưu thật + đồng bộ Supabase)
+  const [dvUuTuList, setDvUuTuList] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_dv_uu_tu_list_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return [];
+  });
+
+  const handleAddDvUuTu = (items) => {
+    if (!Array.isArray(items) || items.length === 0) return;
+    const targetCls = currentClass || DEFAULT_CLASSES[0];
+    const nowStr = new Date().toLocaleDateString('vi-VN');
+    const newRecords = items.map((it, idx) => ({
+      id: Date.now() + idx + Math.floor(Math.random() * 1000),
+      lopId: it.lopId || targetCls.id,
+      tenLop: it.tenLop || targetCls.ten_lop,
+      khoi: it.khoi || targetCls.khoi,
+      hoTen: String(it.hoTen || '').trim(),
+      thanhTich: String(it.thanhTich || '').trim(),
+      xepLoaiDv: it.xepLoaiDv || 'Xuất sắc',
+      ngayDeCu: nowStr,
+      namHoc: selectedAcademicYear
+    })).filter(r => r.hoTen);
+
+    if (newRecords.length === 0) return;
+    setDvUuTuList(prev => {
+      const next = [...newRecords, ...prev];
+      try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dv_uu_tu_list', next);
+      return next;
+    });
+  };
+
+  const handleDeleteDvUuTu = (id) => {
+    setDvUuTuList(prev => {
+      const next = prev.filter(x => x.id !== id);
+      try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dv_uu_tu_list', next);
+      return next;
+    });
+  };
 
   // Danh sách Đoàn viên ưu tú được giới thiệu học Lớp bồi dưỡng nhận thức về Đảng
   const [partyNomineesList, setPartyNomineesList] = useState(() => {
@@ -3204,6 +3264,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               setAppealsList(d);
             } else if (k === 'hs3tot_list' && Array.isArray(d)) {
               setHs3totList(d);
+            } else if (k === 'dv_uu_tu_list' && Array.isArray(d)) {
+              setDvUuTuList(d);
+              try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'honored_students' && Array.isArray(d)) {
               setHonoredStudents(d);
             } else if (k === 'movement_prizes_list' && Array.isArray(d)) {
@@ -4927,7 +4990,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       if (res && res.thamGia) {
         t4tbCount++;
         const pts = parseFloat(res.diemCong);
-        t4tbScore += (!isNaN(pts) && pts > 0) ? pts : 2.0;
+        t4tbScore += (!isNaN(pts) && pts > 0) ? pts : 0.5;
         t4tbNames.push(act.ten);
       }
     });
@@ -6905,6 +6968,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     newSessionForm,
     newSingleStudentForm,
     nominateSubTab,
+    dvUuTuList,
+    handleAddDvUuTu,
+    handleDeleteDvUuTu,
     partyNomineesList,
     pickMemberClassFilter,
     pickMemberNongCot,
@@ -7153,6 +7219,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       <ClubAndLoginModals ctx={ctx} />
       <AdminAndHonoredModals ctx={ctx} />
       <Footer ctx={ctx} />
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        title="Quay lại đầu trang"
+        style={{
+          position: 'fixed',
+          bottom: '20px',
+          right: '20px',
+          zIndex: 950,
+          width: '44px',
+          height: '44px',
+          borderRadius: '50%',
+          background: '#005baa',
+          color: '#fff',
+          border: '2px solid #fff',
+          boxShadow: '0 4px 12px rgba(0,91,170,0.35)',
+          fontSize: '18px',
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+      >
+        ⬆️
+      </button>
     </div>
   );
 }

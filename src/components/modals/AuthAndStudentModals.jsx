@@ -732,7 +732,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 />
               </div>
 
-              {/* CHỌN TIÊU CHÍ THI ĐUA LIÊN KẾT (TỪ 28 TIÊU CHÍ CHUẨN) & ĐIỂM CỘNG */}
+              {/* CHỌN TIÊU CHÍ THI ĐUA LIÊN KẾT (TỪ 29 TIÊU CHÍ CHUẨN) & ĐIỂM CỘNG */}
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
@@ -759,7 +759,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           setNewActForm(prev => ({
                             ...prev,
                             tieuChiLienKet: val,
-                            diemCong: matchedCrit ? (matchedCrit.diemMax > 5 ? 2.0 : matchedCrit.diemMax) : prev.diemCong
+                            diemCong: matchedCrit ? (matchedCrit.ma === 'II.6' ? 0.5 : (matchedCrit.diemMax > 5 ? 2.0 : matchedCrit.diemMax)) : prev.diemCong
                           }));
                         }
                       }}
@@ -1064,7 +1064,7 @@ export default function AuthAndStudentModals({ ctx }) {
                 />
               </div>
 
-              {/* CHỌN TIÊU CHÍ THI ĐUA LIÊN KẾT (TỪ 28 TIÊU CHÍ CHUẨN) & ĐIỂM CỘNG */}
+              {/* CHỌN TIÊU CHÍ THI ĐUA LIÊN KẾT (TỪ 29 TIÊU CHÍ CHUẨN) & ĐIỂM CỘNG */}
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
@@ -1091,7 +1091,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           setEditActForm(prev => ({
                             ...prev,
                             tieuChiLienKet: val,
-                            diemCong: matchedCrit ? (matchedCrit.diemMax > 5 ? 2.0 : matchedCrit.diemMax) : prev.diemCong
+                            diemCong: matchedCrit ? (matchedCrit.ma === 'II.6' ? 0.5 : (matchedCrit.diemMax > 5 ? 2.0 : matchedCrit.diemMax)) : prev.diemCong
                           }));
                         }
                       }}
