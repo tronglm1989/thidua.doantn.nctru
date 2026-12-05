@@ -1,0 +1,1037 @@
+import React from 'react';
+import { DEFAULT_CLASSES } from '../../data/classesAndBch';
+import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
+
+export default function NominateTab({ ctx }) {
+  const {
+    activeTab, adminSelectedClassHonored, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+  } = ctx;
+
+  return (
+    <>
+        {activeTab === 'nominate' && (() => {
+          // Lọc danh sách vinh danh cấp lớp
+          const classFilteredStudents = honoredStudents.filter(item => {
+            if (item.namHoc && item.namHoc !== selectedAcademicYear) return false;
+            if (userRole === 'chidoan' && currentClass) {
+              if (item.lopId !== currentClass.id) return false;
+            } else if (userRole === 'admin' && adminSelectedClassHonored !== 'all') {
+              if (item.lopId !== parseInt(adminSelectedClassHonored)) return false;
+            }
+            if (honoredMonthFilter !== 'all' && String(item.thang) !== honoredMonthFilter) return false;
+            if (honoredCategoryFilter !== 'all' && item.danhMuc !== honoredCategoryFilter) return false;
+            if (honoredSearch) {
+              const s = honoredSearch.toLowerCase();
+              return item.hoTen.toLowerCase().includes(s) || item.tenLop.toLowerCase().includes(s) || (item.thanhTich || '').toLowerCase().includes(s);
+            }
+            return true;
+          });
+
+          // Lọc danh sách đề xuất cấp trường
+          const filteredSchoolRankings = schoolHonoredRankings.filter(item => {
+            if (honoredGradeFilter !== 'all' && String(item.khoi) !== honoredGradeFilter) return false;
+            if (honoredSearch) {
+              const s = honoredSearch.toLowerCase();
+              return item.hoTen.toLowerCase().includes(s) || item.tenLop.toLowerCase().includes(s);
+            }
+            return true;
+          });
+
+          const totalHonoredInSchool = honoredStudents.length;
+          const qualifiedSchoolCount = schoolHonoredRankings.filter(s => s.recognitionsCount >= 2).length;
+
+          return (
+            <div style={{ marginBottom: '35px' }}>
+              
+              {/* HEADER PHÂN HỆ VINH DANH HỌC SINH TIÊU BIỂU */}
+              <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '18px' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ background: '#f59e0b', color: '#000', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                        🌟 PHONG TRÀO THI ĐUA HỌC SINH
+                      </span>
+                      <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>
+                        VINH DANH HỌC SINH TIÊU BIỂU & ĐỀ CỬ KHEN THƯỞNG
+                      </h2>
+                    </div>
+                    <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '13px' }}>
+                      Chi đoàn bình chọn định kỳ hàng tháng cho 5 hạng mục tiêu biểu; hệ thống tự động tổng hợp số lượt vinh danh để đề xuất danh hiệu Học sinh tiêu biểu cấp trường.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenHonoredModal()}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      <span>➕</span> Nộp Hồ Sơ Vinh Danh Cấp Lớp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportHonoredStudentsToExcel(filteredSchoolRankings)}
+                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(2,132,199,0.3)' }}
+                      title="Xuất danh sách học sinh tiêu biểu đề xuất cấp trường ra file Excel"
+                    >
+                      <span>📥</span> Xuất Excel Đề Xuất
+                    </button>
+                  </div>
+                </div>
+
+                {/* THANH ĐIỀU HƯỚNG 4 PHÂN HỆ NGHIỆP VỤ DẠNG LƯỚI TRỰC QUAN 100% (KHÔNG CUỘN NGANG) */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('class_monthly')}
+                    style={{ padding: '12px 14px', borderRadius: '8px', border: nominateSubTab === 'class_monthly' ? '2px solid #005baa' : '1px solid #cbd5e1', background: nominateSubTab === 'class_monthly' ? '#eff6ff' : '#fff', color: nominateSubTab === 'class_monthly' ? '#005baa' : '#334155', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: nominateSubTab === 'class_monthly' ? '0 2px 6px rgba(0,91,170,0.15)' : 'none' }}
+                  >
+                    <span style={{ fontSize: '22px' }}>🌟</span>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>01. Vinh Danh Tiêu Biểu Tháng</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Cấp Chi đoàn hàng tháng ({honoredStudents.filter(s => !s.namHoc || s.namHoc === selectedAcademicYear).length} lượt)</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('school_ranking')}
+                    style={{ padding: '12px 14px', borderRadius: '8px', border: nominateSubTab === 'school_ranking' ? '2px solid #005baa' : '1px solid #cbd5e1', background: nominateSubTab === 'school_ranking' ? '#eff6ff' : '#fff', color: nominateSubTab === 'school_ranking' ? '#005baa' : '#334155', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: nominateSubTab === 'school_ranking' ? '0 2px 6px rgba(0,91,170,0.15)' : 'none' }}
+                  >
+                    <span style={{ fontSize: '22px' }}>🏆</span>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>02. Bảng Vàng & Đề Xuất Trường</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Tổng hợp toàn trường ({schoolHonoredRankings.length} học sinh)</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('hs3tot')}
+                    style={{ padding: '12px 14px', borderRadius: '8px', border: nominateSubTab === 'hs3tot' ? '2px solid #005baa' : '1px solid #cbd5e1', background: nominateSubTab === 'hs3tot' ? '#eff6ff' : '#fff', color: nominateSubTab === 'hs3tot' ? '#005baa' : '#334155', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: nominateSubTab === 'hs3tot' ? '0 2px 6px rgba(0,91,170,0.15)' : 'none' }}
+                  >
+                    <span style={{ fontSize: '22px' }}>🎖️</span>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>03. Đề Cử "Học Sinh 3 Tốt"</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>Đạo đức, học tập & thể lực ({hs3totList.filter(item => !item.namHoc || item.namHoc === selectedAcademicYear).length} hồ sơ)</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('khen_thuong')}
+                    style={{ padding: '12px 14px', borderRadius: '8px', border: nominateSubTab === 'khen_thuong' ? '2px solid #b91c1c' : '1.5px solid #fca5a5', background: nominateSubTab === 'khen_thuong' ? '#fef2f2' : '#fff', color: nominateSubTab === 'khen_thuong' ? '#b91c1c' : '#991b1b', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: nominateSubTab === 'khen_thuong' ? '0 2px 6px rgba(185,28,28,0.2)' : 'none' }}
+                  >
+                    <span style={{ fontSize: '22px' }}>🚩</span>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>04. Nhận Thức Đảng & ĐV Ưu Tú</div>
+                      <div style={{ fontSize: '11px', color: '#dc2626' }}>Phát triển Đảng & Đoàn viên ưu tú</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* PHÂN HỆ 1: VINH DANH HỌC SINH TIÊU BIỂU CẤP LỚP HÀNG THÁNG */}
+              {nominateSubTab === 'class_monthly' && (
+                <div>
+                  {/* Banner hướng dẫn linh hoạt các tháng */}
+                  <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span style={{ fontSize: '24px' }}>📅</span>
+                      <div>
+                        <div style={{ fontWeight: 'bold', color: '#166534', fontSize: '14px' }}>
+                          CƠ CHẾ VINH DANH ĐỊNH KỲ & BỔ SUNG LINH HOẠT CÁC THÁNG ĐÃ QUA
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#15803d', marginTop: '2px' }}>
+                          Chi đoàn bình chọn học sinh tiêu biểu mỗi tháng theo 5 hạng mục. <strong>Các tháng cũ đã qua vẫn được phép cập nhật bổ sung</strong> để đảm bảo quyền lợi tích lũy đề xuất cấp trường cuối năm.
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenHonoredModal()}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                    >
+                      ➕ Thêm Học Sinh Vinh Danh
+                    </button>
+                  </div>
+
+                  {/* Thanh bộ lọc tháng & Hạng mục & Chọn Chi đoàn */}
+                  <div style={{ background: '#fff', borderRadius: '10px', padding: '16px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: '20px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '14px' }}>
+                      {/* Chọn Chi đoàn đối với Admin */}
+                      {userRole === 'admin' ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>Chọn Chi đoàn:</label>
+                          <select
+                            value={adminSelectedClassHonored}
+                            onChange={(e) => setAdminSelectedClassHonored(e.target.value)}
+                            style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
+                          >
+                            <option value="all">Toàn trường (Tất cả 58 Chi đoàn)</option>
+                            <optgroup label="Khối 10">
+                              {DEFAULT_CLASSES.filter(c => c.khoi === 10).map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (GVCN: {c.gv})</option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="Khối 11">
+                              {DEFAULT_CLASSES.filter(c => c.khoi === 11).map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (GVCN: {c.gv})</option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="Khối 12">
+                              {DEFAULT_CLASSES.filter(c => c.khoi === 12).map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop} (GVCN: {c.gv})</option>
+                              ))}
+                            </optgroup>
+                          </select>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#005baa' }}>
+                          Chi đoàn: <strong>{currentClass?.ten_lop}</strong> — GVCN: <strong>{currentClass?.gv}</strong>
+                        </div>
+                      )}
+
+                      {/* Ô tìm kiếm */}
+                      <input
+                        type="text"
+                        placeholder="🔍 Tìm theo tên học sinh, thành tích..."
+                        value={honoredSearch}
+                        onChange={(e) => setHonoredSearch(e.target.value)}
+                        style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '260px' }}
+                      />
+                    </div>
+
+                    {/* Bộ lọc tháng */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#475569', marginRight: '6px' }}>Tháng vinh danh:</span>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredMonthFilter('all')}
+                        style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredMonthFilter === 'all' ? '#005baa' : '#f8fafc', color: honoredMonthFilter === 'all' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                      >
+                        Tất cả
+                      </button>
+                      {[9, 10, 11, 12, 1, 2, 3, 4, 5].map(m => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setHonoredMonthFilter(String(m))}
+                          style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredMonthFilter === String(m) ? '#005baa' : '#f8fafc', color: honoredMonthFilter === String(m) ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                        >
+                          Tháng {m}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Bộ lọc 5 Hạng mục */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#475569', marginRight: '6px' }}>Hạng mục:</span>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredCategoryFilter('all')}
+                        style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredCategoryFilter === 'all' ? '#0284c7' : '#f8fafc', color: honoredCategoryFilter === 'all' ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                      >
+                        Tất cả (5 danh mục)
+                      </button>
+                      {HONORED_CATEGORIES.map(cat => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setHonoredCategoryFilter(cat.id)}
+                          style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #cbd5e1', background: honoredCategoryFilter === cat.id ? cat.mau : '#f8fafc', color: honoredCategoryFilter === cat.id ? '#fff' : '#475569', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <span>{cat.icon}</span> {cat.ten}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bảng danh sách vinh danh cấp lớp */}
+                  <div style={{ background: '#fff', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', overflowX: 'auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                      <div style={{ fontWeight: 'bold', color: '#1e293b', fontSize: '15px' }}>
+                        DANH SÁCH HỌC SINH ĐƯỢC VINH DANH ({classFilteredStudents.length} LƯỢT)
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        Hiển thị theo tháng & tiêu chuẩn bình xét của Chi đoàn
+                      </div>
+                    </div>
+
+                    {classFilteredStudents.length === 0 ? (
+                      <div style={{ padding: '36px', textAlign: 'center', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1' }}>
+                        <div style={{ fontSize: '36px', marginBottom: '8px' }}>🌟</div>
+                        <div style={{ fontWeight: 'bold', color: '#475569', fontSize: '15px', marginBottom: '4px' }}>
+                          Chưa có hồ sơ vinh danh nào phù hợp với bộ lọc!
+                        </div>
+                        <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 14px' }}>
+                          Chi đoàn hãy bình chọn và nộp hồ sơ vinh danh học sinh tiêu biểu hàng tháng để kịp thời ghi nhận thành tích của các bạn.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenHonoredModal()}
+                          style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                        >
+                          ➕ Nộp Hồ Sơ Vinh Danh Ngay
+                        </button>
+                      </div>
+                    ) : (
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                        <thead>
+                          <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                            <th style={{ padding: '10px 8px', width: '45px', textAlign: 'center' }}>STT</th>
+                            <th style={{ padding: '10px', width: '85px', textAlign: 'center' }}>Tháng</th>
+                            <th style={{ padding: '10px', width: '80px' }}>Chi đoàn</th>
+                            <th style={{ padding: '10px', minWidth: '160px' }}>Học sinh vinh danh</th>
+                            <th style={{ padding: '10px', width: '190px' }}>Hạng mục tiêu biểu</th>
+                            <th style={{ padding: '10px' }}>Tóm tắt thành tích nổi bật</th>
+                            <th style={{ padding: '10px', width: '80px', textAlign: 'center' }}>Thao tác</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {classFilteredStudents.map((item, idx) => {
+                            const cat = HONORED_CATEGORIES.find(c => c.id === item.danhMuc) || HONORED_CATEGORIES[0];
+                            return (
+                              <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b', fontWeight: 'bold' }}>
+                                  {idx + 1}
+                                </td>
+                                <td style={{ padding: '10px', textAlign: 'center' }}>
+                                  <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', border: '1px solid #bfdbfe' }}>
+                                    Tháng {item.thang}
+                                  </span>
+                                </td>
+                                <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>
+                                  {item.tenLop}
+                                </td>
+                                <td style={{ padding: '10px' }}>
+                                  <div style={{ fontWeight: 'bold', color: '#1e293b', fontSize: '14px' }}>
+                                    {item.hoTen}
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                    {item.gioiTinh} • Sinh: {item.ngaySinh || '—'}
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: item.ngayVaoDoan ? '#15803d' : '#94a3b8', marginTop: '1px' }}>
+                                    {item.ngayVaoDoan ? `✓ Ngày vào Đoàn: ${item.ngayVaoDoan}` : '○ Chưa kết nạp Đoàn'}
+                                  </div>
+                                </td>
+                                <td style={{ padding: '10px' }}>
+                                  <span style={{ background: cat.bg, color: cat.mau, border: `1px solid ${cat.mau}40`, padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                    <span>{cat.icon}</span> {cat.ten}
+                                  </span>
+                                </td>
+                                <td style={{ padding: '10px', color: '#334155', lineHeight: 1.5 }}>
+                                  {item.thanhTich}
+                                  <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '3px' }}>
+                                    Nộp ngày: {item.ngayNop || '—'}
+                                  </div>
+                                </td>
+                                <td style={{ padding: '10px', textAlign: 'center' }}>
+                                  <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenHonoredModal(item)}
+                                      style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}
+                                      title="Sửa hồ sơ vinh danh"
+                                    >
+                                      ✏️
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteHonoredStudent(item.id)}
+                                      style={{ background: '#fee2e2', border: '1px solid #fecaca', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '11px', color: '#dc2626', fontWeight: 'bold' }}
+                                      title="Xóa hồ sơ"
+                                    >
+                                      🗑️
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 2: BẢNG VÀNG & ĐỀ XUẤT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG */}
+              {nominateSubTab === 'school_ranking' && (
+                <div>
+                  {/* Banner tiêu chuẩn đề xuất cấp trường */}
+                  <div style={{ background: 'linear-gradient(135deg, #fef3c7 0%, #fefce8 100%)', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🏆</span> TIÊU CHUẨN XÉT CHỌN DANH HIỆU HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
+                      </div>
+                      <div style={{ fontSize: '13px', color: '#78350f', marginTop: '4px', lineHeight: 1.5, maxWidth: '780px' }}>
+                        Căn cứ số lượng được bình chọn vinh danh cấp Chi đoàn hàng tháng: 
+                        <br />
+                        • Từ <strong>3 tháng trở lên</strong>: Đề xuất danh hiệu <strong>Học sinh tiêu biểu cấp trường (Xuất sắc)</strong>.
+                        <br />
+                        • Từ <strong>2 tháng</strong>: Đề xuất danh hiệu <strong>Học sinh tiêu biểu cấp trường</strong>.
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => exportHonoredStudentsToExcel(filteredSchoolRankings)}
+                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                    >
+                      <span>📥</span> Tải Báo Cáo Excel Đề Xuất
+                    </button>
+                  </div>
+
+                  {/* Thanh bộ lọc theo khối & tìm kiếm */}
+                  <div style={{ background: '#fff', borderRadius: '10px', padding: '14px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: '20px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155', marginRight: '6px' }}>Lọc theo khối:</span>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('all')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === 'all' ? '#005baa' : '#fff', color: honoredGradeFilter === 'all' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Toàn trường ({schoolHonoredRankings.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('10')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === '10' ? '#005baa' : '#fff', color: honoredGradeFilter === '10' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Khối 10
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('11')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === '11' ? '#005baa' : '#fff', color: honoredGradeFilter === '11' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Khối 11
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHonoredGradeFilter('12')}
+                        style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: honoredGradeFilter === '12' ? '#005baa' : '#fff', color: honoredGradeFilter === '12' ? '#fff' : '#475569', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Khối 12
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      placeholder="🔍 Tìm tên học sinh, lớp..."
+                      value={honoredSearch}
+                      onChange={(e) => setHonoredSearch(e.target.value)}
+                      style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '250px' }}
+                    />
+                  </div>
+
+                  {/* Bảng xếp hạng đề xuất toàn trường */}
+                  <div style={{ background: '#fff', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', overflowX: 'auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                      <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '16px' }}>
+                        BẢNG TỔNG HỢP XẾP HẠNG & ĐỀ XUẤT DANH HIỆU CẤP TRƯỜNG ({filteredSchoolRankings.length} HỌC SINH)
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>
+                        ★ Có {qualifiedSchoolCount} học sinh đạt chuẩn đề xuất cấp trường
+                      </div>
+                    </div>
+
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '10px 8px', width: '50px', textAlign: 'center' }}>Hạng</th>
+                          <th style={{ padding: '10px', minWidth: '160px' }}>Họ và tên học sinh</th>
+                          <th style={{ padding: '10px', width: '80px' }}>Chi đoàn</th>
+                          <th style={{ padding: '10px', width: '70px' }}>Khối</th>
+                          <th style={{ padding: '10px', width: '100px', textAlign: 'center' }}>Số lượt vinh danh</th>
+                          <th style={{ padding: '10px', minWidth: '150px' }}>Các tháng đạt danh hiệu</th>
+                          <th style={{ padding: '10px', minWidth: '180px' }}>Hạng mục đã đạt</th>
+                          <th style={{ padding: '10px', width: '180px', textAlign: 'center' }}>Mức đề xuất cấp trường</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredSchoolRankings.map((item, idx) => (
+                          <tr key={item.key} style={{ borderBottom: '1px solid #f1f5f9', background: idx < 3 ? '#fffbeb' : (idx % 2 === 0 ? '#fff' : '#fafafa') }}>
+                            <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 'bold', color: idx < 3 ? '#d97706' : '#64748b' }}>
+                              {idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1}
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '14px' }}>
+                                {item.hoTen}
+                              </div>
+                              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                {item.gioiTinh} • Sinh: {item.ngaySinh || '—'} • {item.ngayVaoDoan ? `Đoàn viên (${item.ngayVaoDoan})` : 'Học sinh'}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#1e293b' }}>
+                              {item.tenLop}
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              Khối {item.khoi}
+                            </td>
+                            <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                              <span style={{ background: item.recognitionsCount >= 3 ? '#fef3c7' : '#eff6ff', color: item.recognitionsCount >= 3 ? '#b45309' : '#1d4ed8', border: item.recognitionsCount >= 3 ? '1px solid #f59e0b' : '1px solid #bfdbfe', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold', fontSize: '13px' }}>
+                                {item.recognitionsCount} tháng
+                              </span>
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                {item.months.sort((a,b) => a-b).map(m => (
+                                  <span key={m} style={{ background: '#f1f5f9', color: '#334155', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: '600' }}>
+                                    Tháng {m}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 10px' }}>
+                              <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                                {item.categories.join(' • ')}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                              <span style={{ background: item.badgeBg, color: item.badgeColor, border: `1px solid ${item.badgeColor}40`, padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                {item.deXuatCapTruong}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* PHÂN HỆ 3: ĐỀ CỬ DANH HIỆU KHEN THƯỞNG KHÁC */}
+              
+              {/* PHÂN HỆ 3: ĐỀ CỬ & THẨM ĐỊNH HỌC SINH 3 TỐT CẤP TRƯỜNG */}
+              {nominateSubTab === 'hs3tot' && (() => {
+                const yearApps = hs3totList.filter(item => !item.namHoc || item.namHoc === selectedAcademicYear);
+                
+                // Lọc theo lớp, khối, trạng thái và từ khóa
+                const filteredApps = yearApps.filter(item => {
+                  if (userRole === 'chidoan' && currentClass && item.lopId !== currentClass.id) return false;
+                  if (hs3totFilterGrade !== 'all' && String(item.khoi) !== hs3totFilterGrade) return false;
+                  if (hs3totFilterStatus !== 'all' && item.trangThai !== hs3totFilterStatus) return false;
+                  if (hs3totSearch) {
+                    const s = hs3totSearch.toLowerCase();
+                    return item.hoTen.toLowerCase().includes(s) || item.tenLop.toLowerCase().includes(s) || (item.giaiHocTap || '').toLowerCase().includes(s) || (item.giaiCuocThi || '').toLowerCase().includes(s);
+                  }
+                  return true;
+                });
+
+                const totalApps = yearApps.length;
+                const autoPassCount = yearApps.filter(a => checkHs3totEligibility(a).isEligible).length;
+                const approvedCount = yearApps.filter(a => a.trangThai === 'da_duyet').length;
+                const pendingCount = yearApps.filter(a => a.trangThai === 'cho_tham_dinh' || a.trangThai === 'yeu_cau_bo_sung').length;
+
+                return (
+                  <div>
+                    {/* BANNER GIỚI THIỆU QUY CHẾ HỌC SINH 3 TỐT CẤP TRƯỜNG */}
+                    <div style={{ background: 'linear-gradient(135deg, #005baa 0%, #0284c7 100%)', color: '#fff', borderRadius: '12px', padding: '24px', marginBottom: '22px', boxShadow: '0 4px 15px rgba(0,91,170,0.18)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px' }}>
+                        <div>
+                          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', opacity: 0.9 }}>
+                            ĐOÀN TRƯỜNG THPT NGUYỄN CÔNG TRỨ — NĂM HỌC {selectedAcademicYear}
+                          </div>
+                          <h2 style={{ margin: '6px 0 8px', fontSize: '22px', fontWeight: '800' }}>
+                            QUY TRÌNH XÉT CHỌN & THẨM ĐỊNH DANH HIỆU "HỌC SINH 3 TỐT" CẤP TRƯỜNG
+                          </h2>
+                          <p style={{ margin: 0, fontSize: '13.5px', opacity: 0.95, maxWidth: '850px', lineHeight: 1.5 }}>
+                            Căn cứ Tiêu chuẩn cụ thể do Đoàn trường ban hành: Xét chọn học sinh tiêu biểu toàn diện trên 3 trụ cột <strong>Đạo đức tốt</strong> — <strong>Học tập tốt</strong> — <strong>Thể lực tốt</strong>. Học sinh được công nhận cấp trường sẽ được tự động cộng <strong>+1.0 điểm vào Tiêu chí VI.2</strong> của Chi đoàn.
+                          </p>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={handleExportHs3totExcel}
+                            style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                          >
+                            <span>📥</span> Xuất Danh Sách Excel ({yearApps.length})
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Tóm tắt 3 nhóm tiêu chuẩn */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '14px', marginTop: '20px' }}>
+                        <div style={{ background: 'rgba(255,255,255,0.12)', padding: '12px 14px', borderRadius: '8px', backdropFilter: 'blur(4px)', border: '1px solid rgba(255,255,255,0.2)' }}>
+                          <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px' }}>🌟 2.1. Đạo Đức Tốt</div>
+                          <div style={{ fontSize: '12px', opacity: 0.9, lineHeight: 1.4 }}>
+                            • Hạnh kiểm Tốt, ĐV Hoàn thành xuất sắc NV.<br />
+                            • Không vi phạm nội quy/pháp luật.<br />
+                            • Đạt giải cá nhân cuộc thi nhận thức/Đoàn/Bác Hồ/Lịch sử cấp trường trở lên.<br />
+                            • +01 Tiêu chí tình nguyện hoặc thanh niên tiên tiến.
+                          </div>
+                        </div>
+
+                        <div style={{ background: 'rgba(255,255,255,0.12)', padding: '12px 14px', borderRadius: '8px', backdropFilter: 'blur(4px)', border: '1px solid rgba(255,255,255,0.2)' }}>
+                          <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px' }}>📚 2.2. Học Tập Tốt</div>
+                          <div style={{ fontSize: '12px', opacity: 0.9, lineHeight: 1.4 }}>
+                            • Học lực cả năm đạt loại Tốt.<br />
+                            • <strong>ĐTB Toán, Ngữ văn, Ngoại ngữ đều ≥ 8.0</strong>.<br />
+                            • +01 Tiêu chí: Đạt giải HSG cấp Thành phố trở lên <em>HOẶC</em> giải Cuộc thi KHKT cấp trường trở lên.
+                          </div>
+                        </div>
+
+                        <div style={{ background: 'rgba(255,255,255,0.12)', padding: '12px 14px', borderRadius: '8px', backdropFilter: 'blur(4px)', border: '1px solid rgba(255,255,255,0.2)' }}>
+                          <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px' }}>🏃 2.3. Thể Lực Tốt</div>
+                          <div style={{ fontSize: '12px', opacity: 0.9, lineHeight: 1.4 }}>
+                            • Đánh giá đạt yêu cầu về Thể lực.<br />
+                            • +01 Tiêu chí: Đạt danh hiệu <em>"Thanh niên khỏe"</em> cấp trường trở lên <em>HOẶC</em> đạt giải cá nhân (Nhất/Nhì/Ba) thể thao phong trào cấp trường trở lên.
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 4 THẺ THỐNG KÊ BENTO */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '22px' }}>
+                      <div style={{ background: '#fff', padding: '16px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)', borderLeft: '4px solid #005baa' }}>
+                        <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Tổng Hồ Sơ Đề Cử</div>
+                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#005baa', marginTop: '4px' }}>
+                          {totalApps} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>học sinh</span>
+                        </div>
+                      </div>
+
+                      <div style={{ background: '#fff', padding: '16px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)', borderLeft: '4px solid #16a34a' }}>
+                        <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Đạt Chuẩn Sàng Lọc (3/3 TC)</div>
+                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#16a34a', marginTop: '4px' }}>
+                          {autoPassCount} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>đủ điều kiện</span>
+                        </div>
+                      </div>
+
+                      <div style={{ background: '#fff', padding: '16px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)', borderLeft: '4px solid #f59e0b' }}>
+                        <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Đã Công Nhận Cấp Trường</div>
+                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#b45309', marginTop: '4px' }}>
+                          {approvedCount} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>đạt danh hiệu</span>
+                        </div>
+                      </div>
+
+                      <div style={{ background: '#fff', padding: '16px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)', borderLeft: '4px solid #0284c7' }}>
+                        <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Chờ Thẩm Định / Bổ Sung</div>
+                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#0284c7', marginTop: '4px' }}>
+                          {pendingCount} <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>hồ sơ</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* THANH CÔNG CỤ & NỘP HỒ SƠ */}
+                    <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHs3totNominateForm({
+                              id: null,
+                              namHoc: selectedAcademicYear,
+                              lopId: currentClass ? String(currentClass.id) : '1',
+                              tenLop: currentClass ? currentClass.ten_lop : '10A1',
+                              khoi: currentClass ? currentClass.khoi : 10,
+                              hoTen: '',
+                              gioiTinh: 'Nam',
+                              ngaySinh: '',
+                              ngayVaoDoan: '',
+                              doanVienXuatSac: true,
+                              hanhKiem: 'Tốt',
+                              viPham: false,
+                              diemToan: '',
+                              diemVan: '',
+                              diemAnh: '',
+                              hocLuc: 'Tốt',
+                              giaiCuocThi: '',
+                              linkMinhChungCuocThi: '',
+                              tieuChiBoSungDaoDuc: '',
+                              linkMinhChungDaoDuc: '',
+                              giaiHocTap: '',
+                              linkMinhChungHocTap: '',
+                              theLucDat: true,
+                              tieuChiBoSungTheLuc: '',
+                              linkMinhChungTheLuc: '',
+                              tomTatThanhTich: ''
+                            });
+                            setShowHs3totModal(true);
+                          }}
+                          style={{ background: '#005baa', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.2)' }}
+                        >
+                          <span>➕</span> Nộp Hồ Sơ Đề Cử Mới
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleDownloadHs3totTemplate}
+                          style={{ background: '#f8fafc', color: '#005baa', border: '1px solid #cbd5e1', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          title="Tải biểu mẫu CSV chuẩn để Chi đoàn nhập danh sách học sinh đề cử"
+                        >
+                          <span>📥</span> Tải File Mẫu (.csv)
+                        </button>
+
+                        <label
+                          style={{ background: '#eff6ff', color: '#0284c7', border: '1px solid #93c5fd', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          title="Hệ thống tự động đọc và đối soát 3 tiêu chuẩn từ file CSV đã điền"
+                        >
+                          <span>📁</span> Nộp File Đề Cử (.csv)
+                          <input type="file" accept=".csv" onChange={handleHs3totFileUpload} style={{ display: 'none' }} />
+                        </label>
+                      </div>
+
+                      {/* Bộ lọc tìm kiếm & Khối */}
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <select
+                          value={hs3totFilterGrade}
+                          onChange={(e) => setHs3totFilterGrade(e.target.value)}
+                          style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                        >
+                          <option value="all">Tất cả Khối</option>
+                          <option value="10">Khối 10 (19 lớp)</option>
+                          <option value="11">Khối 11 (19 lớp)</option>
+                          <option value="12">Khối 12 (20 lớp)</option>
+                        </select>
+
+                        <select
+                          value={hs3totFilterStatus}
+                          onChange={(e) => setHs3totFilterStatus(e.target.value)}
+                          style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                        >
+                          <option value="all">Tất cả Trạng thái</option>
+                          <option value="cho_tham_dinh">Đủ chuẩn vòng 1 (Chờ duyệt)</option>
+                          <option value="da_duyet">🌟 Đã công nhận cấp trường</option>
+                          <option value="yeu_cau_bo_sung">📝 Yêu cầu bổ sung minh chứng</option>
+                          <option value="chua_dat">✕ Chưa đạt tiêu chuẩn</option>
+                        </select>
+
+                        <input
+                          type="text"
+                          placeholder="🔍 Tìm kiếm học sinh, lớp, giải..."
+                          value={hs3totSearch}
+                          onChange={(e) => setHs3totSearch(e.target.value)}
+                          style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '200px' }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* BẢNG DANH SÁCH HỒ SƠ ĐỀ CỬ & THẨM ĐỊNH */}
+                    <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', overflowX: 'auto', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                        <thead>
+                          <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                            <th style={{ padding: '10px', width: '40px', textAlign: 'center' }}>STT</th>
+                            <th style={{ padding: '10px', minWidth: '150px' }}>Học sinh & Chi đoàn</th>
+                            <th style={{ padding: '10px', minWidth: '170px' }}>2.1. Đạo đức tốt</th>
+                            <th style={{ padding: '10px', minWidth: '180px' }}>2.2. Học tập tốt</th>
+                            <th style={{ padding: '10px', minWidth: '150px' }}>2.3. Thể lực tốt</th>
+                            <th style={{ padding: '10px', textAlign: 'center', minWidth: '130px' }}>Sàng lọc tự động</th>
+                            <th style={{ padding: '10px', textAlign: 'center', minWidth: '140px' }}>Trạng thái thẩm định</th>
+                            <th style={{ padding: '10px', textAlign: 'center', width: '110px' }}>Thao tác</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredApps.length === 0 ? (
+                            <tr>
+                              <td colSpan="8" style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
+                                Không tìm thấy hồ sơ đề cử nào phù hợp với bộ lọc.
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredApps.map((item, idx) => {
+                              const screening = checkHs3totEligibility(item);
+                              const isApproved = item.trangThai === 'da_duyet';
+                              const isPending = item.trangThai === 'cho_tham_dinh';
+                              const isNeedInfo = item.trangThai === 'yeu_cau_bo_sung';
+
+                              return (
+                                <tr key={item.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                  <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#64748b' }}>
+                                    {idx + 1}
+                                  </td>
+                                  <td style={{ padding: '10px' }}>
+                                    <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '14px' }}>
+                                      {item.hoTen}
+                                    </div>
+                                    <div style={{ fontSize: '12px', color: '#334155', marginTop: '2px' }}>
+                                      Chi đoàn <strong>{item.tenLop}</strong> (Khối {item.khoi}) • {item.gioiTinh}
+                                    </div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                      Đoàn viên: {item.doanVienXuatSac ? '✓ Hoàn thành xuất sắc NV' : 'Khá'}
+                                    </div>
+                                  </td>
+                                  <td style={{ padding: '10px', fontSize: '12px' }}>
+                                    <div style={{ fontWeight: 'bold', color: item.hanhKiem === 'Tốt' ? '#16a34a' : '#dc2626' }}>
+                                      Hạnh kiểm: {item.hanhKiem}
+                                    </div>
+                                    <div style={{ color: '#475569', marginTop: '3px' }}>
+                                      • Cuộc thi: {item.giaiCuocThi || 'Chưa khai'}
+                                    </div>
+                                    <div style={{ color: '#475569', marginTop: '2px' }}>
+                                      • Bổ sung: {item.tieuChiBoSungDaoDuc || 'Chưa khai'}
+                                    </div>
+                                  </td>
+                                  <td style={{ padding: '10px', fontSize: '12px' }}>
+                                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '3px' }}>
+                                      <span style={{ fontWeight: 'bold', color: item.hocLuc === 'Tốt' ? '#16a34a' : '#dc2626' }}>
+                                        Học lực: {item.hocLuc}
+                                      </span>
+                                      <span style={{ fontSize: '11px', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
+                                        T: <strong style={{ color: parseFloat(item.diemToan) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemToan}</strong> | 
+                                        V: <strong style={{ color: parseFloat(item.diemVan) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemVan}</strong> | 
+                                        A: <strong style={{ color: parseFloat(item.diemAnh) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemAnh}</strong>
+                                      </span>
+                                    </div>
+                                    <div style={{ color: '#475569' }}>
+                                      • Giải: <strong>{item.giaiHocTap || 'Chưa khai'}</strong>
+                                    </div>
+                                  </td>
+                                  <td style={{ padding: '10px', fontSize: '12px' }}>
+                                    <div style={{ color: item.theLucDat ? '#16a34a' : '#dc2626', fontWeight: 'bold', marginBottom: '3px' }}>
+                                      {item.theLucDat ? '✓ Thể lực đạt chuẩn' : '✕ Chưa đạt'}
+                                    </div>
+                                    <div style={{ color: '#475569' }}>
+                                      • {item.tieuChiBoSungTheLuc || 'Chưa khai'}
+                                    </div>
+                                  </td>
+                                  <td style={{ padding: '10px', textAlign: 'center' }}>
+                                    {screening.isEligible ? (
+                                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                        ✓ Đạt 3/3 Tiêu Chuẩn
+                                      </span>
+                                    ) : (
+                                      <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }} title={screening.missingReasons.join('\n')}>
+                                        ⚠️ Thiếu tiêu chuẩn
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td style={{ padding: '10px', textAlign: 'center' }}>
+                                    {isApproved ? (
+                                      <div>
+                                        <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', border: '1px solid #fde047', display: 'inline-block' }}>
+                                          🌟 ĐÃ CÔNG NHẬN
+                                        </span>
+                                        <div style={{ fontSize: '10.5px', color: '#16a34a', marginTop: '3px', fontWeight: 'bold' }}>
+                                          ✓ +1.0đ Mục VI.2
+                                        </div>
+                                      </div>
+                                    ) : isPending ? (
+                                      <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                                        ⏳ Chờ BCH thẩm định
+                                      </span>
+                                    ) : isNeedInfo ? (
+                                      <span style={{ background: '#ffedd5', color: '#c2410c', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                                        📝 Cần bổ sung minh chứng
+                                      </span>
+                                    ) : (
+                                      <span style={{ background: '#f1f5f9', color: '#64748b', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                                        ✕ Chưa đạt
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td style={{ padding: '10px', textAlign: 'center' }}>
+                                    {userRole === 'admin' ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedHs3totTarget(item);
+                                          setHs3totAuditForm({
+                                            daoDucDuyet: item.daoDucDuyet ?? true,
+                                            hocTapDuyet: item.hocTapDuyet ?? true,
+                                            theLucDuyet: item.theLucDuyet ?? true,
+                                            ketLuan: item.trangThai === 'da_duyet' ? 'da_duyet' : (screening.isEligible ? 'da_duyet' : 'yeu_cau_bo_sung'),
+                                            ghiChu: item.nhanXetBCH || ''
+                                          });
+                                          setShowHs3totAuditModal(true);
+                                        }}
+                                        style={{ background: '#005baa', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                      >
+                                        🔍 Thẩm định
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedHs3totTarget(item);
+                                          setShowHs3totAuditModal(true);
+                                        }}
+                                        style={{ background: '#f1f5f9', color: '#005baa', border: '1px solid #cbd5e1', padding: '5px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                      >
+                                        👁️ Xem xét
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
+
+
+              {/* PHÂN HỆ 4: ĐỀ CỬ ĐOÀN VIÊN ƯU TÚ & GIỚI THIỆU HỌC NHẬN THỨC VỀ ĐẢNG (KHỐI 10, 11, 12) */}
+              {nominateSubTab === 'khen_thuong' && (
+                <div>
+                  <div style={{ background: '#fef2f2', border: '1.5px solid #fecaca', borderRadius: '10px', padding: '16px 20px', marginBottom: '22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span style={{ fontSize: '28px' }}>🚩</span>
+                      <div>
+                        <div style={{ fontWeight: 'bold', color: '#991b1b', fontSize: '15px' }}>
+                          CÔNG TÁC PHÁT TRIỂN ĐẢNG & TUYÊN DƯƠNG ĐOÀN VIÊN ƯU TÚ NĂM HỌC 2026 - 2027
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#7f1d1d', marginTop: '3px' }}>
+                          Chi đoàn tiến hành rà soát, bình chọn và giới thiệu đoàn viên ưu tú xuất sắc từ <strong>cả 3 Khối (Khối 10, Khối 11, Khối 12)</strong> có hạnh kiểm Tốt, học lực Giỏi và tích cực phong trào để Chi bộ xem xét bồi dưỡng nhận thức về Đảng.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '22px' }}>
+                    {/* CỘT 1: ĐỀ CỬ DANH SÁCH ĐOÀN VIÊN ƯU TÚ */}
+                    <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                        <span style={{ fontSize: '22px' }}>🎖️</span>
+                        <div>
+                          <h3 style={{ color: '#005baa', margin: 0, fontSize: '17px', fontWeight: 'bold' }}>
+                            1. Đề Cử Danh Sách Đoàn Viên Ưu Tú
+                          </h3>
+                          <div style={{ fontSize: '12px', color: '#64748b' }}>Chi đoàn lập danh sách đề cử đoàn viên xuất sắc</div>
+                        </div>
+                      </div>
+
+                      <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6, marginBottom: '16px' }}>
+                        Căn cứ kết quả phân loại đoàn viên xuất sắc, tích cực tham gia hoạt động Đoàn và giữ gìn kỷ cương học đường. Chi đoàn có thể nhập trực tiếp hoặc nộp file danh sách theo mẫu.
+                      </p>
+
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const headers = ["STT", "Ho_Va_Ten", "Chi_Doan", "Khoi", "Xep_Loai_Doan_Vien", "Hoc_Luc", "Hanh_Kiem", "Ghi_Chu"];
+                            const rows = [
+                              ["1", "Nguyen Van An", currentClass?.ten_lop || "11A1", "11", "Xuat sac", "Gioi", "Tot", "Bí thư Chi đoàn gương mẫu"],
+                              ["2", "Tran Thi Bich", currentClass?.ten_lop || "11A1", "11", "Xuat sac", "Gioi", "Tot", "Ủy viên BCH, tích cực hoạt động tình nguyện"]
+                            ];
+                            const csvContent = "\ufeff" + [`"DANH SÁCH ĐỀ CỬ ĐOÀN VIÊN ƯU TÚ CẤP CHI ĐOÀN"`, `"Chi đoàn: ${currentClass?.ten_lop || 'Mẫu'} — Năm học 2026 - 2027"`, "", headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+                            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement("a");
+                            link.href = url;
+                            link.download = `Mau_Doan_Vien_Uu_Tu_${currentClass?.ten_lop || 'NCT'}.csv`;
+                            link.click();
+                          }}
+                          style={{ flex: 1, padding: '8px 12px', background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}
+                        >
+                          📥 Tải Mẫu File (.csv)
+                        </button>
+
+                        <label style={{ flex: 1, padding: '8px 12px', background: '#f0fdf4', color: '#166534', border: '1px dashed #16a34a', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}>
+                          📁 Nộp File DS (.csv)
+                          <input
+                            type="file"
+                            accept=".csv"
+                            onChange={(e) => {
+                              const file = e.target.files && e.target.files[0];
+                              if (file) {
+                                alert(`✓ Đã tiếp nhận file danh sách đề cử Đoàn viên ưu tú: ${file.name}. Hồ sơ đã chuyển đến Thường trực Đoàn trường thẩm định!`);
+                              }
+                            }}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                      </div>
+
+                      <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào hệ thống Đoàn trường!'); }}>
+                        <div style={{ marginBottom: '10px' }}>
+                          <input type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                        </div>
+                        <div style={{ marginBottom: '10px' }}>
+                          <textarea rows="2" placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                        </div>
+                        <button type="submit" style={{ width: '100%', background: '#005baa', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
+                          Gửi Đề Cử Đoàn Viên Ưu Tú ➜
+                        </button>
+                      </form>
+                    </div>
+
+                    {/* CỘT 2: GIỚI THIỆU ĐOÀN VIÊN ƯU TÚ HỌC NHẬN THỨC VỀ ĐẢNG */}
+                    <div style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                        <span style={{ fontSize: '22px' }}>🚩</span>
+                        <div>
+                          <h3 style={{ color: '#b91c1c', margin: 0, fontSize: '17px', fontWeight: 'bold' }}>
+                            2. Giới Thiệu Học Nhận Thức Về Đảng
+                          </h3>
+                          <div style={{ fontSize: '12px', color: '#64748b' }}>Dành cho đoàn viên ưu tú xuất sắc (Khối 10, 11, 12)</div>
+                        </div>
+                      </div>
+
+                      <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6, marginBottom: '16px' }}>
+                        Không giới hạn chỉ riêng khối 12. Đoàn viên tiêu biểu khối 10, 11 và 12 có lập trường tư tưởng vững vàng, học lực Tốt, hạnh kiểm Tốt đều được giới thiệu để Chi bộ cử tham gia Lớp bồi dưỡng nhận thức về Đảng (+1.0đ Mục VI.1a).
+                      </p>
+
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const headers = ["STT", "Ho_Va_Ten", "Chi_Doan", "Khoi", "Diem_TB", "Hanh_Kiem", "Danh_Hieu_Dat_Duoc", "Cam_Ket_Chinh_Tri"];
+                            const rows = [
+                              ["1", "Le Thi Mai", currentClass?.ten_lop || "12A1", "12", "9.1", "Tot", "Học sinh 3 tốt cấp Thành phố", "Phấn đấu đứng vào hàng ngũ của Đảng"],
+                              ["2", "Hoang Minh Quan", currentClass?.ten_lop || "11B6", "11", "8.9", "Tot", "Giải Ba HSG Thành phố môn Lịch sử", "Có nguyện vọng học bồi dưỡng Đảng"]
+                            ];
+                            const csvContent = "\ufeff" + [`"DANH SÁCH GIỚI THIỆU ĐOÀN VIÊN ƯU TÚ HỌC LỚP BỒI DƯỠNG NHẬN THỨC VỀ ĐẢNG"`, `"Chi đoàn: ${currentClass?.ten_lop || 'Mẫu'} — Năm học 2026 - 2027"`, "", headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+                            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement("a");
+                            link.href = url;
+                            link.download = `Mau_Gioi_Thieu_Cam_Tinh_Dang_${currentClass?.ten_lop || 'NCT'}.csv`;
+                            link.click();
+                          }}
+                          style={{ flex: 1, padding: '8px 12px', background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}
+                        >
+                          📥 Tải Mẫu File (.csv)
+                        </button>
+
+                        <label style={{ flex: 1, padding: '8px 12px', background: '#fffbeb', color: '#b45309', border: '1px dashed #f59e0b', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}>
+                          📁 Nộp File DS (.csv)
+                          <input
+                            type="file"
+                            accept=".csv"
+                            onChange={(e) => {
+                              const file = e.target.files && e.target.files[0];
+                              if (file) {
+                                alert(`✓ Đã tiếp nhận file giới thiệu đoàn viên ưu tú học nhận thức về Đảng: ${file.name}. Đoàn trường sẽ tổng hợp trình Chi bộ xem xét!`);
+                              }
+                            }}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                      </div>
+
+                      <form onSubmit={(e) => { e.preventDefault(); alert('✓ Đã gửi hồ sơ giới thiệu Đoàn viên ưu tú học Nhận thức về Đảng đến Chi bộ và Đoàn trường!'); }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px', marginBottom: '10px' }}>
+                          <input type="text" required placeholder="Họ và tên đoàn viên ưu tú..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                          <select style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}>
+                            <option value="12">Khối 12</option>
+                            <option value="11">Khối 11</option>
+                            <option value="10">Khối 10</option>
+                          </select>
+                        </div>
+                        <div style={{ marginBottom: '10px' }}>
+                          <textarea rows="2" placeholder="Quá trình rèn luyện, hạnh kiểm Tốt, học lực Giỏi và tinh thần tự nguyện rèn luyện..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                        </div>
+                        <button type="submit" style={{ width: '100%', background: '#b91c1c', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
+                          Gửi Hồ Sơ Giới Thiệu Sang Chi Bộ ➜
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          );
+        })()}
+
+    </>
+  );
+}
