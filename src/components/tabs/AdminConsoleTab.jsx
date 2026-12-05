@@ -1,12 +1,123 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { supabase } from '../../lib/supabaseClient';
-import { DEFAULT_CLASSES } from '../../data/classesAndBch';
-import { ACADEMIC_YEARS } from '../../data/criteriaAndYears';
+import { DEFAULT_CLASSES, getBchForClass } from '../../data/classesAndBch';
+import { ACADEMIC_YEARS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
+import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
-    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, handleAddSingleStudent, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole
+    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, handleAddSingleStudent, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
   } = ctx;
+
+  const [progressFilterStatus, setProgressFilterStatus] = useState('all'); // 'all' | 'not_submitted' | 'pending_review' | 'completed'
+  const [progressFilterGrade, setProgressFilterGrade] = useState('all');
+  const [progressCopiedMsg, setProgressCopiedMsg] = useState('');
+
+  // Tính toán dữ liệu Dashboard Đôn đốc tiến độ nộp & chấm
+  const progressData = useMemo(() => {
+    const classRows = DEFAULT_CLASSES.map(cls => {
+      const clsObj = classesList.find(c => c.id === cls.id) || cls;
+      const clsScores = scores[cls.id] || {};
+      let selfCount = 0;
+      let selfTotal = 0;
+      DEFAULT_CRITERIA.forEach(cr => {
+        const val = clsScores[cr.id];
+        if (val !== undefined && val !== null) {
+          if (typeof val === 'number' && val > 0) {
+            selfCount++;
+            selfTotal += val;
+          } else if (typeof val === 'object' && ((typeof val.diem === 'number' && val.diem > 0) || (val.link && val.link.trim()) || (val.giaiTrinh && val.giaiTrinh.trim()))) {
+            selfCount++;
+            selfTotal += (typeof val.diem === 'number' ? val.diem : 0);
+          }
+        }
+      });
+      const isSelfSubmitted = selfCount > 0;
+
+      const clsRev = reviewScores[cls.id] || {};
+      let revCount = 0;
+      let revTotal = 0;
+      DEFAULT_CRITERIA.forEach(cr => {
+        const entry = clsRev[cr.id];
+        if (entry && entry.diem !== undefined && entry.diem !== '') {
+          revCount++;
+          revTotal += parseFloat(entry.diem) || 0;
+        }
+      });
+      const isReviewed = revCount > 0;
+
+      let statusKey = 'not_submitted';
+      if (isSelfSubmitted && isReviewed) statusKey = 'completed';
+      else if (isSelfSubmitted && !isReviewed) statusKey = 'pending_review';
+      else if (!isSelfSubmitted && isReviewed) statusKey = 'completed';
+
+      return {
+        ...clsObj,
+        bchPhuTrach: getBchForClass(cls.ten_lop),
+        selfCount,
+        selfTotal: selfTotal.toFixed(1),
+        isSelfSubmitted,
+        revCount,
+        revTotal: revTotal.toFixed(1),
+        isReviewed,
+        statusKey
+      };
+    });
+
+    const submittedCount = classRows.filter(r => r.isSelfSubmitted).length;
+    const reviewedCount = classRows.filter(r => r.isReviewed).length;
+    const completedCount = classRows.filter(r => r.statusKey === 'completed').length;
+
+    const bchProgress = bchList
+      .filter(b => b.vaiTro === 'bch_lop' || (Array.isArray(b.cacLop) && b.cacLop.length > 0 && !b.cacLop.includes('ALL') && !b.cacLop.includes('20_CLB')))
+      .map(b => {
+        const assigned = classRows.filter(r => (b.cacLop || []).includes(r.ten_lop));
+        const done = assigned.filter(r => r.isReviewed);
+        const pending = assigned.filter(r => !r.isReviewed);
+        return {
+          username: b.username,
+          hoTen: b.hoTen,
+          chucVu: b.chucVu,
+          totalAssigned: assigned.length,
+          doneCount: done.length,
+          pendingClasses: pending.map(p => p.ten_lop),
+          pct: assigned.length > 0 ? Math.round((done.length / assigned.length) * 100) : 0
+        };
+      });
+
+    const activeClbs = clbList.filter(c => c.trangThai !== 'giai_the');
+    const clbProgress = activeClbs.map(c => {
+      const mems = clbMembers.filter(m => m.clbId === c.id);
+      const sess = clbSessions.filter(s => s.clbId === c.id);
+      return {
+        id: c.id,
+        ten: c.ten,
+        chuNhiem: c.chuNhiem,
+        memberCount: mems.length,
+        coreCount: mems.filter(m => m.laNongCot && m.trangThai === 'tich_cuc').length,
+        sessionCount: sess.length,
+        approvedSessionCount: sess.filter(s => s.trangThai === 'da_duyet').length
+      };
+    });
+    const activeClbsWithSessions = clbProgress.filter(c => c.sessionCount > 0).length;
+
+    return {
+      classRows,
+      submittedCount,
+      reviewedCount,
+      completedCount,
+      bchProgress,
+      clbProgress,
+      activeClbsCount: activeClbs.length,
+      activeClbsWithSessions
+    };
+  }, [classesList, scores, reviewScores, bchList, clbList, clbMembers, clbSessions]);
+
+  const filteredProgressClasses = progressData.classRows.filter(r => {
+    if (progressFilterGrade !== 'all' && r.khoi !== parseInt(progressFilterGrade, 10)) return false;
+    if (progressFilterStatus !== 'all' && r.statusKey !== progressFilterStatus) return false;
+    return true;
+  });
 
   return (
     <>
@@ -31,7 +142,13 @@ export default function AdminConsoleTab({ ctx }) {
               </div>
 
               {/* Sub tabs trong Admin Console */}
-              <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px' }}>
+              <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px', flexWrap: 'wrap', gap: '4px' }}>
+                <button 
+                  onClick={() => setAdminConsoleSubTab('progress')}
+                  style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: adminConsoleSubTab === 'progress' ? '#005baa' : 'transparent', color: adminConsoleSubTab === 'progress' ? '#fff' : '#0f766e' }}
+                >
+                  📊 Đôn Đốc Tiến Độ ({progressData.submittedCount}/58)
+                </button>
                 <button 
                   onClick={() => setAdminConsoleSubTab('accounts')}
                   style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', background: adminConsoleSubTab === 'accounts' ? '#005baa' : 'transparent', color: adminConsoleSubTab === 'accounts' ? '#fff' : '#64748b' }}
@@ -70,6 +187,245 @@ export default function AdminConsoleTab({ ctx }) {
                 </button>
               </div>
             </div>
+
+            {/* PHẦN 0: DASHBOARD ĐÔN ĐỐC TIẾN ĐỘ NỘP & CHẤM (BƯỚC 3) */}
+            {adminConsoleSubTab === 'progress' && (
+              <div>
+                {/* 3 THẺ KPI TIẾN ĐỘ */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '22px' }}>
+                  <div style={{ background: 'linear-gradient(135deg, #eff6ff, #dbeafe)', border: '1.5px solid #93c5fd', borderRadius: '10px', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e40af', textTransform: 'uppercase' }}>📝 Chi đoàn tự chấm 28 tiêu chí</div>
+                    <div style={{ fontSize: '26px', fontWeight: '800', color: '#005baa', margin: '6px 0' }}>
+                      {progressData.submittedCount} / 58 lớp
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#334155' }}>
+                      Còn <strong style={{ color: '#dc2626' }}>{58 - progressData.submittedCount} lớp</strong> chưa nhập điểm tự đánh giá
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', border: '1.5px solid #86efac', borderRadius: '10px', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', textTransform: 'uppercase' }}>★ BCH Đoàn trường thẩm định</div>
+                    <div style={{ fontSize: '26px', fontWeight: '800', color: '#15803d', margin: '6px 0' }}>
+                      {progressData.reviewedCount} / 58 lớp
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#334155' }}>
+                      Còn <strong style={{ color: '#d97706' }}>{58 - progressData.reviewedCount} lớp</strong> chưa hoàn tất thẩm định
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'linear-gradient(135deg, #fefce8, #fef08a)', border: '1.5px solid #fde047', borderRadius: '10px', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#854d0e', textTransform: 'uppercase' }}>🎪 Sinh hoạt 20 Câu lạc bộ</div>
+                    <div style={{ fontSize: '26px', fontWeight: '800', color: '#a16207', margin: '6px 0' }}>
+                      {progressData.activeClbsWithSessions} / {progressData.activeClbsCount} CLB
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#334155' }}>
+                      Số CLB đang hoạt động đã có lịch / báo cáo sinh hoạt
+                    </div>
+                  </div>
+                </div>
+
+                {/* BẢNG 1: TIẾN ĐỘ 58 CHI ĐOÀN LỚP */}
+                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '18px', marginBottom: '24px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+                    <div>
+                      <h3 style={{ margin: '0 0 4px', color: '#005baa', fontSize: '16px' }}>📋 1. ĐÔN ĐỐC TIẾN ĐỘ 58 CHI ĐOÀN LỚP</h3>
+                      <div style={{ fontSize: '12.5px', color: '#64748b' }}>Theo dõi trực tiếp lớp nào chưa tự chấm, lớp nào đang chờ BCH thẩm định</div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const notSub = progressData.classRows.filter(r => !r.isSelfSubmitted).map(r => r.ten_lop);
+                          const msgText = notSub.length > 0
+                            ? `⚠️ NHẮC NHỞ THI ĐUA ĐOÀN: Hiện còn ${notSub.length} Chi đoàn chưa nộp bảng tự đánh giá 28 tiêu chí: ${notSub.join(', ')}. Đề nghị Bí thư các lớp hoàn thành gấp!`
+                            : '✅ Tuyệt vời! Toàn bộ 58/58 Chi đoàn đã hoàn thành tự đánh giá 28 tiêu chí.';
+                          if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(msgText);
+                          }
+                          setProgressCopiedMsg(notSub.length > 0 ? `✓ Đã copy danh sách ${notSub.length} lớp chưa nộp để dán gửi Zalo!` : '✓ Toàn bộ 58 lớp đã nộp!');
+                          setTimeout(() => setProgressCopiedMsg(''), 4000);
+                        }}
+                        style={{ background: '#f59e0b', color: '#fff', border: 'none', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        📋 Copy DS Lớp Chưa Nộp (Gửi Zalo)
+                      </button>
+                    </div>
+                  </div>
+                  {progressCopiedMsg && (
+                    <div style={{ background: '#dcfce7', color: '#166534', padding: '8px 12px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '12px', border: '1px solid #86efac' }}>
+                      {progressCopiedMsg}
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
+                    {[
+                      { id: 'all', label: `Tất cả (${progressData.classRows.length})` },
+                      { id: 'not_submitted', label: `⚠️ Chưa tự chấm (${progressData.classRows.filter(r => r.statusKey === 'not_submitted').length})` },
+                      { id: 'pending_review', label: `⏳ Đã nộp, chờ BCH chấm (${progressData.classRows.filter(r => r.statusKey === 'pending_review').length})` },
+                      { id: 'completed', label: `✅ Đã hoàn tất (${progressData.completedCount})` }
+                    ].map(f => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setProgressFilterStatus(f.id)}
+                        style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', background: progressFilterStatus === f.id ? '#005baa' : '#f1f5f9', color: progressFilterStatus === f.id ? '#fff' : '#475569' }}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                    <select
+                      value={progressFilterGrade}
+                      onChange={(e) => setProgressFilterGrade(e.target.value)}
+                      style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: 'bold' }}
+                    >
+                      <option value="all">Tất cả Khối</option>
+                      <option value="10">Khối 10</option>
+                      <option value="11">Khối 11</option>
+                      <option value="12">Khối 12</option>
+                    </select>
+                  </div>
+
+                  <div style={{ overflowX: 'auto', maxHeight: '360px', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                      <thead style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 2 }}>
+                        <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                          <th style={{ padding: '9px 10px' }}>Chi đoàn</th>
+                          <th style={{ padding: '9px 10px' }}>GVCN</th>
+                          <th style={{ padding: '9px 10px' }}>BCH Phụ trách</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center' }}>Lớp tự chấm</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center' }}>BCH thẩm định</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center' }}>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredProgressClasses.map((r, idx) => (
+                          <tr key={r.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                            <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{r.ten_lop}</td>
+                            <td style={{ padding: '8px 10px', color: '#334155' }}>{r.gv}</td>
+                            <td style={{ padding: '8px 10px', color: '#475569' }}>{r.bchPhuTrach}</td>
+                            <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                              {r.isSelfSubmitted ? (
+                                <span style={{ background: '#dcfce7', color: '#166534', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  ✓ {r.selfCount}/28 ({r.selfTotal}đ)
+                                </span>
+                              ) : (
+                                <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  ⚠️ Chưa nộp
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                              {r.isReviewed ? (
+                                <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  ★ {r.revCount}/28 ({r.revTotal}đ)
+                                </span>
+                              ) : (
+                                <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  ⏳ Chờ chấm
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (setReviewClassId) setReviewClassId(r.id);
+                                  if (setActiveTab) setActiveTab('review');
+                                }}
+                                style={{ background: '#005baa', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              >
+                                ★ Thẩm định
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* BẢNG 2 & BẢNG 3: TIẾN ĐỘ BCH & 20 CLB */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+                  {/* Bảng 2: Tiến độ 16 Cán bộ BCH */}
+                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 12px', color: '#005baa', fontSize: '15.5px' }}>👥 2. TIẾN ĐỘ CHẤM CỦA CÁN BỘ BCH</h3>
+                    <div style={{ overflowX: 'auto', maxHeight: '320px' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                        <thead style={{ background: '#f8fafc', position: 'sticky', top: 0 }}>
+                          <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                            <th style={{ padding: '8px' }}>Cán bộ BCH</th>
+                            <th style={{ padding: '8px', textAlign: 'center' }}>Tiến độ</th>
+                            <th style={{ padding: '8px' }}>Lớp còn chờ chấm</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {progressData.bchProgress.map((b, i) => (
+                            <tr key={b.username || i} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '8px', fontWeight: '600', color: '#1e293b' }}>
+                                {b.hoTen}
+                                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>{b.chucVu}</div>
+                              </td>
+                              <td style={{ padding: '8px', textAlign: 'center', fontWeight: 'bold', color: b.pct === 100 ? '#16a34a' : '#0284c7' }}>
+                                {b.doneCount}/{b.totalAssigned} ({b.pct}%)
+                              </td>
+                              <td style={{ padding: '8px', fontSize: '11.5px', color: b.pendingClasses.length === 0 ? '#16a34a' : '#b91c1c' }}>
+                                {b.pendingClasses.length === 0 ? '✓ Đã xong hết' : b.pendingClasses.join(', ')}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Bảng 3: Tiến độ 20 CLB */}
+                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 12px', color: '#005baa', fontSize: '15.5px' }}>🎪 3. TÌNH TRẠNG HOẠT ĐỘNG CÂU LẠC BỘ</h3>
+                    <div style={{ overflowX: 'auto', maxHeight: '320px' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                        <thead style={{ background: '#f8fafc', position: 'sticky', top: 0 }}>
+                          <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                            <th style={{ padding: '8px' }}>Câu lạc bộ</th>
+                            <th style={{ padding: '8px', textAlign: 'center' }}>Thành viên</th>
+                            <th style={{ padding: '8px', textAlign: 'center' }}>Buổi SH</th>
+                            <th style={{ padding: '8px', textAlign: 'center' }}>Xem</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {progressData.clbProgress.map((c) => (
+                            <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '8px', fontWeight: '600', color: '#1e293b' }}>{c.ten}</td>
+                              <td style={{ padding: '8px', textAlign: 'center', color: c.memberCount > 0 ? '#15803d' : '#b91c1c', fontWeight: 'bold' }}>
+                                {c.memberCount} ({c.coreCount} NC)
+                              </td>
+                              <td style={{ padding: '8px', textAlign: 'center' }}>
+                                {c.sessionCount > 0 ? (
+                                  <span style={{ color: '#0369a1', fontWeight: 'bold' }}>{c.sessionCount} ({c.approvedSessionCount} duyệt)</span>
+                                ) : (
+                                  <span style={{ color: '#d97706', fontSize: '11.5px' }}>Chưa báo cáo</span>
+                                )}
+                              </td>
+                              <td style={{ padding: '8px', textAlign: 'center' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (setAdminSelectedClbId) setAdminSelectedClbId(c.id);
+                                    if (setActiveTab) setActiveTab('clubs');
+                                  }}
+                                  style={{ background: '#f1f5f9', color: '#005baa', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                  Mở
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* PHẦN 1: QUẢN LÝ TÀI KHOẢN & CẤP LẠI MẬT KHẨU */}
             {adminConsoleSubTab === 'accounts' && (
@@ -463,6 +819,29 @@ export default function AdminConsoleTab({ ctx }) {
                       💾 Lưu Cấu Hình Hoạt Động
                     </button>
                   </div>
+                </div>
+
+                {/* 3. BẢO MẬT HỆ THỐNG & MÃ HÓA MẬT KHẨU (BƯỚC 3) */}
+                <div style={{ background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '10px', padding: '20px', marginTop: '22px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
+                    <h4 style={{ margin: 0, color: '#0f172a', fontSize: '15.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>🔐</span> BẢO MẬT MẬT KHẨU (SHA-256) & PHÂN QUYỀN SUPABASE
+                    </h4>
+                    <span style={{ background: '#dcfce7', color: '#166534', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: '1px solid #86efac' }}>
+                      ✓ Đã kích hoạt mã hóa SHA-256
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 12px', lineHeight: 1.5 }}>
+                    Mọi thao tác đổi mật khẩu, kích hoạt tài khoản lần đầu hoặc cấp lại mật khẩu mới cho 58 Chi đoàn, 16 BCH và 20 CLB đều được tự động băm (hash) bằng chuẩn <strong>SHA-256</strong> trước khi lưu xuống bộ nhớ và Supabase, tránh lộ mật khẩu gốc.
+                  </p>
+                  <details style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 'bold', color: '#005baa' }}>
+                      🛡️ Xem lệnh SQL tăng cường nhật ký bảo mật trên Supabase (Tùy chọn)
+                    </summary>
+                    <pre style={{ background: '#0f172a', color: '#e2e8f0', padding: '12px', borderRadius: '6px', overflowX: 'auto', marginTop: '10px', fontSize: '11.5px', lineHeight: 1.5 }}>
+                      {SUPABASE_SECURITY_SQL}
+                    </pre>
+                  </details>
                 </div>
               </div>
             )}

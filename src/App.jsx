@@ -12,6 +12,7 @@ import {
   DEFAULT_DIALOGUES, DEFAULT_ACTIVITY_ROSTER
 } from './data/criteriaAndYears';
 import { syncStateToSupabase, syncDebouncedToSupabase } from './services/systemSyncService';
+import { hashPassword, verifyPassword, createAuthSession, clearAuthSession } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
 import NavTabBar from './components/NavTabBar';
 import HomeTab from './components/tabs/HomeTab';
@@ -3196,12 +3197,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     if (userRole === 'admin' && bchProfile) {
       const currentRealPass = bchProfile.matKhau;
-      if (profileForm.oldPass && profileForm.oldPass !== currentRealPass) {
+      if (profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass))) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
         return;
       }
 
-      const finalPass = profileForm.newPass ? profileForm.newPass : currentRealPass;
+      const finalPass = profileForm.newPass ? await hashPassword(profileForm.newPass) : currentRealPass;
 
       try {
         await supabase
@@ -3231,12 +3232,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     } else if (userRole === 'clb' && currentClb) {
       const currentRealPass = currentClb.matKhau;
-      if (profileForm.oldPass && profileForm.oldPass !== currentRealPass) {
+      if (profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass))) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
         return;
       }
 
-      const finalPass = profileForm.newPass ? profileForm.newPass : currentRealPass;
+      const finalPass = profileForm.newPass ? await hashPassword(profileForm.newPass) : currentRealPass;
       const updatedClb = {
         ...currentClb,
         chuNhiem: profileForm.hoTen,
@@ -3266,12 +3267,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       setTimeout(() => setShowProfileModal(false), 1500);
     } else if (userRole === 'chidoan' && currentClass) {
       const currentRealPass = currentClass.matKhau || '123456';
-      if (profileForm.oldPass && profileForm.oldPass !== currentRealPass && profileForm.oldPass !== currentClass.ten_lop.toLowerCase()) {
+      if (profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass)) && profileForm.oldPass !== currentClass.ten_lop.toLowerCase()) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
         return;
       }
 
-      const finalPass = profileForm.newPass ? profileForm.newPass : currentRealPass;
+      const finalPass = profileForm.newPass ? await hashPassword(profileForm.newPass) : currentRealPass;
 
       try {
         await supabase
@@ -3305,7 +3306,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   // ADMIN: Mở modal cấp lại mật khẩu
   // Admin: Thêm tài khoản Cán bộ BCH mới
-  const handleCreateBchAccount = (e) => {
+  const handleCreateBchAccount = async (e) => {
     e.preventDefault();
     if (!newBchForm.hoTen.trim() || !newBchForm.username.trim() || !newBchForm.matKhau.trim()) {
       alert('Vui lòng nhập đầy đủ họ tên, tên đăng nhập và mật khẩu!');
@@ -3328,7 +3329,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     const newAccount = {
       username: cleanUser,
-      matKhau: newBchForm.matKhau.trim(),
+      matKhau: await hashPassword(newBchForm.matKhau.trim()),
       hoTen: newBchForm.hoTen.trim(),
       chucVu: newBchForm.chucVu.trim(),
       vaiTro: newBchForm.vaiTro,
@@ -3610,9 +3611,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // ADMIN: Thực hiện cấp lại mật khẩu (Hỗ trợ Chi đoàn, BCH và Câu Lạc Bộ)
   const handleAdminConfirmReset = async (isResetToDefault = false) => {
     if (!resetTarget) return;
-    const finalPass = isResetToDefault 
+    const rawFinalPass = isResetToDefault 
       ? (resetTarget.defaultPass || (resetTarget.type === 'chidoan' ? '123456' : 'NCT@2026'))
       : newAdminAssignedPass.trim();
+    const finalPass = isResetToDefault ? rawFinalPass : await hashPassword(rawFinalPass);
 
     if (!finalPass) {
       setAdminResetMsg('Vui lòng nhập mật khẩu mới hoặc bấm Khôi phục mặc định!');
@@ -3671,7 +3673,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }));
       }
 
-      setAdminResetMsg(`✓ Cấp lại mật khẩu thành công! Mật khẩu mới là: ${finalPass}`);
+      setAdminResetMsg(`✓ Cấp lại mật khẩu thành công! Mật khẩu mới là: ${rawFinalPass} (Đã mã hóa SHA-256)`);
       setTimeout(() => setShowResetModal(false), 2200);
     } catch (err) {
       setAdminResetMsg('Lỗi cập nhật: ' + err.message);
@@ -3723,11 +3725,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const targetClb = clbList.find(c => String(c.id) === String(clbRegData.clbId));
     if (!targetClb) return;
 
+    const hashedClbPass = await hashPassword(clbRegData.matKhau);
     const updatedClb = {
       ...targetClb,
       email: clbRegData.email.trim(),
       sdt: clbRegData.sdt.trim(),
-      matKhau: clbRegData.matKhau,
+      matKhau: hashedClbPass,
       daKichHoat: true
     };
 
@@ -3771,9 +3774,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     } catch (e) {}
 
     const validPasses = [targetClb.matKhau, savedAuth?.matKhau, '123456', 'NCT@2026', `NCT@${targetClb.ma.toLowerCase()}`].filter(Boolean);
+    let isClbPassOk = false;
+    for (const vp of validPasses) {
+      if (await verifyPassword(clbLoginPass.trim(), vp)) { isClbPassOk = true; break; }
+    }
 
-    if (validPasses.includes(clbLoginPass.trim())) {
+    if (isClbPassOk) {
       const activeClb = savedAuth ? { ...targetClb, ...savedAuth } : targetClb;
+      createAuthSession('clb', activeClb.id, activeClb.ten);
       setUserRole('clb');
       setCurrentClb(activeClb);
       setClbViewingId(null);
@@ -4066,13 +4074,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         return;
       }
 
+      const hashedClsPass = await hashPassword(regData.matKhau);
       // 2. Cập nhật thông tin vào bảng lop_hoc
       await supabase
         .from('lop_hoc')
         .update({
           email: regData.email,
           ho_ten_dai_dien: regData.hoTen,
-          mat_khau: regData.matKhau,
+          mat_khau: hashedClsPass,
           da_kich_hoat: true
         })
         .eq('id', regData.classId);
@@ -4081,7 +4090,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       localStorage.setItem(`chidoan_auth_${regData.classId}`, JSON.stringify({
         email: regData.email,
         hoTen: regData.hoTen,
-        matKhau: regData.matKhau,
+        matKhau: hashedClsPass,
         daKichHoat: true
       }));
 
@@ -4141,13 +4150,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         return;
       }
 
+      const hashedBchPass = await hashPassword(bchRegData.matKhau);
       // 2. Cập nhật vào Supabase
       await supabase
         .from('tai_khoan_bch')
         .update({
           email: bchRegData.email,
           sdt: bchRegData.sdt,
-          mat_khau: bchRegData.matKhau,
+          mat_khau: hashedBchPass,
           da_kich_hoat: true
         })
         .eq('username', bchRegData.username);
@@ -4156,7 +4166,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         ...targetBch,
         email: bchRegData.email,
         sdt: bchRegData.sdt,
-        matKhau: bchRegData.matKhau,
+        matKhau: hashedBchPass,
         daKichHoat: true
       };
 
@@ -4226,7 +4236,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           .single();
 
         if (dbCls && dbCls.da_kich_hoat) {
-          if (dbCls.mat_khau === loginPass) {
+          if (await verifyPassword(loginPass, dbCls.mat_khau)) {
+            createAuthSession('chidoan', cls.id, cls.ten_lop);
             setUserRole('chidoan');
             setCurrentClass({ ...cls, email: dbCls.email, hoTen: dbCls.ho_ten_dai_dien });
             setShowLoginModal(false);
@@ -4243,7 +4254,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const localAuthStr = localStorage.getItem(`chidoan_auth_${selectedClassId}`);
       if (localAuthStr) {
         const localAuth = JSON.parse(localAuthStr);
-        if (localAuth.matKhau === loginPass) {
+        if (await verifyPassword(loginPass, localAuth.matKhau)) {
+          createAuthSession('chidoan', cls.id, cls.ten_lop);
           setUserRole('chidoan');
           setCurrentClass({ ...cls, email: localAuth.email, hoTen: localAuth.hoTen });
           setShowLoginModal(false);
@@ -4289,8 +4301,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
             const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
             const validPasses = [found.mat_khau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+            let isBchPassOk1 = false;
+            for (const vp of validPasses) {
+              if (await verifyPassword(trimmedPass, vp)) { isBchPassOk1 = true; break; }
+            }
 
-            if (validPasses.includes(trimmedPass)) {
+            if (isBchPassOk1) {
               matchedBCH = {
                 username: found.username,
                 hoTen: found.ho_ten,
@@ -4320,8 +4336,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
           const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
           const validPasses = [found.matKhau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+          let isBchPassOk2 = false;
+          for (const vp of validPasses) {
+            if (await verifyPassword(trimmedPass, vp)) { isBchPassOk2 = true; break; }
+          }
 
-          if (validPasses.includes(trimmedPass)) {
+          if (isBchPassOk2) {
             matchedBCH = { ...found, ...localSaved };
           } else {
             setLoginError(`Mật khẩu tài khoản đồng chí ${found.hoTen} không chính xác!`);
@@ -4336,6 +4356,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
 
       if (matchedBCH) {
+        createAuthSession('admin', matchedBCH.username, matchedBCH.hoTen);
         setUserRole('admin');
         setBchProfile(matchedBCH);
         setCurrentClass({
@@ -4355,6 +4376,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }  };
 
   const handleLogout = () => {
+    clearAuthSession();
     setUserRole(null);
     setCurrentClass(null);
     setBchProfile(null);
@@ -5461,6 +5483,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     appealReplyForm,
     appealsList,
     assignedClasses,
+    auditLogs,
     auditTargetClassId,
     bchList,
     bchProfile,
