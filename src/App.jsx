@@ -3524,6 +3524,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const [adminSearchText, setAdminSearchText] = useState('');
   const [showCreateBchModal, setShowCreateBchModal] = useState(false);
   const [showCreateClbModal, setShowCreateClbModal] = useState(false);
+  const [showEditClbMetaModal, setShowEditClbMetaModal] = useState(false);
+  const [editClbMetaForm, setEditClbMetaForm] = useState({
+    id: null,
+    ma: '',
+    tenCu: '',
+    tenMoi: '',
+    linhVuc: 'Ngoại ngữ & Học thuật',
+    lyDo: ''
+  });
+  const [showDissolveClbModal, setShowDissolveClbModal] = useState(false);
+  const [dissolveClbTarget, setDissolveClbTarget] = useState(null);
+  const [dissolveKeepPoints, setDissolveKeepPoints] = useState(true);
+  const [dissolveReason, setDissolveReason] = useState('');
   const [newClbForm, setNewClbForm] = useState({
     ten: '',
     ma: '',
@@ -3652,6 +3665,67 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           try {
             localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(mappedMems));
           } catch (err) {}
+        }
+      } catch (e) {}
+
+      // 2d. Tải danh sách CLB từ Supabase (đồng bộ tên, lĩnh vực, CLB mới & trạng thái giải thể)
+      try {
+        const { data: dbClbs } = await supabase.from('tai_khoan_clb').select('*');
+        if (dbClbs && dbClbs.length > 0) {
+          setClbList(prev => {
+            const updatedExisting = prev.map(c => {
+              const m = dbClbs.find(d => String(d.clb_id) === String(c.id));
+              if (!m) return c;
+              return {
+                ...c,
+                ten: m.ten_clb || c.ten,
+                linhVuc: m.linh_vuc || c.linhVuc,
+                chuNhiem: m.chu_nhiem || c.chuNhiem,
+                email: m.email || c.email,
+                sdt: m.sdt || c.sdt,
+                matKhau: m.mat_khau || c.matKhau,
+                daKichHoat: m.da_kich_hoat !== undefined ? Boolean(m.da_kich_hoat) : c.daKichHoat,
+                trangThai: m.trang_thai || c.trangThai || 'hoat_dong',
+                giaiTheBoDiem: m.giai_the_bo_diem !== undefined ? Boolean(m.giai_the_bo_diem) : Boolean(c.giaiTheBoDiem),
+                ma: m.ma_clb || c.ma
+              };
+            });
+            const existingIds = new Set(updatedExisting.map(c => String(c.id)));
+            const extraClbs = dbClbs
+              .filter(d => !existingIds.has(String(d.clb_id)))
+              .map(d => {
+                const ma = d.ma_clb || `CLB${d.clb_id}`;
+                return {
+                  id: d.clb_id,
+                  ma,
+                  ten: d.ten_clb || `CLB ${d.clb_id}`,
+                  linhVuc: d.linh_vuc || 'Ngoại ngữ & Học thuật',
+                  username: `clb.${ma.toLowerCase()}`,
+                  matKhau: d.mat_khau || `NCT@${ma.toLowerCase()}`,
+                  email: d.email || '',
+                  sdt: d.sdt || '',
+                  logo: '/logo-truong.png',
+                  fanpage: '',
+                  chuNhiem: d.chu_nhiem || 'Chủ nhiệm CLB',
+                  bcnMembers: [],
+                  moTa: `Câu lạc bộ ${d.ten_clb || ''} trường THPT Nguyễn Công Trứ`,
+                  gvHuongDan: 'Chưa cập nhật (Đang kiện toàn)',
+                  toChuyenMon: 'Đoàn Thanh Niên',
+                  sdtGv: '',
+                  emailGv: '',
+                  diaDiemMacDinh: 'Phòng sinh hoạt CLB / Khuôn viên trường',
+                  daKichHoat: Boolean(d.da_kich_hoat),
+                  trangThai: d.trang_thai || 'hoat_dong',
+                  giaiTheBoDiem: Boolean(d.giai_the_bo_diem)
+                };
+              });
+            const merged = [...updatedExisting, ...extraClbs];
+            try {
+              localStorage.setItem('nct_clb_details_master_data', JSON.stringify(merged));
+              localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(merged));
+            } catch (err) {}
+            return merged;
+          });
         }
       } catch (e) {}
 
@@ -3920,17 +3994,158 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setShowResetModal(true);
   };
 
-  // ADMIN: Xóa tài khoản CLB
-  const handleDeleteClbAccount = (clbId, clbTen) => {
-    if (window.confirm(`Đồng chí có chắc chắn muốn xóa tài khoản Câu lạc bộ "${clbTen}" khỏi hệ thống? Thao tác này không thể hoàn tác!`)) {
+  // ADMIN: Xóa vĩnh viễn tài khoản CLB (Dùng khi lập nhầm hoặc chưa hoạt động)
+  const handleDeleteClbAccount = async (clbId, clbTen) => {
+    if (window.confirm(`CẢNH BÁO: Thao tác này sẽ XÓA VĨNH VIỄN Câu lạc bộ "${clbTen}" cùng danh sách thành viên khỏi hệ thống và Supabase!\n\nNếu CLB đã từng hoạt động và cần lưu lịch sử, vui lòng bấm Hủy và chọn nút "⏸️ Giải thể".\n\nXác nhận XÓA VĨNH VIỄN?`)) {
       const updated = clbList.filter(c => c.id !== clbId);
       setClbList(updated);
+      const remainingMembers = clbMembers.filter(m => m.clbId !== clbId);
+      setClbMembers(remainingMembers);
       try {
-        localStorage.setItem('nct_clb_list_2026_2027', JSON.stringify(updated));
+        localStorage.setItem('nct_clb_details_master_data', JSON.stringify(updated));
+        localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(updated));
+        localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(remainingMembers));
         localStorage.removeItem(`clb_auth_${clbId}`);
       } catch (e) {}
-      alert(`✓ Đã xóa tài khoản CLB "${clbTen}" thành công!`);
+      try { await supabase.from('tai_khoan_clb').delete().eq('clb_id', clbId); } catch (e) {}
+      try { await supabase.from('thanh_vien_clb').delete().eq('clb_id', clbId); } catch (e) {}
+      alert(`✓ Đã xóa vĩnh viễn CLB "${clbTen}" khỏi hệ thống!`);
     }
+  };
+
+  // ADMIN: Lưu đổi tên / lĩnh vực CLB (giữ nguyên ID & toàn bộ thành viên, điểm VI.4)
+  const handleSaveClbMeta = async (e) => {
+    e.preventDefault();
+    if (!editClbMetaForm.tenMoi.trim()) {
+      alert('Vui lòng nhập tên mới cho Câu lạc bộ!');
+      return;
+    }
+    const updatedList = clbList.map(c => {
+      if (c.id !== editClbMetaForm.id) return c;
+      const updatedObj = {
+        ...c,
+        ten: editClbMetaForm.tenMoi.trim(),
+        ma: (editClbMetaForm.ma || c.ma).trim().toUpperCase(),
+        linhVuc: editClbMetaForm.linhVuc || c.linhVuc
+      };
+      try {
+        localStorage.setItem(`clb_auth_${c.id}`, JSON.stringify(updatedObj));
+      } catch (err) {}
+      return updatedObj;
+    });
+
+    setClbList(updatedList);
+    try {
+      localStorage.setItem('nct_clb_details_master_data', JSON.stringify(updatedList));
+      localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(updatedList));
+    } catch (err) {}
+
+    if (currentClb && currentClb.id === editClbMetaForm.id) {
+      setCurrentClb(prev => ({
+        ...prev,
+        ten: editClbMetaForm.tenMoi.trim(),
+        ma: (editClbMetaForm.ma || prev.ma).trim().toUpperCase(),
+        linhVuc: editClbMetaForm.linhVuc || prev.linhVuc
+      }));
+    }
+
+    try {
+      await supabase.from('tai_khoan_clb').upsert({
+        clb_id: editClbMetaForm.id,
+        ten_clb: editClbMetaForm.tenMoi.trim(),
+        linh_vuc: editClbMetaForm.linhVuc,
+        ma_clb: (editClbMetaForm.ma || '').trim().toUpperCase()
+      });
+    } catch (err) {}
+
+    setAuditLogs(prev => [{
+      id: Date.now(),
+      thoiGian: new Date().toLocaleString('vi-VN'),
+      nguoiThucHien: bchProfile?.hoTen || 'Trợ lý thanh niên',
+      chiDoan: `CLB #${editClbMetaForm.id}`,
+      tieuChi: 'Đổi tên CLB',
+      diemCu: editClbMetaForm.tenCu,
+      diemMoi: editClbMetaForm.tenMoi.trim(),
+      lyDo: editClbMetaForm.lyDo.trim() || 'Kiện toàn / đổi tên CLB theo quyết định Đoàn trường'
+    }, ...prev]);
+
+    setShowEditClbMetaModal(false);
+    alert(`✓ Đã đổi tên thành công từ "${editClbMetaForm.tenCu}" sang "${editClbMetaForm.tenMoi.trim()}"! Toàn bộ thành viên và điểm thưởng VI.4 của các lớp được giữ nguyên.`);
+  };
+
+  // ADMIN: Xác nhận Giải thể / Ngưng hoạt động CLB
+  const handleConfirmDissolveClb = async (e) => {
+    e.preventDefault();
+    if (!dissolveClbTarget) return;
+    const dropPoints = !dissolveKeepPoints;
+    const updatedList = clbList.map(c => {
+      if (c.id !== dissolveClbTarget.id) return c;
+      const updatedObj = {
+        ...c,
+        trangThai: 'giai_the',
+        giaiTheBoDiem: dropPoints,
+        lyDoGiaiThe: dissolveReason.trim() || 'Ngừng hoạt động / Giải thể theo quyết định Đoàn trường'
+      };
+      try {
+        localStorage.setItem(`clb_auth_${c.id}`, JSON.stringify(updatedObj));
+      } catch (err) {}
+      return updatedObj;
+    });
+
+    setClbList(updatedList);
+    try {
+      localStorage.setItem('nct_clb_details_master_data', JSON.stringify(updatedList));
+      localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(updatedList));
+    } catch (err) {}
+
+    try {
+      await supabase.from('tai_khoan_clb').upsert({
+        clb_id: dissolveClbTarget.id,
+        ten_clb: dissolveClbTarget.ten,
+        trang_thai: 'giai_the',
+        giai_the_bo_diem: dropPoints
+      });
+    } catch (err) {}
+
+    setAuditLogs(prev => [{
+      id: Date.now(),
+      thoiGian: new Date().toLocaleString('vi-VN'),
+      nguoiThucHien: bchProfile?.hoTen || 'Trợ lý thanh niên',
+      chiDoan: `CLB ${dissolveClbTarget.ten}`,
+      tieuChi: 'Giải thể CLB',
+      diemCu: 'Đang hoạt động',
+      diemMoi: dropPoints ? 'Giải thể (Gỡ điểm VI.4)' : 'Giải thể (Bảo lưu điểm VI.4)',
+      lyDo: dissolveReason.trim() || 'Ngừng hoạt động theo quyết định Đoàn trường'
+    }, ...prev]);
+
+    setShowDissolveClbModal(false);
+    setDissolveClbTarget(null);
+    alert(`✓ Đã chuyển Câu lạc bộ "${dissolveClbTarget.ten}" sang trạng thái ĐÃ GIẢI THỂ (Đã khóa đăng nhập).`);
+  };
+
+  // ADMIN: Mở lại hoạt động cho CLB đã giải thể
+  const handleReactivateClb = async (clbId, clbTen) => {
+    if (!window.confirm(`Xác nhận kích hoạt hoạt động trở lại cho Câu lạc bộ "${clbTen}"?`)) return;
+    const updatedList = clbList.map(c => {
+      if (c.id !== clbId) return c;
+      const updatedObj = { ...c, trangThai: 'hoat_dong', giaiTheBoDiem: false };
+      try { localStorage.setItem(`clb_auth_${c.id}`, JSON.stringify(updatedObj)); } catch (err) {}
+      return updatedObj;
+    });
+    setClbList(updatedList);
+    try {
+      localStorage.setItem('nct_clb_details_master_data', JSON.stringify(updatedList));
+      localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(updatedList));
+    } catch (err) {}
+    try {
+      await supabase.from('tai_khoan_clb').upsert({
+        clb_id: clbId,
+        ten_clb: clbTen,
+        trang_thai: 'hoat_dong',
+        giai_the_bo_diem: false
+      });
+    } catch (err) {}
+    alert(`✓ Đã mở lại hoạt động và quyền đăng nhập cho CLB "${clbTen}"!`);
   };
 
   // ADMIN: Cấp tài khoản CLB mới
@@ -3967,22 +4182,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       daKichHoat: false
     };
 
-    const updatedClbList = [...clbList, newClbItem];
+    const updatedClbList = [...clbList, { ...newClbItem, trangThai: 'hoat_dong', giaiTheBoDiem: false }];
     setClbList(updatedClbList);
     try {
-      localStorage.setItem('nct_clb_list_2026_2027', JSON.stringify(updatedClbList));
+      localStorage.setItem('nct_clb_details_master_data', JSON.stringify(updatedClbList));
+      localStorage.setItem('nct_clb_details_2026_2027', JSON.stringify(updatedClbList));
       localStorage.setItem(`clb_auth_${nextId}`, JSON.stringify(newClbItem));
     } catch (err) {}
 
     try {
-      await supabase.from('tai_khoan_clb').insert({
+      await supabase.from('tai_khoan_clb').upsert({
         clb_id: nextId,
         ten_clb: newClbItem.ten,
+        linh_vuc: newClbItem.linhVuc,
+        ma_clb: newClbItem.ma,
         chu_nhiem: newClbItem.chuNhiem,
         email: newClbItem.email,
         sdt: newClbItem.sdt,
         mat_khau: newClbItem.matKhau,
-        da_kich_hoat: false
+        da_kich_hoat: false,
+        trang_thai: 'hoat_dong',
+        giai_the_bo_diem: false
       });
     } catch (err) {}
 
@@ -4147,6 +4367,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     const targetClb = clbList.find(c => String(c.id) === String(clbSelectedId));
     if (!targetClb) return;
+    if (targetClb.trangThai === 'giai_the') {
+      setLoginError(`Câu lạc bộ "${targetClb.ten}" đã ngừng hoạt động / giải thể theo quyết định của Đoàn trường nên tài khoản đã bị khóa!`);
+      return;
+    }
 
     let savedAuth = null;
     try {
@@ -5282,10 +5506,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     clbMembers.forEach(m => {
       if (map[m.lopId]) {
+        const clbObj = clbList.find(c => c.id === m.clbId);
+        if (clbObj && clbObj.trangThai === 'giai_the' && clbObj.giaiTheBoDiem) {
+          return;
+        }
         map[m.lopId].members.push(m);
         if (m.laNongCot && m.trangThai === 'tich_cuc') {
           map[m.lopId].activeCount += 1;
-          const clbObj = clbList.find(c => c.id === m.clbId);
           if (clbObj && !map[m.lopId].clbNames.includes(clbObj.ten)) {
             map[m.lopId].clbNames.push(clbObj.ten);
           }
@@ -5402,6 +5629,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           type: 'clb',
           id: c.id,
           ten: `CLB ${c.ten}`,
+          tenGoc: c.ten,
+          maClb: c.ma,
           ma: c.username || `clb.${c.ma.toLowerCase()}`,
           khoi: c.linhVuc,
           phuTrach: c.gvHuongDan && c.gvHuongDan !== 'Chưa cập nhật (Đang kiện toàn)' ? `GV: ${c.gvHuongDan}` : (c.toChuyenMon || 'Ban Chủ nhiệm CLB'),
@@ -5409,7 +5638,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           sdt: c.sdt || 'Chưa liên kết',
           hoTen: c.chuNhiem || (c.bcnMembers && c.bcnMembers[0]?.hoTen) || 'Chủ nhiệm CLB',
           daKichHoat: isCustom,
-          matKhauDefault: defaultClbPass
+          matKhauDefault: defaultClbPass,
+          trangThai: c.trangThai || 'hoat_dong'
         });
       });
     }
@@ -7774,6 +8004,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                           <td style={{ padding: '10px 8px', color: '#64748b' }}>{idx + 1}</td>
                           <td style={{ padding: '10px', fontWeight: 'bold', color: acc.type === 'bch' ? '#d97706' : (acc.type === 'clb' ? '#16a34a' : '#005baa') }}>
                             {acc.ten}
+                            {acc.type === 'clb' && acc.trangThai === 'giai_the' && (
+                              <span style={{ marginLeft: '6px', background: '#fee2e2', color: '#b91c1c', padding: '2px 6px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold' }}>
+                                ⏸️ Đã giải thể
+                              </span>
+                            )}
                             <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>
                               User/ID: <strong>{acc.ma}</strong>
                             </div>
@@ -7875,14 +8110,59 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                                 </button>
                               )}
                               {acc.type === 'clb' && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteClbAccount(acc.id, acc.ten)}
-                                  style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                                  title="Xóa tài khoản CLB này"
-                                >
-                                  ✕ Xóa
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditClbMetaForm({
+                                        id: acc.id,
+                                        ma: acc.maClb || '',
+                                        tenCu: acc.tenGoc || acc.ten.replace(/^CLB\s+/i, ''),
+                                        tenMoi: acc.tenGoc || acc.ten.replace(/^CLB\s+/i, ''),
+                                        linhVuc: acc.khoi || 'Ngoại ngữ & Học thuật',
+                                        lyDo: ''
+                                      });
+                                      setShowEditClbMetaModal(true);
+                                    }}
+                                    style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                    title="Đổi tên hoặc lĩnh vực hoạt động của CLB"
+                                  >
+                                    ✏️ Sửa tên
+                                  </button>
+                                  {acc.trangThai === 'giai_the' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleReactivateClb(acc.id, acc.tenGoc || acc.ten)}
+                                      style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #86efac', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                      title="Mở lại hoạt động cho CLB này"
+                                    >
+                                      ▶️ Mở lại
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const targetObj = clbList.find(c => c.id === acc.id);
+                                        setDissolveClbTarget(targetObj || { id: acc.id, ten: acc.tenGoc || acc.ten });
+                                        setDissolveKeepPoints(true);
+                                        setDissolveReason('');
+                                        setShowDissolveClbModal(true);
+                                      }}
+                                      style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                      title="Ngưng hoạt động / Giải thể CLB (khóa đăng nhập & lưu lịch sử)"
+                                    >
+                                      ⏸️ Giải thể
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteClbAccount(acc.id, acc.ten)}
+                                    style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                    title="Xóa vĩnh viễn CLB này (dùng khi lập nhầm)"
+                                  >
+                                    ✕ Xóa
+                                  </button>
+                                </>
                               )}
                             </div>
                           </td>
@@ -8391,7 +8671,13 @@ CREATE TABLE IF NOT EXISTS thanh_vien_clb (
   trang_thai TEXT DEFAULT 'tich_cuc'
 );
 ALTER TABLE thanh_vien_clb ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (true) WITH CHECK (true);`}
+CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (true) WITH CHECK (true);
+
+-- 3. Bổ sung cột đồng bộ Đổi tên / Lĩnh vực / Giải thể CLB vào bảng tai_khoan_clb
+ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS linh_vuc TEXT;
+ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS ma_clb TEXT;
+ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS trang_thai TEXT DEFAULT 'hoat_dong';
+ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS giai_the_bo_diem BOOLEAN DEFAULT FALSE;`}
                     </pre>
                   </details>
 
@@ -10316,9 +10602,11 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                         onChange={(e) => setAdminSelectedClbId(parseInt(e.target.value))}
                         style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
                       >
-                        {clbList.map(c => (
+                        {clbList
+                          .filter(c => userRole === 'admin' || c.trangThai !== 'giai_the')
+                          .map(c => (
                           <option key={c.id} value={c.id}>
-                            #{c.id}. {c.ten} ({c.linhVuc})
+                            #{c.id}. {c.ten} ({c.linhVuc}){c.trangThai === 'giai_the' ? ' [Đã giải thể]' : ''}
                           </option>
                         ))}
                       </select>
@@ -15514,7 +15802,9 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
                     onChange={(e) => setClbSelectedId(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff', fontWeight: 'bold', color: '#005baa' }}
                   >
-                    {clbList.map(c => (
+                    {clbList
+                      .filter(c => c.trangThai !== 'giai_the')
+                      .map(c => (
                       <option key={c.id} value={c.id}>
                         #{c.id}. {c.ten} ({c.linhVuc}) — CN: {c.chuNhiem}
                       </option>
@@ -16179,6 +16469,135 @@ CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (tr
 
       {/* MODAL THÊM THÀNH VIÊN BAN CHỦ NHIỆM CLB */}
       
+      {/* MODAL ĐỔI TÊN / LĨNH VỰC CÂU LẠC BỘ (DÀNH CHO ADMIN) */}
+      {showEditClbMetaModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '480px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowEditClbMetaModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+            <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px' }}>✏️ ĐỔI TÊN / LĨNH VỰC CÂU LẠC BỘ</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: '#64748b' }}>
+              Giữ nguyên mã định danh, toàn bộ danh sách thành viên, lịch sinh hoạt và điểm thưởng VI.4 của các lớp.
+            </p>
+            <form onSubmit={handleSaveClbMeta}>
+              <div style={{ marginBottom: '12px', background: '#f8fafc', padding: '9px 12px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '13px' }}>
+                <span style={{ color: '#64748b' }}>Tên hiện tại: </span>
+                <strong style={{ color: '#005baa' }}>{editClbMetaForm.tenCu}</strong>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Tên CLB mới: *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editClbMetaForm.tenMoi}
+                    onChange={(e) => setEditClbMetaForm({ ...editClbMetaForm, tenMoi: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1.5px solid #0284c7', fontSize: '13px', fontWeight: 'bold', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Mã viết tắt:</label>
+                  <input
+                    type="text"
+                    value={editClbMetaForm.ma}
+                    onChange={(e) => setEditClbMetaForm({ ...editClbMetaForm, ma: e.target.value.toUpperCase() })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', fontWeight: 'bold', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Lĩnh vực hoạt động:</label>
+                <select
+                  value={editClbMetaForm.linhVuc}
+                  onChange={(e) => setEditClbMetaForm({ ...editClbMetaForm, linhVuc: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                >
+                  <option value="Ngoại ngữ & Học thuật">Ngoại ngữ & Học thuật</option>
+                  <option value="Kỹ năng & Xã hội">Kỹ năng & Xã hội</option>
+                  <option value="Ngoại ngữ & Văn hóa">Ngoại ngữ & Văn hóa</option>
+                  <option value="Công nghệ & STEM">Công nghệ & STEM</option>
+                  <option value="Sáng tạo & KHKT">Sáng tạo & KHKT</option>
+                  <option value="Công nghệ & Lập trình">Công nghệ & Lập trình</option>
+                  <option value="Văn nghệ & Vũ đạo">Văn nghệ & Vũ đạo</option>
+                  <option value="Thể dục Thể thao">Thể dục Thể thao</option>
+                  <option value="Thể thao trí tuệ">Thể thao trí tuệ</option>
+                  <option value="Nghệ thuật & Cổ động">Nghệ thuật & Cổ động</option>
+                  <option value="Báo chí & Đa phương tiện">Báo chí & Đa phương tiện</option>
+                  <option value="Phát thanh & Báo chí">Phát thanh & Báo chí</option>
+                  <option value="Văn hóa đọc & Tri thức">Văn hóa đọc & Tri thức</option>
+                </select>
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Lý do / Quyết định đổi tên:</label>
+                <input
+                  type="text"
+                  placeholder="VD: Đổi tên theo đề xuất BCN được Đoàn trường phê duyệt..."
+                  value={editClbMetaForm.lyDo}
+                  onChange={(e) => setEditClbMetaForm({ ...editClbMetaForm, lyDo: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowEditClbMetaModal(false)} style={{ flex: 1, padding: '9px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy</button>
+                <button type="submit" style={{ flex: 2, padding: '9px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>Lưu Tên Mới ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL GIẢI THỂ / NGƯNG HOẠT ĐỘNG CÂU LẠC BỘ */}
+      {showDissolveClbModal && dissolveClbTarget && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '480px', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowDissolveClbModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+            <h3 style={{ margin: '0 0 6px', color: '#b45309', fontSize: '18px' }}>⏸️ GIẢI THỂ / NGƯNG HOẠT ĐỘNG CLB</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+              Câu lạc bộ: <strong style={{ color: '#005baa' }}>{dissolveClbTarget.ten}</strong>
+            </p>
+            <form onSubmit={handleConfirmDissolveClb}>
+              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px', marginBottom: '14px', fontSize: '12.5px', color: '#92400e', lineHeight: 1.5 }}>
+                Tài khoản Ban Chủ nhiệm CLB này sẽ bị <strong>khóa đăng nhập</strong> và ẩn khỏi danh sách CLB đang hoạt động. Hồ sơ cũ vẫn được lưu lại để đối soát.
+              </div>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '8px', color: '#334155' }}>Xử lý điểm cộng Mục VI.4 của thành viên CLB này:</label>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '8px', cursor: 'pointer', fontSize: '13px' }}>
+                  <input
+                    type="radio"
+                    name="dissolvePoints"
+                    checked={dissolveKeepPoints === true}
+                    onChange={() => setDissolveKeepPoints(true)}
+                  />
+                  <span><strong>Bảo lưu điểm Mục VI.4</strong> đã tích lũy trước thời điểm giải thể</span>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+                  <input
+                    type="radio"
+                    name="dissolvePoints"
+                    checked={dissolveKeepPoints === false}
+                    onChange={() => setDissolveKeepPoints(false)}
+                  />
+                  <span><strong>Gỡ tính điểm Mục VI.4</strong> (ngừng cộng điểm cho các lớp từ CLB này)</span>
+                </label>
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Lý do giải thể / ngưng hoạt động:</label>
+                <input
+                  type="text"
+                  placeholder="VD: Giải thể từ HK2 do không đủ thành viên duy trì..."
+                  value={dissolveReason}
+                  onChange={(e) => setDissolveReason(e.target.value)}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" onClick={() => setShowDissolveClbModal(false)} style={{ flex: 1, padding: '9px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy</button>
+                <button type="submit" style={{ flex: 2, padding: '9px', background: '#d97706', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>Xác Nhận Giải Thể ➜</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* MODAL CẤP TÀI KHOẢN CÂU LẠC BỘ MỚI (DÀNH CHO ADMIN) */}
       {showCreateClbModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
