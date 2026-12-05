@@ -6,14 +6,14 @@ import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
-    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
+    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, classOrgData = {}, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
   } = ctx;
 
   const [progressFilterStatus, setProgressFilterStatus] = useState('all'); // 'all' | 'not_submitted' | 'pending_review' | 'completed'
   const [progressFilterGrade, setProgressFilterGrade] = useState('all');
   const [progressCopiedMsg, setProgressCopiedMsg] = useState('');
 
-  // Tính toán dữ liệu Dashboard Đôn đốc tiến độ nộp & chấm
+  // Tính toán dữ liệu Dashboard Đôn đốc tiến độ nộp, chấm & cập nhật hồ sơ BCH / Đoàn viên
   const progressData = useMemo(() => {
     const classRows = DEFAULT_CLASSES.map(cls => {
       const clsObj = classesList.find(c => c.id === cls.id) || cls;
@@ -36,15 +36,37 @@ export default function AdminConsoleTab({ ctx }) {
 
       const clsRev = reviewScores[cls.id] || {};
       let revCount = 0;
+      let baseRevCount = 0;
+      let manualRevCount = 0;
+      let activityRevCount = 0;
       let revTotal = 0;
       DEFAULT_CRITERIA.forEach(cr => {
         const entry = clsRev[cr.id];
         if (entry && entry.diem !== undefined && entry.diem !== '') {
           revCount++;
+          if (cr.id <= 22) baseRevCount++;
           revTotal += parseFloat(entry.diem) || 0;
+          if (entry.ghiChu && String(entry.ghiChu).includes('✓ BCH nghiệm thu')) {
+            activityRevCount++;
+          } else {
+            manualRevCount++;
+          }
         }
       });
-      const isReviewed = revCount > 0;
+      const isReviewed = Boolean(clsRev._daChotThamDinh) || baseRevCount >= 22;
+      const isPartialOrActivity = !isReviewed && revCount > 0;
+
+      // Kiểm tra tiến độ cập nhật BCH Chi đoàn & Danh sách Đoàn viên
+      const org = classOrgData?.[cls.id] || {};
+      const biThuStr = String(org.biThu || '').trim();
+      const sdtBiThuStr = String(org.sdtBiThu || '').trim();
+      const isDefaultBiThu = !biThuStr || biThuStr === 'Chưa cập nhật' || biThuStr.toLowerCase() === `bí thư ${cls.ten_lop.toLowerCase()}`;
+      const isDefaultSdt = !sdtBiThuStr || sdtBiThuStr === '0901.234.567' || sdtBiThuStr === '—';
+      const isBchUpdated = Boolean(org.daCapNhatBch) || (!isDefaultBiThu && !isDefaultSdt);
+
+      const classStus = (masterStudents || []).filter(s => String(s.lopId) === String(cls.id));
+      const dvInClassCount = classStus.filter(s => s.laDoanVien).length;
+      const isDvUpdated = Boolean(org.daCapNhatDv) || dvInClassCount > 0 || (classStus.length === 0 && Boolean(org.daCapNhatBch) && (org.soDoanVien || 0) > 0);
 
       let statusKey = 'not_submitted';
       if (isSelfSubmitted && isReviewed) statusKey = 'completed';
@@ -58,15 +80,28 @@ export default function AdminConsoleTab({ ctx }) {
         selfTotal: selfTotal.toFixed(1),
         isSelfSubmitted,
         revCount,
+        baseRevCount,
+        manualRevCount,
+        activityRevCount,
         revTotal: revTotal.toFixed(1),
         isReviewed,
+        isPartialOrActivity,
+        isBchUpdated,
+        isDvUpdated,
+        dvInClassCount,
+        siSoInClass: classStus.length,
+        biThuTen: isDefaultBiThu ? '' : biThuStr,
         statusKey
       };
     });
 
     const submittedCount = classRows.filter(r => r.isSelfSubmitted).length;
     const reviewedCount = classRows.filter(r => r.isReviewed).length;
+    const partialOrActivityCount = classRows.filter(r => r.isPartialOrActivity).length;
     const completedCount = classRows.filter(r => r.statusKey === 'completed').length;
+    const bchUpdatedCount = classRows.filter(r => r.isBchUpdated).length;
+    const dvUpdatedCount = classRows.filter(r => r.isDvUpdated).length;
+    const totalDvMaster = (masterStudents || []).filter(s => s.laDoanVien).length;
 
     const bchProgress = bchList
       .filter(b => b.vaiTro === 'bch_lop' || (Array.isArray(b.cacLop) && b.cacLop.length > 0 && !b.cacLop.includes('ALL') && !b.cacLop.includes('20_CLB')))
@@ -105,16 +140,22 @@ export default function AdminConsoleTab({ ctx }) {
       classRows,
       submittedCount,
       reviewedCount,
+      partialOrActivityCount,
       completedCount,
+      bchUpdatedCount,
+      dvUpdatedCount,
+      totalDvMaster,
       bchProgress,
       clbProgress,
       activeClbsCount: activeClbs.length,
       activeClbsWithSessions
     };
-  }, [classesList, scores, reviewScores, bchList, clbList, clbMembers, clbSessions]);
+  }, [classesList, scores, reviewScores, bchList, clbList, clbMembers, clbSessions, classOrgData, masterStudents]);
 
   const filteredProgressClasses = progressData.classRows.filter(r => {
     if (progressFilterGrade !== 'all' && r.khoi !== parseInt(progressFilterGrade, 10)) return false;
+    if (progressFilterStatus === 'missing_bch') return !r.isBchUpdated;
+    if (progressFilterStatus === 'missing_dv') return !r.isDvUpdated;
     if (progressFilterStatus !== 'all' && r.statusKey !== progressFilterStatus) return false;
     return true;
   });
@@ -208,8 +249,32 @@ export default function AdminConsoleTab({ ctx }) {
                     <div style={{ fontSize: '26px', fontWeight: '800', color: '#15803d', margin: '6px 0' }}>
                       {progressData.reviewedCount} / 58 lớp
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#334155' }}>
-                      Còn <strong style={{ color: '#d97706' }}>{58 - progressData.reviewedCount} lớp</strong> chưa hoàn tất thẩm định
+                    <div style={{ fontSize: '12px', color: '#334155', lineHeight: 1.4 }}>
+                      {progressData.partialOrActivityCount > 0 ? (
+                        <>Có <strong style={{ color: '#0284c7' }}>{progressData.partialOrActivityCount} lớp</strong> mới chuyển điểm HĐ / đang chấm dở</>
+                      ) : (
+                        <>Còn <strong style={{ color: '#d97706' }}>{58 - progressData.reviewedCount} lớp</strong> chưa chốt thẩm định</>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'linear-gradient(135deg, #faf5ff, #f3e8ff)', border: '1.5px solid #d8b4fe', borderRadius: '10px', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#6b21a8', textTransform: 'uppercase' }}>👥 Cập nhật BCH Chi đoàn</div>
+                    <div style={{ fontSize: '26px', fontWeight: '800', color: '#7e22ce', margin: '6px 0' }}>
+                      {progressData.bchUpdatedCount} / 58 lớp
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#334155' }}>
+                      Còn <strong style={{ color: '#dc2626' }}>{58 - progressData.bchUpdatedCount} lớp</strong> chưa khai báo nhân sự BCH
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'linear-gradient(135deg, #ecfeff, #cffafe)', border: '1.5px solid #67e8f9', borderRadius: '10px', padding: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#155e75', textTransform: 'uppercase' }}>☑️ Điểm danh DS Đoàn viên</div>
+                    <div style={{ fontSize: '26px', fontWeight: '800', color: '#0e7490', margin: '6px 0' }}>
+                      {progressData.dvUpdatedCount} / 58 lớp
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#334155' }}>
+                      Đã tick <strong style={{ color: '#15803d' }}>{progressData.totalDvMaster} Đoàn viên</strong> toàn trường
                     </div>
                   </div>
 
@@ -218,7 +283,7 @@ export default function AdminConsoleTab({ ctx }) {
                     <div style={{ fontSize: '26px', fontWeight: '800', color: '#a16207', margin: '6px 0' }}>
                       {progressData.activeClbsWithSessions} / {progressData.activeClbsCount} CLB
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#334155' }}>
+                    <div style={{ fontSize: '12px', color: '#334155' }}>
                       Số CLB đang hoạt động đã có lịch / báo cáo sinh hoạt
                     </div>
                   </div>
@@ -229,9 +294,32 @@ export default function AdminConsoleTab({ ctx }) {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
                     <div>
                       <h3 style={{ margin: '0 0 4px', color: '#005baa', fontSize: '16px' }}>📋 1. ĐÔN ĐỐC TIẾN ĐỘ 58 CHI ĐOÀN LỚP</h3>
-                      <div style={{ fontSize: '12.5px', color: '#64748b' }}>Theo dõi trực tiếp lớp nào chưa tự chấm, lớp nào đang chờ BCH thẩm định</div>
+                      <div style={{ fontSize: '12.5px', color: '#64748b' }}>Theo dõi lớp chưa cập nhật BCH, chưa tick Đoàn viên, chưa tự chấm và tiến độ BCH thẩm định thực tế</div>
                     </div>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const missBch = progressData.classRows.filter(r => !r.isBchUpdated).map(r => r.ten_lop);
+                          const missDv = progressData.classRows.filter(r => !r.isDvUpdated).map(r => r.ten_lop);
+                          const parts = [];
+                          if (missBch.length > 0) parts.push(`• Chưa cập nhật BCH Chi đoàn (${missBch.length} lớp): ${missBch.join(', ')}`);
+                          if (missDv.length > 0) parts.push(`• Chưa tick Danh sách Đoàn viên (${missDv.length} lớp): ${missDv.join(', ')}`);
+                          const msgText = parts.length > 0
+                            ? `⚠️ NHẮC NHỞ CẬP NHẬT HỒ SƠ CHI ĐOÀN:
+${parts.join('\n')}
+Đề nghị Bí thư các lớp vào mục "02. Tự Đánh Giá" để hoàn thành ngay!`
+                            : '✅ Tuyệt vời! Toàn bộ 58/58 Chi đoàn đã cập nhật đủ thông tin BCH và Danh sách Đoàn viên.';
+                          if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(msgText);
+                          }
+                          setProgressCopiedMsg(parts.length > 0 ? `✓ Đã copy danh sách lớp chưa cập nhật BCH/ĐV để gửi Zalo!` : '✓ Toàn bộ 58 lớp đã hoàn thành BCH & ĐV!');
+                          setTimeout(() => setProgressCopiedMsg(''), 4500);
+                        }}
+                        style={{ background: '#7e22ce', color: '#fff', border: 'none', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        📋 Copy DS Chưa Cập Nhật BCH / ĐV
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -247,7 +335,7 @@ export default function AdminConsoleTab({ ctx }) {
                         }}
                         style={{ background: '#f59e0b', color: '#fff', border: 'none', padding: '7px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
                       >
-                        📋 Copy DS Lớp Chưa Nộp (Gửi Zalo)
+                        📋 Copy DS Chưa Nộp Tự Chấm
                       </button>
                     </div>
                   </div>
@@ -260,9 +348,11 @@ export default function AdminConsoleTab({ ctx }) {
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
                     {[
                       { id: 'all', label: `Tất cả (${progressData.classRows.length})` },
+                      { id: 'missing_bch', label: `👥 Chưa cập nhật BCH (${58 - progressData.bchUpdatedCount})` },
+                      { id: 'missing_dv', label: `☑️ Chưa tick ĐV (${58 - progressData.dvUpdatedCount})` },
                       { id: 'not_submitted', label: `⚠️ Chưa tự chấm (${progressData.classRows.filter(r => r.statusKey === 'not_submitted').length})` },
-                      { id: 'pending_review', label: `⏳ Đã nộp, chờ BCH chấm (${progressData.classRows.filter(r => r.statusKey === 'pending_review').length})` },
-                      { id: 'completed', label: `✅ Đã hoàn tất (${progressData.completedCount})` }
+                      { id: 'pending_review', label: `⏳ Chờ BCH chốt (${progressData.classRows.filter(r => r.statusKey === 'pending_review').length})` },
+                      { id: 'completed', label: `✅ Đã chốt thẩm định (${progressData.completedCount})` }
                     ].map(f => (
                       <button
                         key={f.id}
@@ -285,14 +375,14 @@ export default function AdminConsoleTab({ ctx }) {
                     </select>
                   </div>
 
-                  <div style={{ overflowX: 'auto', maxHeight: '360px', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                  <div style={{ overflowX: 'auto', maxHeight: '380px', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
                       <thead style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 2 }}>
                         <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
                           <th style={{ padding: '9px 10px' }}>Chi đoàn</th>
-                          <th style={{ padding: '9px 10px' }}>GVCN</th>
-                          <th style={{ padding: '9px 10px' }}>BCH Phụ trách</th>
+                          <th style={{ padding: '9px 10px' }}>GVCN / BCH Phụ trách</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>Sĩ số / ĐV</th>
+                          <th style={{ padding: '9px 10px', textAlign: 'center' }}>Hồ sơ BCH & ĐV</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>Lớp tự chấm</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>BCH thẩm định</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center' }}>Thao tác</th>
@@ -302,8 +392,10 @@ export default function AdminConsoleTab({ ctx }) {
                         {filteredProgressClasses.map((r, idx) => (
                           <tr key={r.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
                             <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{r.ten_lop}</td>
-                            <td style={{ padding: '8px 10px', color: '#334155' }}>{r.gv}</td>
-                            <td style={{ padding: '8px 10px', color: '#475569' }}>{r.bchPhuTrach}</td>
+                            <td style={{ padding: '8px 10px', color: '#334155' }}>
+                              <div style={{ fontWeight: '600' }}>{r.gv}</div>
+                              <div style={{ fontSize: '11px', color: '#64748b' }}>BCH: {r.bchPhuTrach}</div>
+                            </td>
                             <td style={{ padding: '8px 10px', textAlign: 'center', fontSize: '12px', whiteSpace: 'nowrap' }}>
                               {(() => {
                                 const liveOrg = getLiveClassOrg(r.id);
@@ -316,6 +408,22 @@ export default function AdminConsoleTab({ ctx }) {
                                   <span style={{ color: '#94a3b8' }}>Chưa có DS</span>
                                 );
                               })()}
+                            </td>
+                            <td style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                <span
+                                  title={r.biThuTen ? `Bí thư: ${r.biThuTen}` : 'Chưa khai báo BCH Chi đoàn'}
+                                  style={{ background: r.isBchUpdated ? '#dcfce7' : '#fee2e2', color: r.isBchUpdated ? '#15803d' : '#b91c1c', padding: '2px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}
+                                >
+                                  {r.isBchUpdated ? '✓ BCH' : '⚠️ Chưa BCH'}
+                                </span>
+                                <span
+                                  title={r.isDvUpdated ? `Đã tick ${r.dvInClassCount} Đoàn viên` : 'Chưa tick danh sách Đoàn viên'}
+                                  style={{ background: r.isDvUpdated ? '#e0f2fe' : '#fef3c7', color: r.isDvUpdated ? '#0369a1' : '#b45309', padding: '2px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}
+                                >
+                                  {r.isDvUpdated ? `✓ ĐV (${r.dvInClassCount})` : '⚠️ Chưa ĐV'}
+                                </span>
+                              </div>
                             </td>
                             <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                               {r.isSelfSubmitted ? (
@@ -330,8 +438,12 @@ export default function AdminConsoleTab({ ctx }) {
                             </td>
                             <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                               {r.isReviewed ? (
+                                <span style={{ background: '#dcfce7', color: '#15803d', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  ✅ Đã chốt ({r.revTotal}đ)
+                                </span>
+                              ) : r.isPartialOrActivity ? (
                                 <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
-                                  ★ {r.revCount}/28 ({r.revTotal}đ)
+                                  {r.manualRevCount > 0 ? `🔵 Đang chấm (${r.baseRevCount}/22)` : `🎪 Mới có HĐ (${r.activityRevCount} mục)`}
                                 </span>
                               ) : (
                                 <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>

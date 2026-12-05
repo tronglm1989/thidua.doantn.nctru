@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ScoresTab({ ctx }) {
   const {
-    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
+    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getIv3AutoStats, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
   } = ctx;
 
   return (
@@ -289,7 +289,19 @@ export default function ScoresTab({ ctx }) {
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
                       <td style={{ padding: '12px 8px', textAlign: 'center' }}>
-                        {c.ma === 'VI.4' ? (
+                        {c.ma === 'IV.3' && cid && getIv3AutoStats(cid).hasData ? (() => {
+                          const iv3 = getIv3AutoStats(cid);
+                          return (
+                            <div>
+                              <div style={{ fontWeight: '800', color: iv3.isQualified ? '#16a34a' : '#d97706', fontSize: '15px' }}>
+                                {iv3.score.toFixed(1)} đ
+                              </div>
+                              <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                ✓ Tự động: {iv3.soDoanVien}/{iv3.siSo} ĐV ({iv3.pct.toFixed(1)}%)
+                              </div>
+                            </div>
+                          );
+                        })() : c.ma === 'VI.4' ? (
                           <div>
                             <div style={{ fontWeight: '800', color: '#16a34a', fontSize: '15px' }}>
                               +{classClbStats[currentClass?.id]?.score || '0.0'} đ
@@ -445,6 +457,33 @@ export default function ScoresTab({ ctx }) {
                                   <div style={{ fontSize: '11px', color: '#005baa', fontWeight: 'bold', marginTop: '3px', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
                                     BCH chốt: {rev.diem}đ {rev.ghiChu ? `(${rev.ghiChu})` : ''}
                                   </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          if (c.ma === 'IV.3' && cid && getIv3AutoStats(cid).hasData) {
+                            const iv3 = getIv3AutoStats(cid);
+                            return (
+                              <div>
+                                {rev && rev.diem !== undefined ? (
+                                  <>
+                                    <div style={{ fontWeight: '800', color: parseFloat(rev.diem) < c.diemMax ? '#b91c1c' : '#16a34a', fontSize: '15px' }}>
+                                      {rev.diem} đ <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>/ {c.diemMax}đ</span>
+                                    </div>
+                                    <div style={{ fontSize: '11px', color: '#0369a1', marginTop: '2px' }}>
+                                      {rev.ghiChu || `✓ ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}%)`}
+                                    </div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div style={{ fontWeight: '800', color: iv3.isQualified ? '#16a34a' : '#d97706', fontSize: '15px' }}>
+                                      {iv3.score.toFixed(1)} đ <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>/ {c.diemMax}đ</span>
+                                    </div>
+                                    <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
+                                      📊 Từ DS ĐV: {iv3.soDoanVien}/{iv3.siSo} ĐV ({iv3.pct.toFixed(1)}%)
+                                    </div>
+                                  </>
                                 )}
                               </div>
                             );

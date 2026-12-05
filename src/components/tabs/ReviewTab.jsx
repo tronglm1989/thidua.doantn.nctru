@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getLiveClassOrg, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getIv3AutoStats, getLiveClassOrg, handleOpenClassOrgModal, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   const [reviewSearch, setReviewSearch] = useState('');
@@ -45,17 +45,26 @@ export default function ReviewTab({ ctx }) {
 
     const curClassReviews = reviewScores[cls.id] || {};
     let tongDiemThamDinh = 0;
-    let daThamDinh = false;
-    Object.keys(curClassReviews).forEach(k => {
-      const entry = curClassReviews[k];
+    let baseRevCount = 0;
+    let manualRevCount = 0;
+    let activityRevCount = 0;
+    DEFAULT_CRITERIA.forEach(cr => {
+      const entry = curClassReviews[cr.id];
       if (entry && entry.diem !== '' && entry.diem !== undefined && !isNaN(parseFloat(entry.diem))) {
         tongDiemThamDinh += parseFloat(entry.diem);
-        daThamDinh = true;
+        if (cr.id <= 22) baseRevCount++;
+        if (entry.ghiChu && String(entry.ghiChu).includes('✓ BCH nghiệm thu')) {
+          activityRevCount++;
+        } else {
+          manualRevCount++;
+        }
       }
     });
+    const daThamDinh = Boolean(curClassReviews._daChotThamDinh) || baseRevCount >= 22;
+    const dangChamDo = !daThamDinh && (manualRevCount > 0 || activityRevCount > 0);
 
     const statusKey = daThamDinh ? 'reviewed' : (coDiem ? 'pending' : 'not_submitted');
-    return { cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, statusKey };
+    return { cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, dangChamDo, baseRevCount, manualRevCount, activityRevCount, statusKey };
   });
 
   const filteredClasses = enrichedClasses.filter(({ cls, statusKey }) => {
@@ -261,6 +270,25 @@ export default function ReviewTab({ ctx }) {
                             <td style={{ padding: '9px 8px' }}>
                               <div style={{ fontWeight: '600' }}>{c.ten}</div>
                               <div style={{ fontSize: '11px', color: '#64748b' }}>Phụ trách: {c.thamDinh}</div>
+                              {c.ma === 'IV.3' && (() => {
+                                const iv3 = getIv3AutoStats(reviewClassId);
+                                if (!iv3.hasData) return null;
+                                return (
+                                  <div style={{ marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', background: iv3.isQualified ? '#dcfce7' : '#fef3c7', color: iv3.isQualified ? '#166534' : '#92400e', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
+                                    <span>📊 DS lớp: {iv3.soDoanVien}/{iv3.siSo} ĐV ({iv3.pct.toFixed(1)}%) ➜ Gợi ý: {iv3.score.toFixed(1)}đ</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleReviewScoreChange(reviewClassId, c.id, 'diem', String(iv3.score));
+                                        handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', `✓ BCH nghiệm thu (DS Đoàn viên): ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}%)`);
+                                      }}
+                                      style={{ background: '#005baa', color: '#fff', border: 'none', padding: '2px 7px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      ⚡ Áp dụng
+                                    </button>
+                                  </div>
+                                );
+                              })()}
                             </td>
                             <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
                             <td style={{ padding: '9px 8px', textAlign: 'center', color: selfScoreVal !== null ? '#0284c7' : '#94a3b8', fontWeight: 'bold' }}>
@@ -335,6 +363,14 @@ export default function ReviewTab({ ctx }) {
                 </button>
               </div>
               <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={handleSyncAllIv3FromStudents}
+                  style={{ background: "#16a34a", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px" }}
+                  title="Tự động tính và chuyển điểm mục IV.3 cho toàn bộ lớp đã cập nhật DS Đoàn viên (≥80% đạt 4.0đ)"
+                >
+                  <span>⚡</span> Chuyển điểm IV.3 (DS ĐV)
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -429,7 +465,7 @@ export default function ReviewTab({ ctx }) {
                             Không tìm thấy Chi đoàn nào khớp với bộ lọc hiện tại.
                           </td>
                         </tr>
-                      ) : filteredClasses.map(({ cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh }) => {
+                      ) : filteredClasses.map(({ cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, dangChamDo, baseRevCount, manualRevCount, activityRevCount }) => {
                         const isSelected = reviewClassId === cls.id;
                         const liveOrg = getLiveClassOrg(cls.id);
                         const tyLeDv = liveOrg.siSo > 0 ? ((liveOrg.soDoanVien / liveOrg.siSo) * 100).toFixed(0) : 0;
@@ -467,7 +503,11 @@ export default function ReviewTab({ ctx }) {
                             <td style={{ padding: '10px', textAlign: 'center' }}>
                               {daThamDinh ? (
                                 <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-                                  ✓ Đã thẩm định ({tongDiemThamDinh.toFixed(1)}đ)
+                                  ✅ Đã chốt thẩm định ({tongDiemThamDinh.toFixed(1)}đ)
+                                </span>
+                              ) : dangChamDo ? (
+                                <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                                  {manualRevCount > 0 ? `🔵 Đang chấm (${baseRevCount}/22)` : `🎪 Mới có điểm HĐ (${activityRevCount} mục)`}
                                 </span>
                               ) : coDiem ? (
                                 <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>

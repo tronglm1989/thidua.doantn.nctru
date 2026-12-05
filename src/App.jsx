@@ -4630,6 +4630,67 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     return { ...base, fromMasterList: false };
   };
 
+  // Tính điểm tự động mục IV.3 (Công tác phát triển đoàn viên mới, tối đa 4.0đ, >=80% hưởng trọn 4.0đ)
+  const getIv3AutoStats = (clsId) => {
+    const org = getLiveClassOrg(clsId);
+    const siSo = Number(org.siSo) || 0;
+    const soDoanVien = Number(org.soDoanVien) || 0;
+    if (siSo <= 0 || soDoanVien <= 0) {
+      return { hasData: false, siSo, soDoanVien, pct: 0, score: 0, isQualified: false };
+    }
+    const pct = (soDoanVien / siSo) * 100;
+    const isQualified = pct >= 80;
+    const score = isQualified ? 4.0 : Number(Math.min(3.9, (pct / 80) * 4.0).toFixed(1));
+    return { hasData: true, siSo, soDoanVien, pct, score, isQualified };
+  };
+
+  // Chuyển điểm tự động mục IV.3 từ DS Đoàn viên sang bảng điểm thẩm định cho tất cả lớp đã cập nhật ĐV
+  const handleSyncAllIv3FromStudents = async () => {
+    const updatedReviews = { ...reviewScores };
+    let syncedCount = 0;
+    let qualifiedCount = 0;
+    const changedClassIds = [];
+
+    DEFAULT_CLASSES.forEach(cls => {
+      const iv3 = getIv3AutoStats(cls.id);
+      if (iv3.hasData) {
+        syncedCount++;
+        if (iv3.isQualified) qualifiedCount++;
+        const noteText = `✓ BCH nghiệm thu (DS Đoàn viên): ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}%${iv3.isQualified ? ' ≥80% đạt 4.0đ' : ' <80%'})`;
+        updatedReviews[cls.id] = {
+          ...(updatedReviews[cls.id] || {}),
+          17: {
+            diem: iv3.score,
+            ghiChu: noteText
+          }
+        };
+        changedClassIds.push(cls.id);
+      }
+    });
+
+    if (syncedCount === 0) {
+      alert('Chưa có lớp nào cập nhật Danh sách Đoàn viên (số ĐV > 0) để chuyển điểm mục IV.3!');
+      return;
+    }
+
+    setReviewScores(updatedReviews);
+    try {
+      localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(updatedReviews));
+    } catch (e) {}
+
+    let failCount = 0;
+    for (const cid of changedClassIds) {
+      const res = await syncStateToSupabase(`review_cls_${cid}`, updatedReviews[cid]);
+      if (!res?.ok) failCount++;
+    }
+
+    if (failCount === 0) {
+      alert(`✓ Đã chuyển điểm mục IV.3 từ Danh sách Đoàn viên cho ${syncedCount}/58 lớp (${qualifiedCount} lớp đạt ≥80% hưởng trọn 4.0đ) và đồng bộ lên Supabase!`);
+    } else {
+      alert(`✓ Đã chuyển điểm mục IV.3 cho ${syncedCount} lớp trên máy này, nhưng có ${failCount} lớp chưa đồng bộ được lên Supabase.`);
+    }
+  };
+
   // Mở modal xem danh sách học sinh & Đoàn viên của bất kỳ lớp nào (dành cho Admin, BCH, Chi đoàn)
   const handleOpenClassStudentsModal = (clsId) => {
     setTickDoanVienTargetClassId(clsId || currentClass?.id || DEFAULT_CLASSES[0].id);
@@ -4902,7 +4963,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     try {
       localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
     } catch (err) {}
-    if (targetClassId) syncClassOrgCountsFromStudents(updated, targetClassId);
+    if (targetClassId) {
+      syncClassOrgCountsFromStudents(updated, targetClassId);
+      setClassOrgData(prev => {
+        const next = {
+          ...prev,
+          [targetClassId]: { ...(prev[targetClassId] || {}), daCapNhatDv: true, updatedAtDv: new Date().toISOString() }
+        };
+        try {
+          localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next));
+          syncDebouncedToSupabase(`org_cls_${targetClassId}`, next[targetClassId], 600);
+        } catch (err) {}
+        return next;
+      });
+    }
     if (updatedStu) {
       try {
         await supabase.from('hoc_sinh_toan_truong').update({ la_doan_vien: updatedStu.laDoanVien }).eq('id', String(updatedStu.id));
@@ -4918,6 +4992,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(updated));
     } catch (err) {}
     syncClassOrgCountsFromStudents(updated, classId);
+    setClassOrgData(prev => {
+      const next = {
+        ...prev,
+        [classId]: { ...(prev[classId] || {}), daCapNhatDv: true, updatedAtDv: new Date().toISOString() }
+      };
+      try {
+        localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next));
+        syncDebouncedToSupabase(`org_cls_${classId}`, next[classId], 600);
+      } catch (err) {}
+      return next;
+    });
     try {
       await supabase.from('hoc_sinh_toan_truong').update({ la_doan_vien: statusBool }).eq('lop_id', classId);
     } catch (err) {}
@@ -5123,7 +5208,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         phoBiThu: classOrgForm.phoBiThu.trim(),
         sdtPhoBiThu: classOrgForm.sdtPhoBiThu.trim(),
         uyVienBCH: classOrgForm.uyVienBCH.trim(),
-        sdtUyVien: classOrgForm.sdtUyVien.trim()
+        sdtUyVien: classOrgForm.sdtUyVien.trim(),
+        daCapNhatBch: true,
+        updatedAtBch: new Date().toISOString()
       }
     };
     setClassOrgData(updated);
@@ -5189,7 +5276,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     DEFAULT_CRITERIA.forEach(c => {
       let userVal = 0;
-      if (c.ma === 'VI.4' && cid && classClbStats[cid]) {
+      if (c.ma === 'IV.3' && cid) {
+        const iv3 = getIv3AutoStats(cid);
+        const manualVal = parseFloat(myScores[c.id]?.diem || scores[c.id]?.diem);
+        userVal = iv3.hasData ? iv3.score : (isNaN(manualVal) ? 0 : manualVal);
+      } else if (c.ma === 'VI.4' && cid && classClbStats[cid]) {
         userVal = parseFloat(classClbStats[cid].score) || 0;
       } else if (c.ma === 'VI.5' && cid && classActivityBonusStats[cid]) {
         const actBonus = classActivityBonusStats[cid]?.totalBonus || 0;
@@ -5219,7 +5310,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       bonus: finalBonus.toFixed(1),
       total: (baseScore + finalBonus).toFixed(1)
     };
-  }, [scores, currentClass, classClbStats, classActivityBonusStats, hs3totList, partyNomineesList]);
+  }, [scores, currentClass, classClbStats, classActivityBonusStats, hs3totList, partyNomineesList, masterStudents, classOrgData]);
 
   // Lưu bảng điểm lên Supabase
     // Lọc danh sách lớp theo thẩm quyền của cán bộ BCH đang đăng nhập
@@ -5577,7 +5668,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     if (reviewClassId) {
       const targetClass = classesList.find(c => c.id === reviewClassId);
       const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "Ban Giám Khảo";
-      const curClassReviews = reviewScores[reviewClassId] || {};
+      const curClassReviews = {
+        ...(reviewScores[reviewClassId] || {}),
+        _daChotThamDinh: true,
+        _thoiGianChot: new Date().toISOString()
+      };
+      const nextReviewAll = {
+        ...reviewScores,
+        [reviewClassId]: curClassReviews
+      };
+      setReviewScores(nextReviewAll);
 
       const newLogs = [];
       DEFAULT_CRITERIA.slice(0, 4).forEach(c => {
@@ -5606,7 +5706,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         });
       }
       try {
-        localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(reviewScores));
+        localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReviewAll));
       } catch (e) {}
       const res = await syncStateToSupabase(`review_cls_${reviewClassId}`, curClassReviews);
       if (!res?.ok) {
@@ -6143,6 +6243,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     showResetModal,
     showResultModal,
     getLiveClassOrg,
+    getIv3AutoStats,
+    handleSyncAllIv3FromStudents,
     handleOpenClassStudentsModal,
     tickDoanVienTargetClassId,
     setTickDoanVienTargetClassId,
