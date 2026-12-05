@@ -280,7 +280,7 @@ export default function ReviewTab({ ctx }) {
                                       type="button"
                                       onClick={() => {
                                         handleReviewScoreChange(reviewClassId, c.id, 'diem', String(iv3.score));
-                                        handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', `✓ BCH nghiệm thu (DS Đoàn viên): ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}%)`);
+                                        handleReviewScoreChange(reviewClassId, c.id, 'ghiChu', `✓ BCH nghiệm thu (DS Đoàn viên): ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}% • Mốc ${iv3.tierLabel} ➜ +${iv3.score.toFixed(1)}đ)`);
                                       }}
                                       style={{ background: '#005baa', color: '#fff', border: 'none', padding: '2px 7px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold', cursor: 'pointer' }}
                                     >
@@ -367,7 +367,7 @@ export default function ReviewTab({ ctx }) {
                   type="button"
                   onClick={handleSyncAllIv3FromStudents}
                   style={{ background: "#16a34a", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px" }}
-                  title="Tự động tính và chuyển điểm mục IV.3 cho toàn bộ lớp đã cập nhật DS Đoàn viên (≥80% đạt 4.0đ)"
+                  title="Tự động tính và chuyển điểm mục IV.3 theo 4 mốc: ≥80% (+4đ), 65–<80% (+3đ), 50–<65% (+2đ), 1–<50% (+1đ)"
                 >
                   <span>⚡</span> Chuyển điểm IV.3 (DS ĐV)
                 </button>

@@ -61,7 +61,7 @@ export const DEFAULT_CRITERIA = [
   // Mục IV
   { id: 15, ma: 'IV.1', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Đại hội / Hội nghị Chi đoàn', diemMax: 5.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Đúng quy trình, nộp đủ biên bản, nghị quyết đúng hạn' },
   { id: 16, ma: 'IV.2', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Học 4 bài LLCT trên App Thanh niên VN', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: '100% đoàn viên mới hoàn thành kiểm tra trên App' },
-  { id: 17, ma: 'IV.3', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Công tác phát triển đoàn viên mới', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Bồi dưỡng kết nạp; tỷ lệ đoàn viên >=80% đạt trọn 4đ' },
+  { id: 17, ma: 'IV.3', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Công tác phát triển đoàn viên mới', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Tỷ lệ ĐV: ≥80% (+4đ); 65–<80% (+3đ); 50–<65% (+2đ); 1–<50% (+1đ)' },
   { id: 18, ma: 'IV.4', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Phần mềm QLĐV & Nộp đoàn phí', diemMax: 4.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Cập nhật QLĐV (2đ) + Nộp đoàn phí đầy đủ, đúng hạn (2đ)' },
   { id: 19, ma: 'IV.5', nhom: 'IV. Xây dựng tổ chức Đoàn', ten: 'Tuyên dương khen thưởng nội bộ lớp', diemMax: 3.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Bình xét, biểu dương học sinh tiêu biểu hàng tuần/tháng' },
   // Mục V

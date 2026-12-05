@@ -4630,18 +4630,29 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     return { ...base, fromMasterList: false };
   };
 
-  // Tính điểm tự động mục IV.3 (Công tác phát triển đoàn viên mới, tối đa 4.0đ, >=80% hưởng trọn 4.0đ)
+  // Tính điểm tự động mục IV.3 theo 4 mốc (Phương án 2): >=80% (+4đ), 65-<80% (+3đ), 50-<65% (+2đ), 1-<50% (+1đ)
   const getIv3AutoStats = (clsId) => {
     const org = getLiveClassOrg(clsId);
     const siSo = Number(org.siSo) || 0;
     const soDoanVien = Number(org.soDoanVien) || 0;
     if (siSo <= 0 || soDoanVien <= 0) {
-      return { hasData: false, siSo, soDoanVien, pct: 0, score: 0, isQualified: false };
+      return { hasData: false, siSo, soDoanVien, pct: 0, score: 0, isQualified: false, tierLabel: '0%' };
     }
     const pct = (soDoanVien / siSo) * 100;
     const isQualified = pct >= 80;
-    const score = isQualified ? 4.0 : Number(Math.min(3.9, (pct / 80) * 4.0).toFixed(1));
-    return { hasData: true, siSo, soDoanVien, pct, score, isQualified };
+    let score = 1.0;
+    let tierLabel = '1%–<50%';
+    if (pct >= 80) {
+      score = 4.0;
+      tierLabel = '≥80%';
+    } else if (pct >= 65) {
+      score = 3.0;
+      tierLabel = '65%–<80%';
+    } else if (pct >= 50) {
+      score = 2.0;
+      tierLabel = '50%–<65%';
+    }
+    return { hasData: true, siSo, soDoanVien, pct, score, isQualified, tierLabel };
   };
 
   // Chuyển điểm tự động mục IV.3 từ DS Đoàn viên sang bảng điểm thẩm định cho tất cả lớp đã cập nhật ĐV
@@ -4656,7 +4667,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       if (iv3.hasData) {
         syncedCount++;
         if (iv3.isQualified) qualifiedCount++;
-        const noteText = `✓ BCH nghiệm thu (DS Đoàn viên): ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}%${iv3.isQualified ? ' ≥80% đạt 4.0đ' : ' <80%'})`;
+        const noteText = `✓ BCH nghiệm thu (DS Đoàn viên): ${iv3.soDoanVien}/${iv3.siSo} ĐV (${iv3.pct.toFixed(1)}% • Mốc ${iv3.tierLabel} ➜ +${iv3.score.toFixed(1)}đ)`;
         updatedReviews[cls.id] = {
           ...(updatedReviews[cls.id] || {}),
           17: {
