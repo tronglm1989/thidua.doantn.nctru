@@ -5682,7 +5682,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const curClassReviews = {
         ...(reviewScores[reviewClassId] || {}),
         _daChotThamDinh: true,
-        _thoiGianChot: new Date().toISOString()
+        _thoiGianChot: new Date().toISOString(),
+        _trangThaiTraVe: null,
+        _lyDoTraVe: '',
+        _nguoiTraVe: '',
+        _thoiGianTraVe: '',
+        _thoiGianNopLai: ''
       };
       const nextReviewAll = {
         ...reviewScores,
@@ -5731,6 +5736,63 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setTimeout(() => setReviewSaveStatus(""), 5000);
   };
 
+  const handleRejectReview = async (targetClsId, reason) => {
+    const clsId = targetClsId || reviewClassId;
+    if (!clsId) return { ok: false, error: 'Chưa chọn lớp' };
+    const cleanReason = (reason || '').trim();
+    if (!cleanReason) return { ok: false, error: 'Vui lòng nhập lý do trả về' };
+
+    const targetClass = classesList.find(c => c.id === clsId);
+    const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "BCH Đoàn trường";
+    const timeStr = new Date().toLocaleString("vi-VN");
+
+    const curClassReviews = {
+      ...(reviewScores[clsId] || {}),
+      _daChotThamDinh: false,
+      _trangThaiTraVe: 'tra_ve',
+      _lyDoTraVe: cleanReason,
+      _nguoiTraVe: reviewerName,
+      _thoiGianTraVe: timeStr
+    };
+    const nextReviewAll = {
+      ...reviewScores,
+      [clsId]: curClassReviews
+    };
+    setReviewScores(nextReviewAll);
+
+    const logEntry = {
+      id: Date.now() + Math.random(),
+      thoiGian: timeStr,
+      nguoiThucHien: reviewerName,
+      lopId: clsId,
+      tenLop: targetClass?.ten_lop || `Lớp #${clsId}`,
+      khoi: targetClass?.khoi || 10,
+      tieuChiMa: 'HỒ SƠ',
+      tieuChiTen: 'Không duyệt & Trả về lớp làm lại',
+      diemCu: 'Chờ duyệt',
+      diemMoi: 'Trả về',
+      lyDo: cleanReason
+    };
+    setAuditLogs(prev => {
+      const nextLogs = [logEntry, ...prev].slice(0, 300);
+      syncStateToSupabase('audit_logs', nextLogs);
+      return nextLogs;
+    });
+
+    try {
+      localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReviewAll));
+    } catch (e) {}
+
+    const res = await syncStateToSupabase(`review_cls_${clsId}`, curClassReviews);
+    if (res?.ok) {
+      setReviewSaveStatus(`↩️ Đã trả hồ sơ Chi đoàn ${targetClass?.ten_lop || ''} về làm lại và đồng bộ lên Supabase!`);
+    } else {
+      setReviewSaveStatus(`⚠️ Đã lưu trạng thái trả về trên máy này, CHƯA đồng bộ lên Supabase (${res?.error || 'Lỗi kết nối'})!`);
+    }
+    setTimeout(() => setReviewSaveStatus(""), 5500);
+    return res;
+  };
+
   const handleSaveAssessment = async () => {
     if (systemConfig.daKhoaNopBai) {
       alert('Đợt nộp báo cáo đã bị khóa bởi Ban Thường Vụ Đoàn trường. Không thể lưu thay đổi!');
@@ -5772,8 +5834,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     try {
       localStorage.setItem('nct_scores_2026_2027', JSON.stringify(sanitizedScores));
       const res = await syncStateToSupabase(`scores_cls_${cid}`, sanitizedClsScores);
+      const curRev = reviewScores[cid] || {};
+      let isResubmit = false;
+      if (curRev._trangThaiTraVe === 'tra_ve') {
+        isResubmit = true;
+        const nextRevCls = {
+          ...curRev,
+          _daChotThamDinh: false,
+          _trangThaiTraVe: 'da_nop_lai',
+          _thoiGianNopLai: new Date().toLocaleString('vi-VN')
+        };
+        const nextReviewAll = { ...reviewScores, [cid]: nextRevCls };
+        setReviewScores(nextReviewAll);
+        try {
+          localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReviewAll));
+        } catch (e) {}
+        await syncStateToSupabase(`review_cls_${cid}`, nextRevCls);
+      }
       if (res && res.ok) {
-        setSaveStatus('✓ Đã lưu và đồng bộ thành công bảng tự đánh giá lên máy chủ Supabase!');
+        setSaveStatus(isResubmit
+          ? '🔄 Đã nộp lại bảng tự đánh giá lên máy chủ Supabase để BCH thẩm định lại!'
+          : '✓ Đã lưu và đồng bộ thành công bảng tự đánh giá lên máy chủ Supabase!');
       } else {
         setSaveStatus(`⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ lên Supabase (${res?.error || 'Lỗi kết nối'})!`);
       }
@@ -6001,6 +6082,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleSaveGvcn,
     handleSaveProfile,
     handleSaveReview,
+    handleRejectReview,
     handleSaveSystemConfig,
     handleScoreChange,
     handleSubmitAppeal,

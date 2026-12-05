@@ -4,14 +4,35 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getIv3AutoStats, getLiveClassOrg, handleOpenClassOrgModal, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classOrgData, currentClass, getIv3AutoStats, getLiveClassOrg, handleOpenClassOrgModal, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   const [reviewSearch, setReviewSearch] = useState('');
   const [reviewGradeFilter, setReviewGradeFilter] = useState('all');
   const [reviewStatusFilter, setReviewStatusFilter] = useState('all');
   const [collapseClassList, setCollapseClassList] = useState(false);
+  const [rejectModalClassId, setRejectModalClassId] = useState(null);
+  const [rejectReasonText, setRejectReasonText] = useState('');
+  const [isRejectSubmitting, setIsRejectSubmitting] = useState(false);
   const reviewPanelRef = useRef(null);
+
+  const openRejectModal = (clsId) => {
+    setRejectModalClassId(clsId);
+    setRejectReasonText('');
+  };
+
+  const handleConfirmReject = async (e) => {
+    e.preventDefault();
+    if (!rejectModalClassId || !rejectReasonText.trim()) {
+      alert('Vui lòng nhập lý do không duyệt để Chi đoàn biết đường chỉnh sửa!');
+      return;
+    }
+    setIsRejectSubmitting(true);
+    await handleRejectReview(rejectModalClassId, rejectReasonText);
+    setIsRejectSubmitting(false);
+    setRejectModalClassId(null);
+    setRejectReasonText('');
+  };
 
   const openReviewForClass = (clsId) => {
     setReviewClassId(clsId);
@@ -61,10 +82,12 @@ export default function ReviewTab({ ctx }) {
       }
     });
     const daThamDinh = Boolean(curClassReviews._daChotThamDinh) || baseRevCount >= 22;
-    const dangChamDo = !daThamDinh && (manualRevCount > 0 || activityRevCount > 0);
+    const isReturned = !daThamDinh && curClassReviews._trangThaiTraVe === 'tra_ve';
+    const isResubmitted = !daThamDinh && curClassReviews._trangThaiTraVe === 'da_nop_lai';
+    const dangChamDo = !daThamDinh && !isReturned && (manualRevCount > 0 || activityRevCount > 0);
 
-    const statusKey = daThamDinh ? 'reviewed' : (coDiem ? 'pending' : 'not_submitted');
-    return { cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, dangChamDo, baseRevCount, manualRevCount, activityRevCount, statusKey };
+    const statusKey = daThamDinh ? 'reviewed' : (isReturned ? 'returned' : (coDiem ? 'pending' : 'not_submitted'));
+    return { cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, isReturned, isResubmitted, returnInfo: curClassReviews, dangChamDo, baseRevCount, manualRevCount, activityRevCount, statusKey };
   });
 
   const filteredClasses = enrichedClasses.filter(({ cls, statusKey }) => {
@@ -80,6 +103,7 @@ export default function ReviewTab({ ctx }) {
   });
 
   const reviewedCount = enrichedClasses.filter(x => x.daThamDinh).length;
+  const returnedCount = enrichedClasses.filter(x => x.statusKey === 'returned').length;
   const pendingCount = enrichedClasses.filter(x => x.statusKey === 'pending').length;
   const notSubmittedCount = enrichedClasses.filter(x => x.statusKey === 'not_submitted').length;
 
@@ -114,6 +138,12 @@ export default function ReviewTab({ ctx }) {
                   <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Chờ duyệt</div>
                   <div style={{ fontSize: '20px', fontWeight: '800', color: '#0284c7' }}>
                     {pendingCount}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: '#fff', padding: '8px 14px', borderRadius: '8px', border: '1px solid #fecaca' }}>
+                  <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Trả về làm lại</div>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#dc2626' }}>
+                    {returnedCount}
                   </div>
                 </div>
               </div>
@@ -225,7 +255,19 @@ export default function ReviewTab({ ctx }) {
                     </div>
                   )}
 
-                  {/* THẺ TỔ CHỨC VÀ NHÂN SỰ CHI ĐOÀN ĐANG THẨM ĐỊNH */}
+                  {curClassReviews._trangThaiTraVe === 'tra_ve' && (
+                  <div style={{ background: '#fef2f2', border: '1.5px solid #fca5a5', borderRadius: '8px', padding: '10px 14px', marginBottom: '12px', color: '#991b1b', fontSize: '12.5px' }}>
+                    <strong>↩️ Hồ sơ lớp đang ở trạng thái TRẢ VỀ LÀM LẠI:</strong> {curClassReviews._lyDoTraVe}
+                    <span style={{ color: '#64748b', marginLeft: '8px' }}>({curClassReviews._nguoiTraVe} • {curClassReviews._thoiGianTraVe})</span>
+                  </div>
+                )}
+                {curClassReviews._trangThaiTraVe === 'da_nop_lai' && (
+                  <div style={{ background: '#eff6ff', border: '1.5px solid #93c5fd', borderRadius: '8px', padding: '10px 14px', marginBottom: '12px', color: '#1e40af', fontSize: '12.5px' }}>
+                    <strong>🔄 Lớp vừa nộp lại hồ sơ</strong> lúc {curClassReviews._thoiGianNopLai} — Đề nghị BCH kiểm tra lại minh chứng và bấm Chốt điểm.
+                  </div>
+                )}
+
+                {/* THẺ TỔ CHỨC VÀ NHÂN SỰ CHI ĐOÀN ĐANG THẨM ĐỊNH */}
                   {(() => {
                     const org = getLiveClassOrg(reviewClassId);
                     const tyLe = org.siSo > 0 ? ((org.soDoanVien / org.siSo) * 100).toFixed(1) : 0;
@@ -335,14 +377,23 @@ export default function ReviewTab({ ctx }) {
                   </div>
 
                   <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                    <div style={{ color: reviewSaveStatus?.includes('CHƯA') ? '#b91c1c' : '#16a34a', fontWeight: 'bold', fontSize: '13.5px' }}>{reviewSaveStatus}</div>
-                    <button
-                      type="button"
-                      onClick={handleSaveReview}
-                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
-                    >
-                      ✓ Chốt & Lưu Điểm Thẩm Định Cho Chi Đoàn {targetCls?.ten_lop} ➜
-                    </button>
+                    <div style={{ color: reviewSaveStatus?.includes('CHƯA') || reviewSaveStatus?.includes('↩️') ? '#b91c1c' : '#16a34a', fontWeight: 'bold', fontSize: '13.5px' }}>{reviewSaveStatus}</div>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => openRejectModal(reviewClassId)}
+                        style={{ background: '#fff', color: '#dc2626', border: '1.5px solid #dc2626', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13.5px', cursor: 'pointer' }}
+                      >
+                        ↩️ Không duyệt & Trả về làm lại
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSaveReview}
+                        style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                      >
+                        ✓ Chốt & Lưu Điểm Thẩm Định Cho Chi Đoàn {targetCls?.ten_lop} ➜
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -420,6 +471,7 @@ export default function ReviewTab({ ctx }) {
                     {[
                       { id: 'all', label: `Tất cả (${assignedClasses.length})` },
                       { id: 'pending', label: `⏳ Chờ duyệt (${pendingCount})` },
+                      { id: 'returned', label: `↩️ Trả về làm lại (${returnedCount})` },
                       { id: 'reviewed', label: `✓ Đã chấm (${reviewedCount})` },
                       { id: 'not_submitted', label: `⚠️ Chưa nộp (${notSubmittedCount})` }
                     ].map(f => (
@@ -465,7 +517,7 @@ export default function ReviewTab({ ctx }) {
                             Không tìm thấy Chi đoàn nào khớp với bộ lọc hiện tại.
                           </td>
                         </tr>
-                      ) : filteredClasses.map(({ cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, dangChamDo, baseRevCount, manualRevCount, activityRevCount }) => {
+                      ) : filteredClasses.map(({ cls, tongDiemTuCham, coDiem, tongDiemThamDinh, daThamDinh, isReturned, isResubmitted, returnInfo, dangChamDo, baseRevCount, manualRevCount, activityRevCount }) => {
                         const isSelected = reviewClassId === cls.id;
                         const liveOrg = getLiveClassOrg(cls.id);
                         const tyLeDv = liveOrg.siSo > 0 ? ((liveOrg.soDoanVien / liveOrg.siSo) * 100).toFixed(0) : 0;
@@ -505,6 +557,21 @@ export default function ReviewTab({ ctx }) {
                                 <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
                                   ✅ Đã chốt thẩm định ({tongDiemThamDinh.toFixed(1)}đ)
                                 </span>
+                              ) : isReturned ? (
+                                <div>
+                                  <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', display: 'inline-block' }}>
+                                    ↩️ Trả về làm lại
+                                  </span>
+                                  {returnInfo?._lyDoTraVe && (
+                                    <div style={{ fontSize: '11px', color: '#991b1b', marginTop: '3px', maxWidth: '210px', marginInline: 'auto', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={returnInfo._lyDoTraVe}>
+                                      {returnInfo._lyDoTraVe}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : isResubmitted ? (
+                                <span style={{ background: '#dbeafe', color: '#1d4ed8', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                                  🔄 Đã nộp lại (Chờ duyệt)
+                                </span>
                               ) : dangChamDo ? (
                                 <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
                                   {manualRevCount > 0 ? `🔵 Đang chấm (${baseRevCount}/22)` : `🎪 Mới có điểm HĐ (${activityRevCount} mục)`}
@@ -523,22 +590,34 @@ export default function ReviewTab({ ctx }) {
                               {coDiem ? `${tongDiemTuCham.toFixed(1)} đ` : '—'}
                             </td>
                             <td style={{ padding: '10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                              <button
-                                type="button"
-                                onClick={() => openReviewForClass(cls.id)}
-                                style={{ 
-                                  background: isSelected ? '#005baa' : '#f1f5f9', 
-                                  color: isSelected ? '#fff' : '#005baa', 
-                                  border: '1px solid #cbd5e1', 
-                                  padding: '5px 12px', 
-                                  borderRadius: '4px', 
-                                  fontWeight: 'bold', 
-                                  cursor: 'pointer',
-                                  fontSize: '12.5px'
-                                }}
-                              >
-                                {isSelected ? 'Đang chấm ▲' : (daThamDinh ? 'Sửa điểm ➜' : 'Chấm thẩm định ➜')}
-                              </button>
+                              <div style={{ display: 'inline-flex', gap: '5px', alignItems: 'center' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => openReviewForClass(cls.id)}
+                                  style={{ 
+                                    background: isSelected ? '#005baa' : '#f1f5f9', 
+                                    color: isSelected ? '#fff' : '#005baa', 
+                                    border: '1px solid #cbd5e1', 
+                                    padding: '5px 10px', 
+                                    borderRadius: '4px', 
+                                    fontWeight: 'bold', 
+                                    cursor: 'pointer',
+                                    fontSize: '12px'
+                                  }}
+                                >
+                                  {isSelected ? 'Đang chấm ▲' : (daThamDinh ? 'Sửa điểm ➜' : 'Chấm ➜')}
+                                </button>
+                                {!daThamDinh && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openRejectModal(cls.id)}
+                                    title="Không duyệt và trả hồ sơ về cho Chi đoàn làm lại"
+                                    style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fca5a5', padding: '5px 8px', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px' }}
+                                  >
+                                    ↩️ Trả về
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -549,8 +628,64 @@ export default function ReviewTab({ ctx }) {
               </>
             )}
 
+            {/* MODAL NHẬP LÝ DO KHÔNG DUYỆT & TRẢ VỀ CHI ĐOÀN */}
+            {rejectModalClassId && (() => {
+              const targetRejectCls = DEFAULT_CLASSES.find(c => c.id === rejectModalClassId);
+              const quickReasons = [
+                'Link minh chứng Google Drive chưa mở quyền xem công khai',
+                'Thiếu link minh chứng hoặc giải trình ở nhiều tiêu chí',
+                'Tự chấm điểm chưa đúng quy định, đề nghị rà soát lại',
+                'Cần bổ sung danh sách Đoàn viên / thông tin BCH lớp trước khi duyệt'
+              ];
+              return (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+                  <div style={{ background: '#fff', borderRadius: '12px', maxWidth: '520px', width: '100%', padding: '22px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', marginBottom: '14px' }}>
+                      <h3 style={{ margin: 0, color: '#dc2626', fontSize: '17px' }}>
+                        ↩️ Không duyệt & Trả hồ sơ Chi đoàn {targetRejectCls?.ten_lop}
+                      </h3>
+                      <button type="button" onClick={() => setRejectModalClassId(null)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+                    </div>
+                    <form onSubmit={handleConfirmReject}>
+                      <div style={{ fontSize: '12.5px', color: '#475569', marginBottom: '10px' }}>
+                        Chọn nhanh lý do phổ biến hoặc nhập cụ thể bên dưới (Chi đoàn sẽ thấy ngay thông báo này khi đăng nhập):
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                        {quickReasons.map((qr, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setRejectReasonText(prev => prev ? `${prev}; ${qr}` : qr)}
+                            style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', borderRadius: '6px', padding: '4px 8px', fontSize: '11.5px', cursor: 'pointer', textAlign: 'left' }}
+                          >
+                            + {qr}
+                          </button>
+                        ))}
+                      </div>
+                      <textarea
+                        rows={4}
+                        required
+                        placeholder="Nhập lý do cụ thể (ví dụ: Link Drive mục I.3 chưa mở quyền xem, thiếu minh chứng mục II.2)..."
+                        value={rejectReasonText}
+                        onChange={(e) => setRejectReasonText(e.target.value)}
+                        style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', marginBottom: '14px', fontFamily: 'inherit' }}
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                        <button type="button" onClick={() => setRejectModalClassId(null)} style={{ background: '#f1f5f9', color: '#334155', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                          Hủy
+                        </button>
+                        <button type="submit" disabled={isRejectSubmitting} style={{ background: '#dc2626', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                          {isRejectSubmitting ? 'Đang gửi...' : '↩️ Xác nhận Trả về lớp làm lại'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
+
     </>
   );
 }

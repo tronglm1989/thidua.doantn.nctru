@@ -76,6 +76,35 @@ export default function ScoresTab({ ctx }) {
               </div>
             )}
 
+            {/* Thông báo khi hồ sơ bị BCH trả về làm lại hoặc vừa nộp lại */}
+            {(() => {
+              const targetCid = activeScoreClass?.id;
+              const revState = targetCid ? (reviewScores[targetCid] || {}) : {};
+              if (revState._trangThaiTraVe === 'tra_ve') {
+                return (
+                  <div style={{ background: '#fef2f2', border: '2px solid #ef4444', color: '#991b1b', padding: '14px 18px', borderRadius: '10px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(239,68,68,0.12)' }}>
+                    <div style={{ fontWeight: 'bold', fontSize: '14.5px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                      <span>↩️</span> BẢNG TỰ ĐÁNH GIÁ ĐÃ BỊ TRẢ VỀ ĐỂ LÀM LẠI
+                    </div>
+                    <div style={{ fontSize: '13px', marginBottom: '4px' }}>
+                      <strong>Lý do từ BCH:</strong> {revState._lyDoTraVe || 'Cần bổ sung hoặc chỉnh sửa lại minh chứng.'}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#7f1d1d' }}>
+                      Người trả: <strong>{revState._nguoiTraVe || 'BCH Đoàn trường'}</strong> • Lúc: {revState._thoiGianTraVe || '—'}. Vui lòng chỉnh sửa bên dưới và bấm <strong>"Lưu & Nộp Lại Bảng Tự Đánh Giá"</strong>.
+                    </div>
+                  </div>
+                );
+              }
+              if (revState._trangThaiTraVe === 'da_nop_lai') {
+                return (
+                  <div style={{ background: '#eff6ff', border: '1.5px solid #3b82f6', color: '#1e40af', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '13px' }}>
+                    🔄 <strong>Chi đoàn đã nộp lại bảng tự đánh giá</strong> lúc {revState._thoiGianNopLai || 'vừa xong'} — Đang chờ cán bộ BCH thẩm định lại.
+                  </div>
+                );
+              }
+              return null;
+            })()}
+
             {/* Cảnh báo khóa nộp bài nếu Admin đã bật khóa */}
             {systemConfig.daKhoaNopBai && (
               <div style={{ background: '#fee2e2', border: '1px solid #ef4444', color: '#991b1b', padding: '12px 18px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -537,7 +566,7 @@ export default function ScoresTab({ ctx }) {
                   onClick={handleSaveAssessment}
                   style={{ background: '#005baa', color: '#fff', border: 'none', padding: '12px 32px', borderRadius: '6px', fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,91,170,0.3)' }}
                 >
-                  Lưu Bảng Tự Đánh Giá ➜
+                  {reviewScores[currentClass?.id]?._trangThaiTraVe === 'tra_ve' ? '🔄 Lưu & Nộp Lại Bảng Tự Đánh Giá ➜' : 'Lưu Bảng Tự Đánh Giá ➜'}
                 </button>
               )}
             </div>

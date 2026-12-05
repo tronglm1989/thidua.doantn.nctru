@@ -54,7 +54,9 @@ export default function AdminConsoleTab({ ctx }) {
         }
       });
       const isReviewed = Boolean(clsRev._daChotThamDinh) || baseRevCount >= 22;
-      const isPartialOrActivity = !isReviewed && revCount > 0;
+      const isReturned = !isReviewed && clsRev._trangThaiTraVe === 'tra_ve';
+      const isResubmitted = !isReviewed && clsRev._trangThaiTraVe === 'da_nop_lai';
+      const isPartialOrActivity = !isReviewed && !isReturned && revCount > 0;
 
       // Kiểm tra tiến độ cập nhật BCH Chi đoàn & Danh sách Đoàn viên
       const org = classOrgData?.[cls.id] || {};
@@ -85,6 +87,9 @@ export default function AdminConsoleTab({ ctx }) {
         activityRevCount,
         revTotal: revTotal.toFixed(1),
         isReviewed,
+        isReturned,
+        isResubmitted,
+        returnReason: clsRev._lyDoTraVe || '',
         isPartialOrActivity,
         isBchUpdated,
         isDvUpdated,
@@ -156,6 +161,7 @@ export default function AdminConsoleTab({ ctx }) {
     if (progressFilterGrade !== 'all' && r.khoi !== parseInt(progressFilterGrade, 10)) return false;
     if (progressFilterStatus === 'missing_bch') return !r.isBchUpdated;
     if (progressFilterStatus === 'missing_dv') return !r.isDvUpdated;
+    if (progressFilterStatus === 'returned') return r.isReturned;
     if (progressFilterStatus !== 'all' && r.statusKey !== progressFilterStatus) return false;
     return true;
   });
@@ -352,6 +358,7 @@ ${parts.join('\n')}
                       { id: 'missing_dv', label: `☑️ Chưa tick ĐV (${58 - progressData.dvUpdatedCount})` },
                       { id: 'not_submitted', label: `⚠️ Chưa tự chấm (${progressData.classRows.filter(r => r.statusKey === 'not_submitted').length})` },
                       { id: 'pending_review', label: `⏳ Chờ BCH chốt (${progressData.classRows.filter(r => r.statusKey === 'pending_review').length})` },
+                      { id: 'returned', label: `↩️ Trả về làm lại (${progressData.classRows.filter(r => r.isReturned).length})` },
                       { id: 'completed', label: `✅ Đã chốt thẩm định (${progressData.completedCount})` }
                     ].map(f => (
                       <button
@@ -440,6 +447,14 @@ ${parts.join('\n')}
                               {r.isReviewed ? (
                                 <span style={{ background: '#dcfce7', color: '#15803d', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
                                   ✅ Đã chốt ({r.revTotal}đ)
+                                </span>
+                              ) : r.isReturned ? (
+                                <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }} title={r.returnReason}>
+                                  ↩️ Trả về làm lại
+                                </span>
+                              ) : r.isResubmitted ? (
+                                <span style={{ background: '#dbeafe', color: '#1d4ed8', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                  🔄 Đã nộp lại (Chờ duyệt)
                                 </span>
                               ) : r.isPartialOrActivity ? (
                                 <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '12px', fontWeight: 'bold', fontSize: '11.5px' }}>
