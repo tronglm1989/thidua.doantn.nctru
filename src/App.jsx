@@ -3263,8 +3263,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         matKhau: finalPass,
         daKichHoat: true
       };
+      let remoteOk = false;
+      let remoteErrMsg = '';
       try {
-        await supabase
+        const { error: errBch } = await supabase
           .from('tai_khoan_bch')
           .upsert({
             username: bchProfile.username,
@@ -3277,15 +3279,31 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             da_kich_hoat: true,
             cac_lop_phu_trach: bchProfile.cacLop || []
           }, { onConflict: 'username' });
+        if (!errBch) remoteOk = true;
+        else remoteErrMsg = errBch.message || '';
+      } catch (err) {
+        remoteErrMsg = err?.message || '';
+      }
+      try {
+        const { error: errSys } = await supabase.from('du_lieu_hethong').upsert({
+          key_id: `bch_auth_${bchProfile.username}`,
+          data: updatedProfile,
+          updated_at: new Date().toISOString()
+        });
+        if (!errSys) remoteOk = true;
+        else if (!remoteErrMsg) remoteErrMsg = errSys.message || '';
       } catch (err) {}
-      syncStateToSupabase(`bch_auth_${bchProfile.username}`, updatedProfile);
 
       setBchProfile(updatedProfile);
       setBchList(prev => prev.map(b => b.username === bchProfile.username ? updatedProfile : b));
       localStorage.setItem(`bch_auth_${bchProfile.username}`, JSON.stringify(updatedProfile));
 
-      setProfileMsg({ type: 'success', text: '✓ Đã cập nhật email, SĐT và mật khẩu cán bộ BCH thành công!' });
-      setTimeout(() => setShowProfileModal(false), 1500);
+      if (remoteOk) {
+        setProfileMsg({ type: 'success', text: '✓ Đã cập nhật và đồng bộ mật khẩu lên máy chủ Supabase (dùng chung mọi thiết bị)!' });
+        setTimeout(() => setShowProfileModal(false), 1500);
+      } else {
+        setProfileMsg({ type: 'error', text: `⚠️ Mới lưu trên máy này, CHƯA đồng bộ được lên Supabase (${remoteErrMsg || 'Chưa tạo bảng tai_khoan_bch / du_lieu_hethong'}). Điện thoại sẽ chưa nhận mật khẩu mới!` });
+      }
 
     } else if (userRole === 'clb' && currentClb) {
       const currentRealPass = currentClb.matKhau;
@@ -4386,11 +4404,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       return;
     } else {
       // Đăng nhập theo phân công BCH / Trợ lý thanh niên
-      const trimmedUser = adminUser.trim().toLowerCase();
+      const rawTrimmedUser = adminUser.trim().toLowerCase();
+      const trimmedUser = (rawTrimmedUser === 'admin' || rawTrimmedUser === 'trolythanhnien') ? 'troly.leminhtrong' : rawTrimmedUser;
       const trimmedPass = adminPass.trim();
       let matchedBCH = null;
 
-      // 1. Kiểm tra trong Supabase theo username hoặc email
+      // 1. Kiểm tra trong Supabase (cả tai_khoan_bch và du_lieu_hethong)
       try {
         const { data: dbBCHList } = await supabase
           .from('tai_khoan_bch')
@@ -4402,12 +4421,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             (b.email && b.email.toLowerCase() === trimmedUser)
           );
           if (found) {
+            let syncedRemote = {};
+            try {
+              const { data: remoteRow } = await supabase
+                .from('du_lieu_hethong')
+                .select('data')
+                .eq('key_id', `bch_auth_${found.username}`)
+                .single();
+              if (remoteRow?.data) syncedRemote = remoteRow.data;
+            } catch (e) {}
             const localSaved = JSON.parse(localStorage.getItem(`bch_auth_${found.username}`) || '{}');
             const defaultAcc = DEFAULT_BCH_ACCOUNTS.find(d => d.username === found.username);
-            const isActivated = Boolean(found.da_kich_hoat || localSaved.daKichHoat);
+            const isActivated = Boolean(syncedRemote.daKichHoat || found.da_kich_hoat || localSaved.daKichHoat);
             const validPasses = isActivated
-              ? [found.mat_khau, localSaved.matKhau].filter(Boolean)
-              : [found.mat_khau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
+              ? [syncedRemote.matKhau, found.mat_khau, localSaved.matKhau].filter(Boolean)
+              : [syncedRemote.matKhau, found.mat_khau, localSaved.matKhau, defaultAcc?.matKhau, 'nct2026', 'NCT@2026'].filter(Boolean);
             let isBchPassOk1 = false;
             for (const vp of validPasses) {
               if (await verifyPassword(trimmedPass, vp)) { isBchPassOk1 = true; break; }
@@ -4419,10 +4447,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 hoTen: found.ho_ten,
                 chucVu: found.chuc_vu,
                 vaiTro: found.vai_tro,
-                email: found.email || localSaved.email || '',
-                sdt: found.sdt || localSaved.sdt || '',
-                matKhau: found.mat_khau || localSaved.matKhau || defaultAcc?.matKhau,
-                daKichHoat: Boolean(found.da_kich_hoat || localSaved.daKichHoat),
+                email: syncedRemote.email || found.email || localSaved.email || '',
+                sdt: syncedRemote.sdt || found.sdt || localSaved.sdt || '',
+                matKhau: syncedRemote.matKhau || found.mat_khau || localSaved.matKhau || defaultAcc?.matKhau,
+                daKichHoat: isActivated,
                 cacLop: found.cac_lop_phu_trach || defaultAcc?.cacLop || []
               };
             } else {
@@ -4433,7 +4461,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       } catch (err) {}
 
-      // 2. Kiểm tra trong bchList (State / LocalStorage / DEFAULT)
+      // 2. Kiểm tra trong bchList (State / du_lieu_hethong / LocalStorage / DEFAULT)
       if (!matchedBCH) {
         const found = bchList.find(b => 
           (b.username && b.username.toLowerCase() === trimmedUser) || 
@@ -4467,11 +4495,6 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             return;
           }
         }
-      }
-
-      // 3. Fallback tài khoản admin / trợ lý tổng quát
-      if (!matchedBCH && (trimmedUser === 'admin' || trimmedUser === 'trolythanhnien') && (trimmedPass === 'nct2026' || trimmedPass === 'NCT@2026')) {
-        matchedBCH = bchList[0] || DEFAULT_BCH_ACCOUNTS[0];
       }
 
       if (matchedBCH) {
