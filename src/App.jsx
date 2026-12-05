@@ -1061,45 +1061,7 @@ export default function App() {
     });
   }, [timelineMilestones, timelineMonthFilter, timelineTypeFilter]);
 
-  // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT (CHUẨN HÓA THEO GVCN.DOCX)
-  const topActiveClasses = useMemo(() => {
-    const list = [];
-    DEFAULT_CLASSES.forEach(c => {
-      const clsScores = scores[c.id];
-      if (!clsScores) return;
-      
-      let tongDiem = 0;
-      let hasScore = false;
-      Object.keys(clsScores).forEach(k => {
-        if (String(k).startsWith('_')) return;
-        const val = clsScores[k];
-        if (typeof val === 'number' && val > 0) {
-          tongDiem += val;
-          hasScore = true;
-        } else if (val && typeof val === 'object' && typeof val.diem === 'number' && val.diem > 0) {
-          tongDiem += val.diem;
-          hasScore = true;
-        }
-      });
 
-      if (hasScore && tongDiem > 0) {
-        list.push({
-          id: c.id,
-          ten: c.ten_lop,
-          khoi: c.khoi,
-          gv: c.gv,
-          soHoatDong: 'Đã cập nhật',
-          tyLe: '100%',
-          diem: tongDiem.toFixed(1),
-          danhHieu: tongDiem >= 100 ? '★ Xuất Sắc Toàn Diện' : (tongDiem >= 90 ? '★ Chi Đoàn Vững Mạnh' : '★ Tích Cực Gương Mẫu'),
-          thanhTich: `Tổng điểm tự chấm & thẩm định: ${tongDiem.toFixed(1)}đ`
-        });
-      }
-    });
-
-    list.sort((a, b) => parseFloat(b.diem) - parseFloat(a.diem));
-    return list.slice(0, 10).map((item, idx) => ({ ...item, hang: idx + 1 }));
-  }, [scores]);
 
   // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — CHUẨN HÓA GVCN.DOCX
   const topLaggingClasses = useMemo(() => {
@@ -5999,6 +5961,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       hasEvaluated: finalScore > 0 || comp.hasReview
     };
   };
+
+  // TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT HỌC KỲ (Dùng chung công thức điểm thi đua thống nhất)
+  const topActiveClasses = useMemo(() => {
+    const list = [];
+    DEFAULT_CLASSES.forEach(c => {
+      const comp = computeClassMovementScore(c.id);
+      const emul = getClassEmulationData(c, 0, selectedAcademicYear);
+      const tongDiem = comp.officialTotal;
+      if ((comp.hasReview || comp.hasSelf) && tongDiem > 0) {
+        list.push({
+          id: c.id,
+          ten: c.ten_lop,
+          khoi: c.khoi,
+          gv: c.gv,
+          soHoatDong: comp.hasReview ? 'Đã thẩm định' : 'Đã tự chấm',
+          tyLe: '100%',
+          diem: tongDiem.toFixed(1),
+          danhHieu: `★ ${emul.xepLoai}`,
+          thanhTich: `Tổng điểm phong trào học kỳ: ${tongDiem.toFixed(1)}đ`
+        });
+      }
+    });
+
+    list.sort((a, b) => parseFloat(b.diem) - parseFloat(a.diem));
+    return list.slice(0, 10).map((item, idx) => ({ ...item, hang: idx + 1 }));
+  }, [selectedAcademicYear, scores, reviewScores, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
 
   // Danh sách 58 lớp được sắp xếp theo điểm thi đua thực tế của năm học đã chọn
   const sortedClassesByScore = useMemo(() => {

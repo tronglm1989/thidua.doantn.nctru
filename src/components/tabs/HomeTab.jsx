@@ -545,7 +545,7 @@ export default function HomeTab({ ctx }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontSize: '20px' }}>🏆</span>
                       <h3 style={{ margin: 0, color: '#16a34a', fontSize: '17px', fontWeight: 'bold' }}>
-                        TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT THÁNG
+                        TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT HỌC KỲ
                       </h3>
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>

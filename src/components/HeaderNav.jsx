@@ -260,24 +260,9 @@ export default function HeaderNav({ ctx }) {
             </div>
           )}
 
-          <p style={{ fontSize: '15px', opacity: 0.9, margin: '0 0 24px' }}>
+          <p style={{ fontSize: '15px', opacity: 0.9, margin: 0 }}>
             Chuyển đổi số toàn diện công tác chấm điểm, thẩm định minh chứng và vinh danh phong trào thanh niên trường THPT Nguyễn Công Trứ.
           </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap' }}>
-            <div style={{ background: 'rgba(255,255,255,0.12)', padding: '10px 20px', borderRadius: '8px', backdropFilter: 'blur(4px)' }}>
-              <div style={{ fontSize: '22px', fontWeight: 'bold' }}>58</div>
-              <div style={{ fontSize: '12px', opacity: 0.85 }}>Chi đoàn Khối 10, 11, 12</div>
-            </div>
-            <div style={{ background: 'rgba(255,255,255,0.12)', padding: '10px 20px', borderRadius: '8px', backdropFilter: 'blur(4px)' }}>
-              <div style={{ fontSize: '22px', fontWeight: 'bold' }}>28</div>
-              <div style={{ fontSize: '12px', opacity: 0.85 }}>Tiêu chí chuẩn hóa</div>
-            </div>
-            <div style={{ background: 'rgba(255,255,255,0.12)', padding: '10px 20px', borderRadius: '8px', backdropFilter: 'blur(4px)' }}>
-              <div style={{ fontSize: '22px', fontWeight: 'bold' }}>20</div>
-              <div style={{ fontSize: '12px', opacity: 0.85 }}>Câu lạc bộ tài năng</div>
-            </div>
-          </div>
         </div>
       </section>
 
