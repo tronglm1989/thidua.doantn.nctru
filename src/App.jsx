@@ -2351,7 +2351,112 @@ const isCurrentClassEligible = (act) => {
     return [];
   });
 
-  const handleAddDvUuTu = (items) => {
+  // Helper ánh xạ & đồng bộ trực tiếp bảng vinh_danh_hoc_sinh (Supabase)
+  const mapRowToHonored = (row) => {
+    const extra = (row.chi_tiet && typeof row.chi_tiet === 'object') ? row.chi_tiet : {};
+    return {
+      ...extra,
+      id: row.id,
+      thang: row.thang || extra.thang || 12,
+      namHoc: row.nam_hoc || extra.namHoc || '2026-2027',
+      lopId: row.lop_id ?? extra.lopId,
+      tenLop: row.ten_lop || extra.tenLop || '',
+      khoi: row.khoi ?? extra.khoi ?? 10,
+      hoTen: row.ho_ten || extra.hoTen || '',
+      gioiTinh: row.gioi_tinh || extra.gioiTinh || 'Nam',
+      ngaySinh: row.ngay_sinh || extra.ngaySinh || '',
+      ngayVaoDoan: row.ngay_vao_doan || extra.ngayVaoDoan || '',
+      danhMuc: row.danh_muc || extra.danhMuc || 'toan_dien',
+      danhMucTen: row.danh_muc_ten || extra.danhMucTen || '',
+      thanhTich: row.thanh_tich || extra.thanhTich || '',
+      ngayNop: extra.ngayNop || (row.created_at ? String(row.created_at).slice(0, 10) : '')
+    };
+  };
+
+  const mapRowToHs3tot = (row) => {
+    const extra = (row.chi_tiet && typeof row.chi_tiet === 'object') ? row.chi_tiet : {};
+    return {
+      ...extra,
+      id: row.id,
+      namHoc: row.nam_hoc || extra.namHoc || '2026-2027',
+      lopId: row.lop_id ?? extra.lopId,
+      tenLop: row.ten_lop || extra.tenLop || '',
+      khoi: row.khoi ?? extra.khoi ?? 10,
+      hoTen: row.ho_ten || extra.hoTen || '',
+      gioiTinh: row.gioi_tinh || extra.gioiTinh || 'Nam',
+      ngaySinh: row.ngay_sinh || extra.ngaySinh || '',
+      ngayVaoDoan: row.ngay_vao_doan || extra.ngayVaoDoan || '',
+      tomTatThanhTich: row.thanh_tich || extra.tomTatThanhTich || '',
+      trangThai: row.trang_thai || extra.trangThai || 'cho_tham_dinh'
+    };
+  };
+
+  const mapRowToDvUuTu = (row) => {
+    const extra = (row.chi_tiet && typeof row.chi_tiet === 'object') ? row.chi_tiet : {};
+    return {
+      id: row.id,
+      lopId: row.lop_id ?? extra.lopId,
+      tenLop: row.ten_lop || extra.tenLop || '',
+      khoi: row.khoi ?? extra.khoi ?? 10,
+      hoTen: row.ho_ten || extra.hoTen || '',
+      thanhTich: row.thanh_tich || extra.thanhTich || '',
+      xepLoaiDv: extra.xepLoaiDv || 'Xuất sắc',
+      ngayDeCu: extra.ngayDeCu || (row.created_at ? new Date(row.created_at).toLocaleDateString('vi-VN') : ''),
+      namHoc: row.nam_hoc || extra.namHoc || '2026-2027'
+    };
+  };
+
+  const fetchVinhDanhFromSupabase = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('vinh_danh_hoc_sinh')
+        .select('*')
+        .order('id', { ascending: false });
+      if (error || !Array.isArray(data)) return;
+      const honoredRows = [];
+      const hs3totRows = [];
+      const dvRows = [];
+      data.forEach(row => {
+        if (row.danh_muc === 'hs3tot') hs3totRows.push(mapRowToHs3tot(row));
+        else if (row.danh_muc === 'dv_uu_tu') dvRows.push(mapRowToDvUuTu(row));
+        else honoredRows.push(mapRowToHonored(row));
+      });
+      if (honoredRows.length > 0) {
+        setHonoredStudents(honoredRows);
+        try { localStorage.setItem('nct_honored_students_2026_2027', JSON.stringify(honoredRows)); } catch (e) {}
+      }
+      if (hs3totRows.length > 0) {
+        setHs3totList(hs3totRows);
+        try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(hs3totRows)); } catch (e) {}
+      }
+      if (dvRows.length > 0) {
+        setDvUuTuList(dvRows);
+        try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(dvRows)); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+
+  const upsertVinhDanhRows = async (rows) => {
+    try {
+      const { error } = await supabase.from('vinh_danh_hoc_sinh').upsert(rows, { onConflict: 'id' });
+      if (error) return { ok: false, error: error.message || 'Lỗi ghi bảng vinh_danh_hoc_sinh' };
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Không thể kết nối máy chủ Supabase' };
+    }
+  };
+
+  const deleteVinhDanhRow = async (id) => {
+    try {
+      const { error } = await supabase.from('vinh_danh_hoc_sinh').delete().eq('id', id);
+      if (error) return { ok: false, error: error.message || 'Lỗi xóa trên Supabase' };
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Không thể kết nối máy chủ Supabase' };
+    }
+  };
+
+  const handleAddDvUuTu = async (items) => {
     if (!Array.isArray(items) || items.length === 0) return;
     const targetCls = currentClass || DEFAULT_CLASSES[0];
     const nowStr = new Date().toLocaleDateString('vi-VN');
@@ -2371,18 +2476,38 @@ const isCurrentClassEligible = (act) => {
     setDvUuTuList(prev => {
       const next = [...newRecords, ...prev];
       try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(next)); } catch (e) {}
-      syncStateToSupabase('dv_uu_tu_list', next);
       return next;
     });
+    const dbRows = newRecords.map(r => ({
+      id: r.id,
+      thang: null,
+      nam_hoc: r.namHoc || '2026-2027',
+      lop_id: r.lopId,
+      ten_lop: r.tenLop,
+      khoi: r.khoi,
+      ho_ten: r.hoTen,
+      gioi_tinh: null,
+      ngay_sinh: null,
+      ngay_vao_doan: null,
+      danh_muc: 'dv_uu_tu',
+      danh_muc_ten: 'Đoàn viên ưu tú',
+      thanh_tich: r.thanhTich,
+      trang_thai: 'da_de_cu',
+      chi_tiet: { xepLoaiDv: r.xepLoaiDv, ngayDeCu: r.ngayDeCu }
+    }));
+    const res = await upsertVinhDanhRows(dbRows);
+    if (!res.ok) {
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên bảng vinh_danh_hoc_sinh trên Supabase (${res.error}).`);
+    }
   };
 
-  const handleDeleteDvUuTu = (id) => {
+  const handleDeleteDvUuTu = async (id) => {
     setDvUuTuList(prev => {
       const next = prev.filter(x => x.id !== id);
       try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(next)); } catch (e) {}
-      syncStateToSupabase('dv_uu_tu_list', next);
       return next;
     });
+    await deleteVinhDanhRow(id);
   };
 
   // Danh sách Đoàn viên ưu tú được giới thiệu học Lớp bồi dưỡng nhận thức về Đảng
@@ -2414,7 +2539,13 @@ const isCurrentClassEligible = (act) => {
   // Quản lý Nhật ký lưu vết chỉnh sửa điểm (Audit Logs) & Đơn phúc khảo (Appeals)
   
   // QUẢN LÝ VINH DANH HỌC SINH TIÊU BIỂU (HÀNG THÁNG & ĐỀ XUẤT CẤP TRƯỜNG)
-  const [honoredStudents, setHonoredStudents] = useState([...DEFAULT_HONORED_STUDENTS, ...DEFAULT_HONORED_STUDENTS_2025_2026]);
+  const [honoredStudents, setHonoredStudents] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_honored_students_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return [...DEFAULT_HONORED_STUDENTS, ...DEFAULT_HONORED_STUDENTS_2025_2026];
+  });
   const [nominateSubTab, setNominateSubTab] = useState('class_monthly'); // 'class_monthly' | 'school_ranking' | 'khen_thuong'
   const [honoredMonthFilter, setHonoredMonthFilter] = useState('all'); // 'all' | '9' .. '5'
   const [honoredCategoryFilter, setHonoredCategoryFilter] = useState('all');
@@ -2443,7 +2574,13 @@ const isCurrentClassEligible = (act) => {
   // =========================================================================
   // STATE & LOGIC: DANH HIỆU "HỌC SINH 3 TỐT" CẤP TRƯỜNG
   // =========================================================================
-  const [hs3totList, setHs3totList] = useState(DEFAULT_HS3TOT_APPLICATIONS);
+  const [hs3totList, setHs3totList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_hs3tot_list_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_HS3TOT_APPLICATIONS;
+  });
   const [hs3totFilterGrade, setHs3totFilterGrade] = useState('all'); // 'all' | '10' | '11' | '12'
   const [hs3totFilterStatus, setHs3totFilterStatus] = useState('all'); // 'all' | 'cho_tham_dinh' | 'da_duyet' | 'yeu_cau_bo_sung' | 'chua_dat'
   const [hs3totSearch, setHs3totSearch] = useState('');
@@ -2544,7 +2681,7 @@ const isCurrentClassEligible = (act) => {
   };
 
   // Chi đoàn nộp hoặc cập nhật hồ sơ đề cử Học sinh 3 tốt
-  const handleNominateHs3totSubmit = (e) => {
+  const handleNominateHs3totSubmit = async (e) => {
     e.preventDefault();
     if (!hs3totNominateForm.hoTen.trim()) {
       alert('Vui lòng nhập họ và tên học sinh đề cử!');
@@ -2582,9 +2719,32 @@ const isCurrentClassEligible = (act) => {
       } else {
         next = [newRecord, ...prev];
       }
-      syncStateToSupabase('hs3tot_list', next);
+      try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(next)); } catch (err) {}
       return next;
     });
+
+    const dbRow = {
+      id: newRecord.id,
+      thang: null,
+      nam_hoc: newRecord.namHoc || selectedAcademicYear || '2026-2027',
+      lop_id: newRecord.lopId,
+      ten_lop: newRecord.tenLop,
+      khoi: newRecord.khoi,
+      ho_ten: newRecord.hoTen.trim(),
+      gioi_tinh: newRecord.gioiTinh || 'Nam',
+      ngay_sinh: newRecord.ngaySinh ? newRecord.ngaySinh : null,
+      ngay_vao_doan: newRecord.ngayVaoDoan ? newRecord.ngayVaoDoan : null,
+      danh_muc: 'hs3tot',
+      danh_muc_ten: 'Học sinh 3 tốt',
+      thanh_tich: newRecord.tomTatThanhTich || newRecord.giaiHocTap || 'Đề cử Học sinh 3 tốt cấp trường',
+      trang_thai: newRecord.trangThai,
+      chi_tiet: newRecord
+    };
+    const syncRes = await upsertVinhDanhRows([dbRow]);
+    if (!syncRes.ok) {
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA gửi được lên Supabase (${syncRes.error}). Vui lòng kiểm tra mạng hoặc liên hệ Admin trước khi đóng trang!`);
+      return;
+    }
 
     setShowHs3totModal(false);
     if (screening.isEligible) {
@@ -2598,13 +2758,14 @@ Vui lòng bổ sung minh chứng hoặc cập nhật lại.`);
   };
 
   // BCH Đoàn trường / Admin thẩm định hồ sơ
-  const handleAuditHs3totSubmit = (e) => {
+  const handleAuditHs3totSubmit = async (e) => {
     e.preventDefault();
     if (!selectedHs3totTarget) return;
 
+    let updatedRecord = null;
     const updatedList = hs3totList.map(item => {
       if (item.id === selectedHs3totTarget.id) {
-        return {
+        updatedRecord = {
           ...item,
           trangThai: hs3totAuditForm.ketLuan,
           nhanXetBCH: hs3totAuditForm.ghiChu || (hs3totAuditForm.ketLuan === 'da_duyet' ? 'Hồ sơ đầy đủ minh chứng hợp lệ, công nhận danh hiệu Học sinh 3 tốt cấp trường.' : 'Chưa đáp ứng đủ minh chứng theo quy định.'),
@@ -2614,12 +2775,36 @@ Vui lòng bổ sung minh chứng hoặc cập nhật lại.`);
           hocTapDuyet: hs3totAuditForm.hocTapDuyet,
           theLucDuyet: hs3totAuditForm.theLucDuyet
         };
+        return updatedRecord;
       }
       return item;
     });
 
     setHs3totList(updatedList);
-    syncStateToSupabase('hs3tot_list', updatedList);
+    try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(updatedList)); } catch (err) {}
+    if (updatedRecord) {
+      const syncRes = await upsertVinhDanhRows([{
+        id: updatedRecord.id,
+        thang: null,
+        nam_hoc: updatedRecord.namHoc || selectedAcademicYear || '2026-2027',
+        lop_id: updatedRecord.lopId,
+        ten_lop: updatedRecord.tenLop,
+        khoi: updatedRecord.khoi,
+        ho_ten: updatedRecord.hoTen,
+        gioi_tinh: updatedRecord.gioiTinh || 'Nam',
+        ngay_sinh: updatedRecord.ngaySinh ? updatedRecord.ngaySinh : null,
+        ngay_vao_doan: updatedRecord.ngayVaoDoan ? updatedRecord.ngayVaoDoan : null,
+        danh_muc: 'hs3tot',
+        danh_muc_ten: 'Học sinh 3 tốt',
+        thanh_tich: updatedRecord.tomTatThanhTich || updatedRecord.giaiHocTap || 'Đề cử Học sinh 3 tốt cấp trường',
+        trang_thai: updatedRecord.trangThai,
+        chi_tiet: updatedRecord
+      }]);
+      if (!syncRes.ok) {
+        alert(`⚠️ Đã cập nhật tạm trên máy, NHƯNG CHƯA lưu kết quả thẩm định lên Supabase (${syncRes.error}).`);
+        return;
+      }
+    }
     setShowHs3totAuditModal(false);
 
     if (hs3totAuditForm.ketLuan === 'da_duyet') {
@@ -2756,8 +2941,34 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
         });
 
         if (imported.length > 0) {
-          setHs3totList(prev => [...imported, ...prev]);
-          alert(`✓ Đã nạp thành công ${imported.length} hồ sơ đề cử từ file! Hệ thống đã tự động chạy thuật toán đối soát 3 tiêu chuẩn.`);
+          setHs3totList(prev => {
+            const next = [...imported, ...prev];
+            try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(next)); } catch (err) {}
+            return next;
+          });
+          const csvRows = imported.map(r => ({
+            id: r.id,
+            thang: null,
+            nam_hoc: r.namHoc || selectedAcademicYear || '2026-2027',
+            lop_id: r.lopId,
+            ten_lop: r.tenLop,
+            khoi: r.khoi,
+            ho_ten: r.hoTen,
+            gioi_tinh: r.gioiTinh || 'Nam',
+            ngay_sinh: r.ngaySinh ? r.ngaySinh : null,
+            ngay_vao_doan: r.ngayVaoDoan ? r.ngayVaoDoan : null,
+            danh_muc: 'hs3tot',
+            danh_muc_ten: 'Học sinh 3 tốt',
+            thanh_tich: r.tomTatThanhTich || r.giaiHocTap || 'Đề cử Học sinh 3 tốt cấp trường',
+            trang_thai: r.trangThai,
+            chi_tiet: r
+          }));
+          upsertVinhDanhRows(csvRows).then(syncRes => {
+            if (!syncRes.ok) {
+              alert(`⚠️ Đã nạp ${imported.length} hồ sơ trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes.error}).`);
+            }
+          });
+          alert(`✓ Đã nạp thành công ${imported.length} hồ sơ đề cử từ file! Hệ thống đã tự động chạy thuật toán đối soát 3 tiêu chuẩn và đồng bộ lên Supabase.`);
         } else {
           alert('Không tìm thấy dữ liệu hợp lệ trong file. Vui lòng sử dụng file mẫu chuẩn.');
         }
@@ -2985,40 +3196,49 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
       const next = honoredForm.id
         ? prev.map(item => item.id === honoredForm.id ? recordData : item)
         : [recordData, ...prev];
-      syncStateToSupabase('honored_students', next);
+      try { localStorage.setItem('nct_honored_students_2026_2027', JSON.stringify(next)); } catch (err) {}
       return next;
     });
 
-    try {
-      await supabase.from('vinh_danh_hoc_sinh').upsert({
-        id: recordData.id,
-        thang: recordData.thang,
-        nam_hoc: recordData.namHoc,
-        lop_id: recordData.lopId,
-        ten_lop: recordData.tenLop,
-        khoi: recordData.khoi,
-        ho_ten: recordData.hoTen,
-        gioi_tinh: recordData.gioiTinh,
-        ngay_sinh: recordData.ngaySinh,
-        ngay_vao_doan: recordData.ngayVaoDoan,
-        danh_muc: recordData.danhMuc,
-        danh_muc_ten: recordData.danhMucTen,
-        thanh_tich: recordData.thanhTich
-      });
-    } catch (err) {}
+    const syncRes = await upsertVinhDanhRows([{
+      id: recordData.id,
+      thang: recordData.thang,
+      nam_hoc: recordData.namHoc,
+      lop_id: recordData.lopId,
+      ten_lop: recordData.tenLop,
+      khoi: recordData.khoi,
+      ho_ten: recordData.hoTen,
+      gioi_tinh: recordData.gioiTinh,
+      ngay_sinh: recordData.ngaySinh ? recordData.ngaySinh : null,
+      ngay_vao_doan: recordData.ngayVaoDoan ? recordData.ngayVaoDoan : null,
+      danh_muc: recordData.danhMuc,
+      danh_muc_ten: recordData.danhMucTen,
+      thanh_tich: recordData.thanhTich,
+      trang_thai: 'da_duyet',
+      chi_tiet: { ngayNop: recordData.ngayNop }
+    }]);
+
+    if (!syncRes.ok) {
+      setHonoredMsg({ type: 'error', text: `⚠️ Đã lưu tạm trên máy, NHƯNG CHƯA gửi được lên Supabase (${syncRes.error}). Vui lòng thử lại hoặc báo Admin!` });
+      return;
+    }
 
     setShowHonoredModal(false);
-    alert(`✓ Đã lưu thành công hồ sơ vinh danh: ${recordData.hoTen} (${recordData.tenLop}) — ${recordData.danhMucTen} Tháng ${recordData.thang}!`);
+    alert(`✓ Đã lưu thành công lên Supabase hồ sơ vinh danh: ${recordData.hoTen} (${recordData.tenLop}) — ${recordData.danhMucTen} Tháng ${recordData.thang}!`);
   };
 
   // Xóa hồ sơ vinh danh
-  const handleDeleteHonoredStudent = (id) => {
+  const handleDeleteHonoredStudent = async (id) => {
     if (window.confirm('Đồng chí có chắc chắn muốn xóa hồ sơ vinh danh này?')) {
       setHonoredStudents(prev => {
         const next = prev.filter(item => item.id !== id);
-        syncStateToSupabase('honored_students', next);
+        try { localStorage.setItem('nct_honored_students_2026_2027', JSON.stringify(next)); } catch (err) {}
         return next;
       });
+      const delRes = await deleteVinhDanhRow(id);
+      if (!delRes.ok) {
+        alert(`⚠️ Đã xóa khỏi màn hình, nhưng chưa xóa được trên Supabase (${delRes.error}).`);
+      }
     }
   };
 
@@ -3704,6 +3924,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (e) {}
       })(),
 
+      // 2f. Tải danh sách Vinh danh, Học sinh 3 tốt & Đoàn viên ưu tú từ bảng vinh_danh_hoc_sinh
+      fetchVinhDanhFromSupabase(),
+
       // 3. Tải danh sách tài khoản BCH (bao gồm cả tài khoản mới thêm)
       (async () => {
       try {
@@ -3766,7 +3989,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
     if (!silent) setIsRefreshingCloud(true);
     try {
-      const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
+      const [{ data: dbSysData }] = await Promise.all([
+        supabase.from('du_lieu_he_thong').select('key_id, data'),
+        fetchVinhDanhFromSupabase()
+      ]);
       if (Array.isArray(dbSysData) && dbSysData.length > 0) {
         const sPatches = {};
         const rPatches = {};
