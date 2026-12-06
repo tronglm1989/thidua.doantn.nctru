@@ -19,28 +19,48 @@ export default function ClubAndLoginModals({ ctx }) {
             </h3>
             <form onSubmit={handleAddMemberSubmit}>
               <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên học sinh: *</label>
-                <input id="nct_clubandloginmodals_input_1" name="nct_clubandloginmodals_input_1"
-                  type="text"
-                  required
-                  placeholder="Nhập họ tên đầy đủ..."
-                  value={newMemberForm.hoTen}
-                  onChange={(e) => setNewMemberForm({ ...newMemberForm, hoTen: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                />
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Chi đoàn lớp: *</label>
                 <select id="nct_clubandloginmodals_select_2" name="nct_clubandloginmodals_select_2"
                   value={newMemberForm.lopId}
-                  onChange={(e) => setNewMemberForm({ ...newMemberForm, lopId: e.target.value })}
+                  onChange={(e) => setNewMemberForm({ ...newMemberForm, lopId: e.target.value, hoTen: '' })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
                 >
                   {DEFAULT_CLASSES.map(c => (
                     <option key={c.id} value={c.id}>{c.ten_lop} (Khối {c.khoi} — GVCN: {c.gv})</option>
                   ))}
                 </select>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Họ và tên học sinh: *</label>
+                {(() => {
+                  const clsStudents = (masterStudents || []).filter(s => String(s.lopId) === String(newMemberForm.lopId));
+                  if (clsStudents.length > 0) {
+                    return (
+                      <select id="nct_clubandloginmodals_input_1" name="nct_clubandloginmodals_input_1"
+                        required
+                        value={newMemberForm.hoTen}
+                        onChange={(e) => setNewMemberForm({ ...newMemberForm, hoTen: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                      >
+                        <option value="">-- Chọn học sinh từ danh sách lớp ({clsStudents.length} HS) --</option>
+                        {clsStudents.map(s => (
+                          <option key={s.id} value={s.hoTen}>{s.hoTen}</option>
+                        ))}
+                      </select>
+                    );
+                  }
+                  return (
+                    <input id="nct_clubandloginmodals_input_1" name="nct_clubandloginmodals_input_1"
+                      type="text"
+                      required
+                      placeholder="Nhập họ tên đầy đủ..."
+                      value={newMemberForm.hoTen}
+                      onChange={(e) => setNewMemberForm({ ...newMemberForm, hoTen: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  );
+                })()}
               </div>
 
               <div style={{ marginBottom: '16px' }}>

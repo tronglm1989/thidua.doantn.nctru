@@ -9,6 +9,9 @@ export default function NominateTab({ ctx }) {
 
   const [dvHoTen, setDvHoTen] = useState('');
   const [dvThanhTich, setDvThanhTich] = useState('');
+  const [dvMultiMode, setDvMultiMode] = useState(false);
+  const [dvSelectedIds, setDvSelectedIds] = useState([]);
+  const [dvMultiSearch, setDvMultiSearch] = useState('');
 
   return (
     <>
@@ -660,22 +663,7 @@ export default function NominateTab({ ctx }) {
                           <span>➕</span> Nộp Hồ Sơ Đề Cử Mới
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={handleDownloadHs3totTemplate}
-                          style={{ background: '#f8fafc', color: '#005baa', border: '1px solid #cbd5e1', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                          title="Tải biểu mẫu CSV chuẩn để Chi đoàn nhập danh sách học sinh đề cử"
-                        >
-                          <span>📥</span> Tải File Mẫu (.csv)
-                        </button>
 
-                        <label
-                          style={{ background: '#eff6ff', color: '#0284c7', border: '1px solid #93c5fd', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                          title="Hệ thống tự động đọc và đối soát 3 tiêu chuẩn từ file CSV đã điền"
-                        >
-                          <span>📁</span> Nộp File Đề Cử (.csv)
-                          <input id="nct_nominatetab_input_4" name="nct_nominatetab_input_4" type="file" accept=".csv" onChange={handleHs3totFileUpload} style={{ display: 'none' }} />
-                        </label>
                       </div>
 
                       {/* Bộ lọc tìm kiếm & Khối */}
@@ -901,106 +889,112 @@ export default function NominateTab({ ctx }) {
                         </div>
                       </div>
 
-                      <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6, marginBottom: '16px' }}>
-                        Căn cứ kết quả phân loại đoàn viên xuất sắc, tích cực tham gia hoạt động Đoàn và giữ gìn kỷ cương học đường. Chi đoàn có thể nhập trực tiếp hoặc nộp file danh sách theo mẫu.
+                      <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.6, marginBottom: '12px' }}>
+                        Căn cứ kết quả phân loại đoàn viên xuất sắc, tích cực tham gia hoạt động Đoàn và giữ gìn kỷ cương học đường. Chi đoàn chọn trực tiếp từ danh sách Đoàn viên của lớp để đảm bảo chính xác họ tên.
                       </p>
 
-                      <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const headers = ["STT", "Ho_Va_Ten", "Chi_Doan", "Khoi", "Xep_Loai_Doan_Vien", "Hoc_Luc", "Hanh_Kiem", "Ghi_Chu"];
-                            const rows = [
-                              ["1", "Nguyen Van An", currentClass?.ten_lop || "11A1", "11", "Xuat sac", "Gioi", "Tot", "Bí thư Chi đoàn gương mẫu"],
-                              ["2", "Tran Thi Bich", currentClass?.ten_lop || "11A1", "11", "Xuat sac", "Gioi", "Tot", "Ủy viên BCH, tích cực hoạt động tình nguyện"]
-                            ];
-                            const csvContent = "\ufeff" + [`"DANH SÁCH ĐỀ CỬ ĐOÀN VIÊN ƯU TÚ CẤP CHI ĐOÀN"`, `"Chi đoàn: ${currentClass?.ten_lop || 'Mẫu'} — Năm học 2026 - 2027"`, "", headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-                            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-                            const url = URL.createObjectURL(blob);
-                            const link = document.createElement("a");
-                            link.href = url;
-                            link.download = `Mau_Doan_Vien_Uu_Tu_${currentClass?.ten_lop || 'NCT'}.csv`;
-                            link.click();
-                          }}
-                          style={{ flex: 1, padding: '8px 12px', background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}
-                        >
-                          📥 Tải Mẫu File (.csv)
-                        </button>
+                      {(() => {
+                        const dvList = (masterStudents || []).filter(s => (!currentClass || String(s.lopId) === String(currentClass.id)) && s.laDoanVien);
+                        const filteredMultiDv = dvList.filter(s => !dvMultiSearch.trim() || s.hoTen.toLowerCase().includes(dvMultiSearch.trim().toLowerCase()));
+                        return (
+                          <>
+                            {dvList.length > 0 && (
+                              <div style={{ marginBottom: '12px' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => { setDvMultiMode(!dvMultiMode); setDvSelectedIds([]); setDvMultiSearch(''); }}
+                                  style={{ width: '100%', padding: '8px 12px', background: dvMultiMode ? '#005baa' : '#eff6ff', color: dvMultiMode ? '#fff' : '#005baa', border: '1px solid #bfdbfe', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                                >
+                                  {dvMultiMode ? '✕ Đóng chế độ chọn nhiều (Chuyển sang chọn từng em)' : `☑️ Chọn nhiều Đoàn viên cùng lúc (${dvList.length} ĐV)`}
+                                </button>
+                              </div>
+                            )}
 
-                        <label style={{ flex: 1, padding: '8px 12px', background: '#f0fdf4', color: '#166534', border: '1px dashed #16a34a', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', textAlign: 'center' }}>
-                          📁 Nộp File DS (.csv)
-                          <input id="nct_nominatetab_input_8" name="nct_nominatetab_input_8"
-                            type="file"
-                            accept=".csv"
-                            onChange={(e) => {
-                              const file = e.target.files && e.target.files[0];
-                              if (!file) return;
-                              const reader = new FileReader();
-                              reader.onload = (evt) => {
-                                const text = String(evt.target?.result || '');
-                                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-                                const parsed = [];
-                                lines.forEach(line => {
-                                  if (line.includes('STT') || line.includes('Ho_Va_Ten') || line.includes('DANH SÁCH')) return;
-                                  const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
-                                  if (cols.length >= 2 && cols[1]) {
-                                    parsed.push({
-                                      hoTen: cols[1],
-                                      xepLoaiDv: cols[4] || 'Xuất sắc',
-                                      thanhTich: [cols[5] ? `Học lực: ${cols[5]}` : '', cols[6] ? `Hạnh kiểm: ${cols[6]}` : '', cols[7] || ''].filter(Boolean).join(' • ')
-                                    });
-                                  }
-                                });
-                                if (parsed.length > 0 && handleAddDvUuTu) {
-                                  handleAddDvUuTu(parsed);
-                                  alert(`✓ Đã nạp và lưu thành công ${parsed.length} Đoàn viên ưu tú từ file ${file.name}!`);
-                                } else {
-                                  alert('⚠️ Không đọc được dữ liệu hợp lệ từ file CSV. Vui lòng tải file mẫu để điền đúng cột.');
+                            {dvMultiMode && dvList.length > 0 ? (
+                              <form onSubmit={(e) => {
+                                e.preventDefault();
+                                const picked = dvList.filter(s => dvSelectedIds.includes(s.id));
+                                if (picked.length === 0) {
+                                  alert('Vui lòng tick chọn ít nhất 1 Đoàn viên!');
+                                  return;
                                 }
-                              };
-                              reader.readAsText(file, 'utf-8');
-                              e.target.value = '';
-                            }}
-                            style={{ display: 'none' }}
-                          />
-                        </label>
-                      </div>
-
-                      <form onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!dvHoTen.trim()) return;
-                        if (handleAddDvUuTu) {
-                          handleAddDvUuTu([{ hoTen: dvHoTen.trim(), thanhTich: dvThanhTich.trim() }]);
-                        }
-                        setDvHoTen('');
-                        setDvThanhTich('');
-                        alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào hệ thống Đoàn trường!');
-                      }}>
-                        <div style={{ marginBottom: '10px' }}>
-                          {(() => {
-                            const dvList = (masterStudents || []).filter(s => (!currentClass || String(s.lopId) === String(currentClass.id)) && s.laDoanVien);
-                            if (dvList.length > 0) {
-                              return (
-                                <select id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}>
-                                  <option value="">-- Chọn Đoàn viên ưu tú từ danh sách Đoàn viên lớp ({dvList.length} ĐV) --</option>
-                                  {dvList.map(s => (
-                                    <option key={s.id} value={s.hoTen}>{s.hoTen} ({s.tenLop})</option>
-                                  ))}
-                                </select>
-                              );
-                            }
-                            return (
-                              <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} placeholder="Họ và tên đoàn viên ưu tú (Chưa có DS Đoàn viên lớp)..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
-                            );
-                          })()}
-                        </div>
-                        <div style={{ marginBottom: '10px' }}>
-                          <textarea id="nct_nominatetab_textarea_10" name="nct_nominatetab_textarea_10" rows="2" value={dvThanhTich} onChange={(e) => setDvThanhTich(e.target.value)} placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
-                        </div>
-                        <button type="submit" style={{ width: '100%', background: '#005baa', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
-                          Gửi Đề Cử Đoàn Viên Ưu Tú ➜
-                        </button>
-                      </form>
+                                if (handleAddDvUuTu) {
+                                  handleAddDvUuTu(picked.map(s => ({
+                                    lopId: s.lopId,
+                                    tenLop: s.tenLop,
+                                    hoTen: s.hoTen,
+                                    thanhTich: dvThanhTich.trim() || 'Đoàn viên xuất sắc, tích cực tham gia hoạt động Chi đoàn'
+                                  })));
+                                }
+                                setDvSelectedIds([]);
+                                setDvThanhTich('');
+                                setDvMultiMode(false);
+                                alert(`✓ Đã đề cử thành công ${picked.length} Đoàn viên ưu tú từ danh sách lớp!`);
+                              }}>
+                                <input
+                                  type="text"
+                                  placeholder="🔍 Tìm nhanh tên Đoàn viên trong lớp..."
+                                  value={dvMultiSearch}
+                                  onChange={(e) => setDvMultiSearch(e.target.value)}
+                                  style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', marginBottom: '8px', boxSizing: 'border-box' }}
+                                />
+                                <div style={{ maxHeight: '190px', overflowY: 'auto', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '6px', background: '#f8fafc', marginBottom: '10px' }}>
+                                  {filteredMultiDv.map(s => {
+                                    const checked = dvSelectedIds.includes(s.id);
+                                    return (
+                                      <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', borderRadius: '4px', cursor: 'pointer', background: checked ? '#dbeafe' : 'transparent', fontSize: '12.5px' }}>
+                                        <input
+                                          type="checkbox"
+                                          checked={checked}
+                                          onChange={() => setDvSelectedIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
+                                        />
+                                        <span style={{ fontWeight: checked ? 'bold' : 'normal', color: '#0f172a' }}>{s.hoTen}</span>
+                                        <span style={{ fontSize: '11px', color: '#64748b', marginLeft: 'auto' }}>{s.tenLop}</span>
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+                                <div style={{ marginBottom: '10px' }}>
+                                  <textarea rows="2" value={dvThanhTich} onChange={(e) => setDvThanhTich(e.target.value)} placeholder="Thành tích / nhận xét chung cho nhóm Đoàn viên được chọn (không bắt buộc)..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}></textarea>
+                                </div>
+                                <button type="submit" style={{ width: '100%', background: '#16a34a', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
+                                  Gửi Đề Cử ({dvSelectedIds.length}) Đoàn Viên Đã Chọn ➜
+                                </button>
+                              </form>
+                            ) : (
+                              <form onSubmit={(e) => {
+                                e.preventDefault();
+                                if (!dvHoTen.trim()) return;
+                                if (handleAddDvUuTu) {
+                                  handleAddDvUuTu([{ hoTen: dvHoTen.trim(), thanhTich: dvThanhTich.trim() }]);
+                                }
+                                setDvHoTen('');
+                                setDvThanhTich('');
+                                alert('✓ Đã lưu hồ sơ đề cử Đoàn viên ưu tú vào CSDL!');
+                              }}>
+                                <div style={{ marginBottom: '10px' }}>
+                                  {dvList.length > 0 ? (
+                                    <select id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}>
+                                      <option value="">-- Chọn Đoàn viên ưu tú từ danh sách Đoàn viên lớp ({dvList.length} ĐV) --</option>
+                                      {dvList.map(s => (
+                                        <option key={s.id} value={s.hoTen}>{s.hoTen} ({s.tenLop})</option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <input id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" type="text" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} placeholder="Họ và tên đoàn viên ưu tú (Chưa có DS Đoàn viên lớp)..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                  )}
+                                </div>
+                                <div style={{ marginBottom: '10px' }}>
+                                  <textarea id="nct_nominatetab_textarea_10" name="nct_nominatetab_textarea_10" rows="2" value={dvThanhTich} onChange={(e) => setDvThanhTich(e.target.value)} placeholder="Tóm tắt thành tích nổi bật, xếp loại đoàn viên và đóng góp tại Chi đoàn..." style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}></textarea>
+                                </div>
+                                <button type="submit" style={{ width: '100%', background: '#005baa', color: '#fff', border: 'none', padding: '9px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>
+                                  Gửi Đề Cử Đoàn Viên Ưu Tú ➜
+                                </button>
+                              </form>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     {/* CỘT 2: DANH SÁCH ĐOÀN VIÊN ƯU TÚ ĐÃ LƯU TRÊN HỆ THỐNG */}

@@ -199,7 +199,7 @@ export default function AuthAndStudentModals({ ctx }) {
                   disabled={isLoadingClassStudents}
                   onClick={() => fetchClassStudentsFromCloud && fetchClassStudentsFromCloud(clsObj.id)}
                   style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 'bold', cursor: isLoadingClassStudents ? 'wait' : 'pointer' }}
-                  title="Kéo danh sách mới nhất của lớp từ máy chủ Supabase"
+                  title="Kéo danh sách mới nhất của lớp từ CSDL"
                 >
                   {isLoadingClassStudents ? '⏳ Đang tải...' : '🔄 Tải lại DS lớp'}
                 </button>
@@ -211,11 +211,11 @@ export default function AuthAndStudentModals({ ctx }) {
               {classStudents.length === 0 ? (
                 <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '20px', textAlign: 'center', color: '#92400e', fontSize: '13.5px' }}>
                   {isLoadingClassStudents ? (
-                    <span>⏳ Đang tải danh sách học sinh lớp <strong>{clsObj.ten_lop}</strong> từ máy chủ Supabase...</span>
+                    <span>⏳ Đang tải danh sách học sinh lớp <strong>{clsObj.ten_lop}</strong> từ CSDL...</span>
                   ) : (
                     <>
                       Hiện chưa có danh sách học sinh của lớp <strong>{clsObj.ten_lop}</strong> trên máy chủ.<br/>
-                      Vui lòng đề nghị Quản trị viên (Thầy Trợ lý thanh niên) bấm <strong>"☁️ Đồng bộ DS lên Supabase"</strong> hoặc nạp file CSV tại mục <strong>Quản Trị Hệ Thống</strong>.
+                      Vui lòng đề nghị Quản trị viên (Thầy Trợ lý thanh niên) bấm <strong>"☁️ Đồng bộ DS lên CSDL"</strong> hoặc nạp file CSV tại mục <strong>Quản Trị Hệ Thống</strong>.
                       <div style={{ marginTop: '12px' }}>
                         <button
                           type="button"
@@ -356,7 +356,7 @@ export default function AuthAndStudentModals({ ctx }) {
               {masterStudents.length === 0 ? (
                 <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '20px', textAlign: 'center', color: '#92400e', fontSize: '13.5px' }}>
                   Kho danh sách học sinh toàn trường hiện đang trống.<br/>
-                  Vui lòng liên hệ Trợ lý thanh niên nạp file CSV UTF-8 danh sách 58 lớp hoặc sử dụng nút <strong>"➕ Thêm thành viên"</strong> / <strong>"📁 Nộp File DS (.csv)"</strong>.
+                  Vui lòng liên hệ Trợ lý thanh niên nạp file CSV UTF-8 danh sách 58 lớp hoặc sử dụng nút <strong>"➕ Thêm thành viên"</strong>.
                 </div>
               ) : (
                 <>

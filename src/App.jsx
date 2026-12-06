@@ -513,6 +513,36 @@ export default function App() {
     setPreviewFileName('');
   };
 
+  // Chi đoàn chọn trực tiếp danh sách học sinh tham gia hoạt động từ Danh sách lớp
+  const handleSelectRosterFromMaster = (actId, selectedStudents) => {
+    if (!currentClass || !Array.isArray(selectedStudents) || selectedStudents.length === 0) return;
+    const newItems = selectedStudents.map((stu, idx) => ({
+      id: `${actId}_${currentClass.id}_${stu.id || idx}_${Date.now()}`,
+      actId,
+      lopId: currentClass.id,
+      tenLop: currentClass.ten_lop,
+      khoi: currentClass.khoi,
+      hoTen: stu.hoTen,
+      gioiTinh: stu.gioiTinh || '',
+      ngaySinh: stu.ngaySinh || '',
+      viTri: 'Thành viên tham gia',
+      sdt: '',
+      ghiChu: ''
+    }));
+
+    setActivityRoster(prev => {
+      const filtered = prev.filter(r => !(r.actId === actId && r.lopId === currentClass.id));
+      return [...filtered, ...newItems];
+    });
+
+    setClassRegData(prev => ({
+      ...prev,
+      soLuong: selectedStudents.length
+    }));
+
+    alert(`✓ Đã chọn ${selectedStudents.length} học sinh của Chi đoàn ${currentClass.ten_lop} vào danh sách tham gia!`);
+  };
+
   // Xuất file Master Roster danh sách tổng hợp toàn trường
   const handleExportMasterRosterToExcel = (act) => {
     const actId = act?.id || 1;
@@ -1311,9 +1341,9 @@ const isCurrentClassEligible = (act) => {
 
     setShowEditClbInfoModal(false);
     if (syncRes?.ok) {
-      alert(`✓ Đã lưu và đồng bộ thông tin Câu lạc bộ ${updated.ten} lên máy chủ Supabase!`);
+      alert(`✓ Đã lưu và đồng bộ thông tin Câu lạc bộ ${updated.ten} lên CSDL!`);
     } else {
-      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes?.error || 'Lỗi kết nối'}).`);
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên CSDL (${syncRes?.error || 'Lỗi kết nối'}).`);
     }
   };
 
@@ -1361,7 +1391,7 @@ const isCurrentClassEligible = (act) => {
     if (syncRes?.ok) {
       alert(`✓ Đã thêm đồng chí ${newMember.hoTen} (${newMember.chucVu}) vào BCN CLB ${target.ten} và đồng bộ lên máy chủ!`);
     } else {
-      alert(`⚠️ Đã thêm trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes?.error || 'Lỗi kết nối'}).`);
+      alert(`⚠️ Đã thêm trên máy này, NHƯNG CHƯA đồng bộ được lên CSDL (${syncRes?.error || 'Lỗi kết nối'}).`);
     }
   };
 
@@ -2421,18 +2451,12 @@ const isCurrentClassEligible = (act) => {
         else if (row.danh_muc === 'dv_uu_tu') dvRows.push(mapRowToDvUuTu(row));
         else honoredRows.push(mapRowToHonored(row));
       });
-      if (honoredRows.length > 0) {
-        setHonoredStudents(honoredRows);
-        try { localStorage.setItem('nct_honored_students_2026_2027', JSON.stringify(honoredRows)); } catch (e) {}
-      }
-      if (hs3totRows.length > 0) {
-        setHs3totList(hs3totRows);
-        try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(hs3totRows)); } catch (e) {}
-      }
-      if (dvRows.length > 0) {
-        setDvUuTuList(dvRows);
-        try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(dvRows)); } catch (e) {}
-      }
+      setHonoredStudents(honoredRows);
+      try { localStorage.setItem('nct_honored_students_2026_2027', JSON.stringify(honoredRows)); } catch (e) {}
+      setHs3totList(hs3totRows);
+      try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(hs3totRows)); } catch (e) {}
+      setDvUuTuList(dvRows);
+      try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(dvRows)); } catch (e) {}
     } catch (e) {}
   };
 
@@ -2442,17 +2466,17 @@ const isCurrentClassEligible = (act) => {
       if (error) return { ok: false, error: error.message || 'Lỗi ghi bảng vinh_danh_hoc_sinh' };
       return { ok: true };
     } catch (err) {
-      return { ok: false, error: err?.message || 'Không thể kết nối máy chủ Supabase' };
+      return { ok: false, error: err?.message || 'Không thể kết nối CSDL' };
     }
   };
 
   const deleteVinhDanhRow = async (id) => {
     try {
-      const { error } = await supabase.from('vinh_danh_hoc_sinh').delete().eq('id', id);
-      if (error) return { ok: false, error: error.message || 'Lỗi xóa trên Supabase' };
+      const { error } = await supabase.from('vinh_danh_hoc_sinh').delete().eq('id', id).select('id');
+      if (error) return { ok: false, error: error.message || 'Lỗi xóa trên CSDL' };
       return { ok: true };
     } catch (err) {
-      return { ok: false, error: err?.message || 'Không thể kết nối máy chủ Supabase' };
+      return { ok: false, error: err?.message || 'Không thể kết nối CSDL' };
     }
   };
 
@@ -2497,7 +2521,7 @@ const isCurrentClassEligible = (act) => {
     }));
     const res = await upsertVinhDanhRows(dbRows);
     if (!res.ok) {
-      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên bảng vinh_danh_hoc_sinh trên Supabase (${res.error}).`);
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên bảng vinh_danh_hoc_sinh trên CSDL (${res.error}).`);
     }
   };
 
@@ -2507,7 +2531,10 @@ const isCurrentClassEligible = (act) => {
       try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(next)); } catch (e) {}
       return next;
     });
-    await deleteVinhDanhRow(id);
+    const delRes = await deleteVinhDanhRow(id);
+    if (!delRes.ok) {
+      alert(`⚠️ Đã xóa khỏi màn hình, nhưng chưa xóa được trên CSDL (${delRes.error}).`);
+    }
   };
 
   // Danh sách Đoàn viên ưu tú được giới thiệu học Lớp bồi dưỡng nhận thức về Đảng
@@ -2742,7 +2769,7 @@ const isCurrentClassEligible = (act) => {
     };
     const syncRes = await upsertVinhDanhRows([dbRow]);
     if (!syncRes.ok) {
-      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA gửi được lên Supabase (${syncRes.error}). Vui lòng kiểm tra mạng hoặc liên hệ Admin trước khi đóng trang!`);
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA gửi được lên CSDL (${syncRes.error}). Vui lòng kiểm tra mạng hoặc liên hệ Admin trước khi đóng trang!`);
       return;
     }
 
@@ -2801,7 +2828,7 @@ Vui lòng bổ sung minh chứng hoặc cập nhật lại.`);
         chi_tiet: updatedRecord
       }]);
       if (!syncRes.ok) {
-        alert(`⚠️ Đã cập nhật tạm trên máy, NHƯNG CHƯA lưu kết quả thẩm định lên Supabase (${syncRes.error}).`);
+        alert(`⚠️ Đã cập nhật tạm trên máy, NHƯNG CHƯA lưu kết quả thẩm định lên CSDL (${syncRes.error}).`);
         return;
       }
     }
@@ -2965,10 +2992,10 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
           }));
           upsertVinhDanhRows(csvRows).then(syncRes => {
             if (!syncRes.ok) {
-              alert(`⚠️ Đã nạp ${imported.length} hồ sơ trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes.error}).`);
+              alert(`⚠️ Đã nạp ${imported.length} hồ sơ trên máy này, NHƯNG CHƯA đồng bộ được lên CSDL (${syncRes.error}).`);
             }
           });
-          alert(`✓ Đã nạp thành công ${imported.length} hồ sơ đề cử từ file! Hệ thống đã tự động chạy thuật toán đối soát 3 tiêu chuẩn và đồng bộ lên Supabase.`);
+          alert(`✓ Đã nạp thành công ${imported.length} hồ sơ đề cử từ file! Hệ thống đã tự động chạy thuật toán đối soát 3 tiêu chuẩn và đồng bộ lên CSDL.`);
         } else {
           alert('Không tìm thấy dữ liệu hợp lệ trong file. Vui lòng sử dụng file mẫu chuẩn.');
         }
@@ -3219,12 +3246,12 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
     }]);
 
     if (!syncRes.ok) {
-      setHonoredMsg({ type: 'error', text: `⚠️ Đã lưu tạm trên máy, NHƯNG CHƯA gửi được lên Supabase (${syncRes.error}). Vui lòng thử lại hoặc báo Admin!` });
+      setHonoredMsg({ type: 'error', text: `⚠️ Đã lưu tạm trên máy, NHƯNG CHƯA gửi được lên CSDL (${syncRes.error}). Vui lòng thử lại hoặc báo Admin!` });
       return;
     }
 
     setShowHonoredModal(false);
-    alert(`✓ Đã lưu thành công lên Supabase hồ sơ vinh danh: ${recordData.hoTen} (${recordData.tenLop}) — ${recordData.danhMucTen} Tháng ${recordData.thang}!`);
+    alert(`✓ Đã lưu thành công lên CSDL hồ sơ vinh danh: ${recordData.hoTen} (${recordData.tenLop}) — ${recordData.danhMucTen} Tháng ${recordData.thang}!`);
   };
 
   // Xóa hồ sơ vinh danh
@@ -3237,7 +3264,7 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
       });
       const delRes = await deleteVinhDanhRow(id);
       if (!delRes.ok) {
-        alert(`⚠️ Đã xóa khỏi màn hình, nhưng chưa xóa được trên Supabase (${delRes.error}).`);
+        alert(`⚠️ Đã xóa khỏi màn hình, nhưng chưa xóa được trên CSDL (${delRes.error}).`);
       }
     }
   };
@@ -3521,7 +3548,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     xacNhanMatKhau: ''
   });
 
-  // Tự động load dữ liệu từ Supabase (nếu có kết nối)
+  // Tự động load dữ liệu từ CSDL (nếu có kết nối)
   // =========================================================================
   // BƯỚC 1: ĐỒNG BỘ DỮ LIỆU THI ĐUA ĐA THIẾT BỊ LÊN SUPABASE (du_lieu_he_thong)
   // Phân mảnh theo từng lớp (scores_cls_X, review_cls_X, org_cls_X) để không ghi đè chéo
@@ -3611,7 +3638,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (e) {}
       })(),
 
-      // 2b. Tải danh sách học sinh toàn trường từ Supabase (phân trang từng 1000 dòng để lấy đủ ~2600+ HS)
+      // 2b. Tải danh sách học sinh toàn trường từ CSDL (phân trang từng 1000 dòng để lấy đủ ~2600+ HS)
       (async () => {
       try {
         let allDbStudents = [];
@@ -3647,7 +3674,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (e) {}
       })(),
 
-      // 2c. Tải danh sách thành viên 20 CLB từ Supabase (phân trang từng 1000 dòng)
+      // 2c. Tải danh sách thành viên 20 CLB từ CSDL (phân trang từng 1000 dòng)
       (async () => {
       try {
         let allDbMems = [];
@@ -3683,7 +3710,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (e) {}
       })(),
 
-      // 2d. Tải danh sách CLB từ Supabase (đồng bộ tên, lĩnh vực, CLB mới & trạng thái giải thể)
+      // 2d. Tải danh sách CLB từ CSDL (đồng bộ tên, lĩnh vực, CLB mới & trạng thái giải thể)
       (async () => {
       try {
         const { data: dbClbs } = await supabase.from('tai_khoan_clb').select('*');
@@ -3746,7 +3773,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (e) {}
       })(),
 
-      // 2e. Tải toàn bộ dữ liệu thi đua từ bảng du_lieu_he_thong trên Supabase
+      // 2e. Tải toàn bộ dữ liệu thi đua từ bảng du_lieu_he_thong trên CSDL
       (async () => {
       try {
         const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
@@ -3813,13 +3840,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               try { localStorage.setItem('nct_activity_results_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'appeals_list' && Array.isArray(d)) {
               setAppealsList(d);
-            } else if (k === 'hs3tot_list' && Array.isArray(d)) {
-              setHs3totList(d);
-            } else if (k === 'dv_uu_tu_list' && Array.isArray(d)) {
-              setDvUuTuList(d);
-              try { localStorage.setItem('nct_dv_uu_tu_list_2026_2027', JSON.stringify(d)); } catch (err) {}
-            } else if (k === 'honored_students' && Array.isArray(d)) {
-              setHonoredStudents(d);
+
             } else if (k === 'movement_prizes_list' && Array.isArray(d)) {
               setMovementPrizesList(d);
             } else if (k === 'movement_prize_scores' && typeof d === 'object') {
@@ -3978,7 +3999,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     };
   }, []);
 
-  // Hàm đồng bộ kéo lại toàn bộ dữ liệu dùng chung từ Supabase (khi chuyển thiết bị hoặc quay lại ứng dụng)
+  // Hàm đồng bộ kéo lại toàn bộ dữ liệu dùng chung từ CSDL (khi chuyển thiết bị hoặc quay lại ứng dụng)
   const refreshAllCloudData = async (silent = true, force = false) => {
     if (typeof window !== 'undefined' && !force) {
       const now = Date.now();
@@ -4014,9 +4035,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           else if (k === 'activity_registrations' && typeof d === 'object') setActivityRegistrations(d);
           else if (k === 'activity_results' && typeof d === 'object') setActivityResults(d);
           else if (k === 'appeals_list' && Array.isArray(d)) setAppealsList(d);
-          else if (k === 'hs3tot_list' && Array.isArray(d)) setHs3totList(d);
-          else if (k === 'dv_uu_tu_list' && Array.isArray(d)) setDvUuTuList(d);
-          else if (k === 'honored_students' && Array.isArray(d)) setHonoredStudents(d);
+
           else if (k === 'movement_prizes_list' && Array.isArray(d)) setMovementPrizesList(d);
           else if (k === 'movement_prize_scores' && typeof d === 'object') setMovementPrizeScores(d);
           else if (k === 'audit_logs' && Array.isArray(d)) setAuditLogs(d);
@@ -4208,10 +4227,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       localStorage.setItem(`bch_auth_${bchProfile.username}`, JSON.stringify(updatedProfile));
 
       if (remoteOk) {
-        setProfileMsg({ type: 'success', text: '✓ Đã cập nhật và đồng bộ mật khẩu lên máy chủ Supabase (dùng chung mọi thiết bị)!' });
+        setProfileMsg({ type: 'success', text: '✓ Đã cập nhật và đồng bộ mật khẩu lên CSDL (dùng chung mọi thiết bị)!' });
         setTimeout(() => setShowProfileModal(false), 1500);
       } else {
-        setProfileMsg({ type: 'error', text: `⚠️ Mới lưu trên máy này, CHƯA đồng bộ được lên Supabase (${remoteErrMsg || 'Chưa tạo bảng tai_khoan_bch / du_lieu_he_thong'}). Điện thoại sẽ chưa nhận mật khẩu mới!` });
+        setProfileMsg({ type: 'error', text: `⚠️ Mới lưu trên máy này, CHƯA đồng bộ được lên CSDL (${remoteErrMsg || 'Chưa tạo bảng tai_khoan_bch / du_lieu_he_thong'}). Điện thoại sẽ chưa nhận mật khẩu mới!` });
       }
 
     } else if (userRole === 'clb' && currentClb) {
@@ -4387,7 +4406,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   // ADMIN: Xóa vĩnh viễn tài khoản CLB (Dùng khi lập nhầm hoặc chưa hoạt động)
   const handleDeleteClbAccount = async (clbId, clbTen) => {
-    if (window.confirm(`CẢNH BÁO: Thao tác này sẽ XÓA VĨNH VIỄN Câu lạc bộ "${clbTen}" cùng danh sách thành viên khỏi hệ thống và Supabase!\n\nNếu CLB đã từng hoạt động và cần lưu lịch sử, vui lòng bấm Hủy và chọn nút "⏸️ Giải thể".\n\nXác nhận XÓA VĨNH VIỄN?`)) {
+    if (window.confirm(`CẢNH BÁO: Thao tác này sẽ XÓA VĨNH VIỄN Câu lạc bộ "${clbTen}" cùng danh sách thành viên khỏi hệ thống và CSDL!\n\nNếu CLB đã từng hoạt động và cần lưu lịch sử, vui lòng bấm Hủy và chọn nút "⏸️ Giải thể".\n\nXác nhận XÓA VĨNH VIỄN?`)) {
       const updated = clbList.filter(c => c.id !== clbId);
       setClbList(updated);
       const remainingMembers = clbMembers.filter(m => m.clbId !== clbId);
@@ -4693,7 +4712,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
-  // ADMIN: Cập nhật & đồng bộ Lệnh nghỉ sinh hoạt 20 CLB toàn trường lên Supabase
+  // ADMIN: Cập nhật & đồng bộ Lệnh nghỉ sinh hoạt 20 CLB toàn trường lên CSDL
   const handleUpdateClbGlobalSuspension = (updatedObj, immediate = true) => {
     setClbGlobalSuspension(updatedObj);
     try {
@@ -5168,7 +5187,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const cls = DEFAULT_CLASSES.find(c => c.id === parseInt(regData.classId));
 
     try {
-      // 1. Kiểm tra trên Supabase xem lớp này đã được kích hoạt chưa
+      // 1. Kiểm tra trên CSDL xem lớp này đã được kích hoạt chưa
       const { data: dbCls } = await supabase
         .from('lop_hoc')
         .select('da_kich_hoat, ten_lop')
@@ -5207,7 +5226,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       alert(`Chúc mừng Chi đoàn ${cls?.ten_lop} đã thiết lập tài khoản và mật khẩu thành công!`);
 
     } catch (err) {
-      // Fallback lưu local nếu Supabase chưa bổ sung cột
+      // Fallback lưu local nếu CSDL chưa bổ sung cột
       localStorage.setItem(`chidoan_auth_${regData.classId}`, JSON.stringify({
         email: regData.email,
         hoTen: regData.hoTen,
@@ -5244,7 +5263,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const targetBch = bchList.find(b => b.username === bchRegData.username) || DEFAULT_BCH_ACCOUNTS.find(b => b.username === bchRegData.username);
 
     try {
-      // 1. Kiểm tra trên Supabase
+      // 1. Kiểm tra trên CSDL
       const { data: dbBCH } = await supabase
         .from('tai_khoan_bch')
         .select('*')
@@ -5264,7 +5283,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         matKhau: hashedBchPass,
         daKichHoat: true
       };
-      // 2. Cập nhật (upsert) vào Supabase
+      // 2. Cập nhật (upsert) vào CSDL
       await supabase
         .from('tai_khoan_bch')
         .upsert({
@@ -5328,7 +5347,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
-  // Tải đồng bộ tức thì dữ liệu mới nhất của Chi đoàn (Hồ sơ BCH, Tự chấm, Thẩm định) từ Supabase
+  // Tải đồng bộ tức thì dữ liệu mới nhất của Chi đoàn (Hồ sơ BCH, Tự chấm, Thẩm định) từ CSDL
   const refreshClassDataFromCloud = async (classId, showSpinner = false) => {
     if (!classId) return;
     if (showSpinner) setIsRefreshingCloud(true);
@@ -5371,7 +5390,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const cls = DEFAULT_CLASSES.find(c => c.id === parseInt(selectedClassId));
       if (!cls) return;
 
-      // 1. Kiểm tra trên Supabase
+      // 1. Kiểm tra trên CSDL
       try {
         const { data: dbCls } = await supabase
           .from('lop_hoc')
@@ -5692,9 +5711,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
 
     if (failCount === 0) {
-      alert(`✓ Đã chuyển điểm mục IV.3 từ Danh sách Đoàn viên cho ${syncedCount}/58 lớp (${qualifiedCount} lớp đạt ≥80% hưởng trọn 4.0đ) và đồng bộ lên Supabase!`);
+      alert(`✓ Đã chuyển điểm mục IV.3 từ Danh sách Đoàn viên cho ${syncedCount}/58 lớp (${qualifiedCount} lớp đạt ≥80% hưởng trọn 4.0đ) và đồng bộ lên CSDL!`);
     } else {
-      alert(`✓ Đã chuyển điểm mục IV.3 cho ${syncedCount} lớp trên máy này, nhưng có ${failCount} lớp chưa đồng bộ được lên Supabase.`);
+      alert(`✓ Đã chuyển điểm mục IV.3 cho ${syncedCount} lớp trên máy này, nhưng có ${failCount} lớp chưa đồng bộ được lên CSDL.`);
     }
   };
 
@@ -6028,9 +6047,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     ].join('\n');
 
     if (failCount === 0) {
-      alert(`✓ Đã đồng bộ điểm tự động lên Supabase thành công!\n${summaryText}`);
+      alert(`✓ Đã đồng bộ điểm tự động lên CSDL thành công!\n${summaryText}`);
     } else {
-      alert(`✓ Đã đồng bộ trên máy này (${failCount} lớp lỗi mạng chưa lên Supabase):\n${summaryText}`);
+      alert(`✓ Đã đồng bộ trên máy này (${failCount} lớp lỗi mạng chưa lên CSDL):\n${summaryText}`);
     }
   };
 
@@ -6155,13 +6174,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }, ...prev]);
 
     if (failCount === 0) {
-      alert(`✓ Đã thu hồi sạch ${targets.length} ô điểm gán sai tại ${changedClassIds.size} Chi đoàn và đồng bộ lên Supabase thành công!`);
+      alert(`✓ Đã thu hồi sạch ${targets.length} ô điểm gán sai tại ${changedClassIds.size} Chi đoàn và đồng bộ lên CSDL thành công!`);
     } else {
-      alert(`⚠️ Đã thu hồi trên máy này (${targets.length} ô / ${changedClassIds.size} lớp), nhưng có ${failCount} lớp lỗi mạng chưa lên Supabase. Vui lòng thử lại!`);
+      alert(`⚠️ Đã thu hồi trên máy này (${targets.length} ô / ${changedClassIds.size} lớp), nhưng có ${failCount} lớp lỗi mạng chưa lên CSDL. Vui lòng thử lại!`);
     }
   };
 
-  // Tải riêng danh sách học sinh của 1 lớp từ Supabase (tránh sót lớp khi tải cả trường hoặc mạng yếu)
+  // Tải riêng danh sách học sinh của 1 lớp từ CSDL (tránh sót lớp khi tải cả trường hoặc mạng yếu)
   const fetchClassStudentsFromCloud = async (clsId) => {
     const targetId = parseInt(clsId, 10);
     if (!targetId) return { ok: false, count: 0 };
@@ -6201,14 +6220,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       return { ok: true, count: 0 };
     } catch (err) {
       setIsLoadingClassStudents(false);
-      return { ok: false, error: err?.message || 'Lỗi kết nối Supabase' };
+      return { ok: false, error: err?.message || 'Lỗi kết nối CSDL' };
     }
   };
 
-  // Đẩy toàn bộ danh sách học sinh đang có trên máy hiện tại lên Supabase (giữ nguyên trạng thái Đoàn viên đã tick)
+  // Đẩy toàn bộ danh sách học sinh đang có trên máy hiện tại lên CSDL (giữ nguyên trạng thái Đoàn viên đã tick)
   const handleSyncMasterStudentsToCloud = async () => {
     if (!masterStudents || masterStudents.length === 0) {
-      alert('Hiện chưa có danh sách học sinh nào trên máy này để đồng bộ lên Supabase!');
+      alert('Hiện chưa có danh sách học sinh nào trên máy này để đồng bộ lên CSDL!');
       return;
     }
     setIsSyncingStudentsCloud(true);
@@ -6233,13 +6252,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       setIsSyncingStudentsCloud(false);
       if (failBatch === 0) {
         const classCount = new Set(rowsForDb.map(r => r.lop_id)).size;
-        alert(`✓ Đã đồng bộ thành công toàn bộ ${rowsForDb.length} học sinh (${classCount} lớp) lên máy chủ Supabase!\n\nCác Chi đoàn trên điện thoại hoặc máy tính khác chỉ cần tải lại trang là sẽ thấy ngay danh sách lớp và trạng thái Đoàn viên đã tick.`);
+        alert(`✓ Đã đồng bộ thành công toàn bộ ${rowsForDb.length} học sinh (${classCount} lớp) lên CSDL!\n\nCác Chi đoàn trên điện thoại hoặc máy tính khác chỉ cần tải lại trang là sẽ thấy ngay danh sách lớp và trạng thái Đoàn viên đã tick.`);
       } else {
-        alert(`⚠️ Đồng bộ lên Supabase chưa hoàn tất (${failBatch} lô bị lỗi): ${lastErr}\n\nVui lòng kiểm tra xem bảng "hoc_sinh_toan_truong" và quyền RLS trên Supabase đã được tạo đúng chưa.`);
+        alert(`⚠️ Đồng bộ lên CSDL chưa hoàn tất (${failBatch} lô bị lỗi): ${lastErr}\n\nVui lòng kiểm tra xem bảng "hoc_sinh_toan_truong" và quyền RLS trên CSDL đã được tạo đúng chưa.`);
       }
     } catch (err) {
       setIsSyncingStudentsCloud(false);
-      alert(`⚠️ Lỗi kết nối khi đồng bộ lên Supabase: ${err?.message || 'Không thể kết nối máy chủ'}`);
+      alert(`⚠️ Lỗi kết nối khi đồng bộ lên CSDL: ${err?.message || 'Không thể kết nối máy chủ'}`);
     }
   };
 
@@ -6249,7 +6268,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     setTickDoanVienTargetClassId(targetId);
     setTickDvSearch('');
     setShowTickDoanVienModal(true);
-    // Tự động kéo danh sách lớp mới nhất từ Supabase (đặc biệt hữu ích khi máy lớp chưa có DS)
+    // Tự động kéo danh sách lớp mới nhất từ CSDL (đặc biệt hữu ích khi máy lớp chưa có DS)
     fetchClassStudentsFromCloud(targetId);
   };
 
@@ -6446,7 +6465,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         } catch (err) {}
         syncClassOrgCountsFromStudents(merged);
 
-        // Đồng bộ lên Supabase theo lô 200 dòng và kiểm tra lỗi rõ ràng
+        // Đồng bộ lên CSDL theo lô 200 dòng và kiểm tra lỗi rõ ràng
         let dbFailBatches = 0;
         let dbLastErr = '';
         try {
@@ -6467,13 +6486,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           }
         } catch (err) {
           dbFailBatches++;
-          dbLastErr = err?.message || 'Lỗi kết nối Supabase';
+          dbLastErr = err?.message || 'Lỗi kết nối CSDL';
         }
 
         if (dbFailBatches === 0) {
-          alert(`✓ Đã nạp và đồng bộ lên Supabase thành công ${parsed.length} học sinh thuộc ${uploadedClassIds.size} lớp từ file CSV!${skipped > 0 ? ` (Bỏ qua ${skipped} dòng không khớp tên lớp)` : ''}`);
+          alert(`✓ Đã nạp và đồng bộ lên CSDL thành công ${parsed.length} học sinh thuộc ${uploadedClassIds.size} lớp từ file CSV!${skipped > 0 ? ` (Bỏ qua ${skipped} dòng không khớp tên lớp)` : ''}`);
         } else {
-          alert(`⚠️ Đã nạp ${parsed.length} học sinh (${uploadedClassIds.size} lớp) vào máy này, NHƯNG CHƯA đẩy đủ lên Supabase (${dbFailBatches} lô lỗi: ${dbLastErr}).\n\nCác máy khác sẽ chưa thấy danh sách này cho đến khi đồng bộ thành công!`);
+          alert(`⚠️ Đã nạp ${parsed.length} học sinh (${uploadedClassIds.size} lớp) vào máy này, NHƯNG CHƯA đẩy đủ lên CSDL (${dbFailBatches} lô lỗi: ${dbLastErr}).\n\nCác máy khác sẽ chưa thấy danh sách này cho đến khi đồng bộ thành công!`);
         }
       } catch (err) {
         alert('Lỗi đọc file CSV: ' + err.message);
@@ -6793,7 +6812,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     if (syncRes && syncRes.ok) {
       alert('✓ Đã cập nhật và đồng bộ thành công Sĩ số, Số lượng Đoàn viên & BCH Chi đoàn lên máy chủ (điện thoại & máy tính đều thấy ngay)!');
     } else {
-      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên Supabase (${syncRes?.error || 'Lỗi kết nối'}). Thiết bị khác sẽ chưa thấy thông tin mới!`);
+      alert(`⚠️ Đã lưu tạm trên máy này, NHƯNG CHƯA đồng bộ được lên CSDL (${syncRes?.error || 'Lỗi kết nối'}). Thiết bị khác sẽ chưa thấy thông tin mới!`);
     }
   };
 
@@ -6955,7 +6974,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     };
   }, [scores, reviewScores, currentClass, classesList, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
 
-  // Lưu bảng điểm lên Supabase
+  // Lưu bảng điểm lên CSDL
     // Lọc danh sách lớp theo thẩm quyền của cán bộ BCH đang đăng nhập
   const assignedClasses = useMemo(() => {
     if (!bchProfile) return [];
@@ -7380,8 +7399,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
     }
     setReviewSaveStatus(syncOk
-      ? "✓ Đã lưu và đồng bộ kết quả thẩm định lên máy chủ Supabase!"
-      : `⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ được lên Supabase (${syncErr})!`);
+      ? "✓ Đã lưu và đồng bộ kết quả thẩm định lên CSDL!"
+      : `⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ được lên CSDL (${syncErr})!`);
     setTimeout(() => setReviewSaveStatus(""), 5000);
   };
 
@@ -7434,9 +7453,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     const res = await syncStateToSupabase(`review_cls_${clsId}`, curClassReviews);
     if (res?.ok) {
-      setReviewSaveStatus(`↩️ Đã trả hồ sơ Chi đoàn ${targetClass?.ten_lop || ''} về làm lại và đồng bộ lên Supabase!`);
+      setReviewSaveStatus(`↩️ Đã trả hồ sơ Chi đoàn ${targetClass?.ten_lop || ''} về làm lại và đồng bộ lên CSDL!`);
     } else {
-      setReviewSaveStatus(`⚠️ Đã lưu trạng thái trả về trên máy này, CHƯA đồng bộ lên Supabase (${res?.error || 'Lỗi kết nối'})!`);
+      setReviewSaveStatus(`⚠️ Đã lưu trạng thái trả về trên máy này, CHƯA đồng bộ lên CSDL (${res?.error || 'Lỗi kết nối'})!`);
     }
     setTimeout(() => setReviewSaveStatus(""), 5500);
     return res;
@@ -7533,14 +7552,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
       if (res && res.ok) {
         if (!isFinalSubmit) {
-          setSaveStatus('💾 Đã lưu nháp lên máy chủ Supabase! Chi đoàn vẫn có thể tiếp tục chỉnh sửa.');
+          setSaveStatus('💾 Đã lưu nháp lên CSDL! Chi đoàn vẫn có thể tiếp tục chỉnh sửa.');
         } else {
           setSaveStatus(isResubmit
-            ? '🔄 Đã nộp lại bảng tự đánh giá lên máy chủ Supabase để BCH thẩm định lại!'
+            ? '🔄 Đã nộp lại bảng tự đánh giá lên CSDL để BCH thẩm định lại!'
             : '📤 Đã gửi chính thức bảng tự đánh giá lên BCH Đoàn trường!');
         }
       } else {
-        setSaveStatus(`⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ lên Supabase (${res?.error || 'Lỗi kết nối'})!`);
+        setSaveStatus(`⚠️ Đã lưu tạm trên máy này, CHƯA đồng bộ lên CSDL (${res?.error || 'Lỗi kết nối'})!`);
       }
       setTimeout(() => setSaveStatus(''), 5500);
     } catch (err) {
@@ -7947,6 +7966,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleBulkSetDoanVienForClass,
     handleConfirmDissolveClb,
     handleConfirmExtractedRoster,
+    handleSelectRosterFromMaster,
     handleConfirmPickMasterMembers,
     handleCreateActivitySubmit,
     handleCreateBchAccount,

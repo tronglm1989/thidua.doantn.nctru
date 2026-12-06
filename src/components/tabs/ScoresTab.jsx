@@ -179,7 +179,7 @@ export default function ScoresTab({ ctx }) {
                       disabled={isRefreshingCloud}
                       onClick={() => refreshClassDataFromCloud(activeScoreClass.id, true)}
                       style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '3px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
-                      title="Kéo dữ liệu mới nhất từ máy chủ Supabase về thiết bị này"
+                      title="Kéo dữ liệu mới nhất từ CSDL về thiết bị này"
                     >
                       {isRefreshingCloud ? '⏳ Đang tải...' : '🔄 Tải lại từ máy chủ'}
                     </button>

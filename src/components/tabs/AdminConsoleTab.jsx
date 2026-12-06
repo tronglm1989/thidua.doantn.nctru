@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { DEFAULT_CLASSES, getBchForClass } from '../../data/classesAndBch';
 import { ACADEMIC_YEARS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
-import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
@@ -1001,23 +1000,15 @@ ${parts.join('\n')}
                 <div style={{ background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '10px', padding: '20px', marginTop: '22px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
                     <h4 style={{ margin: 0, color: '#0f172a', fontSize: '15.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>🔐</span> BẢO MẬT MẬT KHẨU (SHA-256) & PHÂN QUYỀN SUPABASE
+                      <span>🔐</span> BẢO MẬT MẬT KHẨU (SHA-256) & PHÂN QUYỀN CSDL
                     </h4>
                     <span style={{ background: '#dcfce7', color: '#166534', padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: '1px solid #86efac' }}>
                       ✓ Đã kích hoạt mã hóa SHA-256
                     </span>
                   </div>
-                  <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 12px', lineHeight: 1.5 }}>
-                    Mọi thao tác đổi mật khẩu, kích hoạt tài khoản lần đầu hoặc cấp lại mật khẩu mới cho 58 Chi đoàn, 16 BCH và 20 CLB đều được tự động băm (hash) bằng chuẩn <strong>SHA-256</strong> trước khi lưu xuống bộ nhớ và Supabase, tránh lộ mật khẩu gốc.
+                  <p style={{ fontSize: '13px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                    Mọi thao tác đổi mật khẩu, kích hoạt tài khoản lần đầu hoặc cấp lại mật khẩu mới cho 58 Chi đoàn, 16 BCH và 20 CLB đều được tự động băm (hash) bằng chuẩn <strong>SHA-256</strong> trước khi lưu xuống bộ nhớ và CSDL, tránh lộ mật khẩu gốc.
                   </p>
-                  <details style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px' }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 'bold', color: '#005baa' }}>
-                      🛡️ Xem lệnh SQL tăng cường nhật ký bảo mật trên Supabase (Tùy chọn)
-                    </summary>
-                    <pre style={{ background: '#0f172a', color: '#e2e8f0', padding: '12px', borderRadius: '6px', overflowX: 'auto', marginTop: '10px', fontSize: '11.5px', lineHeight: 1.5 }}>
-                      {SUPABASE_SECURITY_SQL}
-                    </pre>
-                  </details>
                 </div>
               </div>
             )}
@@ -1319,9 +1310,9 @@ ${parts.join('\n')}
                           disabled={isSyncingStudentsCloud}
                           onClick={handleSyncMasterStudentsToCloud}
                           style={{ background: isSyncingStudentsCloud ? '#94a3b8' : '#7e22ce', color: '#fff', border: 'none', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: isSyncingStudentsCloud ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(126,34,206,0.25)' }}
-                          title="Đẩy toàn bộ danh sách học sinh và trạng thái Đoàn viên đang có trên máy này lên máy chủ Supabase"
+                          title="Đẩy toàn bộ danh sách học sinh và trạng thái Đoàn viên đang có trên máy này lên CSDL"
                         >
-                          <span>☁️</span> {isSyncingStudentsCloud ? 'Đang đẩy lên Supabase...' : 'Đồng bộ DS lên Supabase'}
+                          <span>☁️</span> {isSyncingStudentsCloud ? 'Đang đẩy lên CSDL...' : 'Đồng bộ DS lên CSDL'}
                         </button>
                       )}
                       {masterStudents.length > 0 && (
@@ -1341,55 +1332,6 @@ ${parts.join('\n')}
                       )}
                     </div>
                   </div>
-
-                  {/* Hướng dẫn SQL Supabase (tùy chọn để đồng bộ đa thiết bị) */}
-                  <details style={{ marginBottom: '18px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px', color: '#475569' }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 'bold', color: '#005baa' }}>
-                      🗄️ Cấu hình bảng Supabase (Chạy 1 lần nếu muốn đồng bộ danh sách 2.600 HS giữa nhiều máy tính / điện thoại)
-                    </summary>
-                    <pre style={{ background: '#0f172a', color: '#e2e8f0', padding: '12px', borderRadius: '6px', overflowX: 'auto', marginTop: '8px', fontSize: '12px' }}>
-{`-- 1. Bảng Danh sách Học sinh toàn trường & Đoàn viên
-CREATE TABLE IF NOT EXISTS hoc_sinh_toan_truong (
-  id TEXT PRIMARY KEY,
-  ma_hs TEXT,
-  ho_ten TEXT NOT NULL,
-  lop_id INTEGER NOT NULL,
-  ten_lop TEXT NOT NULL,
-  la_doan_vien BOOLEAN DEFAULT FALSE
-);
-ALTER TABLE hoc_sinh_toan_truong ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public access hoc_sinh" ON hoc_sinh_toan_truong FOR ALL USING (true) WITH CHECK (true);
-
--- 2. Bảng Thành viên 20 Câu lạc bộ (Đồng bộ đa thiết bị & Tính điểm VI.4)
-CREATE TABLE IF NOT EXISTS thanh_vien_clb (
-  id TEXT PRIMARY KEY,
-  clb_id INTEGER NOT NULL,
-  ho_ten TEXT NOT NULL,
-  lop_id INTEGER NOT NULL,
-  ten_lop TEXT NOT NULL,
-  vai_tro TEXT DEFAULT 'Thành viên',
-  la_nong_cot BOOLEAN DEFAULT TRUE,
-  trang_thai TEXT DEFAULT 'tich_cuc'
-);
-ALTER TABLE thanh_vien_clb ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public access thanh_vien_clb" ON thanh_vien_clb FOR ALL USING (true) WITH CHECK (true);
-
--- 3. Bổ sung cột đồng bộ Đổi tên / Lĩnh vực / Giải thể CLB vào bảng tai_khoan_clb
-ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS linh_vuc TEXT;
-ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS ma_clb TEXT;
-ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS trang_thai TEXT DEFAULT 'hoat_dong';
-ALTER TABLE tai_khoan_clb ADD COLUMN IF NOT EXISTS giai_the_bo_diem BOOLEAN DEFAULT FALSE;
-
--- 4. Bảng Đồng bộ dữ liệu thi đua đa thiết bị (Điểm 29 tiêu chí, Thẩm định BCH, Kỷ luật, Học tập, Công bố)
-CREATE TABLE IF NOT EXISTS du_lieu_he_thong (
-  key_id TEXT PRIMARY KEY,
-  data JSONB NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-ALTER TABLE du_lieu_he_thong ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public access du_lieu_he_thong" ON du_lieu_he_thong FOR ALL USING (true) WITH CHECK (true);`}
-                    </pre>
-                  </details>
 
                   {/* Form thêm lẻ 1 học sinh giữa năm */}
                   <form onSubmit={handleAddSingleStudent} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>

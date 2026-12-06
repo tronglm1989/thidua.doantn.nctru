@@ -285,13 +285,7 @@ export default function DialogueTab({ ctx }) {
                             >
                               📥 Xuất DS Đại Biểu 58 Lớp
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadDelegateTemplate(currentEv.dot)}
-                              style={{ background: '#f8fafc', color: '#0284c7', border: '1px solid #0284c7', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
-                            >
-                              📥 Tải Mẫu File Đại Biểu (.csv)
-                            </button>
+
                           </>
                         ) : userRole === 'chidoan' ? (
                           <>
@@ -342,15 +336,7 @@ export default function DialogueTab({ ctx }) {
                             >
                               <span>📋</span> Cử & Nộp DS Đại Biểu Lớp ({myClassDelegates.length > 0 ? `${myClassDelegates.length} bạn` : 'Chưa nộp'})
                             </button>
-                            {currentEv.trangThai === 'dang_mo' && (
-                              <button
-                                type="button"
-                                onClick={() => handleDownloadDelegateTemplate(currentEv.dot)}
-                                style={{ background: '#fff', color: '#005baa', border: '1px solid #005baa', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}
-                              >
-                                📥 Tải File Mẫu (.csv)
-                              </button>
-                            )}
+
                           </>
                         ) : null}
                       </div>

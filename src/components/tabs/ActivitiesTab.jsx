@@ -4,9 +4,11 @@ import { getActivityDeadlineInfo } from '../../data/criteriaAndYears';
 
 export default function ActivitiesTab({ ctx }) {
   const {
-    actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleApprovePrize, handleDeleteActivity, handleDeletePrize, handleOpenPrizeModal, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
+    actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleSelectRosterFromMaster, handleApprovePrize, handleDeleteActivity, handleDeletePrize, handleOpenPrizeModal, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, masterStudents, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
   } = ctx;
   const [prizeTypeFilter, setPrizeTypeFilter] = useState('all');
+  const [actPickSearch, setActPickSearch] = useState('');
+  const [actPickIds, setActPickIds] = useState([]);
 
   return (
     <>
@@ -376,13 +378,7 @@ export default function ActivitiesTab({ ctx }) {
                           >
                             <span>📥</span> Xuất Danh Sách Master (Excel)
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadRosterTemplate(act)}
-                            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                          >
-                            <span>📥</span> Tải File Mẫu
-                          </button>
+
                         </div>
                       </div>
 
@@ -891,45 +887,67 @@ export default function ActivitiesTab({ ctx }) {
                               </div>
                             ) : (
                               <form onSubmit={(e) => handleRegisterActivitySubmit(e, act.id)}>
-                                {/* PHÂN HỆ TẢI VÀ NỘP FILE DANH SÁCH HỌC SINH */}
-                                <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '12px', marginBottom: '14px' }}>
-                                  <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', marginBottom: '6px' }}>
-                                    📄 NỘP DANH SÁCH TỪ FILE (TỰ ĐỘNG BÓC TÁCH):
-                                  </div>
-                                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDownloadRosterTemplate(act)}
-                                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                                    >
-                                      📥 Tải File Mẫu (.csv)
-                                    </button>
-                                    <label style={{ background: '#16a34a', color: '#fff', padding: '6px 12px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', display: 'inline-block' }}>
-                                      📁 Nộp File (.csv)
-                                      <input id="nct_activitiestab_input_3" name="nct_activitiestab_input_3" type="file" accept=".csv,.txt" onChange={(e) => handleRosterFileUpload(e, act.id)} style={{ display: 'none' }} />
-                                    </label>
-                                  </div>
-                                  {previewExtractedList.length > 0 && (
-                                    <div style={{ background: '#fff', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '8px', marginTop: '6px' }}>
-                                      <div style={{ fontSize: '11px', color: '#15803d', fontWeight: 'bold', marginBottom: '4px' }}>
-                                        ✓ Đã bóc tách {previewExtractedList.length} học sinh từ file {previewFileName}:
+                                {/* PHÂN HỆ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP */}
+                                {(() => {
+                                  const clsStudents = (masterStudents || []).filter(s => currentClass && String(s.lopId) === String(currentClass.id));
+                                  const currentSaved = (activityRoster || []).filter(r => r.actId === act.id && currentClass && r.lopId === currentClass.id);
+                                  const filteredCls = clsStudents.filter(s => !actPickSearch.trim() || s.hoTen.toLowerCase().includes(actPickSearch.trim().toLowerCase()));
+                                  return (
+                                    <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '12px', marginBottom: '14px' }}>
+                                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', marginBottom: '6px' }}>
+                                        ☑️ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP {currentClass?.ten_lop || ''}:
                                       </div>
-                                      <div style={{ maxHeight: '90px', overflowY: 'auto', fontSize: '11px', color: '#475569' }}>
-                                        {previewExtractedList.slice(0, 4).map((p, pidx) => (
-                                          <div key={pidx}>• {p.stt}. {p.hoTen} ({p.gioiTinh}) — {p.viTri}</div>
-                                        ))}
-                                        {previewExtractedList.length > 4 && <div>... và {previewExtractedList.length - 4} bạn khác</div>}
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleConfirmExtractedRoster(act.id)}
-                                        style={{ marginTop: '6px', width: '100%', background: '#15803d', color: '#fff', border: 'none', padding: '6px', borderRadius: '4px', fontWeight: 'bold', fontSize: '11.5px', cursor: 'pointer' }}
-                                      >
-                                        Xác Nhận Nạp {previewExtractedList.length} Học Sinh Vào Hệ Thống ➜
-                                      </button>
+                                      {currentSaved.length > 0 && (
+                                        <div style={{ fontSize: '11.5px', color: '#15803d', fontWeight: 'bold', marginBottom: '6px', background: '#dcfce7', padding: '4px 8px', borderRadius: '4px' }}>
+                                          ✓ Đã chọn {currentSaved.length} học sinh vào danh sách tham gia.
+                                        </div>
+                                      )}
+                                      {clsStudents.length > 0 ? (
+                                        <>
+                                          <input
+                                            type="text"
+                                            placeholder="🔍 Tìm nhanh tên học sinh trong lớp..."
+                                            value={actPickSearch}
+                                            onChange={(e) => setActPickSearch(e.target.value)}
+                                            style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', marginBottom: '6px', boxSizing: 'border-box' }}
+                                          />
+                                          <div style={{ maxHeight: '140px', overflowY: 'auto', background: '#fff', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '6px', marginBottom: '8px' }}>
+                                            {filteredCls.map(s => {
+                                              const checked = actPickIds.includes(s.id);
+                                              return (
+                                                <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 6px', borderRadius: '4px', cursor: 'pointer', background: checked ? '#dcfce7' : 'transparent', fontSize: '12px' }}>
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={checked}
+                                                    onChange={() => setActPickIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
+                                                  />
+                                                  <span>{s.hoTen}</span>
+                                                </label>
+                                              );
+                                            })}
+                                          </div>
+                                          <button
+                                            type="button"
+                                            disabled={actPickIds.length === 0}
+                                            onClick={() => {
+                                              const picked = clsStudents.filter(s => actPickIds.includes(s.id));
+                                              if (picked.length > 0 && handleSelectRosterFromMaster) {
+                                                handleSelectRosterFromMaster(act.id, picked);
+                                              }
+                                            }}
+                                            style={{ width: '100%', background: actPickIds.length > 0 ? '#15803d' : '#94a3b8', color: '#fff', border: 'none', padding: '7px', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', cursor: actPickIds.length > 0 ? 'pointer' : 'not-allowed' }}
+                                          >
+                                            ✓ Xác Nhận Chọn ({actPickIds.length}) Học Sinh Tham Gia ➜
+                                          </button>
+                                        </>
+                                      ) : (
+                                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                                          Lớp chưa có danh sách học sinh trên CSDL — vui lòng nhập số lượng bên dưới.
+                                        </div>
+                                      )}
                                     </div>
-                                  )}
-                                </div>
+                                  );
+                                })()}
 
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số lượng đoàn viên tham gia:</label>

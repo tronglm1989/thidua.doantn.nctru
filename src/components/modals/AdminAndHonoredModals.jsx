@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { DEFAULT_DIALOGUE_TOPICS, HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
@@ -6,6 +6,8 @@ export default function AdminAndHonoredModals({ ctx }) {
   const {
     activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, userRole
   } = ctx;
+  const [delPickSearch, setDelPickSearch] = useState('');
+  const [delPickIds, setDelPickIds] = useState([]);
 
   return (
     <>
@@ -822,25 +824,72 @@ export default function AdminAndHonoredModals({ ctx }) {
               </div>
             </div>
 
-            {/* Thanh tải file mẫu và nộp file CSV */}
-            <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-              <div style={{ fontSize: '12px', color: '#334155' }}>
-                💡 <strong>Gợi ý:</strong> Nhập trực tiếp vào bảng bên dưới hoặc tải file mẫu CSV để điền và nộp nhanh.
-              </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadDelegateTemplate(dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')}
-                  style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  📥 Tải Mẫu CSV
-                </button>
-                <label style={{ background: '#16a34a', color: '#fff', padding: '6px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'inline-block' }}>
-                  📁 Nộp File CSV
-                  <input id="nct_adminandhonoredmodals_input_37" name="nct_adminandhonoredmodals_input_37" type="file" accept=".csv" onChange={(e) => handleUploadDelegateCsv(e, dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')} style={{ display: 'none' }} />
-                </label>
-              </div>
-            </div>
+            {/* Khung chọn nhanh đại biểu từ Danh sách học sinh của lớp */}
+            {(() => {
+              const clsStudents = (masterStudents || []).filter(s => currentClass && String(s.lopId) === String(currentClass.id));
+              if (clsStudents.length === 0) return null;
+              const filteredCls = clsStudents.filter(s => !delPickSearch.trim() || s.hoTen.toLowerCase().includes(delPickSearch.trim().toLowerCase()));
+              return (
+                <div style={{ background: '#f0fdf4', padding: '12px 14px', borderRadius: '8px', border: '1px solid #86efac', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>
+                    ☑️ CHỌN NHANH ĐẠI BIỂU TỪ DANH SÁCH LỚP {currentClass.ten_lop} ({clsStudents.length} HS):
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      placeholder="🔍 Tìm tên học sinh..."
+                      value={delPickSearch}
+                      onChange={(e) => setDelPickSearch(e.target.value)}
+                      style={{ flex: 1, minWidth: '160px', padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={delPickIds.length === 0}
+                      onClick={() => {
+                        const picked = clsStudents.filter(s => delPickIds.includes(s.id));
+                        if (picked.length === 0) return;
+                        setDelegateRegList(prev => {
+                          const existingNonEmpty = prev.filter(item => item.hoTen && item.hoTen.trim() !== '');
+                          const existingNames = new Set(existingNonEmpty.map(i => i.hoTen.trim().toLowerCase()));
+                          const additions = picked
+                            .filter(s => !existingNames.has(s.hoTen.trim().toLowerCase()))
+                            .map((s, idx) => ({
+                              id: Date.now() + idx,
+                              hoTen: s.hoTen,
+                              chucVuLop: s.laDoanVien ? 'Đoàn viên tiêu biểu' : 'Học sinh tiêu biểu',
+                              gioiTinh: 'Nam',
+                              sdt: '',
+                              email: '',
+                              ghiChu: ''
+                            }));
+                          const combined = [...existingNonEmpty, ...additions];
+                          return combined.length > 0 ? combined : prev;
+                        });
+                        setDelPickIds([]);
+                      }}
+                      style={{ background: delPickIds.length > 0 ? '#16a34a' : '#94a3b8', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: delPickIds.length > 0 ? 'pointer' : 'not-allowed' }}
+                    >
+                      ✓ Đưa {delPickIds.length > 0 ? `${delPickIds.length} bạn ` : ''}vào DS đại biểu
+                    </button>
+                  </div>
+                  <div style={{ maxHeight: '130px', overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '4px', background: '#fff', padding: '6px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>
+                    {filteredCls.map(s => {
+                      const checked = delPickIds.includes(s.id);
+                      return (
+                        <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 6px', borderRadius: '4px', cursor: 'pointer', background: checked ? '#dcfce7' : 'transparent', fontSize: '12px' }}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => setDelPickIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
+                          />
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.hoTen}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             <form onSubmit={(e) => handleSaveDelegates(e, dialoguePeriodFilter === 'HK1' ? 'HK1' : 'HK2')}>
               <div style={{ marginBottom: '16px' }}>
@@ -883,17 +932,40 @@ export default function AdminAndHonoredModals({ ctx }) {
                       <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: '10px', marginBottom: '8px' }}>
                         <div>
                           <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Họ và tên đại biểu: *</label>
-                          <input id="nct_adminandhonoredmodals_input_38" name="nct_adminandhonoredmodals_input_38"
-                            type="text"
-                            required
-                            placeholder="Họ và tên..."
-                            value={del.hoTen}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, hoTen: val } : item));
-                            }}
-                            style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
-                          />
+                          {(() => {
+                            const clsStudents = (masterStudents || []).filter(s => currentClass && String(s.lopId) === String(currentClass.id));
+                            if (clsStudents.length > 0) {
+                              return (
+                                <select id="nct_adminandhonoredmodals_input_38" name="nct_adminandhonoredmodals_input_38"
+                                  required
+                                  value={del.hoTen}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, hoTen: val } : item));
+                                  }}
+                                  style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff', boxSizing: 'border-box' }}
+                                >
+                                  <option value="">-- Chọn học sinh lớp {currentClass?.ten_lop} --</option>
+                                  {clsStudents.map(s => (
+                                    <option key={s.id} value={s.hoTen}>{s.hoTen}</option>
+                                  ))}
+                                </select>
+                              );
+                            }
+                            return (
+                              <input id="nct_adminandhonoredmodals_input_38" name="nct_adminandhonoredmodals_input_38"
+                                type="text"
+                                required
+                                placeholder="Họ và tên..."
+                                value={del.hoTen}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setDelegateRegList(prev => prev.map((item, i) => i === idx ? { ...item, hoTen: val } : item));
+                                }}
+                                style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                              />
+                            );
+                          })()}
                         </div>
 
                         <div>
