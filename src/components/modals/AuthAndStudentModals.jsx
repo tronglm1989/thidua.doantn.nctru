@@ -4,7 +4,7 @@ import { CRITERIA_GROUPS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function AuthAndStudentModals({ ctx }) {
   const {
-    adminResetMsg, adminSelectedClbId, bchProfile, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
+    adminResetMsg, adminSelectedClbId, bchProfile, fetchClassStudentsFromCloud, isLoadingClassStudents, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
   } = ctx;
 
   const [tickDvStatusFilter, setTickDvStatusFilter] = useState('all');
@@ -190,17 +190,43 @@ export default function AuthAndStudentModals({ ctx }) {
           <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1120, padding: '20px' }}>
             <div style={{ background: '#fff', width: '100%', maxWidth: '640px', maxHeight: '88vh', display: 'flex', flexDirection: 'column', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
               <button type="button" onClick={() => setShowTickDoanVienModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
-              <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px' }}>
-                ☑️ ĐIỂM DANH & TICK CHỌN ĐOÀN VIÊN — CHI ĐOÀN {clsObj.ten_lop}
-              </h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', paddingRight: '28px', marginBottom: '6px' }}>
+                <h3 style={{ margin: 0, color: '#005baa', fontSize: '18px' }}>
+                  ☑️ ĐIỂM DANH & TICK CHỌN ĐOÀN VIÊN — CHI ĐOÀN {clsObj.ten_lop}
+                </h3>
+                <button
+                  type="button"
+                  disabled={isLoadingClassStudents}
+                  onClick={() => fetchClassStudentsFromCloud && fetchClassStudentsFromCloud(clsObj.id)}
+                  style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 'bold', cursor: isLoadingClassStudents ? 'wait' : 'pointer' }}
+                  title="Kéo danh sách mới nhất của lớp từ máy chủ Supabase"
+                >
+                  {isLoadingClassStudents ? '⏳ Đang tải...' : '🔄 Tải lại DS lớp'}
+                </button>
+              </div>
               <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
                 Sĩ số danh sách: <strong>{classStudents.length} HS</strong> • Đã tick Đoàn viên: <strong style={{ color: '#16a34a' }}>{dvCount} ĐV</strong> ({classStudents.length > 0 ? ((dvCount / classStudents.length) * 100).toFixed(1) : 0}%). Số liệu tự động cập nhật vào Hồ sơ Chi đoàn!
               </p>
 
               {classStudents.length === 0 ? (
                 <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '20px', textAlign: 'center', color: '#92400e', fontSize: '13.5px' }}>
-                  Hiện chưa có danh sách học sinh của lớp <strong>{clsObj.ten_lop}</strong> trong hệ thống.<br/>
-                  Vui lòng đề nghị Quản trị viên (Thầy Trợ lý thanh niên) nạp file CSV UTF-8 danh sách học sinh tại mục <strong>Quản Trị Hệ Thống</strong>.
+                  {isLoadingClassStudents ? (
+                    <span>⏳ Đang tải danh sách học sinh lớp <strong>{clsObj.ten_lop}</strong> từ máy chủ Supabase...</span>
+                  ) : (
+                    <>
+                      Hiện chưa có danh sách học sinh của lớp <strong>{clsObj.ten_lop}</strong> trên máy chủ.<br/>
+                      Vui lòng đề nghị Quản trị viên (Thầy Trợ lý thanh niên) bấm <strong>"☁️ Đồng bộ DS lên Supabase"</strong> hoặc nạp file CSV tại mục <strong>Quản Trị Hệ Thống</strong>.
+                      <div style={{ marginTop: '12px' }}>
+                        <button
+                          type="button"
+                          onClick={() => fetchClassStudentsFromCloud && fetchClassStudentsFromCloud(clsObj.id)}
+                          style={{ background: '#005baa', color: '#fff', border: 'none', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                        >
+                          🔄 Thử tải lại từ máy chủ
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : (
                 <>

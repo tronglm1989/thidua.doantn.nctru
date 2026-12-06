@@ -6,7 +6,7 @@ import { SUPABASE_SECURITY_SQL } from '../../services/securityService';
 
 export default function AdminConsoleTab({ ctx }) {
   const {
-    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, classOrgData = {}, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, computeClassMovementScore, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
+    activeTab, activitiesList, adminConfigMsg, adminConsoleSubTab, classOrgData = {}, adminFilterType, adminSearchText, appealsList, bchList, bchProfile, classesList, clbGlobalSuspension, clbList, computeClassMovementScore, filteredAccounts, getLiveClassOrg, handleAddSingleStudent, handleOpenClassStudentsModal, handleDeleteBchAccount, handleDeleteClbAccount, handleDeleteMasterStudent, handleDownloadStudentCsvTemplate, handleOpenResetModal, handleOpenTransferStudent, handleReactivateClb, handleSaveSystemConfig, handleSyncMasterStudentsToCloud, handleToggleStudentDoanVien, handleUploadMasterStudentsCsv, isSyncingStudentsCloud, honoredStudents, isSuperAdmin, masterStudents, newSingleStudentForm, setAdminConsoleSubTab, setAdminFilterType, setAdminSearchText, setAppealReplyForm, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setDissolveClbTarget, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setEditGvcnForm, setMasterStudents, setNewSingleStudentForm, setSelectedAppeal, setShowAdminAppealModal, setShowCreateBchModal, setShowCreateClbModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowEditGvcnModal, setShowRolloverModal, setStudentFilterClass, setStudentFilterGrade, setStudentSearchQuery, setSystemConfig, sortedClassesByScore, studentFilterClass, studentFilterGrade, studentSearchQuery, systemConfig, userRole, auditLogs = [], scores = {}, reviewScores = {}, clbMembers = [], clbSessions = [], setActiveTab, setReviewClassId, setAdminSelectedClbId, setCurrentClass
   } = ctx;
 
   const [progressFilterStatus, setProgressFilterStatus] = useState('all'); // 'all' | 'not_submitted' | 'pending_review' | 'completed'
@@ -1298,6 +1298,17 @@ ${parts.join('\n')}
                         <span>📁</span> Nạp Danh Sách Học Sinh (.csv UTF-8)
                         <input id="nct_adminconsoletab_input_8" name="nct_adminconsoletab_input_8" type="file" accept=".csv" onChange={handleUploadMasterStudentsCsv} style={{ display: 'none' }} />
                       </label>
+                      {masterStudents.length > 0 && (
+                        <button
+                          type="button"
+                          disabled={isSyncingStudentsCloud}
+                          onClick={handleSyncMasterStudentsToCloud}
+                          style={{ background: isSyncingStudentsCloud ? '#94a3b8' : '#7e22ce', color: '#fff', border: 'none', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: isSyncingStudentsCloud ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(126,34,206,0.25)' }}
+                          title="Đẩy toàn bộ danh sách học sinh và trạng thái Đoàn viên đang có trên máy này lên máy chủ Supabase"
+                        >
+                          <span>☁️</span> {isSyncingStudentsCloud ? 'Đang đẩy lên Supabase...' : 'Đồng bộ DS lên Supabase'}
+                        </button>
+                      )}
                       {masterStudents.length > 0 && (
                         <button
                           type="button"

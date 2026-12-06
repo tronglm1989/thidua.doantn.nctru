@@ -2197,6 +2197,8 @@ const isCurrentClassEligible = (act) => {
   const [newSingleStudentForm, setNewSingleStudentForm] = useState({ maHs: '', hoTen: '', lopId: 1, laDoanVien: false });
   const [showTickDoanVienModal, setShowTickDoanVienModal] = useState(false);
   const [tickDoanVienTargetClassId, setTickDoanVienTargetClassId] = useState(null);
+  const [isSyncingStudentsCloud, setIsSyncingStudentsCloud] = useState(false);
+  const [isLoadingClassStudents, setIsLoadingClassStudents] = useState(false);
   const [tickDvSearch, setTickDvSearch] = useState('');
   const [showPickMasterMemberModal, setShowPickMasterMemberModal] = useState(false);
   const [pickMemberClassFilter, setPickMemberClassFilter] = useState('all');
@@ -3304,6 +3306,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const { data: chunk, error } = await supabase
             .from('hoc_sinh_toan_truong')
             .select('*')
+            .order('id', { ascending: true })
             .range(fromIdx, fromIdx + pageSize - 1);
           if (error || !chunk || chunk.length === 0) break;
           allDbStudents = allDbStudents.concat(chunk);
@@ -5736,11 +5739,96 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
+  // Tải riêng danh sách học sinh của 1 lớp từ Supabase (tránh sót lớp khi tải cả trường hoặc mạng yếu)
+  const fetchClassStudentsFromCloud = async (clsId) => {
+    const targetId = parseInt(clsId, 10);
+    if (!targetId) return { ok: false, count: 0 };
+    setIsLoadingClassStudents(true);
+    try {
+      const { data, error } = await supabase
+        .from('hoc_sinh_toan_truong')
+        .select('*')
+        .eq('lop_id', targetId)
+        .order('id', { ascending: true });
+      if (error) {
+        setIsLoadingClassStudents(false);
+        return { ok: false, error: error.message };
+      }
+      if (Array.isArray(data) && data.length > 0) {
+        const mappedClass = data.map(s => ({
+          id: s.id,
+          maHs: s.ma_hs || '',
+          hoTen: s.ho_ten || '',
+          lopId: s.lop_id,
+          tenLop: s.ten_lop || '',
+          laDoanVien: Boolean(s.la_doan_vien)
+        }));
+        setMasterStudents(prev => {
+          const others = (prev || []).filter(s => String(s.lopId) !== String(targetId));
+          const merged = [...others, ...mappedClass];
+          try {
+            localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(merged));
+          } catch (err) {}
+          syncClassOrgCountsFromStudents(merged, targetId);
+          return merged;
+        });
+        setIsLoadingClassStudents(false);
+        return { ok: true, count: mappedClass.length };
+      }
+      setIsLoadingClassStudents(false);
+      return { ok: true, count: 0 };
+    } catch (err) {
+      setIsLoadingClassStudents(false);
+      return { ok: false, error: err?.message || 'Lỗi kết nối Supabase' };
+    }
+  };
+
+  // Đẩy toàn bộ danh sách học sinh đang có trên máy hiện tại lên Supabase (giữ nguyên trạng thái Đoàn viên đã tick)
+  const handleSyncMasterStudentsToCloud = async () => {
+    if (!masterStudents || masterStudents.length === 0) {
+      alert('Hiện chưa có danh sách học sinh nào trên máy này để đồng bộ lên Supabase!');
+      return;
+    }
+    setIsSyncingStudentsCloud(true);
+    try {
+      const rowsForDb = masterStudents.map(s => ({
+        id: String(s.id),
+        ma_hs: s.maHs || '',
+        ho_ten: s.hoTen || '',
+        lop_id: s.lopId,
+        ten_lop: s.tenLop || '',
+        la_doan_vien: Boolean(s.laDoanVien)
+      }));
+      let failBatch = 0;
+      let lastErr = '';
+      for (let k = 0; k < rowsForDb.length; k += 200) {
+        const { error } = await supabase.from('hoc_sinh_toan_truong').upsert(rowsForDb.slice(k, k + 200));
+        if (error) {
+          failBatch++;
+          lastErr = error.message || 'Lỗi ghi bảng hoc_sinh_toan_truong';
+        }
+      }
+      setIsSyncingStudentsCloud(false);
+      if (failBatch === 0) {
+        const classCount = new Set(rowsForDb.map(r => r.lop_id)).size;
+        alert(`✓ Đã đồng bộ thành công toàn bộ ${rowsForDb.length} học sinh (${classCount} lớp) lên máy chủ Supabase!\n\nCác Chi đoàn trên điện thoại hoặc máy tính khác chỉ cần tải lại trang là sẽ thấy ngay danh sách lớp và trạng thái Đoàn viên đã tick.`);
+      } else {
+        alert(`⚠️ Đồng bộ lên Supabase chưa hoàn tất (${failBatch} lô bị lỗi): ${lastErr}\n\nVui lòng kiểm tra xem bảng "hoc_sinh_toan_truong" và quyền RLS trên Supabase đã được tạo đúng chưa.`);
+      }
+    } catch (err) {
+      setIsSyncingStudentsCloud(false);
+      alert(`⚠️ Lỗi kết nối khi đồng bộ lên Supabase: ${err?.message || 'Không thể kết nối máy chủ'}`);
+    }
+  };
+
   // Mở modal xem danh sách học sinh & Đoàn viên của bất kỳ lớp nào (dành cho Admin, BCH, Chi đoàn)
   const handleOpenClassStudentsModal = (clsId) => {
-    setTickDoanVienTargetClassId(clsId || currentClass?.id || DEFAULT_CLASSES[0].id);
+    const targetId = clsId || currentClass?.id || DEFAULT_CLASSES[0].id;
+    setTickDoanVienTargetClassId(targetId);
     setTickDvSearch('');
     setShowTickDoanVienModal(true);
+    // Tự động kéo danh sách lớp mới nhất từ Supabase (đặc biệt hữu ích khi máy lớp chưa có DS)
+    fetchClassStudentsFromCloud(targetId);
   };
 
   const handleOpenClassOrgModal = (clsId = currentClass?.id || 1) => {
@@ -5934,7 +6022,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         } catch (err) {}
         syncClassOrgCountsFromStudents(merged);
 
-        // Đồng bộ lên Supabase theo lô 200 dòng (nếu bảng hoc_sinh_toan_truong tồn tại)
+        // Đồng bộ lên Supabase theo lô 200 dòng và kiểm tra lỗi rõ ràng
+        let dbFailBatches = 0;
+        let dbLastErr = '';
         try {
           const rowsForDb = parsed.map(s => ({
             id: String(s.id),
@@ -5945,11 +6035,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             la_doan_vien: s.laDoanVien
           }));
           for (let k = 0; k < rowsForDb.length; k += 200) {
-            await supabase.from('hoc_sinh_toan_truong').upsert(rowsForDb.slice(k, k + 200));
+            const { error: upsertErr } = await supabase.from('hoc_sinh_toan_truong').upsert(rowsForDb.slice(k, k + 200));
+            if (upsertErr) {
+              dbFailBatches++;
+              dbLastErr = upsertErr.message || 'Lỗi ghi bảng hoc_sinh_toan_truong';
+            }
           }
-        } catch (err) {}
+        } catch (err) {
+          dbFailBatches++;
+          dbLastErr = err?.message || 'Lỗi kết nối Supabase';
+        }
 
-        alert(`✓ Đã nạp thành công ${parsed.length} học sinh thuộc ${uploadedClassIds.size} lớp từ file CSV!${skipped > 0 ? ` (Bỏ qua ${skipped} dòng không khớp tên lớp)` : ''}`);
+        if (dbFailBatches === 0) {
+          alert(`✓ Đã nạp và đồng bộ lên Supabase thành công ${parsed.length} học sinh thuộc ${uploadedClassIds.size} lớp từ file CSV!${skipped > 0 ? ` (Bỏ qua ${skipped} dòng không khớp tên lớp)` : ''}`);
+        } else {
+          alert(`⚠️ Đã nạp ${parsed.length} học sinh (${uploadedClassIds.size} lớp) vào máy này, NHƯNG CHƯA đẩy đủ lên Supabase (${dbFailBatches} lô lỗi: ${dbLastErr}).\n\nCác máy khác sẽ chưa thấy danh sách này cho đến khi đồng bộ thành công!`);
+        }
       } catch (err) {
         alert('Lỗi đọc file CSV: ' + err.message);
       }
@@ -7759,6 +7860,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleSyncAllAutoCriteria,
     handleCleanupWrongBaseScores,
     handleOpenClassStudentsModal,
+    fetchClassStudentsFromCloud,
+    handleSyncMasterStudentsToCloud,
+    isSyncingStudentsCloud,
+    isLoadingClassStudents,
     tickDoanVienTargetClassId,
     setTickDoanVienTargetClassId,
     showTickDoanVienModal,
