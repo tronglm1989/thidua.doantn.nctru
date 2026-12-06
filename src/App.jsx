@@ -841,7 +841,19 @@ export default function App() {
     } catch (e) {}
   }, [activityResults]);
 
-  // Tự động tổng hợp điểm thưởng phong trào từ tất cả các hoạt động đã tổng kết cho từng lớp
+  // Helper chuẩn tìm tiêu chí từ chuỗi liên kết (khớp chính xác ranh giới mã, ưu tiên mã dài trước — tránh VI.6 khớp nhầm I.6)
+  const findCriterionByLink = (tieuChiStr) => {
+    if (!tieuChiStr) return null;
+    const s = String(tieuChiStr).trim();
+    const sorted = [...DEFAULT_CRITERIA].sort((a, b) => b.ma.length - a.ma.length);
+    return sorted.find(c => {
+      const escaped = c.ma.replace(/\./g, '\\.');
+      const re = new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`);
+      return re.test(s);
+    }) || null;
+  };
+
+  // Tự động tổng hợp điểm thưởng phong trào (Mục VI.6) từ tất cả các hoạt động đã tổng kết cho từng lớp
   const classActivityBonusStats = useMemo(() => {
     const map = {};
     DEFAULT_CLASSES.forEach(cls => {
@@ -850,13 +862,13 @@ export default function App() {
 
     Object.keys(activityResults).forEach(actId => {
       const actObj = activitiesList.find(a => String(a.id) === String(actId));
-      // Kiểm tra xem hoạt động có gắn với tiêu chí cơ bản Mục I - V (100đ) không
-      const isBaseCriterion = actObj && actObj.tieuChiLienKet && DEFAULT_CRITERIA.some(c => 
-        !c.ma.startsWith('VI.') && (actObj.tieuChiLienKet.includes(c.ma) || actObj.tieuChiLienKet.startsWith(c.ma))
-      );
+      if (!actObj) return;
+      const linkedCrit = findCriterionByLink(actObj.tieuChiLienKet);
+      // Nếu gắn với tiêu chí cơ bản (I-V) hoặc các mục thưởng chuyên biệt khác (VI.1..VI.5) thì KHÔNG cộng dồn vào VI.6
+      const isBaseCriterion = Boolean(linkedCrit && !linkedCrit.ma.startsWith('VI.'));
+      const isOtherBonusCrit = Boolean(linkedCrit && linkedCrit.ma.startsWith('VI.') && linkedCrit.ma !== 'VI.6');
 
-      // Nếu là tiêu chí cơ bản thì điểm đã cộng vào 100đ cơ bản, không tính vào điểm thưởng VI.5 để tránh tính 2 lần!
-      if (!isBaseCriterion) {
+      if (!isBaseCriterion && !isOtherBonusCrit) {
         const resForAct = activityResults[actId];
         if (resForAct && typeof resForAct === 'object') {
           Object.keys(resForAct).forEach(classId => {
@@ -1441,17 +1453,6 @@ const isCurrentClassEligible = (act) => {
     setShowEditActModal(true);
   };
 
-  // Helper tìm tiêu chí chuẩn theo chuỗi liên kết (khớp chính xác mã, ưu tiên mã dài trước)
-  const findCriterionByLink = (tieuChiStr) => {
-    if (!tieuChiStr) return null;
-    const s = String(tieuChiStr).trim();
-    const sorted = [...DEFAULT_CRITERIA].sort((a, b) => b.ma.length - a.ma.length);
-    return sorted.find(c => {
-      const escaped = c.ma.replace(/\./g, '\\.');
-      const re = new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`);
-      return re.test(s);
-    }) || null;
-  };
 
   // ADMIN: Lưu cập nhật chỉnh sửa hoạt động (Kèm 4 lớp bảo vệ thu hồi & tính lại điểm tự động)
   const handleEditActivitySubmit = async (e) => {
@@ -1715,14 +1716,12 @@ const isCurrentClassEligible = (act) => {
     const actId = resultActTarget.id;
 
     // 1. Cập nhật state activityResults & đồng bộ Supabase
-    setActivityResults(prev => {
-      const next = {
-        ...prev,
-        [actId]: resultFormMap
-      };
-      syncStateToSupabase('activity_results', next);
-      return next;
-    });
+    const nextActivityResults = {
+      ...activityResults,
+      [actId]: resultFormMap
+    };
+    setActivityResults(nextActivityResults);
+    syncStateToSupabase('activity_results', nextActivityResults);
 
     // 2. Tự động đồng bộ sang activityRegistrations cho các lớp có tham gia (lấy đúng sĩ số thật của lớp)
     const newRegsForAct = {};
@@ -1754,58 +1753,61 @@ const isCurrentClassEligible = (act) => {
       }
     }));
 
-    // 3. Tự động điều hướng điểm về đúng tiêu chí thi đua (Mục I - V hay Mục VI)
-    const linkedCriterion = DEFAULT_CRITERIA.find(c => 
-      resultActTarget.tieuChiLienKet && (resultActTarget.tieuChiLienKet.includes(c.ma) || resultActTarget.tieuChiLienKet.startsWith(c.ma))
-    );
+    // 3. Tự động điều hướng điểm về đúng tiêu chí thi đua (dùng findCriterionByLink chuẩn xác, tránh khớp nhầm VI.6 -> I.6)
+    const linkedCriterion = findCriterionByLink(resultActTarget.tieuChiLienKet);
 
-    if (linkedCriterion && !linkedCriterion.ma.startsWith('VI.')) {
-      // Tiêu chí cơ bản (100đ): Đẩy điểm trực tiếp vào reviewScores của từng lớp tham gia (CỘNG DỒN TẤT CẢ HOẠT ĐỘNG THÀNH PHẦN)
-      setReviewScores(prevReview => {
-        const nextReview = { ...prevReview };
-        Object.values(resultFormMap).forEach(item => {
-          if (item.thamGia) {
-            const classId = item.lopId;
-            let totalAccumulated = parseFloat(item.diemCong) || 0;
-            const detailsList = [`${resultActTarget.ten} (+${totalAccumulated}đ)`];
+    if (linkedCriterion && !linkedCriterion.ma.startsWith('VI.') && linkedCriterion.ma !== 'II.6') {
+      // Tiêu chí cơ bản (100đ, trừ II.6 có công thức riêng): tính lại cho cả lớp tham gia lẫn lớp vừa bị bỏ tick
+      const nextReview = { ...reviewScores };
+      const touchedClassIds = new Set();
 
-            // Quét các hoạt động khác đã tổng kết cũng gắn với tiêu chí này để CỘNG DỒN
-            Object.keys(activityResults).forEach(otherActId => {
-              if (String(otherActId) !== String(actId)) {
-                const otherAct = activitiesList.find(a => String(a.id) === String(otherActId));
-                if (otherAct && otherAct.tieuChiLienKet && (otherAct.tieuChiLienKet.includes(linkedCriterion.ma) || otherAct.tieuChiLienKet.startsWith(linkedCriterion.ma))) {
-                  const otherRes = activityResults[otherActId]?.[classId];
-                  if (otherRes && otherRes.thamGia) {
-                    const otherPts = parseFloat(otherRes.diemCong) || 0;
-                    totalAccumulated += otherPts;
-                    detailsList.push(`${otherAct.ten} (+${otherPts}đ)`);
-                  }
-                }
-              }
-            });
+      Object.values(resultFormMap).forEach(item => {
+        const classId = item.lopId;
+        const curCell = nextReview[classId]?.[linkedCriterion.id];
+        const isAutoCell = !curCell || String(curCell.ghiChu || '').trim().startsWith('✓ BCH nghiệm thu') || String(curCell.ghiChu || '').trim() === '';
+        if (!isAutoCell) return; // Giữ nguyên ô BCH đã chấm tay
 
-            const finalCapped = Math.min(linkedCriterion.diemMax, totalAccumulated);
-            const detailNote = `✓ BCH nghiệm thu (${detailsList.length} HĐ): ` + detailsList.join(' + ');
+        let totalAccumulated = 0;
+        const detailsList = [];
 
-            nextReview[classId] = {
-              ...(nextReview[classId] || {}),
-              [linkedCriterion.id]: {
-                diem: finalCapped,
-                ghiChu: detailNote
-              }
-            };
+        // Quét toàn bộ hoạt động gắn chính xác tiêu chí này từ nextActivityResults
+        activitiesList.forEach(actObj => {
+          const matchedCrit = findCriterionByLink(actObj.tieuChiLienKet);
+          if (matchedCrit && matchedCrit.id === linkedCriterion.id) {
+            const res = nextActivityResults?.[actObj.id]?.[classId];
+            if (res && res.thamGia) {
+              const pts = parseFloat(res.diemCong) || 0;
+              totalAccumulated += pts;
+              detailsList.push(`${actObj.ten} (+${pts}đ)`);
+            }
           }
         });
+
+        const clsRev = { ...(nextReview[classId] || {}) };
+        if (detailsList.length > 0) {
+          const finalCapped = Math.min(linkedCriterion.diemMax, Number(totalAccumulated.toFixed(2)));
+          clsRev[linkedCriterion.id] = {
+            diem: finalCapped,
+            ghiChu: `✓ BCH nghiệm thu (${detailsList.length} HĐ): ` + detailsList.join(' + ')
+          };
+          nextReview[classId] = clsRev;
+          touchedClassIds.add(classId);
+        } else if (curCell) {
+          delete clsRev[linkedCriterion.id];
+          nextReview[classId] = clsRev;
+          touchedClassIds.add(classId);
+        }
+      });
+
+      if (touchedClassIds.size > 0) {
+        setReviewScores(nextReview);
         try {
           localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReview));
-          Object.values(resultFormMap).forEach(item => {
-            if (item.thamGia && nextReview[item.lopId]) {
-              syncStateToSupabase(`review_cls_${item.lopId}`, nextReview[item.lopId]);
-            }
+          touchedClassIds.forEach(cid => {
+            syncStateToSupabase(`review_cls_${cid}`, nextReview[cid]);
           });
         } catch(e) {}
-        return nextReview;
-      });
+      }
     }
 
     // 4. Đánh dấu hoạt động là 'da_tong_ket'
@@ -1955,10 +1957,8 @@ const isCurrentClassEligible = (act) => {
       const actObj = activitiesList.find(a => String(a.id) === String(actId));
       if (!actObj || !actObj.tieuChiLienKet) return;
 
-      const linkedCrit = DEFAULT_CRITERIA.find(c => 
-        !c.ma.startsWith('VI.') && (actObj.tieuChiLienKet.includes(c.ma) || actObj.tieuChiLienKet.startsWith(c.ma))
-      );
-      if (!linkedCrit) return;
+      const linkedCrit = findCriterionByLink(actObj.tieuChiLienKet);
+      if (!linkedCrit || linkedCrit.ma.startsWith('VI.')) return;
 
       const resForAct = activityResults[actId];
       if (resForAct && typeof resForAct === 'object') {
@@ -5333,6 +5333,52 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         changed = true;
       }
 
+      // 8. RÀ SOÁT & LÀM SẠCH ĐIỂM TỪ HOẠT ĐỘNG NHÓM I - V (trừ II.6 & IV.3 đã xử lý riêng)
+      const expectedBaseByCrit = {};
+      (activitiesList || []).forEach(actObj => {
+        const matchedCrit = findCriterionByLink(actObj.tieuChiLienKet);
+        if (!matchedCrit || matchedCrit.ma.startsWith('VI.') || matchedCrit.ma === 'II.6' || matchedCrit.ma === 'IV.3') return;
+        const res = activityResults?.[actObj.id]?.[cid];
+        if (res && res.thamGia) {
+          const pts = parseFloat(res.diemCong) || 0;
+          if (!expectedBaseByCrit[matchedCrit.id]) {
+            expectedBaseByCrit[matchedCrit.id] = { crit: matchedCrit, total: 0, details: [] };
+          }
+          expectedBaseByCrit[matchedCrit.id].total += pts;
+          expectedBaseByCrit[matchedCrit.id].details.push(`${actObj.ten} (+${pts}đ)`);
+        }
+      });
+
+      DEFAULT_CRITERIA.forEach(crit => {
+        if (crit.ma.startsWith('VI.') || crit.ma === 'II.6' || crit.ma === 'IV.3') return;
+        const curCell = clsRev[crit.id];
+        const noteStr = String(curCell?.ghiChu || '').trim();
+        const isAutoActivityCell = noteStr.startsWith('✓ BCH nghiệm thu (') && noteStr.includes('HĐ):');
+        const expected = expectedBaseByCrit[crit.id];
+
+        if (expected && (!curCell || isAutoActivityCell || noteStr === '')) {
+          const capped = Math.min(crit.diemMax, Number(expected.total.toFixed(2)));
+          const nextNote = `✓ BCH nghiệm thu (${expected.details.length} HĐ): ${expected.details.join(' + ')}`;
+          if (!curCell || Number(curCell.diem) !== capped || curCell.ghiChu !== nextNote) {
+            clsRev[crit.id] = { diem: capped, ghiChu: nextNote };
+            counts.baseCleaned = (counts.baseCleaned || 0) + 1;
+            changed = true;
+          }
+        } else if (!expected && curCell && isAutoActivityCell) {
+          // Thu hồi sạch ô tự động bị gán nhầm tiêu chí từ trước (ví dụ gán nhầm vào I.6 do hoạt động VI.6)
+          delete clsRev[crit.id];
+          counts.baseCleaned = (counts.baseCleaned || 0) + 1;
+          changed = true;
+        }
+      });
+
+      // Nếu VI.6 không còn điểm tự động nhưng đang có ô tự động VI.6 cũ -> dọn sạch
+      if (totalVi6 <= 0 && clsRev[29] && String(clsRev[29].ghiChu || '').startsWith('✓ BCH nghiệm thu (VI.6')) {
+        delete clsRev[29];
+        counts.baseCleaned = (counts.baseCleaned || 0) + 1;
+        changed = true;
+      }
+
       if (changed) {
         updatedReviews[cid] = clsRev;
         changedClassIds.add(cid);
@@ -5340,7 +5386,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     });
 
     if (changedClassIds.size === 0) {
-      alert('Chưa có dữ liệu tự động nào (Kỷ luật tuần, Thứ tư tình bạn, DS Đoàn viên, CLB, HS3T, Đảng) để đồng bộ!');
+      alert('✓ Toàn bộ dữ liệu 58 lớp đã khớp chuẩn, không có mục nào cần cập nhật hoặc dọn sạch thêm!');
       return;
     }
 
