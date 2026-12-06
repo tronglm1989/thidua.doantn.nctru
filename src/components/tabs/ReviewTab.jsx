@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, computeClassMovementScore, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, partyNomineesList, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, computeClassMovementScore, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleCleanupWrongBaseScores, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, partyNomineesList, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   const [reviewSearch, setReviewSearch] = useState('');
@@ -514,6 +514,14 @@ export default function ReviewTab({ ctx }) {
                   title="Tự động chuyển điểm cho 58 lớp các mục: II.6 (Kỷ luật + Thứ 4 tình bạn), IV.3 (Đoàn viên), VI.1a (Đảng +2đ), VI.2 (HS3T), VI.4 (CLB +0.25đ), VI.5 (Nề nếp tuần +1đ/lần), VI.6 (Giải thưởng)"
                 >
                   <span>🔄</span> Đồng bộ toàn bộ điểm tự động
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCleanupWrongBaseScores}
+                  style={{ background: "#dc2626", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: "bold", fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px" }}
+                  title="Quét và thu hồi triệt để các ô điểm đang bị gán nhầm (như I.2, I.3, I.4, I.6...) không thuộc hoạt động nào đã tổng kết"
+                >
+                  <span>🧹</span> Thu hồi điểm gán nhầm
                 </button>
                 <button
                   type="button"
