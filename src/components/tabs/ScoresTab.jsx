@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ScoresTab({ ctx }) {
   const {
-    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, currentClass, getClassEmulationData, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleWithdrawAssessment, handleScoreChange, hs3totList, isArchiveYear, partyNomineesList, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
+    activeTab, adminSelectedClbId, appealsList, classActivityBonusStats, classClbStats, classOrgData, cloudSyncStatus, currentClass, getClassEmulationData, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleOpenClassStudentsModal, handleSaveAssessment, handleWithdrawAssessment, handleScoreChange, hs3totList, isArchiveYear, isRefreshingCloud, partyNomineesList, refreshClassDataFromCloud, reviewScores, saveStatus, scores, selectedAcademicYear, setAdminSelectedClbId, setChidoanAuthMode, setCurrentClass, setLoginRoleTab, setShowAppealModal, setShowLoginModal, setShowTickDoanVienModal, setTickDvSearch, systemConfig, totalSummary, userRole
   } = ctx;
 
   return (
@@ -157,6 +157,33 @@ export default function ScoresTab({ ctx }) {
                     CHI ĐOÀN {currentClass?.ten_lop} • KHỐI {currentClass?.khoi}
                   </span>
                   <span style={{ fontSize: '12px', color: '#64748b' }}>Học kỳ I — Năm học 2026 - 2027</span>
+                  {cloudSyncStatus && (
+                    <span style={{
+                      padding: '2px 8px',
+                      borderRadius: '10px',
+                      fontSize: '11px',
+                      fontWeight: 'bold',
+                      background: cloudSyncStatus.lastError ? '#fee2e2' : (cloudSyncStatus.pendingCount > 0 || cloudSyncStatus.isSyncing ? '#fef3c7' : '#dcfce7'),
+                      color: cloudSyncStatus.lastError ? '#b91c1c' : (cloudSyncStatus.pendingCount > 0 || cloudSyncStatus.isSyncing ? '#92400e' : '#15803d')
+                    }}>
+                      {cloudSyncStatus.lastError
+                        ? '⚠️ Lỗi đồng bộ đám mây'
+                        : (cloudSyncStatus.pendingCount > 0 || cloudSyncStatus.isSyncing
+                          ? '⏳ Đang đồng bộ lên máy chủ...'
+                          : `☁️ Đã đồng bộ${cloudSyncStatus.lastSyncedAt ? ` (${cloudSyncStatus.lastSyncedAt})` : ''}`)}
+                    </span>
+                  )}
+                  {activeScoreClass?.id && refreshClassDataFromCloud && (
+                    <button
+                      type="button"
+                      disabled={isRefreshingCloud}
+                      onClick={() => refreshClassDataFromCloud(activeScoreClass.id, true)}
+                      style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '3px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                      title="Kéo dữ liệu mới nhất từ máy chủ Supabase về thiết bị này"
+                    >
+                      {isRefreshingCloud ? '⏳ Đang tải...' : '🔄 Tải lại từ máy chủ'}
+                    </button>
+                  )}
                 </div>
                 <h2 style={{ margin: 0, color: '#005baa', fontSize: '22px' }}>BẢNG TỰ ĐÁNH GIÁ THI ĐUA & THẨM ĐỊNH MINH CHỨNG</h2>
                 <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
@@ -388,7 +415,7 @@ export default function ScoresTab({ ctx }) {
                           </div>
                         ) : (
                           (() => {
-                            const critData = (cid && scores[cid]?.[c.id]) || scores[c.id] || {};
+                            const critData = (cid && scores[cid]?.[c.id]) || {};
                             const rawVal = critData.diem ?? '';
                             const isOver = rawVal !== '' && parseFloat(rawVal) > c.diemMax;
                             return (
@@ -421,7 +448,7 @@ export default function ScoresTab({ ctx }) {
                         ) : (
                           <>
                             {(() => {
-                              const critData = (cid && scores[cid]?.[c.id]) || scores[c.id] || {};
+                              const critData = (cid && scores[cid]?.[c.id]) || {};
                               const proofVal = critData.minhChung || "";
                               return (
                                 <>

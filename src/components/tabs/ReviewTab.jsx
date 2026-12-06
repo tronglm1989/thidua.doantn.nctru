@@ -4,7 +4,7 @@ import { DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function ReviewTab({ ctx }) {
   const {
-    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, computeClassMovementScore, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleCleanupWrongBaseScores, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, partyNomineesList, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
+    activeTab, appealsList, assignedClasses, auditLogs, bchProfile, classActivityBonusStats, classClbStats, classOrgData, cloudSyncStatus, computeClassMovementScore, currentClass, getIi6AutoStats, getIv3AutoStats, getLiveClassOrg, getVi5StreakStats, handleOpenClassOrgModal, handleCleanupWrongBaseScores, handleSyncAllAutoCriteria, handleSyncAllIv3FromStudents, handleOpenClassStudentsModal, handleReviewScoreChange, handleSaveReview, handleRejectReview, hs3totList, isRefreshingCloud, partyNomineesList, refreshClassDataFromCloud, reviewClassId, reviewSaveStatus, reviewScores, scores, setAuditTargetClassId, setReviewClassId, setShowAdminAppealModal, setShowAuditModal, userRole
   } = ctx;
 
   const [reviewSearch, setReviewSearch] = useState('');
@@ -36,6 +36,7 @@ export default function ReviewTab({ ctx }) {
 
   const openReviewForClass = (clsId) => {
     setReviewClassId(clsId);
+    if (refreshClassDataFromCloud) refreshClassDataFromCloud(clsId);
     setTimeout(() => {
       if (reviewPanelRef.current && reviewPanelRef.current.scrollIntoView) {
         reviewPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -45,7 +46,7 @@ export default function ReviewTab({ ctx }) {
 
   // Tính toán trạng thái từng lớp được phân công
   const enrichedClasses = (assignedClasses || []).map((cls) => {
-    const classScoresObj = scores[cls.id] || (currentClass && currentClass.id === cls.id ? scores : null);
+    const classScoresObj = scores[cls.id] || null;
     let tongDiemTuCham = 0;
     let coDiem = false;
     if (classScoresObj) {
@@ -213,6 +214,17 @@ export default function ReviewTab({ ctx }) {
                         {nextClass ? nextClass.ten_lop : 'Cuối'} ▶
                       </button>
 
+                      {refreshClassDataFromCloud && (
+                        <button
+                          type="button"
+                          disabled={isRefreshingCloud}
+                          onClick={() => refreshClassDataFromCloud(reviewClassId, true)}
+                          style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '6px 10px', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}
+                          title="Kéo bản tự chấm & thẩm định mới nhất của lớp này từ máy chủ"
+                        >
+                          {isRefreshingCloud ? '⏳ Đang tải...' : '🔄 Tải lại lớp'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleOpenClassStudentsModal(reviewClassId)}

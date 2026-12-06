@@ -11,7 +11,7 @@ import {
   DEFAULT_DIALOGUE_TOPICS, DEFAULT_DIALOGUE_EVENTS, DEFAULT_DIALOGUE_DELEGATES,
   DEFAULT_DIALOGUES, DEFAULT_ACTIVITY_ROSTER
 } from './data/criteriaAndYears';
-import { syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData } from './services/systemSyncService';
+import { syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData, flushPendingSyncs, subscribeSyncStatus, hasPendingSyncKey } from './services/systemSyncService';
 import { hashPassword, verifyPassword, createAuthSession, clearAuthSession } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
 import NavTabBar from './components/NavTabBar';
@@ -735,10 +735,25 @@ export default function App() {
   const [scores, setScores] = useState(() => {
     try {
       const saved = localStorage.getItem('nct_scores_2026_2027');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          const cleaned = {};
+          Object.keys(parsed).forEach(k => {
+            const val = parsed[k];
+            // Chỉ giữ các bản ghi hợp lệ theo từng lớp (không giữ key bị ghi nhầm kiểu { diem, minhChung } ở cấp 1)
+            if (val && typeof val === 'object' && !('diem' in val) && !('minhChung' in val)) {
+              cleaned[k] = val;
+            }
+          });
+          return cleaned;
+        }
+      }
     } catch (e) {}
     return {};
   });
+  const [cloudSyncStatus, setCloudSyncStatus] = useState({ pendingCount: 0, isSyncing: false, lastSyncedAt: null, lastError: null });
+  const [isRefreshingCloud, setIsRefreshingCloud] = useState(false);
   const [movementPrizesList, setMovementPrizesList] = useState([]);
   const [movementPrizeScores, setMovementPrizeScores] = useState({});
   const [showPrizeModal, setShowPrizeModal] = useState(false);
@@ -1745,13 +1760,17 @@ const isCurrentClassEligible = (act) => {
       }
     });
 
-    setActivityRegistrations(prev => ({
-      ...prev,
-      [actId]: {
-        ...(prev[actId] || {}),
-        ...newRegsForAct
-      }
-    }));
+    setActivityRegistrations(prev => {
+      const nextRegs = {
+        ...prev,
+        [actId]: {
+          ...(prev[actId] || {}),
+          ...newRegsForAct
+        }
+      };
+      syncStateToSupabase('activity_registrations', nextRegs);
+      return nextRegs;
+    });
 
     // 3. Tự động điều hướng điểm về đúng tiêu chí thi đua (dùng findCriterionByLink chuẩn xác, tránh khớp nhầm VI.6 -> I.6)
     const linkedCriterion = findCriterionByLink(resultActTarget.tieuChiLienKet);
@@ -3511,21 +3530,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
           if (Object.keys(scorePatches).length > 0) {
             setScores(prev => {
-              const next = { ...prev, ...scorePatches };
+              const next = { ...prev };
+              Object.keys(scorePatches).forEach(cidKey => {
+                if (!hasPendingSyncKey(`scores_cls_${cidKey}`)) {
+                  next[cidKey] = scorePatches[cidKey];
+                }
+              });
               try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(next)); } catch (err) {}
               return next;
             });
           }
           if (Object.keys(reviewPatches).length > 0) {
             setReviewScores(prev => {
-              const next = { ...prev, ...reviewPatches };
+              const next = { ...prev };
+              Object.keys(reviewPatches).forEach(cidKey => {
+                if (!hasPendingSyncKey(`review_cls_${cidKey}`)) {
+                  next[cidKey] = reviewPatches[cidKey];
+                }
+              });
               try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(next)); } catch (err) {}
               return next;
             });
           }
           if (Object.keys(orgPatches).length > 0) {
             setClassOrgData(prev => {
-              const next = { ...prev, ...orgPatches };
+              const next = { ...prev };
+              Object.keys(orgPatches).forEach(cidKey => {
+                if (!hasPendingSyncKey(`org_cls_${cidKey}`)) {
+                  next[cidKey] = orgPatches[cidKey];
+                }
+              });
               try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (err) {}
               return next;
             });
@@ -3595,7 +3629,124 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       } catch (e) {}
     }
     fetchInitialData();
+    const unsubSync = subscribeSyncStatus((st) => setCloudSyncStatus(st));
+    return () => {
+      if (unsubSync) unsubSync();
+    };
   }, []);
+
+  // Hàm đồng bộ kéo lại toàn bộ dữ liệu dùng chung từ Supabase (khi chuyển thiết bị hoặc quay lại ứng dụng)
+  const refreshAllCloudData = async (silent = true) => {
+    if (!silent) setIsRefreshingCloud(true);
+    try {
+      const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
+      if (Array.isArray(dbSysData) && dbSysData.length > 0) {
+        const sPatches = {};
+        const rPatches = {};
+        const oPatches = {};
+        dbSysData.forEach(row => {
+          const k = row.key_id;
+          const d = row.data;
+          if (!k || d === undefined || d === null) return;
+          if (k.startsWith('scores_cls_')) sPatches[k.replace('scores_cls_', '')] = d;
+          else if (k.startsWith('review_cls_')) rPatches[k.replace('review_cls_', '')] = d;
+          else if (k.startsWith('org_cls_')) oPatches[k.replace('org_cls_', '')] = d;
+          else if (k === 'clb_sessions' && Array.isArray(d)) setClbSessions(d);
+          else if (k === 'clb_members_all' && Array.isArray(d) && d.length > 0) setClbMembers(d);
+          else if (k === 'discipline_weekly_scores' && typeof d === 'object') setDisciplineWeeklyScores(d);
+          else if (k === 'academic_semester_scores' && typeof d === 'object') setAcademicSemesterScores(d);
+          else if (k === 'is_discipline_published') setIsDisciplinePublished(Boolean(typeof d === 'object' ? d.published : d));
+          else if (k === 'system_config' && typeof d === 'object') setSystemConfig(prev => ({ ...prev, ...d }));
+          else if (k === 'activities_list' && Array.isArray(d)) setActivitiesList(d);
+          else if (k === 'activity_registrations' && typeof d === 'object') setActivityRegistrations(d);
+          else if (k === 'activity_results' && typeof d === 'object') setActivityResults(d);
+          else if (k === 'appeals_list' && Array.isArray(d)) setAppealsList(d);
+          else if (k === 'hs3tot_list' && Array.isArray(d)) setHs3totList(d);
+          else if (k === 'dv_uu_tu_list' && Array.isArray(d)) setDvUuTuList(d);
+          else if (k === 'honored_students' && Array.isArray(d)) setHonoredStudents(d);
+          else if (k === 'movement_prizes_list' && Array.isArray(d)) setMovementPrizesList(d);
+          else if (k === 'movement_prize_scores' && typeof d === 'object') setMovementPrizeScores(d);
+          else if (k === 'audit_logs' && Array.isArray(d)) setAuditLogs(d);
+          else if (k === 'clb_global_suspension' && typeof d === 'object') setClbGlobalSuspension(d);
+        });
+        if (Object.keys(sPatches).length > 0) {
+          setScores(prev => {
+            const next = { ...prev };
+            Object.keys(sPatches).forEach(cidKey => {
+              if (!hasPendingSyncKey(`scores_cls_${cidKey}`)) next[cidKey] = sPatches[cidKey];
+            });
+            try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
+            return next;
+          });
+        }
+        if (Object.keys(rPatches).length > 0) {
+          setReviewScores(prev => {
+            const next = { ...prev };
+            Object.keys(rPatches).forEach(cidKey => {
+              if (!hasPendingSyncKey(`review_cls_${cidKey}`)) next[cidKey] = rPatches[cidKey];
+            });
+            try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
+            return next;
+          });
+        }
+        if (Object.keys(oPatches).length > 0) {
+          setClassOrgData(prev => {
+            const next = { ...prev };
+            Object.keys(oPatches).forEach(cidKey => {
+              if (!hasPendingSyncKey(`org_cls_${cidKey}`)) next[cidKey] = oPatches[cidKey];
+            });
+            try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (e) {}
+            return next;
+          });
+        }
+      }
+    } catch (e) {}
+    if (!silent) setIsRefreshingCloud(false);
+  };
+
+  // Tự động đẩy thay đổi chờ khi khóa màn hình / thoát app trên smartphone, và tự kéo bản mới khi quay lại tab
+  useEffect(() => {
+    let lastCloudPull = Date.now();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingSyncs();
+      } else if (document.visibilityState === 'visible') {
+        const now = Date.now();
+        if (now - lastCloudPull > 6000) {
+          lastCloudPull = now;
+          if (userRole === 'chidoan' && currentClass?.id) {
+            refreshClassDataFromCloud(currentClass.id);
+          } else if (userRole === 'admin' && activeTab === 'review' && reviewClassId) {
+            refreshClassDataFromCloud(reviewClassId);
+          }
+          refreshAllCloudData(true);
+        }
+      }
+    };
+    const handlePageHide = () => {
+      flushPendingSyncs();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
+    };
+  }, [userRole, currentClass?.id, activeTab, reviewClassId]);
+
+  // Tự động làm mới dữ liệu khi chuyển sang các tab làm việc chính
+  useEffect(() => {
+    if (activeTab === 'scores' && currentClass?.id) {
+      refreshClassDataFromCloud(currentClass.id);
+    } else if (activeTab === 'review' && userRole === 'admin') {
+      if (reviewClassId) refreshClassDataFromCloud(reviewClassId);
+      refreshAllCloudData(true);
+    } else if (['clubs', 'activities', 'discipline_academic', 'nominate', 'leaderboard'].includes(activeTab)) {
+      refreshAllCloudData(true);
+    }
+  }, [activeTab]);
 
   // Mở modal đổi thông tin / mật khẩu cá nhân
   const handleOpenProfileModal = () => {
@@ -4758,31 +4909,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   };
 
   // Tải đồng bộ tức thì dữ liệu mới nhất của Chi đoàn (Hồ sơ BCH, Tự chấm, Thẩm định) từ Supabase
-  const refreshClassDataFromCloud = async (classId) => {
+  const refreshClassDataFromCloud = async (classId, showSpinner = false) => {
     if (!classId) return;
-    const live = await fetchClassLiveData(classId);
-    if (!live) return;
-    const cid = String(classId);
-    if (live.org && typeof live.org === 'object') {
-      setClassOrgData(prev => {
-        const next = { ...prev, [cid]: live.org };
-        try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (e) {}
-        return next;
-      });
-    }
-    if (live.scores && typeof live.scores === 'object') {
-      setScores(prev => {
-        const next = { ...prev, [cid]: live.scores };
-        try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
-        return next;
-      });
-    }
-    if (live.review && typeof live.review === 'object') {
-      setReviewScores(prev => {
-        const next = { ...prev, [cid]: live.review };
-        try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
-        return next;
-      });
+    if (showSpinner) setIsRefreshingCloud(true);
+    try {
+      const live = await fetchClassLiveData(classId);
+      if (!live) return;
+      const cid = String(classId);
+      if (live.org && typeof live.org === 'object' && !hasPendingSyncKey(`org_cls_${cid}`)) {
+        setClassOrgData(prev => {
+          const next = { ...prev, [cid]: live.org };
+          try { localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next)); } catch (e) {}
+          return next;
+        });
+      }
+      if (live.scores && typeof live.scores === 'object' && !hasPendingSyncKey(`scores_cls_${cid}`)) {
+        setScores(prev => {
+          const next = { ...prev, [cid]: live.scores };
+          try { localStorage.setItem('nct_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
+          return next;
+        });
+      }
+      if (live.review && typeof live.review === 'object' && !hasPendingSyncKey(`review_cls_${cid}`)) {
+        setReviewScores(prev => {
+          const next = { ...prev, [cid]: live.review };
+          try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(next)); } catch (e) {}
+          return next;
+        });
+      }
+    } finally {
+      if (showSpinner) setIsRefreshingCloud(false);
     }
   };
 
@@ -4839,6 +4995,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
       // 3. Mật khẩu mặc định khởi tạo ban đầu (123456 hoặc tên lớp viết thường)
       if (loginPass === '123456' || loginPass === cls.ten_lop.toLowerCase() || loginPass === '') {
+        createAuthSession('chidoan', cls.id, cls.ten_lop);
         setUserRole('chidoan');
         setCurrentClass(cls);
         setShowLoginModal(false);
@@ -5007,24 +5164,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     setScores(prev => {
       const clsScores = prev[cid] || {};
-      const critObj = clsScores[criteriaId] || prev[criteriaId] || {};
-      const updated = {
-        ...prev,
+      const critObj = clsScores[criteriaId] || {};
+      const updatedClsScores = {
+        ...clsScores,
         [criteriaId]: {
           ...critObj,
           [field]: finalValue
-        },
-        [cid]: {
-          ...clsScores,
-          [criteriaId]: {
-            ...critObj,
-            [field]: finalValue
-          }
         }
+      };
+      const updated = {
+        ...prev,
+        [cid]: updatedClsScores
       };
       try {
         localStorage.setItem('nct_scores_2026_2027', JSON.stringify(updated));
-        syncDebouncedToSupabase(`scores_cls_${cid}`, updated[cid]);
+        syncDebouncedToSupabase(`scores_cls_${cid}`, updatedClsScores, 450);
       } catch (e) {}
       return updated;
     });
@@ -6813,20 +6967,16 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const sanitizedClsScores = { ...rawClsScores };
 
     DEFAULT_CRITERIA.forEach(c => {
-      const entry = sanitizedClsScores[c.id] || sanitizedScores[c.id];
+      const entry = sanitizedClsScores[c.id];
       if (entry && entry.diem !== undefined && entry.diem !== '') {
         const numVal = parseFloat(entry.diem);
         if (!isNaN(numVal)) {
           if (numVal > c.diemMax) {
             fixedItems.push(`${c.ma} (${numVal}đ ➜ tối đa ${c.diemMax}đ)`);
-            const nextEntry = { ...entry, diem: String(c.diemMax) };
-            sanitizedClsScores[c.id] = nextEntry;
-            sanitizedScores[c.id] = nextEntry;
+            sanitizedClsScores[c.id] = { ...entry, diem: String(c.diemMax) };
           } else if (numVal < 0) {
             fixedItems.push(`${c.ma} (${numVal}đ ➜ 0đ)`);
-            const nextEntry = { ...entry, diem: '0' };
-            sanitizedClsScores[c.id] = nextEntry;
-            sanitizedScores[c.id] = nextEntry;
+            sanitizedClsScores[c.id] = { ...entry, diem: '0' };
           }
         }
       }
@@ -7412,6 +7562,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     resultFilterGrade,
     resultFormMap,
     resultMsg,
+    cloudSyncStatus,
+    isRefreshingCloud,
+    refreshClassDataFromCloud,
+    refreshAllCloudData,
     reviewClassId,
     reviewSaveStatus,
     reviewScores,
