@@ -1541,16 +1541,210 @@ const isCurrentClassEligible = (act) => {
     setShowEditActModal(true);
   };
 
-  // ADMIN: Lưu cập nhật chỉnh sửa hoạt động
+  // Helper tìm tiêu chí chuẩn theo chuỗi liên kết (khớp chính xác mã, ưu tiên mã dài trước)
+  const findCriterionByLink = (tieuChiStr) => {
+    if (!tieuChiStr) return null;
+    const s = String(tieuChiStr).trim();
+    const sorted = [...DEFAULT_CRITERIA].sort((a, b) => b.ma.length - a.ma.length);
+    return sorted.find(c => {
+      const escaped = c.ma.replace(/\./g, '\\.');
+      const re = new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`);
+      return re.test(s);
+    }) || null;
+  };
+
+  // ADMIN: Lưu cập nhật chỉnh sửa hoạt động (Kèm 4 lớp bảo vệ thu hồi & tính lại điểm tự động)
   const handleEditActivitySubmit = async (e) => {
     e.preventDefault();
     if (!editActForm || !editActForm.ten.trim()) return;
 
-    setActivitiesList(prev => {
-      const next = prev.map(a => a.id === editActForm.id ? { ...a, ...editActForm } : a);
-      syncStateToSupabase('activities_list', next);
-      return next;
-    });
+    const actId = editActForm.id;
+    const oldAct = activitiesList.find(a => a.id === actId);
+    const actResMap = activityResults[actId] || {};
+    const participatedEntries = Object.values(actResMap).filter(item => item && item.thamGia);
+    const hasResults = participatedEntries.length > 0;
+
+    const oldCrit = findCriterionByLink(oldAct?.tieuChiLienKet);
+    const newCrit = findCriterionByLink(editActForm.tieuChiLienKet);
+    const critChanged = Boolean(oldAct) && (
+      (oldCrit?.id !== newCrit?.id) ||
+      (!oldCrit && !newCrit && (oldAct.tieuChiLienKet || '') !== (editActForm.tieuChiLienKet || ''))
+    );
+
+    const oldDefaultPts = parseFloat(oldAct?.diemCong) || 0;
+    const newDefaultPts = parseFloat(editActForm.diemCong) || 0;
+    const defaultPtsChanged = Boolean(oldAct) && Math.abs(oldDefaultPts - newDefaultPts) > 0.001;
+
+    // LỚP BẢO VỆ 1: Xác nhận trước khi thu hồi/chuyển đổi điểm
+    let updateDefaultPtsForUnranked = false;
+    if (hasResults && (critChanged || defaultPtsChanged)) {
+      const confirmLines = [
+        `⚠️ HOẠT ĐỘNG "${editActForm.ten}" ĐÃ CÓ KẾT QUẢ CỦA ${participatedEntries.length} CHI ĐOÀN.`
+      ];
+      if (critChanged) {
+        confirmLines.push(
+          `• Tiêu chí liên kết đổi từ [${oldCrit ? oldCrit.ma : (oldAct?.tieuChiLienKet || 'Chưa gắn')}] ➜ [${newCrit ? newCrit.ma : editActForm.tieuChiLienKet}].`
+        );
+      }
+      if (defaultPtsChanged) {
+        confirmLines.push(`• Điểm cộng mặc định đổi từ ${oldDefaultPts}đ ➜ ${newDefaultPts}đ.`);
+      }
+      confirmLines.push(
+        '',
+        'Hệ thống sẽ TỰ ĐỘNG thu hồi điểm tự động ở tiêu chí cũ và tính lại vào tiêu chí mới (vẫn GIỮ NGUYÊN các ô điểm do BCH đã chấm tay).',
+        '',
+        'Bạn có chắc chắn muốn tiếp tục lưu thay đổi không?'
+      );
+      if (!window.confirm(confirmLines.join('\n'))) return;
+
+      if (defaultPtsChanged) {
+        updateDefaultPtsForUnranked = window.confirm(
+          `Điểm cộng mặc định đã đổi từ ${oldDefaultPts}đ ➜ ${newDefaultPts}đ.\n\n` +
+          `• Bấm [OK] để cập nhật mức điểm mới cho các lớp tham gia thông thường (vẫn GIỮ NGUYÊN điểm của các lớp đạt giải riêng).\n` +
+          `• Bấm [Hủy] để giữ nguyên toàn bộ điểm đã nhập trong Biên bản kết quả.`
+        );
+      }
+    }
+
+    // Cập nhật danh sách hoạt động
+    const nextActivitiesList = activitiesList.map(a => a.id === actId ? { ...a, ...editActForm } : a);
+    setActivitiesList(nextActivitiesList);
+    syncStateToSupabase('activities_list', nextActivitiesList);
+
+    // Cập nhật lại Biên bản kết quả nếu người dùng đồng ý cập nhật điểm tham gia mặc định
+    let nextActivityResults = activityResults;
+    if (hasResults && updateDefaultPtsForUnranked) {
+      const updatedActMap = { ...actResMap };
+      Object.keys(updatedActMap).forEach(k => {
+        const item = updatedActMap[k];
+        if (item && item.thamGia && (!item.giaiThuong || item.giaiThuong === 'KhongGiai')) {
+          updatedActMap[k] = {
+            ...item,
+            diemCong: newDefaultPts
+          };
+        }
+      });
+      nextActivityResults = {
+        ...activityResults,
+        [actId]: updatedActMap
+      };
+      setActivityResults(nextActivityResults);
+      syncStateToSupabase('activity_results', nextActivityResults);
+    }
+
+    // LỚP BẢO VỆ 2: Thu hồi điểm tự động ở tiêu chí cũ & kết chuyển sang tiêu chí mới (chỉ chạm ô tự động)
+    const manualPreservedOld = [];
+    const manualConflictNew = [];
+    const changedClassIds = new Set();
+    let syncFailCount = 0;
+
+    if (hasResults && (critChanged || updateDefaultPtsForUnranked)) {
+      const isAutoReviewCell = (cell) => {
+        if (!cell) return true;
+        const note = String(cell.ghiChu || '').trim();
+        return note.startsWith('✓ BCH nghiệm thu') || note.startsWith('✓ Tự động') || note === '';
+      };
+
+      const recomputeCriterionFromActivities = (cid, criterion) => {
+        let totalAccumulated = 0;
+        const detailsList = [];
+        nextActivitiesList.forEach(actObj => {
+          const linked = findCriterionByLink(actObj.tieuChiLienKet);
+          if (linked && linked.id === criterion.id) {
+            const res = nextActivityResults?.[actObj.id]?.[cid];
+            if (res && res.thamGia) {
+              const pts = parseFloat(res.diemCong) || 0;
+              totalAccumulated += pts;
+              detailsList.push(`${actObj.ten} (+${pts}đ)`);
+            }
+          }
+        });
+        return {
+          totalAccumulated,
+          capped: Math.min(criterion.diemMax, Number(totalAccumulated.toFixed(2))),
+          detailsList
+        };
+      };
+
+      const nextReview = { ...reviewScores };
+
+      participatedEntries.forEach(item => {
+        const cid = item.lopId;
+        const clsName = item.tenLop || (DEFAULT_CLASSES.find(c => c.id === cid)?.ten_lop) || `Lớp ${cid}`;
+        const clsRev = { ...(nextReview[cid] || {}) };
+        let clsChanged = false;
+
+        // 1. Thu hồi hoặc tính lại ở tiêu chí cũ (nếu thuộc Nhóm I - V)
+        if (oldCrit && !oldCrit.ma.startsWith('VI.') && (critChanged || updateDefaultPtsForUnranked)) {
+          const curOldCell = clsRev[oldCrit.id];
+          if (curOldCell && !isAutoReviewCell(curOldCell)) {
+            manualPreservedOld.push(clsName);
+          } else if (curOldCell) {
+            const recompOld = recomputeCriterionFromActivities(cid, oldCrit);
+            if (recompOld.detailsList.length > 0) {
+              clsRev[oldCrit.id] = {
+                diem: recompOld.capped,
+                ghiChu: `✓ BCH nghiệm thu (${recompOld.detailsList.length} HĐ): ${recompOld.detailsList.join(' + ')}`
+              };
+            } else {
+              delete clsRev[oldCrit.id];
+            }
+            clsChanged = true;
+          }
+        }
+
+        // 2. Kết chuyển sang tiêu chí mới (nếu thuộc Nhóm I - V)
+        if (newCrit && !newCrit.ma.startsWith('VI.') && (critChanged || updateDefaultPtsForUnranked)) {
+          const curNewCell = clsRev[newCrit.id];
+          if (curNewCell && !isAutoReviewCell(curNewCell)) {
+            manualConflictNew.push(clsName);
+          } else {
+            const recompNew = recomputeCriterionFromActivities(cid, newCrit);
+            if (recompNew.detailsList.length > 0) {
+              clsRev[newCrit.id] = {
+                diem: recompNew.capped,
+                ghiChu: `✓ BCH nghiệm thu (${recompNew.detailsList.length} HĐ): ${recompNew.detailsList.join(' + ')}`
+              };
+              clsChanged = true;
+            }
+          }
+        }
+
+        if (clsChanged) {
+          nextReview[cid] = clsRev;
+          changedClassIds.add(cid);
+        }
+      });
+
+      if (changedClassIds.size > 0) {
+        setReviewScores(nextReview);
+        try {
+          localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextReview));
+        } catch (err) {}
+
+        // LỚP BẢO VỆ 4: Đồng bộ hàng loạt & kiểm đếm lỗi mạng
+        for (const cid of changedClassIds) {
+          const res = await syncStateToSupabase(`review_cls_${cid}`, nextReview[cid]);
+          if (!res?.ok) syncFailCount++;
+        }
+
+        // LỚP BẢO VỆ 3: Lưu Nhật ký chỉnh sửa điểm
+        setAuditLogs(prev => [{
+          id: Date.now(),
+          thoiGian: new Date().toLocaleString('vi-VN'),
+          nguoiThucHien: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên',
+          lopId: 0,
+          tenLop: `${changedClassIds.size} Chi đoàn`,
+          khoi: 'Toàn trường',
+          tieuChiMa: newCrit ? newCrit.ma : 'VI.6',
+          tieuChiTen: `Điều chỉnh liên kết HĐ: ${editActForm.ten}`,
+          diemCu: oldDefaultPts,
+          diemMoi: newDefaultPts,
+          lyDo: `Thu hồi từ [${oldCrit ? oldCrit.ma : (oldAct?.tieuChiLienKet || 'Cũ')}] ➜ chuyển sang [${newCrit ? newCrit.ma : editActForm.tieuChiLienKet}] cho ${changedClassIds.size} lớp`
+        }, ...prev]);
+      }
+    }
+
     setShowEditActModal(false);
 
     try {
@@ -1571,7 +1765,21 @@ const isCurrentClassEligible = (act) => {
       }).eq('id', editActForm.id);
     } catch (e) {}
 
-    alert(`✓ Đã cập nhật thông tin hoạt động "${editActForm.ten}" thành công!`);
+    // Thông báo tổng hợp kết quả
+    const msgParts = [`✓ Đã cập nhật thông tin hoạt động "${editActForm.ten}" thành công!`];
+    if (hasResults && (critChanged || updateDefaultPtsForUnranked)) {
+      msgParts.push(`• Đã tự động thu hồi & cập nhật lại điểm cho ${changedClassIds.size} Chi đoàn.`);
+      if (syncFailCount > 0) {
+        msgParts.push(`⚠️ Có ${syncFailCount} lớp chưa đồng bộ được lên máy chủ do lỗi mạng, vui lòng kiểm tra lại kết nối.`);
+      }
+      if (manualPreservedOld.length > 0) {
+        msgParts.push(`ℹ️ Giữ nguyên điểm BCH chấm tay ở tiêu chí cũ (${oldCrit?.ma}) cho ${manualPreservedOld.length} lớp: ${manualPreservedOld.join(', ')}.`);
+      }
+      if (manualConflictNew.length > 0) {
+        msgParts.push(`ℹ️ Tiêu chí mới (${newCrit?.ma}) đang có điểm BCH chấm tay (không ghi đè) ở ${manualConflictNew.length} lớp: ${manualConflictNew.join(', ')}.`);
+      }
+    }
+    alert(msgParts.join('\n'));
   };
 
   // ADMIN / BCH: Mở Bảng Nhập Bù Kết Quả / Cập nhật thành tích 58 lớp
