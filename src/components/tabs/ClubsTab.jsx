@@ -4,7 +4,7 @@ import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 
 export default function ClubsTab({ ctx }) {
   const {
-    activeClubTarget, activeTab, adminSelectedClbId, classClbStats, clbGlobalSuspension, clbList, clbMemberRoleFilter, clbMemberSearch, clbMembers, clbSessions, clbSubTab, clbViewingId, currentClass, currentClb, handleApproveSession, handleDeleteBcnMember, handleDeleteMember, handleDeleteSession, handleOpenReportModal, handleToggleMemberActive, setAdminSelectedClbId, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setClbList, setClbMemberRoleFilter, setClbMemberSearch, setClbMembers, setClbSessions, setClbSubTab, setClbViewingId, setEditClbInfoForm, setNewBcnForm, setPickMemberClassFilter, setPickMemberSearch, setPickMemberSelectedIds, setShowAddBcnModal, setShowAddMemberModal, setShowAddSessionModal, setShowClbClassBreakdown, setShowEditClbInfoModal, setShowPickMasterMemberModal, showClbClassBreakdown, userRole
+    activeClubTarget, activeTab, adminSelectedClbId, classClbStats, clbGlobalSuspension, clbList, clbMemberRoleFilter, clbMemberSearch, clbMembers, clbSessions, clbSubTab, clbViewingId, currentClass, currentClb, handleApproveSession, handleDeleteBcnMember, handleExportClbLogCsv, handleDeleteMember, handleDeleteSession, handleOpenReportModal, handleToggleMemberActive, setAdminSelectedClbId, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setClbList, setClbMemberRoleFilter, setClbMemberSearch, setClbMembers, setClbSessions, setClbSubTab, setClbViewingId, setEditClbInfoForm, setNewBcnForm, setPickMemberClassFilter, setPickMemberSearch, setPickMemberSelectedIds, setShowAddBcnModal, setShowAddMemberModal, setShowAddSessionModal, setShowClbClassBreakdown, setShowEditClbInfoModal, setShowPickMasterMemberModal, showClbClassBreakdown, userRole
   } = ctx;
 
   return (
@@ -1049,15 +1049,148 @@ export default function ClubsTab({ ctx }) {
                           <span>Tạm khóa đăng ký (Nghỉ theo kế hoạch trường)</span>
                         </div>
                       ) : (
-                        <button
-                          onClick={() => setShowAddSessionModal(true)}
-                          style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(16,185,129,0.3)' }}
-                        >
-                          <span>➕</span> Đăng ký lịch tuần / Báo nghỉ
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (ctx.setNewSessionForm) {
+                                ctx.setNewSessionForm(prev => ({
+                                  ...prev,
+                                  loaiLich: 'sinh_hoat',
+                                  nhapBoSung: false
+                                }));
+                              }
+                              setShowAddSessionModal(true);
+                            }}
+                            style={{ background: '#10b981', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(16,185,129,0.3)' }}
+                          >
+                            <span>➕</span> Đăng ký lịch tuần / Báo nghỉ
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (ctx.setNewSessionForm) {
+                                ctx.setNewSessionForm(prev => ({
+                                  ...prev,
+                                  loaiLich: 'sinh_hoat',
+                                  nhapBoSung: true
+                                }));
+                              }
+                              setShowAddSessionModal(true);
+                            }}
+                            style={{ background: '#7c3aed', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(124,58,237,0.28)' }}
+                          >
+                            <span>⏪</span> Nhập bổ sung tuần đã qua
+                          </button>
+                          {clubSessionsList.length > 0 && handleExportClbLogCsv && (
+                            <button
+                              type="button"
+                              onClick={() => handleExportClbLogCsv(activeClb)}
+                              style={{ background: '#fff', color: '#005baa', border: '1.5px solid #005baa', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                            >
+                              <span>📥</span> Xuất Nhật Ký GVHD (.csv)
+                            </button>
+                          )}
+                        </div>
                       )
                     )}
                   </div>
+
+                  {/* BẢNG NHẬT KÝ HOẠT ĐỘNG TUẦN CLB (MINH CHỨNG QUYỀN LỢI GVHD) */}
+                  {clubSessionsList.length > 0 && (() => {
+                    const sortedLogSessions = [...clubSessionsList].sort((a, b) => {
+                      const wa = parseInt(String(a.tuanThu || '').replace(/\D/g, ''), 10) || 999;
+                      const wb = parseInt(String(b.tuanThu || '').replace(/\D/g, ''), 10) || 999;
+                      if (wa !== wb) return wa - wb;
+                      return String(a.ngay || '').localeCompare(String(b.ngay || ''));
+                    });
+                    const approvedCount = sortedLogSessions.filter(s => s.trangThai === 'da_duyet' && s.loaiLich !== 'nghi_sinh_hoat').length;
+                    const activeSessionCount = sortedLogSessions.filter(s => s.loaiLich !== 'nghi_sinh_hoat').length;
+                    return (
+                      <div style={{ background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: '10px', padding: '16px 18px', marginBottom: '22px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+                          <div>
+                            <h4 style={{ margin: 0, color: '#005baa', fontSize: '15.5px' }}>
+                              📒 BẢNG NHẬT KÝ THEO DÕI HOẠT ĐỘNG TUẦN — {activeClb.ten}
+                            </h4>
+                            <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '3px' }}>
+                              Giáo viên hướng dẫn: <strong style={{ color: '#0f172a' }}>{activeClb.gvHuongDan || 'Chưa cập nhật'}</strong> • Tổng buổi sinh hoạt: <strong style={{ color: '#005baa' }}>{activeSessionCount}</strong> (Đã duyệt: <strong style={{ color: '#16a34a' }}>{approvedCount}</strong>)
+                            </div>
+                          </div>
+                          {handleExportClbLogCsv && (
+                            <button
+                              type="button"
+                              onClick={() => handleExportClbLogCsv(activeClb)}
+                              style={{ background: '#f0f9ff', color: '#0369a1', border: '1px solid #bae6fd', padding: '6px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                            >
+                              📥 Tải Bảng Nhật Ký (.csv)
+                            </button>
+                          )}
+                        </div>
+                        <div style={{ overflowX: 'auto' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                            <thead>
+                              <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1', color: '#334155' }}>
+                                <th style={{ padding: '9px 8px', whiteSpace: 'nowrap' }}>Tuần</th>
+                                <th style={{ padding: '9px 8px', whiteSpace: 'nowrap' }}>Thời gian</th>
+                                <th style={{ padding: '9px 8px' }}>Địa điểm</th>
+                                <th style={{ padding: '9px 8px' }}>Nội dung sinh hoạt</th>
+                                <th style={{ padding: '9px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>Điểm danh</th>
+                                <th style={{ padding: '9px 8px' }}>Nhận xét đánh giá</th>
+                                <th style={{ padding: '9px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>Minh chứng & Duyệt</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {sortedLogSessions.map((s, i) => {
+                                const isOff = s.loaiLich === 'nghi_sinh_hoat';
+                                const pct = !isOff && s.tongSo > 0 ? Math.round(((s.coMat || 0) / s.tongSo) * 100) : 0;
+                                return (
+                                  <tr key={s.id || i} style={{ borderBottom: '1px solid #e2e8f0', background: isOff ? '#fffbeb' : (i % 2 === 0 ? '#fff' : '#fafafa') }}>
+                                    <td style={{ padding: '8px', fontWeight: 'bold', color: '#005baa', whiteSpace: 'nowrap' }}>
+                                      {s.tuanThu || '—'}
+                                      {s.nhapBoSung && (
+                                        <div style={{ fontSize: '10px', color: '#7c3aed', fontWeight: 'bold' }}>⏪ Bổ sung</div>
+                                      )}
+                                    </td>
+                                    <td style={{ padding: '8px', whiteSpace: 'nowrap', color: '#334155' }}>
+                                      <div><strong>{s.ngay}</strong></div>
+                                      <div style={{ fontSize: '11px', color: '#64748b' }}>{s.gio}</div>
+                                    </td>
+                                    <td style={{ padding: '8px', color: '#334155' }}>{s.diaDiem || '—'}</td>
+                                    <td style={{ padding: '8px', color: '#1e293b', maxWidth: '240px' }}>{s.noiDung}</td>
+                                    <td style={{ padding: '8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                      {isOff ? (
+                                        <span style={{ color: '#b45309', fontWeight: 'bold' }}>Báo nghỉ</span>
+                                      ) : (
+                                        <span style={{ fontWeight: 'bold', color: pct >= 85 ? '#16a34a' : '#d97706' }}>
+                                          {s.coMat || 0}/{s.tongSo || 0} ({pct}%)
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td style={{ padding: '8px', color: '#475569', maxWidth: '220px' }}>
+                                      {s.danhGia || <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Chưa cập nhật</span>}
+                                    </td>
+                                    <td style={{ padding: '8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
+                                        <span style={{ background: s.trangThai === 'da_duyet' ? '#dcfce7' : '#fef3c7', color: s.trangThai === 'da_duyet' ? '#15803d' : '#b45309', padding: '2px 7px', borderRadius: '10px', fontSize: '10.5px', fontWeight: 'bold' }}>
+                                          {s.trangThai === 'da_duyet' ? '✓ Đã duyệt' : '⏳ Chờ duyệt'}
+                                        </span>
+                                        {s.linkMinhChung && (
+                                          <a href={s.linkMinhChung} target="_blank" rel="noreferrer" style={{ fontSize: '11px', color: '#0284c7', textDecoration: 'underline' }}>
+                                            🔗 Minh chứng
+                                          </a>
+                                        )}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Danh sách buổi sinh hoạt */}
                   {clubSessionsList.length === 0 ? (

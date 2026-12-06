@@ -319,6 +319,31 @@ export default function ReviewTab({ ctx }) {
                             <td style={{ padding: '9px 8px' }}>
                               <div style={{ fontWeight: '600' }}>{c.ten}</div>
                               <div style={{ fontSize: '11px', color: '#64748b' }}>Phụ trách: {c.thamDinh}</div>
+                              {(() => {
+                                const selfRaw = scores?.[reviewClassId]?.[c.id]?.diem;
+                                const selfNum = selfRaw !== undefined && selfRaw !== null && String(selfRaw).trim() !== '' ? parseFloat(selfRaw) : NaN;
+                                if (isNaN(selfNum)) return null;
+                                let sysNum = null;
+                                if (c.ma === 'II.6' && getIi6AutoStats) {
+                                  const ii6 = getIi6AutoStats(reviewClassId);
+                                  if (ii6.hasData) sysNum = ii6.totalScore;
+                                } else if (c.ma === 'IV.3') {
+                                  const iv3 = getIv3AutoStats(reviewClassId);
+                                  if (iv3.hasData) sysNum = iv3.score;
+                                } else if (c.ma === 'VI.4') {
+                                  sysNum = parseFloat(classClbStats?.[reviewClassId]?.score || 0) || 0;
+                                } else if (c.ma === 'VI.5' && getVi5StreakStats) {
+                                  sysNum = getVi5StreakStats(reviewClassId).streakScore;
+                                } else if (c.ma === 'VI.6') {
+                                  sysNum = Math.min(10.0, classActivityBonusStats?.[reviewClassId]?.totalBonus || 0);
+                                }
+                                if (sysNum === null || Math.abs(selfNum - sysNum) <= 0.05) return null;
+                                return (
+                                  <div style={{ marginTop: '4px', display: 'inline-block', background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', padding: '2px 7px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 'bold' }}>
+                                    ⚠️ Chênh lệch đối sánh: Lớp tự chấm {selfNum}đ ≠ Hệ thống {sysNum.toFixed(1)}đ
+                                  </div>
+                                );
+                              })()}
                               {c.ma === 'IV.3' && (() => {
                                 const iv3 = getIv3AutoStats(reviewClassId);
                                 if (!iv3.hasData) return null;

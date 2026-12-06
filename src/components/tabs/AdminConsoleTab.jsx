@@ -22,18 +22,26 @@ export default function AdminConsoleTab({ ctx }) {
       let selfTotal = 0;
       DEFAULT_CRITERIA.forEach(cr => {
         const val = clsScores[cr.id];
-        if (val !== undefined && val !== null) {
-          if (typeof val === 'number' && val > 0) {
+        if (val !== undefined && val !== null && val !== '') {
+          if (typeof val === 'number' && !isNaN(val)) {
             selfCount++;
             selfTotal += val;
-          } else if (typeof val === 'object' && ((typeof val.diem === 'number' && val.diem > 0) || (val.link && val.link.trim()) || (val.giaiTrinh && val.giaiTrinh.trim()))) {
+          } else if (typeof val === 'string' && !isNaN(parseFloat(val))) {
             selfCount++;
-            selfTotal += (typeof val.diem === 'number' ? val.diem : 0);
+            selfTotal += parseFloat(val);
+          } else if (typeof val === 'object') {
+            const hasScore = val.diem !== undefined && val.diem !== null && String(val.diem).trim() !== '' && !isNaN(parseFloat(val.diem));
+            const hasProof = Boolean((val.minhChung && String(val.minhChung).trim()) || (val.link && String(val.link).trim()) || (val.giaiTrinh && String(val.giaiTrinh).trim()));
+            if (hasScore || hasProof) {
+              selfCount++;
+              selfTotal += hasScore ? parseFloat(val.diem) : 0;
+            }
           }
         }
       });
-      const isDraftOnly = clsScores._trangThaiNop === 'nhap';
-      const isSelfSubmitted = !isDraftOnly && (clsScores._trangThaiNop === 'da_gui' || selfCount > 0);
+      const isSelfSubmitted = clsScores._trangThaiNop === 'da_gui';
+      const isDraftOnly = !isSelfSubmitted && (clsScores._trangThaiNop === 'nhap' || selfCount > 0);
+      const isNotStarted = !isSelfSubmitted && !isDraftOnly;
 
       const clsRev = reviewScores[cls.id] || {};
       let revCount = 0;
@@ -75,6 +83,7 @@ export default function AdminConsoleTab({ ctx }) {
       if (isSelfSubmitted && isReviewed) statusKey = 'completed';
       else if (isSelfSubmitted && !isReviewed) statusKey = 'pending_review';
       else if (!isSelfSubmitted && isReviewed) statusKey = 'completed';
+      else if (isDraftOnly) statusKey = 'draft';
 
       return {
         ...clsObj,
@@ -82,6 +91,7 @@ export default function AdminConsoleTab({ ctx }) {
         selfCount,
         selfTotal: (computeClassMovementScore ? computeClassMovementScore(cls.id).selfTotal : selfTotal).toFixed(1),
         isDraftOnly,
+        isNotStarted,
         isSelfSubmitted,
         revCount,
         baseRevCount,
@@ -103,6 +113,8 @@ export default function AdminConsoleTab({ ctx }) {
     });
 
     const submittedCount = classRows.filter(r => r.isSelfSubmitted).length;
+    const draftCount = classRows.filter(r => r.isDraftOnly).length;
+    const notStartedCount = classRows.filter(r => r.isNotStarted).length;
     const reviewedCount = classRows.filter(r => r.isReviewed).length;
     const partialOrActivityCount = classRows.filter(r => r.isPartialOrActivity).length;
     const completedCount = classRows.filter(r => r.statusKey === 'completed').length;
@@ -146,6 +158,8 @@ export default function AdminConsoleTab({ ctx }) {
     return {
       classRows,
       submittedCount,
+      draftCount,
+      notStartedCount,
       reviewedCount,
       partialOrActivityCount,
       completedCount,
@@ -248,7 +262,7 @@ export default function AdminConsoleTab({ ctx }) {
                       {progressData.submittedCount} / 58 lớp
                     </div>
                     <div style={{ fontSize: '12.5px', color: '#334155' }}>
-                      Còn <strong style={{ color: '#dc2626' }}>{58 - progressData.submittedCount} lớp</strong> chưa nhập điểm tự đánh giá
+                      Đang lưu nháp: <strong style={{ color: '#0284c7' }}>{progressData.draftCount} lớp</strong> • Chưa nhập gì: <strong style={{ color: '#dc2626' }}>{progressData.notStartedCount} lớp</strong>
                     </div>
                   </div>
 
@@ -358,7 +372,8 @@ ${parts.join('\n')}
                       { id: 'all', label: `Tất cả (${progressData.classRows.length})` },
                       { id: 'missing_bch', label: `👥 Chưa cập nhật BCH (${58 - progressData.bchUpdatedCount})` },
                       { id: 'missing_dv', label: `☑️ Chưa tick ĐV (${58 - progressData.dvUpdatedCount})` },
-                      { id: 'not_submitted', label: `⚠️ Chưa tự chấm (${progressData.classRows.filter(r => r.statusKey === 'not_submitted').length})` },
+                      { id: 'draft', label: `📝 Đang lưu nháp (${progressData.classRows.filter(r => r.statusKey === 'draft').length})` },
+                      { id: 'not_submitted', label: `⚠️ Chưa nhập gì (${progressData.classRows.filter(r => r.statusKey === 'not_submitted').length})` },
                       { id: 'pending_review', label: `⏳ Chờ BCH chốt (${progressData.classRows.filter(r => r.statusKey === 'pending_review').length})` },
                       { id: 'returned', label: `↩️ Trả về làm lại (${progressData.classRows.filter(r => r.isReturned).length})` },
                       { id: 'completed', label: `✅ Đã chốt thẩm định (${progressData.completedCount})` }

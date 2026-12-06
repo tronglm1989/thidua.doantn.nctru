@@ -77,26 +77,36 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#005baa' }}>
                   Hình thức hoạt động tuần này: *
                 </label>
-                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 'bold', color: newSessionForm.loaiLich !== 'nghi_sinh_hoat' ? '#15803d' : '#64748b', cursor: 'pointer' }}>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: newSessionForm.loaiLich !== 'nghi_sinh_hoat' && !newSessionForm.nhapBoSung ? '#15803d' : '#64748b', cursor: 'pointer' }}>
                     <input
                       type="radio"
                       name="loaiLich"
                       value="sinh_hoat"
-                      checked={newSessionForm.loaiLich !== 'nghi_sinh_hoat'}
-                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'sinh_hoat' })}
+                      checked={newSessionForm.loaiLich !== 'nghi_sinh_hoat' && !newSessionForm.nhapBoSung}
+                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'sinh_hoat', nhapBoSung: false })}
                     />
-                    <span>🟢 Có lịch sinh hoạt chuyên môn</span>
+                    <span>🟢 Đăng ký lịch mới</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 'bold', color: newSessionForm.loaiLich === 'nghi_sinh_hoat' ? '#b45309' : '#64748b', cursor: 'pointer' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: newSessionForm.loaiLich !== 'nghi_sinh_hoat' && newSessionForm.nhapBoSung ? '#7c3aed' : '#64748b', cursor: 'pointer' }}>
+                    <input
+                      type="radio"
+                      name="loaiLich"
+                      value="bo_sung"
+                      checked={newSessionForm.loaiLich !== 'nghi_sinh_hoat' && Boolean(newSessionForm.nhapBoSung)}
+                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'sinh_hoat', nhapBoSung: true })}
+                    />
+                    <span>⏪ Nhập bổ sung tuần đã qua</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: newSessionForm.loaiLich === 'nghi_sinh_hoat' ? '#b45309' : '#64748b', cursor: 'pointer' }}>
                     <input
                       type="radio"
                       name="loaiLich"
                       value="nghi_sinh_hoat"
                       checked={newSessionForm.loaiLich === 'nghi_sinh_hoat'}
-                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'nghi_sinh_hoat' })}
+                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'nghi_sinh_hoat', nhapBoSung: false })}
                     />
-                    <span>⏸️ Nghỉ sinh hoạt tuần này (Báo nghỉ)</span>
+                    <span>⏸️ Báo nghỉ tuần</span>
                   </label>
                 </div>
               </div>
@@ -254,9 +264,66 @@ export default function ClubAndLoginModals({ ctx }) {
                 </>
               )}
 
-              <div style={{ display: 'flex', gap: '10px' }}>
+              {newSessionForm.loaiLich !== 'nghi_sinh_hoat' && newSessionForm.nhapBoSung && (
+                <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '12px', marginTop: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#6d28d9', marginBottom: '8px' }}>
+                    ⏪ BỔ SUNG ĐIỂM DANH & NHẬN XÉT BUỔI SINH HOẠT ĐÃ QUA
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>Số lượng có mặt: *</label>
+                      <input
+                        type="number"
+                        min="0"
+                        required
+                        placeholder="VD: 25"
+                        value={newSessionForm.coMat}
+                        onChange={(e) => setNewSessionForm({ ...newSessionForm, coMat: e.target.value })}
+                        style={{ width: '100%', padding: '7px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>Tổng quân số CLB: *</label>
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        placeholder="VD: 28"
+                        value={newSessionForm.tongSo}
+                        onChange={(e) => setNewSessionForm({ ...newSessionForm, tongSo: e.target.value })}
+                        style={{ width: '100%', padding: '7px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                  </div>
+                  <div style={{ marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>Nhận xét, đánh giá buổi sinh hoạt: *</label>
+                    <textarea
+                      rows="2"
+                      required
+                      placeholder="Ghi nhận kết quả buổi sinh hoạt, tinh thần tham gia..."
+                      value={newSessionForm.danhGia}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, danhGia: e.target.value })}
+                      style={{ width: '100%', padding: '7px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    ></textarea>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>Link Google Drive minh chứng (ảnh/video):</label>
+                    <input
+                      type="text"
+                      placeholder="Dán link Drive minh chứng (tùy chọn)..."
+                      value={newSessionForm.linkMinhChung}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, linkMinhChung: e.target.value })}
+                      style={{ width: '100%', padding: '7px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                 <button type="button" onClick={() => setShowAddSessionModal(false)} style={{ flex: 1, padding: '9px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ flex: 2, padding: '9px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>Gửi Đăng Ký ➜</button>
+                <button type="submit" style={{ flex: 2, padding: '9px', background: newSessionForm.nhapBoSung ? '#7c3aed' : '#10b981', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                  {newSessionForm.nhapBoSung ? 'Lưu Bổ Sung Nhật Ký ➜' : 'Lưu & Gửi Đăng Ký ➜'}
+                </button>
               </div>
             </form>
           </div>

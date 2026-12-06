@@ -12,7 +12,7 @@ import {
   DEFAULT_DIALOGUES, DEFAULT_ACTIVITY_ROSTER
 } from './data/criteriaAndYears';
 import { syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData, flushPendingSyncs, subscribeSyncStatus, hasPendingSyncKey } from './services/systemSyncService';
-import { hashPassword, verifyPassword, createAuthSession, clearAuthSession } from './services/securityService';
+import { hashPassword, verifyPassword, createAuthSession, clearAuthSession, getAuthSession } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
 import NavTabBar from './components/NavTabBar';
 import HomeTab from './components/tabs/HomeTab';
@@ -35,7 +35,13 @@ export default function App() {
   // =========================================================================
   // STATE VÀ HANDLER: ĐỐI THOẠI LÃNH ĐẠO VÀ HỌC SINH
   // =========================================================================
-  const [dialogueList, setDialogueList] = useState(DEFAULT_DIALOGUES);
+  const [dialogueList, setDialogueList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_dialogue_list_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_DIALOGUES;
+  });
   const [dialoguePeriodFilter, setDialoguePeriodFilter] = useState('all'); // 'all' | 'HK1' | 'HK2' | 'thuong_xuyen'
   const [dialogueTopicFilter, setDialogueTopicFilter] = useState('all');
   const [dialogueStatusFilter, setDialogueStatusFilter] = useState('all'); // 'all' | 'da_tra_loi' | 'dang_xu_ly' | 'cho_tiep_nhan'
@@ -45,8 +51,20 @@ export default function App() {
   // STATE VÀ HANDLER BỔ SUNG CHO BẢN V27: CLB VÀ ĐỐI THOẠI TRỰC TIẾP
   // =========================================================================
   // 1. Quản lý 2 Đợt Đối thoại trực tiếp & Kênh thường xuyên
-  const [dialogueEvents, setDialogueEvents] = useState(DEFAULT_DIALOGUE_EVENTS);
-  const [dialogueDelegates, setDialogueDelegates] = useState(DEFAULT_DIALOGUE_DELEGATES);
+  const [dialogueEvents, setDialogueEvents] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_dialogue_events_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_DIALOGUE_EVENTS;
+  });
+  const [dialogueDelegates, setDialogueDelegates] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_dialogue_delegates_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_DIALOGUE_DELEGATES;
+  });
   const [dialogueEventPeriod, setDialogueEventPeriod] = useState('HK2'); // 'HK1' | 'HK2' (cho phần đối thoại trực tiếp)
   const [showConfigDialogueEventModal, setShowConfigDialogueEventModal] = useState(false);
   const [dialogueEventForm, setDialogueEventForm] = useState({
@@ -67,9 +85,12 @@ export default function App() {
   const [delegateCsvPreview, setDelegateCsvPreview] = useState([]);
 
   // Modal xác nhận tham gia
-  const [classConfirmedDialogue, setClassConfirmedDialogue] = useState({
-    'HK1': true,
-    'HK2': true
+  const [classConfirmedDialogue, setClassConfirmedDialogue] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_dialogue_confirmed_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return { 'HK1': true, 'HK2': true };
   });
 
   // Mở modal cấu hình sự kiện đối thoại (Dành cho Admin)
@@ -104,21 +125,26 @@ export default function App() {
     const venueDisplay = dialogueEventForm.diaDiem.trim() || 'Hội trường A — Trường THPT Nguyễn Công Trứ';
     const leadersDisplay = dialogueEventForm.thanhPhan.trim() || 'Cấp ủy, Ban Giám hiệu, Ban Thường vụ Đoàn trường';
 
-    setDialogueEvents(prev => ({
-      ...prev,
-      [dialogueEventForm.dot]: {
-        ...(prev[dialogueEventForm.dot] || {}),
-        ten: dialogueEventForm.ten.trim() || (dialogueEventForm.dot === 'HK1' ? 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ I' : 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ II'),
-        coLichChinhThuc: isScheduled,
-        thoiGian: timeDisplay,
-        diaDiem: venueDisplay,
-        thanhPhan: leadersDisplay,
-        hanChot: deadlineDisplay,
-        soDaiBieuMoiLop: parseInt(dialogueEventForm.soDaiBieuMoiLop) || 2,
-        trangThai: dialogueEventForm.trangThai,
-        ghiChu: dialogueEventForm.ghiChu.trim()
-      }
-    }));
+    setDialogueEvents(prev => {
+      const next = {
+        ...prev,
+        [dialogueEventForm.dot]: {
+          ...(prev[dialogueEventForm.dot] || {}),
+          ten: dialogueEventForm.ten.trim() || (dialogueEventForm.dot === 'HK1' ? 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ I' : 'Hội nghị Lãnh đạo nhà trường đối thoại trực tiếp với học sinh — Học kỳ II'),
+          coLichChinhThuc: isScheduled,
+          thoiGian: timeDisplay,
+          diaDiem: venueDisplay,
+          thanhPhan: leadersDisplay,
+          hanChot: deadlineDisplay,
+          soDaiBieuMoiLop: parseInt(dialogueEventForm.soDaiBieuMoiLop) || 2,
+          trangThai: dialogueEventForm.trangThai,
+          ghiChu: dialogueEventForm.ghiChu.trim()
+        }
+      };
+      try { localStorage.setItem('nct_dialogue_events_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_events', next);
+      return next;
+    });
     setShowConfigDialogueEventModal(false);
     alert(`✓ Đã cập nhật trạng thái đợt đối thoại ${dialogueEventForm.dot === 'HK1' ? 'Học kỳ I' : 'Học kỳ II'} thành công!`);
   };
@@ -262,16 +288,20 @@ export default function App() {
 
     // Cập nhật vào danh sách tổng
     setDialogueDelegates(prev => {
-      // Xóa các đại biểu cũ của lớp trong đợt này
       const filtered = prev.filter(d => !(d.dot === dotKey && (d.lopId === currentClass.id || d.tenLop === currentClass.ten_lop)));
-      return [...filtered, ...newDelegates];
+      const next = [...filtered, ...newDelegates];
+      try { localStorage.setItem('nct_dialogue_delegates_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_delegates', next);
+      return next;
     });
 
     // Cập nhật trạng thái xác nhận
-    setClassConfirmedDialogue(prev => ({
-      ...prev,
-      [dotKey]: true
-    }));
+    setClassConfirmedDialogue(prev => {
+      const next = { ...prev, [dotKey]: true };
+      try { localStorage.setItem('nct_dialogue_confirmed_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_class_confirmed', next);
+      return next;
+    });
 
     setShowDelegateRegModal(false);
     alert(`✓ Đã nộp danh sách ${newDelegates.length} đại biểu đại diện Chi đoàn ${currentClass.ten_lop} tham dự phiên đối thoại trực tiếp thành công!`);
@@ -575,7 +605,12 @@ export default function App() {
       traLoi: null
     };
 
-    setDialogueList(prev => [newObj, ...prev]);
+    setDialogueList(prev => {
+      const next = [newObj, ...prev];
+      try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_list', next);
+      return next;
+    });
     setShowNewDialogueModal(false);
     setNewDialogueForm({
       dot: 'thuong_xuyen',
@@ -596,29 +631,34 @@ export default function App() {
     e.preventDefault();
     if (!selectedDialogueForReply || !replyDialogueForm.noiDungTraLoi.trim()) return;
 
-    setDialogueList(prev => prev.map(item => {
-      if (item.id === selectedDialogueForReply.id) {
-        const isAnon = Boolean(replyDialogueForm.isAnonymous);
-        const senderDisplay = isAnon
-          ? (item.khoi ? `Học sinh Khối ${item.khoi}` : 'Đoàn viên học sinh')
-          : (item.nguoiGuiGoc || item.nguoiGui || `Chi đoàn ${item.lopTen}`);
+    setDialogueList(prev => {
+      const next = prev.map(item => {
+        if (item.id === selectedDialogueForReply.id) {
+          const isAnon = Boolean(replyDialogueForm.isAnonymous);
+          const senderDisplay = isAnon
+            ? (item.khoi ? `Học sinh Khối ${item.khoi}` : 'Đoàn viên học sinh')
+            : (item.nguoiGuiGoc || item.nguoiGui || `Chi đoàn ${item.lopTen}`);
 
-        return {
-          ...item,
-          trangThai: replyDialogueForm.trangThai || 'da_tra_loi',
-          phamViPhanHoi: replyDialogueForm.phamViPhanHoi || 'cong_khai',
-          isAnonymous: isAnon,
-          nguoiGui: senderDisplay,
-          traLoi: {
-            nguoiTraLoi: replyDialogueForm.nguoiTraLoi.trim() || 'Ban Giám hiệu',
-            chucVu: replyDialogueForm.chucVu.trim() || 'Lãnh đạo nhà trường',
-            ngayTraLoi: new Date().toLocaleString('vi-VN'),
-            noiDungTraLoi: replyDialogueForm.noiDungTraLoi.trim()
-          }
-        };
-      }
-      return item;
-    }));
+          return {
+            ...item,
+            trangThai: replyDialogueForm.trangThai || 'da_tra_loi',
+            phamViPhanHoi: replyDialogueForm.phamViPhanHoi || 'cong_khai',
+            isAnonymous: isAnon,
+            nguoiGui: senderDisplay,
+            traLoi: {
+              nguoiTraLoi: replyDialogueForm.nguoiTraLoi.trim() || 'Ban Giám hiệu',
+              chucVu: replyDialogueForm.chucVu.trim() || 'Lãnh đạo nhà trường',
+              ngayTraLoi: new Date().toLocaleString('vi-VN'),
+              noiDungTraLoi: replyDialogueForm.noiDungTraLoi.trim()
+            }
+          };
+        }
+        return item;
+      });
+      try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_list', next);
+      return next;
+    });
 
     setShowReplyDialogueModal(false);
     setSelectedDialogueForReply(null);
@@ -628,34 +668,44 @@ export default function App() {
 
   // Admin chuyển đổi nhanh danh tính (Ẩn danh <-> Công khai)
   const handleToggleDialogueAnonymous = (dialogueId) => {
-    setDialogueList(prev => prev.map(item => {
-      if (item.id === dialogueId) {
-        const nextAnon = !item.isAnonymous;
-        const senderDisplay = nextAnon
-          ? (item.khoi ? `Học sinh Khối ${item.khoi}` : 'Đoàn viên học sinh')
-          : (item.nguoiGuiGoc || item.nguoiGui || `Chi đoàn ${item.lopTen}`);
-        return {
-          ...item,
-          isAnonymous: nextAnon,
-          nguoiGui: senderDisplay
-        };
-      }
-      return item;
-    }));
+    setDialogueList(prev => {
+      const next = prev.map(item => {
+        if (item.id === dialogueId) {
+          const nextAnon = !item.isAnonymous;
+          const senderDisplay = nextAnon
+            ? (item.khoi ? `Học sinh Khối ${item.khoi}` : 'Đoàn viên học sinh')
+            : (item.nguoiGuiGoc || item.nguoiGui || `Chi đoàn ${item.lopTen}`);
+          return {
+            ...item,
+            isAnonymous: nextAnon,
+            nguoiGui: senderDisplay
+          };
+        }
+        return item;
+      });
+      try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_list', next);
+      return next;
+    });
   };
 
   // Admin chuyển đổi nhanh phạm vi phản hồi (Công khai <-> Trả lời riêng)
   const handleToggleDialogueScope = (dialogueId) => {
-    setDialogueList(prev => prev.map(item => {
-      if (item.id === dialogueId) {
-        const nextScope = item.phamViPhanHoi === 'rieng_tu' ? 'cong_khai' : 'rieng_tu';
-        return {
-          ...item,
-          phamViPhanHoi: nextScope
-        };
-      }
-      return item;
-    }));
+    setDialogueList(prev => {
+      const next = prev.map(item => {
+        if (item.id === dialogueId) {
+          const nextScope = item.phamViPhanHoi === 'rieng_tu' ? 'cong_khai' : 'rieng_tu';
+          return {
+            ...item,
+            phamViPhanHoi: nextScope
+          };
+        }
+        return item;
+      });
+      try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('dialogue_list', next);
+      return next;
+    });
   };
 
   // Xuất báo cáo ý kiến đối thoại ra Excel (Chỉ dành cho Admin)
@@ -2213,13 +2263,19 @@ const isCurrentClassEligible = (act) => {
   });
   const [showAddSessionModal, setShowAddSessionModal] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
+    tuanThu: 'Tuần 01',
     ngay: new Date().toISOString().slice(0, 10),
     loaiLich: 'sinh_hoat', // 'sinh_hoat' | 'nghi_sinh_hoat'
+    nhapBoSung: false,
     gioBatDau: '15:30',
     gioKetThuc: '17:00',
     diaDiem: '',
     noiDung: '',
-    lyDoNghi: 'Ôn thi tập trung / Kiểm tra học kỳ'
+    lyDoNghi: 'Ôn thi tập trung / Kiểm tra học kỳ',
+    coMat: '',
+    tongSo: '',
+    danhGia: '',
+    linkMinhChung: ''
   });
   const [showReportSessionModal, setShowReportSessionModal] = useState(false);
   const [reportSessionTarget, setReportSessionTarget] = useState(null);
@@ -3252,8 +3308,43 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // =========================================================================
 
   useEffect(() => {
+    // Khôi phục phiên đăng nhập khi F5 tải lại trang
+    try {
+      const savedSession = getAuthSession();
+      if (savedSession && savedSession.role) {
+        const savedTab = (() => {
+          try { return sessionStorage.getItem('nct_active_tab_2026_2027'); } catch (e) { return null; }
+        })();
+        if (savedSession.role === 'chidoan') {
+          const matchedCls = DEFAULT_CLASSES.find(c => String(c.id) === String(savedSession.actorId));
+          if (matchedCls) {
+            setUserRole('chidoan');
+            setCurrentClass(matchedCls);
+            setActiveTab(savedTab || 'scores');
+          }
+        } else if (savedSession.role === 'admin') {
+          const matchedBch = bchList.find(b => b.username === savedSession.actorId) || DEFAULT_BCH_ACCOUNTS.find(b => b.username === savedSession.actorId);
+          if (matchedBch) {
+            setUserRole('admin');
+            setBchProfile(matchedBch);
+            setActiveTab(savedTab || 'review');
+          }
+        } else if (savedSession.role === 'clb') {
+          const matchedClb = clbList.find(c => String(c.id) === String(savedSession.actorId)) || DEFAULT_CLB_DETAILS.find(c => String(c.id) === String(savedSession.actorId));
+          if (matchedClb) {
+            setUserRole('clb');
+            setCurrentClb(matchedClb);
+            setClbViewingId(matchedClb.id);
+            setActiveTab(savedTab || 'clubs');
+          }
+        }
+      }
+    } catch (e) {}
+
     async function fetchInitialData() {
+      await Promise.allSettled([
       // 1. Tải cấu hình hệ thống
+      (async () => {
       try {
         const { data: dbConfig } = await supabase
           .from('cau_hinh_he_thong')
@@ -3275,8 +3366,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         const localConfig = localStorage.getItem('nct_system_config');
         if (localConfig) setSystemConfig(JSON.parse(localConfig));
       }
+      })(),
 
       // 2. Tải danh sách lớp
+      (async () => {
       try {
         const { data: dbClasses } = await supabase.from('lop_hoc').select('*');
         if (dbClasses && dbClasses.length > 0) {
@@ -3296,8 +3389,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           }));
         }
       } catch (e) {}
+      })(),
 
       // 2b. Tải danh sách học sinh toàn trường từ Supabase (phân trang từng 1000 dòng để lấy đủ ~2600+ HS)
+      (async () => {
       try {
         let allDbStudents = [];
         let fromIdx = 0;
@@ -3327,11 +3422,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           try {
             localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(mapped));
           } catch (err) {}
-          syncClassOrgCountsFromStudents(mapped);
+          syncClassOrgCountsFromStudents(mapped, null, false);
         }
       } catch (e) {}
+      })(),
 
       // 2c. Tải danh sách thành viên 20 CLB từ Supabase (phân trang từng 1000 dòng)
+      (async () => {
       try {
         let allDbMems = [];
         let fromM = 0;
@@ -3364,8 +3461,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           } catch (err) {}
         }
       } catch (e) {}
+      })(),
 
       // 2d. Tải danh sách CLB từ Supabase (đồng bộ tên, lĩnh vực, CLB mới & trạng thái giải thể)
+      (async () => {
       try {
         const { data: dbClbs } = await supabase.from('tai_khoan_clb').select('*');
         if (dbClbs && dbClbs.length > 0) {
@@ -3425,8 +3524,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           });
         }
       } catch (e) {}
+      })(),
 
       // 2e. Tải toàn bộ dữ liệu thi đua từ bảng du_lieu_he_thong trên Supabase
+      (async () => {
       try {
         const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
         if (dbSysData && dbSysData.length > 0) {
@@ -3511,6 +3612,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 localStorage.setItem('nct_clb_global_suspension', JSON.stringify(d));
                 localStorage.setItem('nct_clb_suspension_2026_2027', JSON.stringify(d));
               } catch (err) {}
+            } else if (k === 'dialogue_list' && Array.isArray(d)) {
+              setDialogueList(d);
+              try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'dialogue_events' && typeof d === 'object') {
+              setDialogueEvents(d);
+              try { localStorage.setItem('nct_dialogue_events_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'dialogue_delegates' && Array.isArray(d)) {
+              setDialogueDelegates(d);
+              try { localStorage.setItem('nct_dialogue_delegates_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'dialogue_class_confirmed' && typeof d === 'object') {
+              setClassConfirmedDialogue(d);
+              try { localStorage.setItem('nct_dialogue_confirmed_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k.startsWith('bch_auth_') && typeof d === 'object') {
               const uname = k.replace('bch_auth_', '');
               bchAuthPatches[uname] = d;
@@ -3589,8 +3702,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           }
         }
       } catch (e) {}
+      })(),
 
       // 3. Tải danh sách tài khoản BCH (bao gồm cả tài khoản mới thêm)
+      (async () => {
       try {
         const { data: dbBCH } = await supabase.from('tai_khoan_bch').select('*');
         if (dbBCH && dbBCH.length > 0) {
@@ -3630,6 +3745,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           });
         }
       } catch (e) {}
+      })()
+      ]);
     }
     fetchInitialData();
     const unsubSync = subscribeSyncStatus((st) => setCloudSyncStatus(st));
@@ -3639,7 +3756,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   }, []);
 
   // Hàm đồng bộ kéo lại toàn bộ dữ liệu dùng chung từ Supabase (khi chuyển thiết bị hoặc quay lại ứng dụng)
-  const refreshAllCloudData = async (silent = true) => {
+  const refreshAllCloudData = async (silent = true, force = false) => {
+    if (typeof window !== 'undefined' && !force) {
+      const now = Date.now();
+      if (window.__nctLastAllCloudPull && now - window.__nctLastAllCloudPull < 25000) {
+        return;
+      }
+      window.__nctLastAllCloudPull = now;
+    }
     if (!silent) setIsRefreshingCloud(true);
     try {
       const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
@@ -3671,6 +3795,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           else if (k === 'movement_prize_scores' && typeof d === 'object') setMovementPrizeScores(d);
           else if (k === 'audit_logs' && Array.isArray(d)) setAuditLogs(d);
           else if (k === 'clb_global_suspension' && typeof d === 'object') setClbGlobalSuspension(d);
+          else if (k === 'dialogue_list' && Array.isArray(d)) { setDialogueList(d); try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'dialogue_events' && typeof d === 'object') { setDialogueEvents(d); try { localStorage.setItem('nct_dialogue_events_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'dialogue_delegates' && Array.isArray(d)) { setDialogueDelegates(d); try { localStorage.setItem('nct_dialogue_delegates_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'dialogue_class_confirmed' && typeof d === 'object') { setClassConfirmedDialogue(d); try { localStorage.setItem('nct_dialogue_confirmed_2026_2027', JSON.stringify(d)); } catch (e) {} }
         });
         if (Object.keys(sPatches).length > 0) {
           setScores(prev => {
@@ -3739,14 +3867,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     };
   }, [userRole, currentClass?.id, activeTab, reviewClassId]);
 
-  // Tự động làm mới dữ liệu khi chuyển sang các tab làm việc chính
+  // Tự động làm mới dữ liệu khi chuyển sang các tab làm việc chính & ghi nhớ tab hiện tại
   useEffect(() => {
+    try { sessionStorage.setItem('nct_active_tab_2026_2027', activeTab); } catch (e) {}
     if (activeTab === 'scores' && currentClass?.id) {
       refreshClassDataFromCloud(currentClass.id);
     } else if (activeTab === 'review' && userRole === 'admin') {
       if (reviewClassId) refreshClassDataFromCloud(reviewClassId);
       refreshAllCloudData(true);
-    } else if (['clubs', 'activities', 'discipline_academic', 'nominate', 'leaderboard'].includes(activeTab)) {
+    } else if (['clubs', 'activities', 'discipline_academic', 'nominate', 'leaderboard', 'dialogue', 'admin_console'].includes(activeTab)) {
       refreshAllCloudData(true);
     }
   }, [activeTab]);
@@ -4641,20 +4770,25 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           ? `${newSessionForm.gioBatDau} - ${newSessionForm.gioKetThuc}`
           : (newSessionForm.gioBatDau || newSessionForm.gioKetThuc || '15:30 - 17:00'));
 
+    const isBackfill = Boolean(newSessionForm.nhapBoSung) && !isOff;
+    const parsedCoMat = isBackfill && newSessionForm.coMat !== '' ? (parseInt(newSessionForm.coMat, 10) || 0) : activeMembersCount;
+    const parsedTongSo = isBackfill && newSessionForm.tongSo !== '' ? (parseInt(newSessionForm.tongSo, 10) || parsedCoMat || activeMembersCount) : activeMembersCount;
+
     const newSess = {
       id: Date.now(),
       clbId: targetClbId,
-      tuanThu: 'Tuần này',
+      tuanThu: newSessionForm.tuanThu || 'Tuần 01',
       ngay: newSessionForm.ngay,
       gio: khungGio,
       loaiLich: newSessionForm.loaiLich || 'sinh_hoat',
+      nhapBoSung: isBackfill,
       lyDoNghi: isOff ? (newSessionForm.lyDoNghi || 'Nghỉ sinh hoạt theo kế hoạch nội bộ') : '',
       diaDiem: isOff ? 'Không tập trung' : (newSessionForm.diaDiem.trim() || (currentClb?.diaDiemMacDinh || 'Phòng sinh hoạt CLB')),
       noiDung: isOff ? `[BÁO NGHỈ] ${newSessionForm.lyDoNghi || 'Tạm dừng sinh hoạt tuần này'}` : newSessionForm.noiDung.trim(),
-      coMat: activeMembersCount,
-      tongSo: activeMembersCount,
-      linkMinhChung: '',
-      danhGia: isOff ? 'Báo nghỉ đúng quy định' : '',
+      coMat: parsedCoMat,
+      tongSo: parsedTongSo,
+      linkMinhChung: isBackfill ? (newSessionForm.linkMinhChung || '').trim() : '',
+      danhGia: isOff ? 'Báo nghỉ đúng quy định' : (isBackfill ? (newSessionForm.danhGia || '').trim() : ''),
       trangThai: 'cho_duyet'
     };
 
@@ -4668,15 +4802,72 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     });
     setShowAddSessionModal(false);
     setNewSessionForm({
+      tuanThu: 'Tuần 01',
       ngay: new Date().toISOString().slice(0, 10),
       loaiLich: 'sinh_hoat',
+      nhapBoSung: false,
       gioBatDau: '15:30',
       gioKetThuc: '17:00',
       diaDiem: currentClb?.diaDiemMacDinh || '',
       noiDung: '',
-      lyDoNghi: 'Ôn thi tập trung / Kiểm tra học kỳ'
+      lyDoNghi: 'Ôn thi tập trung / Kiểm tra học kỳ',
+      coMat: '',
+      tongSo: '',
+      danhGia: '',
+      linkMinhChung: ''
     });
-    alert(`✓ Đã gửi đăng ký ${isOff ? 'báo nghỉ sinh hoạt' : 'lịch sinh hoạt'} ngày ${newSess.ngay} thành công!`);
+    alert(`✓ Đã ghi nhận ${isBackfill ? 'bổ sung nhật ký ' : (isOff ? 'báo nghỉ ' : 'lịch sinh hoạt ')}${newSess.tuanThu} (${newSess.ngay}) thành công!`);
+  };
+
+  // Xuất bảng Nhật ký hoạt động tuần CLB ra file CSV UTF-8 làm minh chứng quyền lợi GVHD
+  const handleExportClbLogCsv = (clbObj) => {
+    if (!clbObj) return;
+    const list = clbSessions
+      .filter(s => String(s.clbId) === String(clbObj.id))
+      .slice()
+      .sort((a, b) => {
+        const wa = parseInt(String(a.tuanThu || '').replace(/\D/g, ''), 10) || 999;
+        const wb = parseInt(String(b.tuanThu || '').replace(/\D/g, ''), 10) || 999;
+        if (wa !== wb) return wa - wb;
+        return String(a.ngay || '').localeCompare(String(b.ngay || ''));
+      });
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = ['STT', 'Tuần sinh hoạt', 'Ngày', 'Khung giờ', 'Hình thức', 'Địa điểm', 'Nội dung sinh hoạt', 'Điểm danh (Có mặt/Tổng)', 'Tỷ lệ (%)', 'Nhận xét / Đánh giá', 'Link minh chứng', 'Trạng thái duyệt'];
+    const rows = list.map((s, idx) => {
+      const isOff = s.loaiLich === 'nghi_sinh_hoat';
+      const pct = !isOff && s.tongSo > 0 ? Math.round(((s.coMat || 0) / s.tongSo) * 100) + '%' : '—';
+      const statusTxt = s.trangThai === 'da_duyet' ? 'Đã duyệt' : 'Chờ duyệt';
+      const typeTxt = isOff ? 'Báo nghỉ' : (s.nhapBoSung ? 'Nhập bổ sung' : 'Sinh hoạt định kỳ');
+      return [
+        idx + 1,
+        s.tuanThu || '',
+        s.ngay || '',
+        s.gio || '',
+        typeTxt,
+        s.diaDiem || '',
+        s.noiDung || '',
+        isOff ? 'Nghỉ' : `${s.coMat || 0}/${s.tongSo || 0}`,
+        pct,
+        s.danhGia || '',
+        s.linkMinhChung || '',
+        statusTxt
+      ].map(esc).join(',');
+    });
+    const metaTop = [
+      esc(`NHẬT KÝ HOẠT ĐỘNG TUẦN - ${clbObj.ten} (${clbObj.ma || ''})`),
+      esc(`Giáo viên hướng dẫn: ${clbObj.gvHuongDan || 'Chưa cập nhật'} | Lĩnh vực: ${clbObj.linhVuc || ''}`),
+      headers.map(esc).join(',')
+    ];
+    const csv = '\ufeff' + [...metaTop, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Nhat_Ky_CLB_${(clbObj.ma || clbObj.id)}_GVHD.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   // CLB: Mở modal báo cáo buổi sinh hoạt
@@ -5128,6 +5319,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   const handleLogout = () => {
     clearAuthSession();
+    try { sessionStorage.removeItem('nct_active_tab_2026_2027'); } catch (e) {}
     setUserRole(null);
     setCurrentClass(null);
     setBchProfile(null);
@@ -5139,7 +5331,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   // Cập nhật điểm tự chấm (chặn tuyệt đối nhập vượt quá điểm tối đa quy định)
   const handleScoreChange = (criteriaId, field, value) => {
     if (systemConfig.daKhoaNopBai) return;
-    const cid = currentClass?.id || 1;
+    if (userRole !== 'chidoan' || !currentClass?.id) {
+      setSaveStatus('⚠️ Vui lòng đăng nhập tài khoản Chi đoàn lớp trước khi nhập điểm tự đánh giá!');
+      return;
+    }
+    const cid = currentClass.id;
     let finalValue = value;
 
     if (field === 'diem' && value !== '' && value !== null && value !== undefined) {
@@ -5850,7 +6046,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   };
 
   // Đồng bộ sĩ số & số đoàn viên từ danh sách học sinh vào classOrgData
-  const syncClassOrgCountsFromStudents = (studentsArray, targetClassId = null) => {
+  const syncClassOrgCountsFromStudents = (studentsArray, targetClassId = null, shouldSyncCloud = true) => {
     setClassOrgData(prev => {
       const next = { ...prev };
       const targetClasses = targetClassId
@@ -5879,9 +6075,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       });
       try {
         localStorage.setItem('nct_class_org_data_2026_2027', JSON.stringify(next));
-        targetClasses.forEach(c => {
-          if (next[c.id]) syncDebouncedToSupabase(`org_cls_${c.id}`, next[c.id], 800);
-        });
+        if (shouldSyncCloud) {
+          targetClasses.forEach(c => {
+            if (next[c.id]) syncDebouncedToSupabase(`org_cls_${c.id}`, next[c.id], 800);
+          });
+        }
       } catch (e) {}
       return next;
     });
@@ -6465,30 +6663,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const partyAuto = Math.min(10.0, partyCount * 2.0);
 
     DEFAULT_CRITERIA.forEach(c => {
-      // 1. Tính Tự Chấm
+      // 1. Tính Tự Chấm (lấy đúng điểm lớp tự nhập cho cả 29/29 tiêu chí để đối sánh với hệ thống)
       const rawSelf = parseSafe(myScores[c.id]);
       let sVal = 0;
       if (!isNaN(rawSelf)) {
         hasSelf = true;
-      }
-      if (c.ma === 'IV.3') {
-        sVal = iv3.hasData ? iv3.score : (!isNaN(rawSelf) ? rawSelf : 0);
-        if (iv3.hasData) hasSelf = true;
-      } else if (c.ma === 'II.6') {
-        sVal = ii6.hasData ? ii6.totalScore : (!isNaN(rawSelf) ? rawSelf : 0);
-        if (ii6.hasData) hasSelf = true;
-      } else if (c.ma === 'VI.4') {
-        sVal = clbAuto;
-      } else if (c.ma === 'VI.5') {
-        sVal = vi5.streakScore > 0 ? vi5.streakScore : (!isNaN(rawSelf) ? Math.min(2.0, rawSelf) : 0);
-      } else if (c.ma === 'VI.6') {
-        sVal = vi6Auto > 0 ? vi6Auto : (!isNaN(rawSelf) ? rawSelf : 0);
-      } else if (c.ma === 'VI.2') {
-        sVal = hs3totAuto > 0 ? hs3totAuto : (!isNaN(rawSelf) ? rawSelf : 0);
-      } else if (c.ma === 'VI.1a') {
-        sVal = partyAuto > 0 ? partyAuto : (!isNaN(rawSelf) ? rawSelf : 0);
+        sVal = rawSelf;
       } else {
-        sVal = !isNaN(rawSelf) ? rawSelf : 0;
+        sVal = 0;
       }
       sVal = Math.max(0, Math.min(c.diemMax, sVal || 0));
       if (c.ma.startsWith('VI.')) selfBonusRaw += sVal;
@@ -7529,6 +7711,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleAddSingleStudent,
     handleAdminConfirmReset,
     handleApproveSession,
+    handleExportClbLogCsv,
     handleAuditHs3totSubmit,
     editingPrizeId,
     handleApprovePrize,

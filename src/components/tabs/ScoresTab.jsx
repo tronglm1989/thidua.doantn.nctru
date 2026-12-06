@@ -380,85 +380,105 @@ export default function ScoresTab({ ctx }) {
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 'bold' }}>{c.diemMax}</td>
                       <td style={{ padding: '12px 8px', textAlign: 'center' }}>
-                        {c.ma === 'II.6' && cid && getIi6AutoStats && getIi6AutoStats(cid).hasData ? (() => {
-                          const ii6 = getIi6AutoStats(cid);
+                        {(() => {
+                          const critData = (cid && scores[cid]?.[c.id]) || {};
+                          const rawVal = critData.diem ?? '';
+                          const parsedSelf = rawVal !== '' && !isNaN(parseFloat(rawVal)) ? parseFloat(rawVal) : null;
+                          const isOver = parsedSelf !== null && parsedSelf > c.diemMax;
+                          const isInputDisabled = systemConfig.daKhoaNopBai || !isChidoan;
+
+                          let sysAutoVal = null;
+                          let sysAutoHint = '';
+                          if (c.ma === 'II.6' && cid && getIi6AutoStats && getIi6AutoStats(cid).hasData) {
+                            const ii6 = getIi6AutoStats(cid);
+                            sysAutoVal = ii6.totalScore;
+                            sysAutoHint = `Hệ thống: ${ii6.totalScore.toFixed(1)}đ (KL ${ii6.discScore} + T4TB ${ii6.t4tbScore})`;
+                          } else if (c.ma === 'IV.3' && cid && getIv3AutoStats(cid).hasData) {
+                            const iv3 = getIv3AutoStats(cid);
+                            sysAutoVal = iv3.score;
+                            sysAutoHint = `Hệ thống: ${iv3.score.toFixed(1)}đ (${iv3.soDoanVien}/${iv3.siSo} ĐV)`;
+                          } else if (c.ma === 'VI.4' && cid) {
+                            sysAutoVal = parseFloat(classClbStats[cid]?.score || 0) || 0;
+                            sysAutoHint = `Hệ thống: +${sysAutoVal.toFixed(1)}đ (${classClbStats[cid]?.activeCount || 0} TV CLB)`;
+                          } else if (c.ma === 'VI.5' && cid && getVi5StreakStats) {
+                            const vi5 = getVi5StreakStats(cid);
+                            sysAutoVal = vi5.streakScore;
+                            if (vi5.streakScore > 0) sysAutoHint = `Hệ thống: +${vi5.streakScore.toFixed(1)}đ`;
+                          } else if (c.ma === 'VI.6' && cid) {
+                            sysAutoVal = Math.min(10.0, classActivityBonusStats[cid]?.totalBonus || 0);
+                            if (sysAutoVal > 0) sysAutoHint = `Hệ thống: +${sysAutoVal.toFixed(1)}đ`;
+                          } else if (c.ma === 'VI.2' && cid) {
+                            const hs3totApp = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
+                            let hsSc = 0;
+                            hs3totApp.forEach(h => {
+                              const cap = String(h.capDanhHieu || '').toLowerCase();
+                              if (cap.includes('trung') || cap.includes('tw')) hsSc += 3.0;
+                              else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsSc += 1.5;
+                              else if (cap.includes('phuong')) hsSc += 1.0;
+                              else hsSc += 0.5;
+                            });
+                            sysAutoVal = Math.min(10.0, hsSc);
+                            if (sysAutoVal > 0) sysAutoHint = `Hệ thống: +${sysAutoVal.toFixed(1)}đ`;
+                          } else if (c.ma === 'VI.1a' && cid) {
+                            const partyCnt = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || p.tenLop === currentClass?.ten_lop)).length;
+                            sysAutoVal = Math.min(10.0, partyCnt * 2.0);
+                            if (sysAutoVal > 0) sysAutoHint = `Hệ thống: +${sysAutoVal.toFixed(1)}đ`;
+                          }
+
+                          const hasMismatch = sysAutoVal !== null && parsedSelf !== null && Math.abs(parsedSelf - sysAutoVal) > 0.05;
+
                           return (
                             <div>
-                              <div style={{ fontWeight: '800', color: '#005baa', fontSize: '15px' }}>
-                                {ii6.totalScore.toFixed(1)} đ
+                              <input id={`nct_scorestab_input_${c.id}`} name={`nct_scorestab_input_${c.id}`}
+                                type="number"
+                                step="0.1"
+                                min="0"
+                                max={c.diemMax}
+                                placeholder="0.0"
+                                disabled={isInputDisabled}
+                                value={rawVal}
+                                onWheel={(e) => e.target.blur()}
+                                onChange={(e) => handleScoreChange(c.id, 'diem', e.target.value)}
+                                style={{ width: '74px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: isOver ? '2px solid #dc2626' : (hasMismatch ? '2px solid #f59e0b' : '1px solid #cbd5e1'), fontWeight: 'bold', background: isInputDisabled ? '#f1f5f9' : (isOver ? '#fef2f2' : (hasMismatch ? '#fffbeb' : '#fff')), color: isOver ? '#dc2626' : '#1e293b' }}
+                              />
+                              <div style={{ fontSize: '10.5px', color: isOver ? '#dc2626' : '#64748b', marginTop: '2px', fontWeight: isOver ? 'bold' : 'normal' }}>
+                                {isOver ? `⛔ Tối đa ${c.diemMax}đ` : `Tối đa ${c.diemMax}đ`}
                               </div>
-                              <div style={{ fontSize: '10.5px', color: '#0284c7', marginTop: '2px', lineHeight: 1.3 }}>
-                                Kỷ luật: {ii6.discScore}đ/3 • Thứ 4 TB: {ii6.t4tbScore}đ/2
-                              </div>
-                            </div>
-                          );
-                        })() : c.ma === 'IV.3' && cid && getIv3AutoStats(cid).hasData ? (() => {
-                          const iv3 = getIv3AutoStats(cid);
-                          return (
-                            <div>
-                              <div style={{ fontWeight: '800', color: iv3.isQualified ? '#16a34a' : '#d97706', fontSize: '15px' }}>
-                                {iv3.score.toFixed(1)} đ
-                              </div>
-                              <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
-                                ✓ Tự động: {iv3.soDoanVien}/{iv3.siSo} ĐV ({iv3.pct.toFixed(1)}%)
-                              </div>
-                            </div>
-                          );
-                        })() : c.ma === 'VI.4' ? (
-                          <div>
-                            <div style={{ fontWeight: '800', color: '#16a34a', fontSize: '15px' }}>
-                              +{classClbStats[currentClass?.id]?.score || '0.0'} đ
-                            </div>
-                            <div style={{ fontSize: '11px', color: '#0284c7', marginTop: '2px' }}>
-                              ✓ Tự động từ 20 CLB ({classClbStats[currentClass?.id]?.activeCount || 0} bạn)
-                            </div>
-                          </div>
-                        ) : (
-                          (() => {
-                            const critData = (cid && scores[cid]?.[c.id]) || {};
-                            const rawVal = critData.diem ?? '';
-                            const isOver = rawVal !== '' && parseFloat(rawVal) > c.diemMax;
-                            return (
-                              <div>
-                                <input id={`nct_scorestab_input_${c.id}`} name={`nct_scorestab_input_${c.id}`}
-                                  type="number"
-                                  step="0.1"
-                                  min="0"
-                                  max={c.diemMax}
-                                  placeholder="0.0"
-                                  disabled={systemConfig.daKhoaNopBai}
-                                  value={rawVal}
-                                  onWheel={(e) => e.target.blur()}
-                                  onChange={(e) => handleScoreChange(c.id, 'diem', e.target.value)}
-                                  style={{ width: '74px', padding: '6px', textAlign: 'center', borderRadius: '4px', border: isOver ? '2px solid #dc2626' : '1px solid #cbd5e1', fontWeight: 'bold', background: systemConfig.daKhoaNopBai ? '#f1f5f9' : (isOver ? '#fef2f2' : '#fff'), color: isOver ? '#dc2626' : '#1e293b' }}
-                                />
-                                <div style={{ fontSize: '10.5px', color: isOver ? '#dc2626' : '#64748b', marginTop: '2px', fontWeight: isOver ? 'bold' : 'normal' }}>
-                                  {isOver ? `⛔ Tối đa ${c.diemMax}đ` : `Tối đa ${c.diemMax}đ`}
+                              {sysAutoHint && (
+                                <div style={{ fontSize: '10px', color: '#0284c7', marginTop: '2px', lineHeight: 1.25 }}>
+                                  {sysAutoHint}
                                 </div>
-                              </div>
-                            );
-                          })()
-                        )}
+                              )}
+                              {hasMismatch && (
+                                <div style={{ fontSize: '10px', color: '#b45309', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: '4px', padding: '2px 4px', marginTop: '3px', fontWeight: 'bold', lineHeight: 1.2 }}>
+                                  ⚠️ Chênh lệch ({parsedSelf}đ ≠ {sysAutoVal.toFixed(1)}đ)
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td style={{ padding: '12px 10px' }}>
-                        {c.ma === 'VI.4' ? (
-                          <div style={{ fontSize: '12px', color: '#16a34a', background: '#f0fdf4', padding: '6px 10px', borderRadius: '4px', border: '1px solid #86efac' }}>
-                            ✓ Chủ nhiệm các CLB xác nhận: {classClbStats[currentClass?.id]?.clbNames?.length > 0 ? classClbStats[currentClass?.id]?.clbNames.join(', ') : 'Chưa có thành viên nòng cốt'}
-                          </div>
-                        ) : (
-                          <>
-                            {(() => {
-                              const critData = (cid && scores[cid]?.[c.id]) || {};
-                              const proofVal = critData.minhChung || "";
-                              return (
-                                <>
-                                  <input id={`nct_scorestab_proof_${c.id}`} name={`nct_scorestab_proof_${c.id}`}
-                                    type="text"
-                                    placeholder="Dán link Google Drive chia sẻ công khai hoặc giải trình..."
-                                    value={proofVal}
-                                    onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
-                                    style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box" }}
-                                  />
+                        <>
+                          {c.ma === 'VI.4' && (
+                            <div style={{ fontSize: '11.5px', color: '#16a34a', background: '#f0fdf4', padding: '4px 8px', borderRadius: '4px', border: '1px solid #86efac', marginBottom: '5px' }}>
+                              ✓ 20 CLB xác nhận: {classClbStats[cid]?.clbNames?.length > 0 ? classClbStats[cid]?.clbNames.join(', ') : 'Chưa có thành viên nòng cốt'}
+                            </div>
+                          )}
+                          {(() => {
+                            const critData = (cid && scores[cid]?.[c.id]) || {};
+                            const proofVal = critData.minhChung || "";
+                            const isInputDisabled = systemConfig.daKhoaNopBai || !isChidoan;
+                            return (
+                              <>
+                                <input id={`nct_scorestab_proof_${c.id}`} name={`nct_scorestab_proof_${c.id}`}
+                                  type="text"
+                                  disabled={isInputDisabled}
+                                  placeholder={isChidoan ? "Dán link Google Drive chia sẻ công khai hoặc giải trình..." : "Đăng nhập Chi đoàn để nhập minh chứng..."}
+                                  value={proofVal}
+                                  onChange={(e) => handleScoreChange(c.id, "minhChung", e.target.value)}
+                                  style={{ width: "100%", padding: "6px 8px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "12px", boxSizing: "border-box", background: isInputDisabled ? "#f1f5f9" : "#fff" }}
+                                />
                                   {proofVal && (
                                     <div style={{ marginTop: "4px", fontSize: "11px" }}>
                                       {proofVal.includes("drive.google.com") ? (
@@ -478,8 +498,7 @@ export default function ScoresTab({ ctx }) {
                                 </>
                               );
                             })()}
-                          </>
-                        )}
+                        </>
                       </td>
                       <td style={{ padding: '12px 10px', textAlign: 'center', fontSize: '12.5px' }}>
                         {(() => {
