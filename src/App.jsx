@@ -1063,57 +1063,7 @@ export default function App() {
 
 
 
-  // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — ĐÚNG ĐỐI TƯỢNG & THÔNG TIN THẬT
-  const topLaggingClasses = useMemo(() => {
-    const list = [];
-    const now = new Date();
-    const seenClassIds = new Set();
-
-    const getEligibleForAct = (act) => {
-      if (!act) return [];
-      if (act.doiTuong === 'KHOI_10') return DEFAULT_CLASSES.filter(c => c.khoi === 10);
-      if (act.doiTuong === 'KHOI_11') return DEFAULT_CLASSES.filter(c => c.khoi === 11);
-      if (act.doiTuong === 'KHOI_12') return DEFAULT_CLASSES.filter(c => c.khoi === 12);
-      if (act.doiTuong === 'KHOI_10_11') return DEFAULT_CLASSES.filter(c => c.khoi === 10 || c.khoi === 11);
-      if (act.doiTuong === 'TUY_CHON') return DEFAULT_CLASSES.filter(c => (act.cacLopChiDinh || []).includes(c.ten_lop));
-      return DEFAULT_CLASSES;
-    };
-
-    (activitiesList || []).forEach(act => {
-      if (act.tinhChat === 'BAT_BUOC' && act.hanChot && new Date(act.hanChot) < now && !act.isPastActivity) {
-        const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
-        getEligibleForAct(act).forEach(c => {
-          if (!regs[c.id] && !seenClassIds.has(`${act.id}_${c.id}`)) {
-            seenClassIds.add(`${act.id}_${c.id}`);
-            const bchName = getBchForClass(c.ten_lop);
-            const bchObj = (bchList || []).find(b => b.hoTen === bchName || (b.cacLop && b.cacLop.includes(c.ten_lop)));
-            const org = (classOrgData && classOrgData[c.id]) || {};
-            const clsObj = (classesList || []).find(cl => cl.id === c.id) || c;
-            list.push({
-              id: `${act.id}_${c.id}`,
-              classId: c.id,
-              ten: c.ten_lop,
-              khoi: c.khoi,
-              gv: clsObj.gv || c.gv,
-              bchPhuTrach: bchName || 'BCH Đoàn trường',
-              bchSdt: bchObj?.sdt || 'Chưa cập nhật SĐT',
-              bchCum: `Khối ${c.khoi}`,
-              sdtBiThu: org.sdtBiThu || clsObj.sdt || 'Chưa cập nhật',
-              emailLop: org.emailBiThu || clsObj.email || `chidoan.${c.ten_lop.toLowerCase()}@thptnct.edu.vn`,
-              nhiemVuCham: `Chưa đăng ký hoạt động bắt buộc: ${act.ten}`,
-              tiendo: 'Chưa hoàn thành',
-              mucDo: '🔴 Quá hạn / Cần đôn đốc',
-              mauMucDo: '#ef4444'
-            });
-          }
-        });
-      }
-    });
-
-    return list.slice(0, 5);
-  }, [activitiesList, activityRegistrations, bchList, classOrgData, classesList]);
-
-  // // Lấy danh sách lớp đủ điều kiện tham gia hoạt động
+  // Lấy danh sách lớp đủ điều kiện tham gia hoạt động
   const getEligibleClasses = (act) => {
     if (!act) return [];
     if (act.doiTuong === 'TOAN_TRUONG') return DEFAULT_CLASSES;
@@ -1126,56 +1076,6 @@ export default function App() {
     }
     return DEFAULT_CLASSES;
   };
-
-  // Kiểm tra chi đoàn hiện tại có thuộc đối tượng tham gia không
-    // TÍNH TOÁN ĐỘNG 4 CHỈ SỐ KPI TIẾN ĐỘ TRÊN DASHBOARD
-  const dashboardKPIs = useMemo(() => {
-    const totalActs = (activitiesList || []).filter(a => !a.isPastActivity).length;
-    const batBuocCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'BAT_BUOC').length;
-    const khuyenKhichCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'KHUYEN_KHICH').length;
-
-    // Tính tổng lượt tham gia thực tế
-    let totalOpportunities = 0;
-    let totalSubmissions = 0;
-    (activitiesList || []).forEach(act => {
-      if (act.isPastActivity) return;
-      const eligible = getEligibleClasses(act);
-      totalOpportunities += eligible.length;
-      const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
-      totalSubmissions += Object.keys(regs).filter(cid => eligible.some(c => String(c.id) === String(cid))).length;
-    });
-
-    const participationRate = totalOpportunities > 0 ? ((totalSubmissions / totalOpportunities) * 100).toFixed(1) : '0.0';
-
-    // Đếm số lớp tiên phong (đạt 100% hoạt động hoặc có điểm tự chấm đầy đủ)
-    let perfectClassesCount = 0;
-    if (totalActs > 0) {
-      DEFAULT_CLASSES.forEach(c => {
-        let joinedAll = true;
-        (activitiesList || []).forEach(act => {
-          if (act.isPastActivity) return;
-          const eligible = getEligibleClasses(act);
-          if (eligible.some(item => item.id === c.id)) {
-            const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
-            if (!regs[c.id]) joinedAll = false;
-          }
-        });
-        if (joinedAll) perfectClassesCount += 1;
-      });
-    }
-
-    const laggingCount = (topLaggingClasses || []).length;
-
-    return {
-      totalActs,
-      batBuocCount,
-      khuyenKhichCount,
-      participationRate,
-      totalSubmissions,
-      perfectClassesCount,
-      laggingCount
-    };
-  }, [activitiesList, activityRegistrations, topLaggingClasses]);
 
 const isCurrentClassEligible = (act) => {
     if (!currentClass) return false;
@@ -3138,6 +3038,106 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     return DEFAULT_CLASSES;
   });
   const [bchList, setBchList] = useState(DEFAULT_BCH_ACCOUNTS);
+
+  // TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC (CẦN ĐÔN ĐỐC) — ĐÚNG ĐỐI TƯỢNG & THÔNG TIN THẬT
+  const topLaggingClasses = useMemo(() => {
+    const list = [];
+    const now = new Date();
+    const seenClassIds = new Set();
+
+    const getEligibleForAct = (act) => {
+      if (!act) return [];
+      if (act.doiTuong === 'KHOI_10') return DEFAULT_CLASSES.filter(c => c.khoi === 10);
+      if (act.doiTuong === 'KHOI_11') return DEFAULT_CLASSES.filter(c => c.khoi === 11);
+      if (act.doiTuong === 'KHOI_12') return DEFAULT_CLASSES.filter(c => c.khoi === 12);
+      if (act.doiTuong === 'KHOI_10_11') return DEFAULT_CLASSES.filter(c => c.khoi === 10 || c.khoi === 11);
+      if (act.doiTuong === 'TUY_CHON') return DEFAULT_CLASSES.filter(c => (act.cacLopChiDinh || []).includes(c.ten_lop));
+      return DEFAULT_CLASSES;
+    };
+
+    (activitiesList || []).forEach(act => {
+      if (act.tinhChat === 'BAT_BUOC' && act.hanChot && new Date(act.hanChot) < now && !act.isPastActivity) {
+        const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+        getEligibleForAct(act).forEach(c => {
+          if (!regs[c.id] && !seenClassIds.has(`${act.id}_${c.id}`)) {
+            seenClassIds.add(`${act.id}_${c.id}`);
+            const bchName = getBchForClass(c.ten_lop);
+            const bchObj = (bchList || []).find(b => b.hoTen === bchName || (b.cacLop && b.cacLop.includes(c.ten_lop)));
+            const org = (classOrgData && classOrgData[c.id]) || {};
+            const clsObj = (classesList || []).find(cl => cl.id === c.id) || c;
+            list.push({
+              id: `${act.id}_${c.id}`,
+              classId: c.id,
+              ten: c.ten_lop,
+              khoi: c.khoi,
+              gv: clsObj.gv || c.gv,
+              bchPhuTrach: bchName || 'BCH Đoàn trường',
+              bchSdt: bchObj?.sdt || 'Chưa cập nhật SĐT',
+              bchCum: `Khối ${c.khoi}`,
+              sdtBiThu: org.sdtBiThu || clsObj.sdt || 'Chưa cập nhật',
+              emailLop: org.emailBiThu || clsObj.email || `chidoan.${c.ten_lop.toLowerCase()}@thptnct.edu.vn`,
+              nhiemVuCham: `Chưa đăng ký hoạt động bắt buộc: ${act.ten}`,
+              tiendo: 'Chưa hoàn thành',
+              mucDo: '🔴 Quá hạn / Cần đôn đốc',
+              mauMucDo: '#ef4444'
+            });
+          }
+        });
+      }
+    });
+
+    return list.slice(0, 5);
+  }, [activitiesList, activityRegistrations, bchList, classOrgData, classesList]);
+
+  // Kiểm tra chi đoàn hiện tại có thuộc đối tượng tham gia không
+    // TÍNH TOÁN ĐỘNG 4 CHỈ SỐ KPI TIẾN ĐỘ TRÊN DASHBOARD
+  const dashboardKPIs = useMemo(() => {
+    const totalActs = (activitiesList || []).filter(a => !a.isPastActivity).length;
+    const batBuocCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'BAT_BUOC').length;
+    const khuyenKhichCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'KHUYEN_KHICH').length;
+
+    // Tính tổng lượt tham gia thực tế
+    let totalOpportunities = 0;
+    let totalSubmissions = 0;
+    (activitiesList || []).forEach(act => {
+      if (act.isPastActivity) return;
+      const eligible = getEligibleClasses(act);
+      totalOpportunities += eligible.length;
+      const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+      totalSubmissions += Object.keys(regs).filter(cid => eligible.some(c => String(c.id) === String(cid))).length;
+    });
+
+    const participationRate = totalOpportunities > 0 ? ((totalSubmissions / totalOpportunities) * 100).toFixed(1) : '0.0';
+
+    // Đếm số lớp tiên phong (đạt 100% hoạt động hoặc có điểm tự chấm đầy đủ)
+    let perfectClassesCount = 0;
+    if (totalActs > 0) {
+      DEFAULT_CLASSES.forEach(c => {
+        let joinedAll = true;
+        (activitiesList || []).forEach(act => {
+          if (act.isPastActivity) return;
+          const eligible = getEligibleClasses(act);
+          if (eligible.some(item => item.id === c.id)) {
+            const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+            if (!regs[c.id]) joinedAll = false;
+          }
+        });
+        if (joinedAll) perfectClassesCount += 1;
+      });
+    }
+
+    const laggingCount = (topLaggingClasses || []).length;
+
+    return {
+      totalActs,
+      batBuocCount,
+      khuyenKhichCount,
+      participationRate,
+      totalSubmissions,
+      perfectClassesCount,
+      laggingCount
+    };
+  }, [activitiesList, activityRegistrations, topLaggingClasses]);
 
   // Cấu hình hoạt động do Admin toàn quyền thiết lập
   const [systemConfig, setSystemConfig] = useState({
