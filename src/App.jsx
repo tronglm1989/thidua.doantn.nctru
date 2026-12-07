@@ -8267,6 +8267,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         hinhThuc: 'tap_the',
         thanhVienIds: [],
         thanhVienNames: [],
+        lienMinhLopIds: [],
+        cheDoChiaDiem: 'chia_deu',
         lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
         ngayQuyetDinh: new Date().toISOString().slice(0, 10),
         soQuyetDinh: '',
