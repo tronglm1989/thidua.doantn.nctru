@@ -2,6 +2,21 @@ import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { DEFAULT_DIALOGUE_TOPICS, HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
+const toIsoDateInput = (raw) => {
+  if (!raw) return '';
+  const s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return '';
+};
+const formatStudentPickLabel = (s) => {
+  const parts = [];
+  if (s.ngaySinh) parts.push(s.ngaySinh);
+  if (s.maHs) parts.push(`Mã: ${s.maHs}`);
+  return parts.length > 0 ? `${s.hoTen} (${parts.join(' • ')})` : s.hoTen;
+};
+
 export default function AdminAndHonoredModals({ ctx }) {
   const {
     activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, userRole
@@ -882,7 +897,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                             checked={checked}
                             onChange={() => setDelPickIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
                           />
-                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.hoTen}</span>
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatStudentPickLabel(s)}</span>
                         </label>
                       );
                     })}
@@ -947,7 +962,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                                 >
                                   <option value="">-- Chọn học sinh lớp {currentClass?.ten_lop} --</option>
                                   {clsStudents.map(s => (
-                                    <option key={s.id} value={s.hoTen}>{s.hoTen}</option>
+                                    <option key={s.id} value={s.hoTen}>{formatStudentPickLabel(s)}</option>
                                   ))}
                                 </select>
                               );
@@ -1077,12 +1092,20 @@ export default function AdminAndHonoredModals({ ctx }) {
                             name="nct_adminandhonoredmodals_input_43"
                             required
                             value={hs3totNominateForm.hoTen}
-                            onChange={(e) => setHs3totNominateForm({ ...hs3totNominateForm, hoTen: e.target.value })}
+                            onChange={(e) => {
+                              const picked = dvInClass.find(s => s.hoTen === e.target.value);
+                              const isoDob = picked?.ngaySinh ? toIsoDateInput(picked.ngaySinh) : '';
+                              setHs3totNominateForm({
+                                ...hs3totNominateForm,
+                                hoTen: e.target.value,
+                                ngaySinh: isoDob || hs3totNominateForm.ngaySinh
+                              });
+                            }}
                             style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
                           >
                             <option value="">-- Chọn Đoàn viên của lớp ({dvInClass.length} ĐV) --</option>
                             {dvInClass.map(s => (
-                              <option key={s.id} value={s.hoTen}>{s.hoTen}</option>
+                              <option key={s.id} value={s.hoTen}>{formatStudentPickLabel(s)}</option>
                             ))}
                           </select>
                         );
@@ -1479,12 +1502,19 @@ export default function AdminAndHonoredModals({ ctx }) {
                           id="nct_adminandhonoredmodals_input_73"
                           name="nct_adminandhonoredmodals_input_73"
                           required
-                          value={honoredForm.hoTen}
+                          value={
+                            honoredForm.maHs
+                              ? (candidates.find(s => String(s.maHs) === String(honoredForm.maHs))?.id || '')
+                              : (candidates.find(s => s.hoTen === honoredForm.hoTen)?.id || '')
+                          }
                           onChange={(e) => {
-                            const picked = candidates.find(s => s.hoTen === e.target.value);
+                            const picked = candidates.find(s => String(s.id) === String(e.target.value));
+                            const isoDob = picked?.ngaySinh ? toIsoDateInput(picked.ngaySinh) : '';
                             setHonoredForm({
                               ...honoredForm,
-                              hoTen: e.target.value,
+                              hoTen: picked ? picked.hoTen : '',
+                              maHs: picked ? (picked.maHs || '') : '',
+                              ngaySinh: isoDob || honoredForm.ngaySinh,
                               chuaVaoDoan: picked ? !picked.laDoanVien : honoredForm.chuaVaoDoan
                             });
                           }}
@@ -1492,7 +1522,7 @@ export default function AdminAndHonoredModals({ ctx }) {
                         >
                           <option value="">-- Chọn {isDoanVienOnly ? 'Đoàn viên' : 'học sinh'} ({candidates.length}) --</option>
                           {candidates.map(s => (
-                            <option key={s.id} value={s.hoTen}>{s.hoTen}{s.laDoanVien ? ' (ĐV)' : ''}</option>
+                            <option key={s.id} value={s.id}>{formatStudentPickLabel(s)}{s.laDoanVien ? ' • ĐV' : ''}</option>
                           ))}
                         </select>
                       );

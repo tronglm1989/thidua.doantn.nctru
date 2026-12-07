@@ -299,7 +299,8 @@ export default function HomeTab({ ctx }) {
                 const buildGroupedList = (records) => {
                   const map = {};
                   records.forEach(item => {
-                    const key = `${item.tenLop}_${String(item.hoTen || '').toLowerCase().trim()}`;
+                    const idPart = item.maHs ? `id_${String(item.maHs).trim().toLowerCase()}` : (item.ngaySinh ? `dob_${String(item.ngaySinh).trim()}` : 'non');
+                    const key = `${item.tenLop}_${String(item.hoTen || '').toLowerCase().trim()}_${idPart}`;
                     if (!map[key]) {
                       map[key] = {
                         key,

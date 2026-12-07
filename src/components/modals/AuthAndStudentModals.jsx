@@ -286,6 +286,7 @@ export default function AuthAndStudentModals({ ctx }) {
                           <th style={{ padding: '8px 10px', width: '45px' }}>STT</th>
                           <th style={{ padding: '8px 10px', width: '95px' }}>Mã HS</th>
                           <th style={{ padding: '8px 10px' }}>Họ và Tên</th>
+                          <th style={{ padding: '8px 10px', width: '105px' }}>Ngày sinh</th>
                           <th style={{ padding: '8px 10px', textAlign: 'center', width: '130px' }}>Là Đoàn viên</th>
                         </tr>
                       </thead>
@@ -299,6 +300,7 @@ export default function AuthAndStudentModals({ ctx }) {
                             <td style={{ padding: '8px 10px', color: '#64748b' }}>{idx + 1}</td>
                             <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
                             <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
+                            <td style={{ padding: '8px 10px', color: '#475569', fontSize: '12.5px' }}>{stu.ngaySinh || '—'}</td>
                             <td style={{ padding: '8px 10px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
                               <input id="nct_authandstudentmodals_input_9" name="nct_authandstudentmodals_input_9"
                                 type="checkbox"
@@ -393,10 +395,11 @@ export default function AuthAndStudentModals({ ctx }) {
                       <thead style={{ background: '#f8fafc', position: 'sticky', top: 0 }}>
                         <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
                           <th style={{ padding: '8px 10px', width: '45px', textAlign: 'center' }}>Chọn</th>
-                          <th style={{ padding: '8px 10px', width: '90px' }}>Lớp</th>
+                          <th style={{ padding: '8px 10px', width: '80px' }}>Lớp</th>
                           <th style={{ padding: '8px 10px', width: '95px' }}>Mã HS</th>
                           <th style={{ padding: '8px 10px' }}>Họ và Tên</th>
-                          <th style={{ padding: '8px 10px', width: '130px', textAlign: 'center' }}>Trạng thái</th>
+                          <th style={{ padding: '8px 10px', width: '100px' }}>Ngày sinh</th>
+                          <th style={{ padding: '8px 10px', width: '120px', textAlign: 'center' }}>Trạng thái</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -427,6 +430,7 @@ export default function AuthAndStudentModals({ ctx }) {
                               <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{stu.tenLop}</td>
                               <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
                               <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
+                              <td style={{ padding: '8px 10px', color: '#475569', fontSize: '12.5px' }}>{stu.ngaySinh || '—'}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                                 {alreadyIn ? (
                                   <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>✓ Đã có trong CLB</span>

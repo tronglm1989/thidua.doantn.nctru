@@ -45,7 +45,7 @@ export default function ClubAndLoginModals({ ctx }) {
                       >
                         <option value="">-- Chọn học sinh từ danh sách lớp ({clsStudents.length} HS) --</option>
                         {clsStudents.map(s => (
-                          <option key={s.id} value={s.hoTen}>{s.hoTen}</option>
+                          <option key={s.id} value={s.hoTen}>{s.hoTen}{s.ngaySinh ? ` (${s.ngaySinh})` : (s.maHs ? ` (Mã: ${s.maHs})` : '')}</option>
                         ))}
                       </select>
                     );
@@ -1054,7 +1054,7 @@ export default function ClubAndLoginModals({ ctx }) {
                             <option value="">-- Chọn học sinh từ danh sách lớp ({classStudents.length} HS) --</option>
                             {classStudents.map(stu => (
                               <option key={stu.id} value={stu.id}>
-                                {stu.hoTen}{stu.laDoanVien ? ' (Đoàn viên)' : ''}
+                                {stu.hoTen}{stu.ngaySinh ? ` — ${stu.ngaySinh}` : ''}{stu.laDoanVien ? ' (ĐV)' : ''}
                               </option>
                             ))}
                           </select>

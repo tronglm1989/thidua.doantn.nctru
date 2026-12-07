@@ -949,7 +949,7 @@ export default function NominateTab({ ctx }) {
                                           onChange={() => setDvSelectedIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
                                         />
                                         <span style={{ fontWeight: checked ? 'bold' : 'normal', color: '#0f172a' }}>{s.hoTen}</span>
-                                        <span style={{ fontSize: '11px', color: '#64748b', marginLeft: 'auto' }}>{s.tenLop}</span>
+                                        <span style={{ fontSize: '11px', color: '#64748b', marginLeft: 'auto' }}>{s.ngaySinh ? `${s.ngaySinh} • ` : ''}{s.tenLop}</span>
                                       </label>
                                     );
                                   })}
@@ -977,7 +977,7 @@ export default function NominateTab({ ctx }) {
                                     <select id="nct_nominatetab_input_9" name="nct_nominatetab_input_9" required value={dvHoTen} onChange={(e) => setDvHoTen(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}>
                                       <option value="">-- Chọn Đoàn viên ưu tú từ danh sách Đoàn viên lớp ({dvList.length} ĐV) --</option>
                                       {dvList.map(s => (
-                                        <option key={s.id} value={s.hoTen}>{s.hoTen} ({s.tenLop})</option>
+                                        <option key={s.id} value={s.hoTen}>{s.hoTen}{s.ngaySinh ? ` — ${s.ngaySinh}` : ''} ({s.tenLop})</option>
                                       ))}
                                     </select>
                                   ) : (

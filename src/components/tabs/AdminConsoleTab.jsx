@@ -1289,7 +1289,7 @@ ${parts.join('\n')}
                       </h3>
                       <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.5 }}>
                         Đang lưu trữ: <strong>{masterStudents.length} học sinh</strong> (trong đó có <strong style={{ color: '#16a34a' }}>{totalDv} Đoàn viên</strong>).<br/>
-                        Từ file Excel của trường (hỗ trợ chuẩn <em>STT | ID | Họ tên | Giới tính | Ngày sinh | Lớp học | Đoàn viên</em> — tự động bỏ qua Giới tính & Ngày sinh để bảo mật), chọn <strong>File ➜ Save As ➜ CSV UTF-8 (*.csv)</strong> rồi nạp lên đây.
+                        Từ file Excel của trường (hỗ trợ chuẩn <em>STT | ID | Họ tên | Giới tính | Ngày sinh | Lớp học | Đoàn viên</em> — tự động lưu Mã HS, Họ tên, Ngày sinh, Lớp học & Đoàn viên để phân biệt trùng tên), chọn <strong>File ➜ Save As ➜ CSV UTF-8 (*.csv)</strong> rồi nạp lên đây.
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -1350,6 +1350,13 @@ ${parts.join('\n')}
                       value={newSingleStudentForm.hoTen}
                       onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, hoTen: e.target.value })}
                       style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', flex: '1', minWidth: '180px' }}
+                    />
+                    <input id="nct_adminconsoletab_input_dob" name="nct_adminconsoletab_input_dob"
+                      type="text"
+                      placeholder="Ngày sinh (dd/mm/yyyy)"
+                      value={newSingleStudentForm.ngaySinh || ''}
+                      onChange={e => setNewSingleStudentForm({ ...newSingleStudentForm, ngaySinh: e.target.value })}
+                      style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', width: '150px' }}
                     />
                     <select id="nct_adminconsoletab_select_11" name="nct_adminconsoletab_select_11"
                       value={newSingleStudentForm.lopId}
@@ -1413,6 +1420,7 @@ ${parts.join('\n')}
                           <th style={{ padding: '9px 10px', width: '50px' }}>STT</th>
                           <th style={{ padding: '9px 10px', width: '110px' }}>Mã HS</th>
                           <th style={{ padding: '9px 10px' }}>Họ và Tên</th>
+                          <th style={{ padding: '9px 10px', width: '110px' }}>Ngày sinh</th>
                           <th style={{ padding: '9px 10px', width: '90px' }}>Lớp</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center', width: '130px' }}>Đoàn viên</th>
                           <th style={{ padding: '9px 10px', textAlign: 'center', width: '80px' }}>Thao tác</th>
@@ -1421,7 +1429,7 @@ ${parts.join('\n')}
                       <tbody>
                         {filteredStudents.length === 0 ? (
                           <tr>
-                            <td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
+                            <td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
                               Chưa có dữ liệu học sinh. Hãy bấm <strong>"Nạp Danh Sách Học Sinh (.csv UTF-8)"</strong> ở trên để đổ dữ liệu 58 lớp.
                             </td>
                           </tr>
@@ -1431,6 +1439,7 @@ ${parts.join('\n')}
                               <td style={{ padding: '8px 10px', color: '#64748b' }}>{idx + 1}</td>
                               <td style={{ padding: '8px 10px', fontFamily: 'monospace', color: '#475569' }}>{stu.maHs || '—'}</td>
                               <td style={{ padding: '8px 10px', fontWeight: '600', color: '#1e293b' }}>{stu.hoTen}</td>
+                              <td style={{ padding: '8px 10px', color: '#475569', fontSize: '12.5px' }}>{stu.ngaySinh || '—'}</td>
                               <td style={{ padding: '8px 10px', fontWeight: 'bold', color: '#005baa' }}>{stu.tenLop}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                                 <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', color: stu.laDoanVien ? '#16a34a' : '#64748b' }}>

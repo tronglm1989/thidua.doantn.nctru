@@ -2274,7 +2274,7 @@ const isCurrentClassEligible = (act) => {
   const [studentFilterGrade, setStudentFilterGrade] = useState('all');
   const [studentFilterClass, setStudentFilterClass] = useState('all');
   const [studentSearchQuery, setStudentSearchQuery] = useState('');
-  const [newSingleStudentForm, setNewSingleStudentForm] = useState({ maHs: '', hoTen: '', lopId: 1, laDoanVien: false });
+  const [newSingleStudentForm, setNewSingleStudentForm] = useState({ maHs: '', hoTen: '', ngaySinh: '', lopId: 1, laDoanVien: false });
   const [showTickDoanVienModal, setShowTickDoanVienModal] = useState(false);
   const [tickDoanVienTargetClassId, setTickDoanVienTargetClassId] = useState(null);
   const [isSyncingStudentsCloud, setIsSyncingStudentsCloud] = useState(false);
@@ -2393,6 +2393,7 @@ const isCurrentClassEligible = (act) => {
       tenLop: row.ten_lop || extra.tenLop || '',
       khoi: row.khoi ?? extra.khoi ?? 10,
       hoTen: row.ho_ten || extra.hoTen || '',
+      maHs: extra.maHs || '',
       gioiTinh: row.gioi_tinh || extra.gioiTinh || 'Nam',
       ngaySinh: row.ngay_sinh || extra.ngaySinh || '',
       ngayVaoDoan: row.ngay_vao_doan || extra.ngayVaoDoan || '',
@@ -2588,6 +2589,7 @@ const isCurrentClassEligible = (act) => {
     tenLop: '10A1',
     khoi: 10,
     hoTen: '',
+    maHs: '',
     gioiTinh: 'Nam',
     ngaySinh: '',
     ngayVaoDoan: '',
@@ -3095,7 +3097,8 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
     const map = {};
     const yearStudents = honoredStudents.filter(s => !s.namHoc || s.namHoc === selectedAcademicYear);
     yearStudents.forEach(item => {
-      const key = `${item.tenLop}_${item.hoTen.toLowerCase().trim()}`;
+      const idPart = item.maHs ? `id_${String(item.maHs).trim().toLowerCase()}` : (item.ngaySinh ? `dob_${String(item.ngaySinh).trim()}` : 'non');
+      const key = `${item.tenLop}_${item.hoTen.toLowerCase().trim()}_${idPart}`;
       if (!map[key]) {
         map[key] = {
           key,
@@ -3155,6 +3158,7 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
         tenLop: editItem.tenLop,
         khoi: editItem.khoi,
         hoTen: editItem.hoTen,
+        maHs: editItem.maHs || '',
         gioiTinh: editItem.gioiTinh || 'Nam',
         ngaySinh: editItem.ngaySinh || '',
         ngayVaoDoan: editItem.ngayVaoDoan || '',
@@ -3174,6 +3178,7 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
         tenLop: activeClass.ten_lop,
         khoi: activeClass.khoi,
         hoTen: '',
+        maHs: '',
         gioiTinh: 'Nam',
         ngaySinh: '',
         ngayVaoDoan: '',
@@ -3210,6 +3215,7 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
       tenLop: targetClass.ten_lop,
       khoi: targetClass.khoi,
       hoTen: honoredForm.hoTen.trim(),
+      maHs: honoredForm.maHs || '',
       gioiTinh: honoredForm.gioiTinh,
       ngaySinh: honoredForm.ngaySinh,
       ngayVaoDoan: honoredForm.chuaVaoDoan ? '' : honoredForm.ngayVaoDoan,
@@ -3242,7 +3248,7 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
       danh_muc_ten: recordData.danhMucTen,
       thanh_tich: recordData.thanhTich,
       trang_thai: 'da_duyet',
-      chi_tiet: { ngayNop: recordData.ngayNop }
+      chi_tiet: { ngayNop: recordData.ngayNop, maHs: recordData.maHs || '' }
     }]);
 
     if (!syncRes.ok) {
@@ -3661,6 +3667,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             id: s.id,
             maHs: s.ma_hs || '',
             hoTen: s.ho_ten || '',
+            ngaySinh: s.ngay_sinh || '',
             lopId: s.lop_id,
             tenLop: s.ten_lop || '',
             laDoanVien: Boolean(s.la_doan_vien)
@@ -6200,6 +6207,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           id: s.id,
           maHs: s.ma_hs || '',
           hoTen: s.ho_ten || '',
+          ngaySinh: s.ngay_sinh || '',
           lopId: s.lop_id,
           tenLop: s.ten_lop || '',
           laDoanVien: Boolean(s.la_doan_vien)
@@ -6236,6 +6244,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         id: String(s.id),
         ma_hs: s.maHs || '',
         ho_ten: s.hoTen || '',
+        ngay_sinh: s.ngaySinh || '',
         lop_id: s.lopId,
         ten_lop: s.tenLop || '',
         la_doan_vien: Boolean(s.laDoanVien)
@@ -6332,12 +6341,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   // Tải file CSV mẫu chuẩn UTF-8 cho danh sách học sinh 58 lớp
   const handleDownloadStudentCsvTemplate = () => {
-    const headers = ['STT', 'Ma_HS', 'Ho_Va_Ten', 'Lop', 'La_Doan_Vien'];
+    const headers = ['STT', 'Ma_HS', 'Ho_Va_Ten', 'Ngay_Sinh', 'Lop', 'La_Doan_Vien'];
     const sampleRows = [
-      [1, '261001', 'Nguyễn Văn An', '10A1', 'x'],
-      [2, '261002', 'Trần Thị Bình', '10A1', ''],
-      [3, '261101', 'Lê Hoàng Minh', '11B5', 'x'],
-      [4, '261201', 'Phạm Ngọc Hân', '12D11', 'x']
+      [1, '261001', 'Nguyễn Văn An', '15/03/2011', '10A1', 'x'],
+      [2, '261002', 'Trần Thị Bình', '22/08/2011', '10A1', ''],
+      [3, '261101', 'Lê Hoàng Minh', '10/05/2010', '11B5', 'x'],
+      [4, '261201', 'Phạm Ngọc Hân', '04/11/2009', '12D11', 'x']
     ];
     const csvContent = "\ufeff" + [
       headers.join(','),
@@ -6392,15 +6401,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           ) continue;
 
           // Hỗ trợ:
-          // Kiểu 7 cột: [STT, ID, Họ tên, Giới tính, Ngày sinh, Lớp học, Đoàn viên] (tự bỏ qua Giới tính & Ngày sinh để bảo mật)
+          // Kiểu 7 cột: [STT, ID, Họ tên, Giới tính, Ngày sinh, Lớp học, Đoàn viên]
+          // Kiểu 6 cột: [STT, Ma_HS, Ho_Va_Ten, Ngay_Sinh, Lop, La_Doan_Vien]
           // Kiểu 5 cột: [STT, Ma_HS, Ho_Va_Ten, Lop, La_Doan_Vien]
           // Kiểu 3-4 cột: [STT, Ho_Va_Ten, Lop, La_Doan_Vien]
           let maHs = '';
           let hoTen = '';
+          let ngaySinh = '';
           let lopRaw = '';
           let dvRaw = '';
 
           const matchedClassAtCol5 = findClassMatch(cols[5]);
+          const matchedClassAtCol4 = findClassMatch(cols[4]);
           const matchedClassAtCol3 = findClassMatch(cols[3]);
           const matchedClassAtCol2 = findClassMatch(cols[2]);
           const matchedClassAtCol1 = findClassMatch(cols[1]);
@@ -6408,8 +6420,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           if (matchedClassAtCol5) {
             maHs = cols[1] || '';
             hoTen = cols[2] || '';
+            ngaySinh = cols[4] || '';
             lopRaw = cols[5] || '';
             dvRaw = cols[6] || '';
+          } else if (matchedClassAtCol4) {
+            maHs = cols[1] || '';
+            hoTen = cols[2] || '';
+            ngaySinh = cols[3] || '';
+            lopRaw = cols[4] || '';
+            dvRaw = cols[5] || '';
           } else if (matchedClassAtCol3) {
             maHs = cols[1] || '';
             hoTen = cols[2] || '';
@@ -6441,6 +6460,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             id: stuId,
             maHs,
             hoTen,
+            ngaySinh: ngaySinh || prevStu?.ngaySinh || '',
             lopId: clsObj.id,
             tenLop: clsObj.ten_lop,
             laDoanVien: prevStu ? (dvRaw ? isDv : prevStu.laDoanVien) : isDv
@@ -6473,6 +6493,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             id: String(s.id),
             ma_hs: s.maHs,
             ho_ten: s.hoTen,
+            ngay_sinh: s.ngaySinh || '',
             lop_id: s.lopId,
             ten_lop: s.tenLop,
             la_doan_vien: s.laDoanVien
@@ -6512,6 +6533,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       id: `HS_${clsObj.ten_lop}_${Date.now()}`,
       maHs: newSingleStudentForm.maHs.trim(),
       hoTen: newSingleStudentForm.hoTen.trim(),
+      ngaySinh: (newSingleStudentForm.ngaySinh || '').trim(),
       lopId: clsObj.id,
       tenLop: clsObj.ten_lop,
       laDoanVien: Boolean(newSingleStudentForm.laDoanVien)
@@ -6527,12 +6549,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         id: String(newStu.id),
         ma_hs: newStu.maHs,
         ho_ten: newStu.hoTen,
+        ngay_sinh: newStu.ngaySinh,
         lop_id: newStu.lopId,
         ten_lop: newStu.tenLop,
         la_doan_vien: newStu.laDoanVien
       });
     } catch (err) {}
-    setNewSingleStudentForm({ maHs: '', hoTen: '', lopId: clsObj.id, laDoanVien: false });
+    setNewSingleStudentForm({ maHs: '', hoTen: '', ngaySinh: '', lopId: clsObj.id, laDoanVien: false });
     alert(`✓ Đã thêm học sinh ${newStu.hoTen} vào lớp ${clsObj.ten_lop}!`);
   };
 

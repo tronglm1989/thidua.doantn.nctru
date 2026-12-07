@@ -1062,7 +1062,7 @@ export default function ActivitiesTab({ ctx }) {
                                                     checked={checked}
                                                     onChange={() => setActPickIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
                                                   />
-                                                  <span>{s.hoTen}</span>
+                                                  <span>{s.hoTen}{s.ngaySinh ? ` (${s.ngaySinh})` : ''}</span>
                                                 </label>
                                               );
                                             })}
