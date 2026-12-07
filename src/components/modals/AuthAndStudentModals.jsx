@@ -4,7 +4,7 @@ import { CRITERIA_GROUPS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function AuthAndStudentModals({ ctx }) {
   const {
-    adminResetMsg, adminSelectedClbId, bchProfile, fetchClassStudentsFromCloud, isLoadingClassStudents, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
+    adminResetMsg, adminSelectedClbId, bchProfile, fetchClassStudentsFromCloud, isLoadingClassStudents, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, getLiveClassOrg, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
   } = ctx;
 
   const [tickDvStatusFilter, setTickDvStatusFilter] = useState('all');
@@ -833,9 +833,39 @@ export default function AuthAndStudentModals({ ctx }) {
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
-                    Điểm cho lớp hoàn thành.
+                    {newActForm.cachTinhDiem === 'ty_le' ? 'Điểm tối đa khi đạt 100%.' : 'Điểm cho lớp hoàn thành.'}
                   </div>
                 </div>
+              </div>
+
+              {/* v121: HÌNH THỨC TÍNH ĐIỂM THEO TỶ LỆ % (CÁCH 2) */}
+              <div style={{ marginBottom: '14px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', padding: '10px 12px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0369a1', marginBottom: '6px' }}>
+                  📊 Hình thức chấm điểm hoạt động:
+                </div>
+                <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <label style={{ fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <input type="radio" name="cachTinhDiem" checked={(newActForm.cachTinhDiem || 'co_dinh') === 'co_dinh'} onChange={() => setNewActForm({ ...newActForm, cachTinhDiem: 'co_dinh' })} />
+                    <span>Điểm cố định / Xét giải</span>
+                  </label>
+                  <label style={{ fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', color: '#005baa' }}>
+                    <input type="radio" name="cachTinhDiem" checked={newActForm.cachTinhDiem === 'ty_le'} onChange={() => setNewActForm({ ...newActForm, cachTinhDiem: 'ty_le', mauSoTyLe: newActForm.mauSoTyLe || 'doan_vien' })} />
+                    <span>Tính tỷ lệ thuận theo % tham gia (Nghị quyết, Pháp luật...)</span>
+                  </label>
+                </div>
+                {newActForm.cachTinhDiem === 'ty_le' && (
+                  <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #7dd3fc', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '12px' }}>
+                    <span style={{ fontWeight: 'bold', color: '#0c4a6e' }}>Mẫu số tính %:</span>
+                    <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <input type="radio" name="mauSoTyLe" checked={(newActForm.mauSoTyLe || 'doan_vien') === 'doan_vien'} onChange={() => setNewActForm({ ...newActForm, mauSoTyLe: 'doan_vien' })} />
+                      <span>Tổng số Đoàn viên lớp</span>
+                    </label>
+                    <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <input type="radio" name="mauSoTyLe" checked={newActForm.mauSoTyLe === 'si_so'} onChange={() => setNewActForm({ ...newActForm, mauSoTyLe: 'si_so' })} />
+                      <span>Tổng sĩ số học sinh cả lớp</span>
+                    </label>
+                  </div>
+                )}
               </div>
 
               <div style={{ marginBottom: '18px' }}>
@@ -1316,7 +1346,9 @@ export default function AuthAndStudentModals({ ctx }) {
                     <th style={{ padding: '10px 8px', width: '40px', textAlign: 'center' }}>STT</th>
                     <th style={{ padding: '10px', width: '130px' }}>Chi đoàn</th>
                     <th style={{ padding: '10px', width: '100px', textAlign: 'center' }}>Tham gia?</th>
-                    <th style={{ padding: '10px', width: '170px' }}>Xếp loại giải thưởng</th>
+                    <th style={{ padding: '10px', width: '190px' }}>
+                      {resultActTarget.cachTinhDiem === 'ty_le' ? 'Số tham gia / % đạt được' : 'Xếp loại giải thưởng'}
+                    </th>
                     <th style={{ padding: '10px', width: '110px' }}>Điểm cộng (+đ)</th>
                     <th style={{ padding: '10px' }}>Ghi chú thành tích / Tiết mục</th>
                   </tr>
@@ -1350,6 +1382,42 @@ export default function AuthAndStudentModals({ ctx }) {
                           />
                         </td>
                         <td style={{ padding: '8px 10px' }}>
+                          {resultActTarget.cachTinhDiem === 'ty_le' ? (() => {
+                            const org = getLiveClassOrg ? getLiveClassOrg(cls.id) : { siSo: 45, soDoanVien: 45 };
+                            const denom = (resultActTarget.mauSoTyLe === 'si_so') ? (org.siSo || 45) : (org.soDoanVien || org.siSo || 45);
+                            const pct = rowData.tyLePhanTram !== undefined ? rowData.tyLePhanTram : (rowData.thamGia ? 100 : 0);
+                            return (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px' }}>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={denom}
+                                  placeholder="SL"
+                                  value={rowData.soThamGia !== undefined ? rowData.soThamGia : ''}
+                                  onChange={(e) => {
+                                    const qty = Math.max(0, parseInt(e.target.value, 10) || 0);
+                                    const calcPct = denom > 0 ? Math.min(100, Number(((qty / denom) * 100).toFixed(1))) : 0;
+                                    const calcScore = Number(((resultActTarget.diemCong || 0) * (calcPct / 100)).toFixed(2));
+                                    setResultFormMap(prev => ({
+                                      ...prev,
+                                      [cls.id]: {
+                                        ...(prev[cls.id] || {}),
+                                        thamGia: qty > 0,
+                                        soThamGia: qty,
+                                        tongMauSo: denom,
+                                        tyLePhanTram: calcPct,
+                                        diemCong: calcScore,
+                                        ghiChu: `${qty}/${denom} (${calcPct}%)`
+                                      }
+                                    }));
+                                  }}
+                                  style={{ width: '52px', padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1', textAlign: 'center' }}
+                                />
+                                <span style={{ color: '#64748b' }}>/{denom}</span>
+                                <span style={{ fontWeight: 'bold', color: '#005baa', marginLeft: '4px' }}>({pct}%)</span>
+                              </div>
+                            );
+                          })() : (
                           <select id="nct_authandstudentmodals_select_46" name="nct_authandstudentmodals_select_46"
                             disabled={!rowData.thamGia}
                             value={rowData.giaiThuong || 'KhongGiai'}
@@ -1383,6 +1451,7 @@ export default function AuthAndStudentModals({ ctx }) {
                             <option value="PhongTrao">🏅 Giải Phong Trào</option>
                             <option value="XuatSac">⭐ Tập Thể Xuất Sắc</option>
                           </select>
+                          )}
                         </td>
                         <td style={{ padding: '8px 10px' }}>
                           <input id="nct_authandstudentmodals_input_47" name="nct_authandstudentmodals_input_47"

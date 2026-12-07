@@ -9,9 +9,12 @@ import {
   DEFAULT_ACTIVITY_REGISTRATIONS, DEFAULT_ACTIVITY_RESULTS, DEFAULT_AUDIT_LOGS,
   DEFAULT_APPEALS, validateGoogleDriveLink, getActivityDeadlineInfo,
   DEFAULT_DIALOGUE_TOPICS, DEFAULT_DIALOGUE_EVENTS, DEFAULT_DIALOGUE_DELEGATES,
-  DEFAULT_DIALOGUES, DEFAULT_ACTIVITY_ROSTER
+  DEFAULT_DIALOGUES, DEFAULT_ACTIVITY_ROSTER, getAcademicWeeksForYear
 } from './data/criteriaAndYears';
-import { syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData, flushPendingSyncs, subscribeSyncStatus, hasPendingSyncKey } from './services/systemSyncService';
+import {
+  syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData, flushPendingSyncs, subscribeSyncStatus, hasPendingSyncKey,
+  fetchTablePaginated, upsertClubSessionToDb, deleteClubSessionFromDb, upsertDialogueToDb, upsertAppealToDb, insertAuditLogToDb
+} from './services/systemSyncService';
 import { hashPassword, verifyPassword, createAuthSession, clearAuthSession, getAuthSession } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
 import NavTabBar from './components/NavTabBar';
@@ -30,7 +33,63 @@ import ClubAndLoginModals from './components/modals/ClubAndLoginModals';
 import AdminAndHonoredModals from './components/modals/AdminAndHonoredModals';
 import Footer from './components/Footer';
 
+// v121: Helper chuẩn hóa & phân biệt học sinh trùng tên (theo Mã HS hoặc Họ tên + Ngày sinh + Lớp)
+const normStuText = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const getStudentUniqueKey = (s) => {
+  if (!s) return '';
+  const ma = String(s.maHs || s.ma_hs || '').trim().toLowerCase();
+  if (ma) return `ma:${ma}`;
+  const name = normStuText(s.hoTen || s.ho_ten);
+  const dob = String(s.ngaySinh || s.ngay_sinh || '').trim();
+  const cls = String(s.lopId || s.lop_id || normStuText(s.tenLop || s.ten_lop || '')).trim();
+  return `n:${name}|d:${dob}|c:${cls}`;
+};
+const isSameStudent = (a, b) => {
+  if (!a || !b) return false;
+  const maA = String(a.maHs || a.ma_hs || '').trim().toLowerCase();
+  const maB = String(b.maHs || b.ma_hs || '').trim().toLowerCase();
+  if (maA && maB) return maA === maB;
+  const nameA = normStuText(a.hoTen || a.ho_ten);
+  const nameB = normStuText(b.hoTen || b.ho_ten);
+  if (!nameA || nameA !== nameB) return false;
+  const dobA = String(a.ngaySinh || a.ngay_sinh || '').trim();
+  const dobB = String(b.ngaySinh || b.ngay_sinh || '').trim();
+  if (dobA && dobB && dobA !== dobB) return false;
+  const clsA = String(a.lopId || a.lop_id || normStuText(a.tenLop || a.ten_lop || '')).trim();
+  const clsB = String(b.lopId || b.lop_id || normStuText(b.tenLop || b.ten_lop || '')).trim();
+  if (clsA && clsB && clsA !== clsB) return false;
+  return true;
+};
+
 export default function App() {
+  // v121: Danh mục năm học động (hỗ trợ Kết chuyển năm học mới)
+  const [academicYearsList, setAcademicYearsList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_academic_years_list');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return ACADEMIC_YEARS;
+  });
+
+  // v121: Công tắc Bật/Tắt quyền Nhập bổ sung lịch CLB quá khứ
+  const [clbBackfillConfig, setClbBackfillConfig] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_clb_backfill_config');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return { isOpen: false, autoCloseDate: '' };
+  });
+
+  // v121: Bộ lọc công khai Trang chủ (Kỷ luật tuần & Giải thưởng VI.6)
+  const [selectedPublicDiscWeek, setSelectedPublicDiscWeek] = useState('LATEST');
+  const [publicPrizesExpanded, setPublicPrizesExpanded] = useState(false);
+  const [publicPrizeFilterGrade, setPublicPrizeFilterGrade] = useState('all');
+  const [publicPrizeFilterCap, setPublicPrizeFilterCap] = useState('all');
+  const [publicPrizeSearch, setPublicPrizeSearch] = useState('');
+
 
   // =========================================================================
   // STATE VÀ HANDLER: ĐỐI THOẠI LÃNH ĐẠO VÀ HỌC SINH
@@ -500,7 +559,10 @@ export default function App() {
 
     setActivityRoster(prev => {
       const filtered = prev.filter(r => !(r.actId === actId && r.lopId === currentClass.id));
-      return [...filtered, ...newItems];
+      const nextRoster = [...filtered, ...newItems];
+      try { localStorage.setItem('nct_activity_roster_2026_2027', JSON.stringify(nextRoster)); } catch (e) {}
+      syncStateToSupabase('activity_roster', nextRoster);
+      return nextRoster;
     });
 
     setClassRegData(prev => ({
@@ -532,7 +594,10 @@ export default function App() {
 
     setActivityRoster(prev => {
       const filtered = prev.filter(r => !(r.actId === actId && r.lopId === currentClass.id));
-      return [...filtered, ...newItems];
+      const nextRoster = [...filtered, ...newItems];
+      try { localStorage.setItem('nct_activity_roster_2026_2027', JSON.stringify(nextRoster)); } catch (e) {}
+      syncStateToSupabase('activity_roster', nextRoster);
+      return nextRoster;
     });
 
     setClassRegData(prev => ({
@@ -610,11 +675,19 @@ export default function App() {
     }
 
     const topicObj = DEFAULT_DIALOGUE_TOPICS.find(t => t.id === newDialogueForm.chuDe) || DEFAULT_DIALOGUE_TOPICS[0];
-    const rawSender = newDialogueForm.nguoiGui.trim() || (userRole === 'chidoan' && currentClass ? `Chi đoàn ${currentClass.ten_lop}` : 'Đoàn viên học sinh');
-    const senderDisplay = newDialogueForm.isAnonymous 
-      ? (userRole === 'chidoan' && currentClass ? `Học sinh Khối ${currentClass.khoi}` : 'Đoàn viên học sinh')
+    const guestCls = newDialogueForm.guestLopId
+      ? DEFAULT_CLASSES.find(c => String(c.id) === String(newDialogueForm.guestLopId))
+      : null;
+    const effectiveCls = (userRole === 'chidoan' && currentClass) ? currentClass : guestCls;
+    const effectiveKhoi = effectiveCls ? effectiveCls.khoi : (parseInt(newDialogueForm.guestKhoi, 10) || 10);
+
+    const rawSender = newDialogueForm.nguoiGui.trim() || (effectiveCls ? `Học sinh ${effectiveCls.ten_lop}` : 'Đoàn viên học sinh');
+    const senderDisplay = newDialogueForm.isAnonymous
+      ? (effectiveCls ? `Học sinh ẩn danh (Khối ${effectiveKhoi})` : `Học sinh ẩn danh`)
       : rawSender;
 
+    // v121: Nếu gửi từ Cổng công khai chưa đăng nhập => mặc định 'cho_duyet' (chỉ Admin/BGH thấy, khi duyệt trả lời mới chọn công khai)
+    const isGuestPublic = !userRole;
     const newObj = {
       id: Date.now(),
       dot: newDialogueForm.dot,
@@ -626,19 +699,19 @@ export default function App() {
       isAnonymous: Boolean(newDialogueForm.isAnonymous),
       nguoiGuiGoc: rawSender,
       nguoiGui: senderDisplay,
-      lopId: userRole === 'chidoan' && currentClass ? currentClass.id : null,
-      lopTen: userRole === 'chidoan' && currentClass ? currentClass.ten_lop : 'Toàn trường',
-      khoi: userRole === 'chidoan' && currentClass ? currentClass.khoi : 10,
+      lopId: effectiveCls ? effectiveCls.id : null,
+      lopTen: effectiveCls ? effectiveCls.ten_lop : `Khối ${effectiveKhoi}`,
+      khoi: effectiveKhoi,
       ngayGui: new Date().toLocaleString('vi-VN'),
       trangThai: 'cho_tiep_nhan',
-      phamViPhanHoi: 'cong_khai',
+      phamViPhanHoi: isGuestPublic ? 'cho_duyet' : 'cong_khai',
       traLoi: null
     };
 
     setDialogueList(prev => {
       const next = [newObj, ...prev];
       try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(next)); } catch (e) {}
-      syncStateToSupabase('dialogue_list', next);
+      upsertDialogueToDb(newObj, selectedAcademicYear);
       return next;
     });
     setShowNewDialogueModal(false);
@@ -685,8 +758,9 @@ export default function App() {
         }
         return item;
       });
+      const updatedItem = next.find(x => x.id === selectedDialogueForReply.id);
+      if (updatedItem) upsertDialogueToDb(updatedItem, selectedAcademicYear);
       try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(next)); } catch (e) {}
-      syncStateToSupabase('dialogue_list', next);
       return next;
     });
 
@@ -1196,6 +1270,17 @@ const isCurrentClassEligible = (act) => {
     setActMsg({ type: '', text: '' });
     if (!currentClass) return;
 
+    const isEditUpdate = Boolean(activityRegistrations?.[actId]?.[currentClass.id]);
+    const isLienMinh = Boolean(classRegData.isLienMinh);
+    const lienMinhIds = isLienMinh
+      ? Array.from(new Set([currentClass.id, ...(classRegData.lienMinhLopIds || []).map(Number)].filter(Boolean)))
+      : [];
+    if (isLienMinh && lienMinhIds.length < 2) {
+      alert('⚠️ Nếu đăng ký theo Đội Liên minh, vui lòng chọn thêm ít nhất 01 Chi đoàn phối hợp!');
+      return;
+    }
+    const lienMinhNames = lienMinhIds.map(lid => DEFAULT_CLASSES.find(c => c.id === lid)?.ten_lop).filter(Boolean);
+
     const newRecord = {
       lopId: currentClass.id,
       tenLop: currentClass.ten_lop,
@@ -1204,6 +1289,9 @@ const isCurrentClassEligible = (act) => {
       sdt: classRegData.sdt || currentClass.sdt || '',
       linkMinhChung: classRegData.linkMinhChung || '',
       ghiChu: classRegData.ghiChu || '',
+      isLienMinh,
+      lienMinhLopIds: lienMinhIds,
+      lienMinhTenLops: lienMinhNames,
       thoiGian: new Date().toLocaleString('vi-VN'),
       trangThai: 'hop_le'
     };
@@ -1235,7 +1323,7 @@ const isCurrentClassEligible = (act) => {
       });
     } catch (err) {}
 
-    setActMsg({ type: 'success', text: `✓ Chi đoàn ${currentClass.ten_lop} đã nộp đăng ký tham gia thành công!` });
+    setActMsg({ type: 'success', text: isEditUpdate ? `✓ Chi đoàn ${currentClass.ten_lop} đã cập nhật lại thông tin đăng ký thành công!` : `✓ Chi đoàn ${currentClass.ten_lop} đã nộp đăng ký tham gia thành công!` });
     setTimeout(() => setActMsg({ type: '', text: '' }), 4500);
   };
 
@@ -1445,6 +1533,9 @@ const isCurrentClassEligible = (act) => {
       diaDiem: newActForm.diaDiem,
       tieuChiLienKet: newActForm.tieuChiLienKet,
       diemCong: parseFloat(newActForm.diemCong) || 1.0,
+      cachTinhDiem: newActForm.cachTinhDiem || 'co_dinh',
+      mauSoTyLe: newActForm.mauSoTyLe || 'doan_vien',
+      namHoc: selectedAcademicYear,
       moTa: newActForm.moTa,
       trangThai: calculatedStatus,
       isPastActivity: Boolean(newActForm.isPastActivity)
@@ -1955,17 +2046,7 @@ const isCurrentClassEligible = (act) => {
       const saved = localStorage.getItem('nct_discipline_weekly_scores_2026_2027');
       if (saved) return JSON.parse(saved);
     } catch(e) {}
-    // Mẫu khởi tạo điểm kỷ luật tuần 1 & 2 để bảng nề nếp hiển thị trực quan
-    const init = {
-      'HK1-T01': { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} },
-      'HK1-T02': { isSkipped: false, lyDoBoQua: '', scores: {}, ghiChu: {} }
-    };
-    DEFAULT_CLASSES.forEach(c => {
-      const basePts = c.id % 7 === 0 ? 94.0 : (c.id % 5 === 0 ? 96.5 : (c.id % 3 === 0 ? 98.0 : 100.0));
-      init['HK1-T01'].scores[c.id] = basePts;
-      init['HK1-T02'].scores[c.id] = Math.min(100.0, basePts + 1.0);
-    });
-    return init;
+    return {};
   });
 
     // Trạng thái Công bố Điểm Toàn Diện (Kỷ luật x3 + Học tập x3 + Phong trào x1) do Trợ lý thanh niên quyết định
@@ -2214,7 +2295,8 @@ const isCurrentClassEligible = (act) => {
       isSuspended: false,
       lyDo: 'Toàn trường tập trung hoạt động chung / Nghỉ thi học kỳ',
       thoiGianApDung: 'Tuần này',
-      ghiChu: 'Theo chỉ đạo của Ban Giám hiệu và Đoàn trường'
+      ghiChu: 'Theo chỉ đạo của Ban Giám hiệu và Đoàn trường',
+      suspendedWeeks: []
     };
   });
   const [clbMembers, setClbMembers] = useState(() => {
@@ -2439,11 +2521,8 @@ const isCurrentClassEligible = (act) => {
 
   const fetchVinhDanhFromSupabase = async () => {
     try {
-      const { data, error } = await supabase
-        .from('vinh_danh_hoc_sinh')
-        .select('*')
-        .order('id', { ascending: false });
-      if (error || !Array.isArray(data)) return;
+      const data = await fetchTablePaginated('vinh_danh_hoc_sinh', '*', {}, 'id', false);
+      if (!Array.isArray(data) || data.length === 0) return;
       const honoredRows = [];
       const hs3totRows = [];
       const dvRows = [];
@@ -2542,13 +2621,19 @@ const isCurrentClassEligible = (act) => {
   const [partyNomineesList, setPartyNomineesList] = useState(() => {
     try {
       const local = localStorage.getItem('nct_party_nominees_2026_2027');
-      if (local) return JSON.parse(local);
+      if (local) {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed)) {
+          // v121: Loại bỏ 3 dữ liệu mẫu giả cũ nếu còn tồn tại
+          return parsed.filter(p => !(
+            (p.id === 1 && p.hoTen === 'Nguyễn Văn An' && p.tenLop === '12A1') ||
+            (p.id === 2 && p.hoTen === 'Trần Thị Bích' && p.tenLop === '11B6') ||
+            (p.id === 3 && p.hoTen === 'Lê Hoàng Nam' && p.tenLop === '10A1')
+          ));
+        }
+      }
     } catch (e) {}
-    return [
-      { id: 1, lopId: 39, tenLop: '12A1', khoi: 12, hoTen: 'Nguyễn Văn An', thanhTich: 'Học sinh 3 tốt cấp Thành phố, đoàn viên xuất sắc' },
-      { id: 2, lopId: 25, tenLop: '11B6', khoi: 11, hoTen: 'Trần Thị Bích', thanhTich: 'Giải Nhì HSG Thành phố môn Lịch sử' },
-      { id: 3, lopId: 1, tenLop: '10A1', khoi: 10, hoTen: 'Lê Hoàng Nam', thanhTich: 'Thủ khoa tuyển sinh lớp 10, gương Thanh niên tiên tiến' }
-    ];
+    return [];
   });
   const [reviewSaveStatus, setReviewSaveStatus] = useState('');
   const [activeTab, setActiveTab] = useState('home'); // 'home', 'scores', 'clubs', 'nominate', 'leaderboard'
@@ -3783,7 +3868,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       // 2e. Tải toàn bộ dữ liệu thi đua từ bảng du_lieu_he_thong trên CSDL
       (async () => {
       try {
-        const { data: dbSysData } = await supabase.from('du_lieu_he_thong').select('key_id, data');
+        const dbSysData = await fetchTablePaginated('du_lieu_he_thong', 'key_id, data');
         if (dbSysData && dbSysData.length > 0) {
           const scorePatches = {};
           const reviewPatches = {};
@@ -3872,6 +3957,18 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } else if (k === 'dialogue_class_confirmed' && typeof d === 'object') {
               setClassConfirmedDialogue(d);
               try { localStorage.setItem('nct_dialogue_confirmed_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'academic_years_list' && Array.isArray(d) && d.length > 0) {
+              setAcademicYearsList(d);
+              try { localStorage.setItem('nct_academic_years_list', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'clb_backfill_config' && typeof d === 'object') {
+              setClbBackfillConfig(d);
+              try { localStorage.setItem('nct_clb_backfill_config', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'party_nominees_list' && Array.isArray(d)) {
+              setPartyNomineesList(d);
+              try { localStorage.setItem('nct_party_nominees_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'activity_roster' && Array.isArray(d)) {
+              setActivityRoster(d);
+              try { localStorage.setItem('nct_activity_roster_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k.startsWith('bch_auth_') && typeof d === 'object') {
               const uname = k.replace('bch_auth_', '');
               bchAuthPatches[uname] = d;
@@ -3948,6 +4045,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               return nextList;
             });
           }
+        }
+      } catch (e) {}
+      })(),
+
+      // 2g. v121: Tải 4 bảng chuyên biệt mới (tránh ghi đè chéo & hỗ trợ nhiều năm học)
+      (async () => {
+      try {
+        const [dbClbSess, dbDialogues, dbAppeals, dbAudits] = await Promise.all([
+          fetchTablePaginated('lich_sinh_hoat_clb', '*', {}, 'id', false),
+          fetchTablePaginated('y_kien_doi_thoai', '*', {}, 'id', false),
+          fetchTablePaginated('don_phuc_khao', '*', {}, 'id', false),
+          fetchTablePaginated('nhat_ky_tham_dinh', '*', {}, 'id', false)
+        ]);
+        if (Array.isArray(dbClbSess) && dbClbSess.length > 0) {
+          const mapped = dbClbSess.map(r => ({ ...(r.chi_tiet || {}), id: r.id, namHoc: r.nam_hoc, clbId: r.clb_id, tuanThu: r.tuan_thu, ngay: r.ngay, gio: r.gio, loaiLich: r.loai_lich, nhapBoSung: Boolean(r.nhap_bo_sung), trangThai: r.trang_thai }));
+          setClbSessions(mapped);
+          try { localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(mapped)); } catch (err) {}
+        }
+        if (Array.isArray(dbDialogues) && dbDialogues.length > 0) {
+          const mapped = dbDialogues.map(r => ({ ...(r.chi_tiet || {}), id: r.id, namHoc: r.nam_hoc, dot: r.dot, chuDe: r.chu_de, lopId: r.lop_id, lopTen: r.ten_lop, khoi: r.khoi, trangThai: r.trang_thai, phamViPhanHoi: r.pham_vi_phan_hoi }));
+          setDialogueList(mapped);
+          try { localStorage.setItem('nct_dialogue_list_2026_2027', JSON.stringify(mapped)); } catch (err) {}
+        }
+        if (Array.isArray(dbAppeals) && dbAppeals.length > 0) {
+          const mapped = dbAppeals.map(r => ({ ...(r.chi_tiet || {}), id: r.id, namHoc: r.nam_hoc, lopId: r.lop_id, tenLop: r.ten_lop, tieuChiMa: r.tieu_chi_ma, trangThai: r.trang_thai }));
+          setAppealsList(mapped);
+        }
+        if (Array.isArray(dbAudits) && dbAudits.length > 0) {
+          const mapped = dbAudits.map(r => ({ ...(r.chi_tiet || {}), id: r.id, namHoc: r.nam_hoc, lopId: r.lop_id, tenLop: r.ten_lop, tieuChiMa: r.tieu_chi_ma, nguoiThucHien: r.nguoi_thuc_hien }));
+          setAuditLogs(mapped);
         }
       } catch (e) {}
       })(),
@@ -4827,10 +4954,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       if (localStr) savedAuth = JSON.parse(localStr);
     } catch (e) {}
 
-    const validPasses = [targetClb.matKhau, savedAuth?.matKhau, '123456', 'NCT@2026', `NCT@${targetClb.ma.toLowerCase()}`].filter(Boolean);
+    const enteredClbPass = String(clbLoginPass || '').trim();
+    if (!enteredClbPass) {
+      setLoginError('Vui lòng nhập mật khẩu Chủ nhiệm Câu lạc bộ!');
+      return;
+    }
+    const defaultClbPasses = new Set(['123456', 'NCT@2026', `NCT@${targetClb.ma.toLowerCase()}`]);
+    const customPass = savedAuth?.matKhau || (targetClb.daKichHoat ? targetClb.matKhau : null);
+    const hasCustomClbPass = Boolean(customPass && !defaultClbPasses.has(String(customPass).trim()));
+    const validPasses = hasCustomClbPass
+      ? [customPass]
+      : [targetClb.matKhau, savedAuth?.matKhau, '123456', 'NCT@2026', `NCT@${targetClb.ma.toLowerCase()}`].filter(Boolean);
     let isClbPassOk = false;
     for (const vp of validPasses) {
-      if (await verifyPassword(clbLoginPass.trim(), vp)) { isClbPassOk = true; break; }
+      if (await verifyPassword(enteredClbPass, vp)) { isClbPassOk = true; break; }
     }
 
     if (isClbPassOk) {
@@ -5008,10 +5145,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
-  // CLB: Đăng ký lịch sinh hoạt tuần mới
+  // CLB: Đăng ký lịch sinh hoạt tuần mới (v121: kiểm soát nhập bổ sung & khóa tuần nghỉ đồng loạt)
   const handleAddSessionSubmit = (e) => {
     e.preventDefault();
     const isOff = newSessionForm.loaiLich === 'nghi_sinh_hoat';
+    const isBackfillCheck = Boolean(newSessionForm.nhapBoSung) && !isOff;
+    const selWeekName = newSessionForm.tuanThu || 'Tuần 01';
+    const activeWks = getAcademicWeeksForYear(selectedAcademicYear);
+    const matchedWeekObj = activeWks.find(w => w.ten === selWeekName);
+    const suspendedWeeksArr = Array.isArray(clbGlobalSuspension?.suspendedWeeks) ? clbGlobalSuspension.suspendedWeeks : [];
+
+    if (userRole === 'clb' && isBackfillCheck) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const isAutoExpired = Boolean(clbBackfillConfig?.autoCloseDate && todayIso > clbBackfillConfig.autoCloseDate);
+      if (!clbBackfillConfig?.isOpen || isAutoExpired) {
+        alert('🔒 Cổng "Nhập bổ sung tuần đã qua" hiện đang KHÓA theo quy định của Đoàn trường. Vui lòng liên hệ Trợ lý Thanh niên nếu cần mở bổ sung!');
+        return;
+      }
+      if (!String(newSessionForm.linkMinhChung || '').trim()) {
+        alert('⚠️ Khi nhập bổ sung tuần đã qua, CLB bắt buộc phải đính kèm Link minh chứng (ảnh chụp/danh sách điểm danh)!');
+        return;
+      }
+    }
+    if (!isOff && matchedWeekObj && (matchedWeekObj.isHoliday || suspendedWeeksArr.includes(matchedWeekObj.id))) {
+      alert(`⛔ ${matchedWeekObj.ten} nằm trong danh sách TUẦN NGHỈ SINH HOẠT ĐỒNG LOẠT toàn trường nên không thể đăng ký hoặc nhập bổ sung lịch sinh hoạt!`);
+      return;
+    }
     if (!isOff && !newSessionForm.noiDung.trim()) return;
     const targetClbId = userRole === 'clb' ? (currentClb?.id || 1) : adminSelectedClbId;
     const activeMembersCount = clbMembers.filter(m => String(m.clbId) === String(targetClbId)).length || 0;
@@ -5041,6 +5200,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       tongSo: parsedTongSo,
       linkMinhChung: isBackfill ? (newSessionForm.linkMinhChung || '').trim() : '',
       danhGia: isOff ? 'Báo nghỉ đúng quy định' : (isBackfill ? (newSessionForm.danhGia || '').trim() : ''),
+      namHoc: selectedAcademicYear,
       trangThai: 'cho_duyet'
     };
 
@@ -5049,7 +5209,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       try {
         localStorage.setItem('nct_clb_sessions_2026_2027', JSON.stringify(updated));
       } catch (err) {}
-      syncStateToSupabase('clb_sessions', updated);
+      upsertClubSessionToDb(newSess, selectedAcademicYear);
       return updated;
     });
     setShowAddSessionModal(false);
@@ -5439,8 +5599,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
       }
 
-      // 3. Mật khẩu mặc định khởi tạo ban đầu (123456 hoặc tên lớp viết thường)
-      if (loginPass === '123456' || loginPass === cls.ten_lop.toLowerCase() || loginPass === '') {
+      // 3. v121: Chặn đăng nhập khi để trống mật khẩu; chỉ cho dùng pass mặc định nếu lớp CHƯA kích hoạt đổi pass
+      const enteredCdPass = String(loginPass || '').trim();
+      if (!enteredCdPass) {
+        setLoginError(`Vui lòng nhập mật khẩu Chi đoàn ${cls.ten_lop}!`);
+        return;
+      }
+      if (enteredCdPass === '123456' || enteredCdPass.toLowerCase() === cls.ten_lop.toLowerCase()) {
         createAuthSession('chidoan', cls.id, cls.ten_lop);
         setUserRole('chidoan');
         setCurrentClass(cls);
@@ -5724,9 +5889,81 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
   };
 
-  // Tính chuỗi 4 tuần liên tục đạt 100đ Kỷ luật cho mục VI.5 (+1.0đ/lần, tối đa 2.0đ) - bỏ qua tuần không tính thi đua
+  // v121: Tính tự động Mục IV.5 từ Vinh danh HS tiêu biểu (Phương án 1: 1 tháng = 1.0đ, 2 tháng = 2.0đ, >=3 tháng = 3.0đ mỗi kỳ; cả năm = TB 2 kỳ)
+  const getIv5AutoStats = (clsId, targetPeriod = null) => {
+    const clsObj = classesList.find(c => String(c.id) === String(clsId)) || DEFAULT_CLASSES.find(c => String(c.id) === String(clsId));
+    const clsName = clsObj?.ten_lop || '';
+    const yearHonored = (honoredStudents || []).filter(s =>
+      (!s.namHoc || s.namHoc === selectedAcademicYear) &&
+      (String(s.lopId) === String(clsId) || (clsName && s.tenLop === clsName))
+    );
+    const hk1Months = new Set();
+    const hk2Months = new Set();
+    yearHonored.forEach(s => {
+      const m = parseInt(s.thang, 10);
+      if ([9, 10, 11, 12, 1].includes(m)) hk1Months.add(m);
+      else if ([2, 3, 4, 5].includes(m)) hk2Months.add(m);
+    });
+    const calcSem = (cnt) => cnt >= 3 ? 3.0 : (cnt === 2 ? 2.0 : (cnt === 1 ? 1.0 : 0));
+    const hk1Score = calcSem(hk1Months.size);
+    const hk2Score = calcSem(hk2Months.size);
+    const hasHk2 = hk2Months.size > 0;
+    const periodToUse = targetPeriod || leaderboardPeriod;
+    let finalScore = hk1Score;
+    if (periodToUse === 'HK1') finalScore = hk1Score;
+    else if (periodToUse === 'HK2') finalScore = hk2Score;
+    else finalScore = hasHk2 ? Number(((hk1Score + hk2Score) / 2).toFixed(2)) : hk1Score;
+
+    return {
+      hasData: hk1Months.size > 0 || hk2Months.size > 0,
+      hk1Months: hk1Months.size,
+      hk2Months: hk2Months.size,
+      hk1Score,
+      hk2Score,
+      score: Math.min(3.0, finalScore)
+    };
+  };
+
+  // v121: Tính điểm Mục VI.2 (Học sinh 3 tốt 4 cấp, chặn cộng trùng nhiều cấp cho cùng 1 HS — chỉ lấy mức cao nhất/HS)
+  const getVi2Hs3TotStats = (clsId) => {
+    const clsObj = classesList.find(c => String(c.id) === String(clsId)) || DEFAULT_CLASSES.find(c => String(c.id) === String(clsId));
+    const clsName = clsObj?.ten_lop || '';
+    const approved = (hs3totList || []).filter(h =>
+      (!h.namHoc || h.namHoc === selectedAcademicYear) &&
+      (String(h.lopId) === String(clsId) || (clsName && h.tenLop === clsName)) &&
+      h.trangThai === 'da_duyet'
+    );
+    const bestByStudent = new Map();
+    approved.forEach(h => {
+      const cap = String(h.capDanhHieu || '').toLowerCase();
+      let pts = 0.5;
+      if (cap.includes('trung') || cap.includes('tw')) pts = 3.0;
+      else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) pts = 1.5;
+      else if (cap.includes('phuong')) pts = 1.0;
+      const skey = getStudentUniqueKey(h) || `id:${h.id}`;
+      const prev = bestByStudent.get(skey);
+      if (!prev || pts > prev.pts) {
+        bestByStudent.set(skey, { pts, item: h });
+      }
+    });
+    let total = 0;
+    bestByStudent.forEach(v => { total += v.pts; });
+    return {
+      count: bestByStudent.size,
+      rawApprovedCount: approved.length,
+      score: Number(Math.min(10.0, total).toFixed(2))
+    };
+  };
+
+  // v121: Tính chuỗi 4 tuần liên tục đạt Hạng I khối (điểm cao nhất khối trong tuần) cho mục VI.5 (+1.0đ/lần, tối đa 2.0đ)
   const getVi5StreakStats = (clsId) => {
-    const validWeeks = ACADEMIC_WEEKS_2026_2027.filter(w => !w.isHoliday && !w.isBuffer);
+    const clsObj = classesList.find(c => String(c.id) === String(clsId)) || DEFAULT_CLASSES.find(c => String(c.id) === String(clsId));
+    const targetKhoi = clsObj?.khoi;
+    const gradeClasses = DEFAULT_CLASSES.filter(c => c.khoi === targetKhoi);
+    const minScoredNeeded = Math.max(1, Math.floor(gradeClasses.length * 0.9)); // Điều kiện an toàn: Khối phải nhập >= 90% số lớp
+
+    const weeksList = getAcademicWeeksForYear(selectedAcademicYear);
+    const validWeeks = weeksList.filter(w => !w.isHoliday && !w.isBuffer);
     let streak = 0;
     let streakCount = 0;
     let currentRun = [];
@@ -5737,14 +5974,26 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const wData = disciplineWeeklyScores?.[w.id];
       if (!wData || wData.isSkipped) return;
       const scoresMap = wData.scores || {};
-      // Bỏ qua tuần chưa chấm cho lớp nào trên hệ thống để không làm đứt chuỗi oan
-      const hasAnyClassScore = Object.keys(scoresMap).some(k => scoresMap[k] !== '' && scoresMap[k] !== null && scoresMap[k] !== undefined);
-      if (!hasAnyClassScore) return;
+
+      // Kiểm tra khối của lớp này đã nhập đủ (>=90% số lớp) và tìm điểm cao nhất khối
+      let gradeMax = -Infinity;
+      let gradeScoredCount = 0;
+      gradeClasses.forEach(gc => {
+        const raw = scoresMap[gc.id];
+        if (raw !== '' && raw !== null && raw !== undefined) {
+          const num = parseFloat(raw);
+          if (!isNaN(num)) {
+            gradeScoredCount++;
+            if (num > gradeMax) gradeMax = num;
+          }
+        }
+      });
+      if (gradeScoredCount < minScoredNeeded || gradeMax <= 0) return;
 
       countedWeeks++;
       const rawVal = scoresMap[clsId];
       const val = rawVal !== undefined && rawVal !== '' && rawVal !== null ? parseFloat(rawVal) : NaN;
-      if (!isNaN(val) && val >= 100) {
+      if (!isNaN(val) && val >= gradeMax) {
         streak++;
         currentRun.push(`T${w.soTuan}`);
         if (streak === 4) {
@@ -5898,19 +6147,26 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         changed = true;
       }
 
-      // 4. Mục VI.2 (Học sinh 3 tốt đã duyệt: Trường +0.5đ, Phường +1.0đ, TP +1.5đ, TW +3.0đ)
-      const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === cls.ten_lop) && h.trangThai === 'da_duyet');
-      if (hs3totApproved.length > 0) {
-        let hsScore = 0;
-        hs3totApproved.forEach(h => {
-          const cap = String(h.capDanhHieu || '').toLowerCase();
-          if (cap.includes('trung') || cap.includes('tw')) hsScore += 3.0;
-          else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsScore += 1.5;
-          else if (cap.includes('phuong')) hsScore += 1.0;
-          else hsScore += 0.5;
-        });
-        hsScore = Math.min(10.0, hsScore);
-        const nextNote = `✓ BCH nghiệm thu (HS 3 tốt): ${hs3totApproved.length} HS đạt danh hiệu (+${hsScore.toFixed(1)}đ)`;
+      // 2b. Mục IV.5 (Tuyên dương HS tiêu biểu hàng tháng — Phương án 1)
+      const iv5 = getIv5AutoStats(cid);
+      if (iv5.hasData && iv5.score > 0) {
+        const nextNote = `✓ BCH nghiệm thu (Vinh danh HS tiêu biểu): HK1 ${iv5.hk1Months} tháng (${iv5.hk1Score}đ)${iv5.hk2Months > 0 ? `, HK2 ${iv5.hk2Months} tháng (${iv5.hk2Score}đ)` : ''} ➜ +${iv5.score.toFixed(1)}đ`;
+        if (!clsRev[19] || Number(clsRev[19].diem) !== iv5.score || clsRev[19].ghiChu !== nextNote) {
+          clsRev[19] = { diem: iv5.score, ghiChu: nextNote };
+          changed = true;
+        }
+        counts.iv5 = (counts.iv5 || 0) + 1;
+      } else if (isAutoNote(clsRev[19])) {
+        delete clsRev[19];
+        counts.baseCleaned = (counts.baseCleaned || 0) + 1;
+        changed = true;
+      }
+
+      // 4. Mục VI.2 (Học sinh 3 tốt đã duyệt: Trường +0.5đ, Phường +1.0đ, TP +1.5đ, TW +3.0đ — chỉ tính mức cao nhất/HS)
+      const vi2Stats = getVi2Hs3TotStats(cid);
+      if (vi2Stats.count > 0) {
+        const hsScore = vi2Stats.score;
+        const nextNote = `✓ BCH nghiệm thu (HS 3 tốt): ${vi2Stats.count} HS đạt danh hiệu (+${hsScore.toFixed(1)}đ)`;
         if (!clsRev[25] || Number(clsRev[25].diem) !== hsScore || clsRev[25].ghiChu !== nextNote) {
           clsRev[25] = { diem: hsScore, ghiChu: nextNote };
           changed = true;
@@ -5941,7 +6197,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       // 6. Mục VI.5 (Thi đua nề nếp tuần xuất sắc: 4 tuần Nhất liên tục +1.0đ/lần, tối đa 2.0đ)
       const vi5 = getVi5StreakStats(cid);
       if (vi5.streakScore > 0) {
-        const nextNote = `✓ BCH nghiệm thu (VI.5 Nề nếp tuần): ${vi5.streakCount} đợt 4 tuần 100đ (+${vi5.streakScore}đ: ${vi5.achievedRuns.join(', ')})`;
+        const nextNote = `✓ BCH nghiệm thu (VI.5 Nề nếp tuần): ${vi5.streakCount} đợt 4 tuần Hạng I khối (+${vi5.streakScore}đ: ${vi5.achievedRuns.join(', ')})`;
         if (!clsRev[28] || Number(clsRev[28].diem) !== vi5.streakScore || clsRev[28].ghiChu !== nextNote) {
           clsRev[28] = { diem: vi5.streakScore, ghiChu: nextNote };
           changed = true;
@@ -6750,19 +7006,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const existingKeys = new Set(
       clbMembers
         .filter(m => String(m.clbId) === String(targetClbId))
-        .map(m => `${(m.tenLop || '').toLowerCase()}__${(m.hoTen || '').toLowerCase()}`)
+        .map(m => getStudentUniqueKey(m))
     );
 
     const newMembers = [];
     pickMemberSelectedIds.forEach(stuId => {
       const stu = masterStudents.find(s => s.id === stuId);
       if (!stu) return;
-      const key = `${stu.tenLop.toLowerCase()}__${stu.hoTen.toLowerCase()}`;
+      const key = getStudentUniqueKey(stu);
       if (existingKeys.has(key)) return;
       existingKeys.add(key);
       newMembers.push({
         id: Date.now() + Math.floor(Math.random() * 100000),
         clbId: targetClbId,
+        maHs: stu.maHs || '',
+        ngaySinh: stu.ngaySinh || '',
         hoTen: stu.hoTen,
         lopId: stu.lopId,
         tenLop: stu.tenLop,
@@ -6856,6 +7114,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       };
     });
 
+    const seenActiveStudentsByClass = {};
     clbMembers.forEach(m => {
       if (map[m.lopId]) {
         const clbObj = clbList.find(c => String(c.id) === String(m.clbId));
@@ -6864,7 +7123,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
         map[m.lopId].members.push(m);
         if (m.laNongCot && m.trangThai === 'tich_cuc') {
-          map[m.lopId].activeCount += 1;
+          if (!seenActiveStudentsByClass[m.lopId]) seenActiveStudentsByClass[m.lopId] = new Set();
+          const skey = getStudentUniqueKey(m) || `id:${m.id}`;
+          if (!seenActiveStudentsByClass[m.lopId].has(skey)) {
+            seenActiveStudentsByClass[m.lopId].add(skey);
+            map[m.lopId].activeCount += 1;
+          }
           if (clbObj && !map[m.lopId].clbNames.includes(clbObj.ten)) {
             map[m.lopId].clbNames.push(clbObj.ten);
           }
@@ -6916,18 +7180,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const prizeBonus = (movementPrizeScores && movementPrizeScores[cid]) || 0;
     const vi6Auto = Math.min(10.0, actBonus + prizeBonus);
 
-    const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || (clsName && h.tenLop === clsName)) && h.trangThai === 'da_duyet');
-    let hs3totAuto = 0;
-    hs3totApproved.forEach(h => {
-      const cap = String(h.capDanhHieu || '').toLowerCase();
-      if (cap.includes('trung') || cap.includes('tw')) hs3totAuto += 3.0;
-      else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hs3totAuto += 1.5;
-      else if (cap.includes('phuong')) hs3totAuto += 1.0;
-      else hs3totAuto += 0.5;
-    });
-    hs3totAuto = Math.min(10.0, hs3totAuto);
+    const iv5 = getIv5AutoStats(cid);
+    const vi2Stats = getVi2Hs3TotStats(cid);
+    const hs3totAuto = vi2Stats.score;
 
-    const partyCount = (partyNomineesList || []).filter(p => (String(p.lopId) === String(cid) || (clsName && p.tenLop === clsName))).length;
+    const partyCount = (partyNomineesList || []).filter(p => (!p.namHoc || p.namHoc === selectedAcademicYear) && (String(p.lopId) === String(cid) || (clsName && p.tenLop === clsName))).length;
     const partyAuto = Math.min(10.0, partyCount * 2.0);
 
     DEFAULT_CRITERIA.forEach(c => {
@@ -6950,15 +7207,30 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const isAutoRevEntry = !revEntry || revNote.startsWith('✓ BCH nghiệm thu') || revNote.startsWith('✓ Tự động');
       const rawRev = parseSafe(revEntry);
       let rVal = 0;
-      if (c.ma === 'VI.4' && isAutoRevEntry) {
+      if (c.ma === 'II.6' && isAutoRevEntry) {
+        rVal = ii6.hasData ? ii6.totalScore : 0;
+        if (ii6.hasData || !isNaN(rawRev)) hasReview = true;
+      } else if (c.ma === 'IV.3' && isAutoRevEntry) {
+        rVal = iv3.hasData ? iv3.score : 0;
+        if (iv3.hasData || !isNaN(rawRev)) hasReview = true;
+      } else if (c.ma === 'IV.5' && isAutoRevEntry) {
+        rVal = iv5.hasData ? iv5.score : 0;
+        if (iv5.hasData || !isNaN(rawRev)) hasReview = true;
+      } else if (c.ma === 'VI.1a' && isAutoRevEntry) {
+        rVal = partyAuto;
+        if (partyAuto > 0 || !isNaN(rawRev)) hasReview = true;
+      } else if (c.ma === 'VI.2' && isAutoRevEntry) {
+        rVal = hs3totAuto;
+        if (hs3totAuto > 0 || !isNaN(rawRev)) hasReview = true;
+      } else if (c.ma === 'VI.4' && isAutoRevEntry) {
         rVal = clbAuto;
-        if (!isNaN(rawRev)) hasReview = true;
+        if (clbAuto > 0 || !isNaN(rawRev)) hasReview = true;
       } else if (c.ma === 'VI.5' && isAutoRevEntry) {
         rVal = vi5.streakScore;
-        if (!isNaN(rawRev)) hasReview = true;
+        if (vi5.streakScore > 0 || !isNaN(rawRev)) hasReview = true;
       } else if (c.ma === 'VI.6' && isAutoRevEntry) {
         rVal = vi6Auto;
-        if (!isNaN(rawRev)) hasReview = true;
+        if (vi6Auto > 0 || !isNaN(rawRev)) hasReview = true;
       } else if (!isNaN(rawRev)) {
         hasReview = true;
         rVal = rawRev;
@@ -7175,7 +7447,138 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     list.sort((a, b) => parseFloat(b.diem) - parseFloat(a.diem));
     return list.slice(0, 10).map((item, idx) => ({ ...item, hang: idx + 1 }));
-  }, [selectedAcademicYear, reviewScores, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults]);
+  }, [selectedAcademicYear, reviewScores, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults, honoredStudents, leaderboardPeriod]);
+
+  // v121: Top 5 Chi đoàn tích cực nhất mỗi khối (Cách B — 3 cột Khối 10 | 11 | 12)
+  const topActiveByGrade = useMemo(() => {
+    const result = { 10: [], 11: [], 12: [] };
+    [10, 11, 12].forEach(khoi => {
+      const gradeList = [];
+      DEFAULT_CLASSES.filter(c => c.khoi === khoi).forEach(c => {
+        const comp = computeClassMovementScore(c.id);
+        if (comp.revTotal > 0) {
+          gradeList.push({
+            id: c.id,
+            ten: c.ten_lop,
+            khoi: c.khoi,
+            gv: c.gv,
+            diemNum: comp.revTotal,
+            viBonus: comp.revBonus || 0,
+            diem: comp.revTotal.toFixed(1)
+          });
+        }
+      });
+      gradeList.sort((a, b) => {
+        if (b.diemNum !== a.diemNum) return b.diemNum - a.diemNum;
+        if (b.viBonus !== a.viBonus) return b.viBonus - a.viBonus;
+        return a.ten.localeCompare(b.ten, 'vi');
+      });
+      result[khoi] = gradeList.slice(0, 5).map((item, idx) => ({ ...item, hang: idx + 1 }));
+    });
+    return result;
+  }, [selectedAcademicYear, reviewScores, classClbStats, classActivityBonusStats, movementPrizeScores, hs3totList, partyNomineesList, masterStudents, classOrgData, disciplineWeeklyScores, activitiesList, activityResults, honoredStudents, leaderboardPeriod]);
+
+  // v121: Bảng công khai Trật tự Kỷ luật Tuần (Top 5 mỗi khối, Hạng I theo điểm cao nhất khối, ưu tiên ĐTB các tuần trước khi đồng điểm)
+  const publicDisciplineRanking = useMemo(() => {
+    const weeksList = getAcademicWeeksForYear(selectedAcademicYear).filter(w => !w.isHoliday && !w.isBuffer);
+    const scoredWeeks = weeksList.filter(w => {
+      const wData = disciplineWeeklyScores?.[w.id];
+      if (!wData || wData.isSkipped || !wData.scores) return false;
+      return Object.values(wData.scores).some(v => v !== '' && v !== null && v !== undefined);
+    });
+    const latestWeek = scoredWeeks.length > 0 ? scoredWeeks[scoredWeeks.length - 1] : null;
+    const activeWeekId = (selectedPublicDiscWeek === 'HK_AVG')
+      ? 'HK_AVG'
+      : (selectedPublicDiscWeek === 'LATEST' || !scoredWeeks.some(w => w.id === selectedPublicDiscWeek))
+        ? (latestWeek ? latestWeek.id : null)
+        : selectedPublicDiscWeek;
+
+    const targetWeekObj = activeWeekId && activeWeekId !== 'HK_AVG'
+      ? scoredWeeks.find(w => w.id === activeWeekId)
+      : null;
+
+    const byGrade = { 10: { rows: [], extraRankOne: 0, maxScore: null }, 11: { rows: [], extraRankOne: 0, maxScore: null }, 12: { rows: [], extraRankOne: 0, maxScore: null } };
+
+    if (activeWeekId) {
+      [10, 11, 12].forEach(khoi => {
+        const gradeClasses = DEFAULT_CLASSES.filter(c => c.khoi === khoi);
+        const rows = [];
+        gradeClasses.forEach(cls => {
+          let currentScore = null;
+          let prevTotal = 0;
+          let prevCount = 0;
+
+          if (activeWeekId === 'HK_AVG') {
+            scoredWeeks.forEach(w => {
+              const val = parseFloat(disciplineWeeklyScores?.[w.id]?.scores?.[cls.id]);
+              if (!isNaN(val)) {
+                prevTotal += val;
+                prevCount++;
+              }
+            });
+            if (prevCount > 0) currentScore = Number((prevTotal / prevCount).toFixed(2));
+          } else if (targetWeekObj) {
+            const rawCur = disciplineWeeklyScores?.[targetWeekObj.id]?.scores?.[cls.id];
+            const valCur = rawCur !== '' && rawCur !== null && rawCur !== undefined ? parseFloat(rawCur) : NaN;
+            if (!isNaN(valCur)) currentScore = valCur;
+            scoredWeeks.forEach(w => {
+              if (w.soTuan < targetWeekObj.soTuan) {
+                const valPrev = parseFloat(disciplineWeeklyScores?.[w.id]?.scores?.[cls.id]);
+                if (!isNaN(valPrev)) {
+                  prevTotal += valPrev;
+                  prevCount++;
+                }
+              }
+            });
+          }
+
+          if (currentScore !== null) {
+            const prevAvg = prevCount > 0 ? Number((prevTotal / prevCount).toFixed(2)) : currentScore;
+            rows.push({
+              id: cls.id,
+              ten: cls.ten_lop,
+              khoi: cls.khoi,
+              gv: cls.gv,
+              score: currentScore,
+              prevAvg,
+              prevCount
+            });
+          }
+        });
+
+        if (rows.length > 0) {
+          const maxScore = Math.max(...rows.map(r => r.score));
+          rows.sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            if (b.prevAvg !== a.prevAvg) return b.prevAvg - a.prevAvg;
+            return a.ten.localeCompare(b.ten, 'vi');
+          });
+          let currentRank = 1;
+          const rankedRows = rows.map((r, idx) => {
+            if (idx > 0 && r.score < rows[idx - 1].score) {
+              currentRank = idx + 1;
+            }
+            return { ...r, hang: currentRank, isRankOne: r.score >= maxScore };
+          });
+          const totalRankOne = rankedRows.filter(r => r.isRankOne).length;
+          const top5 = rankedRows.slice(0, 5);
+          const top5RankOne = top5.filter(r => r.isRankOne).length;
+          byGrade[khoi] = {
+            rows: top5,
+            extraRankOne: Math.max(0, totalRankOne - top5RankOne),
+            maxScore
+          };
+        }
+      });
+    }
+
+    return {
+      scoredWeeks,
+      activeWeekId,
+      targetWeekObj,
+      byGrade
+    };
+  }, [selectedAcademicYear, disciplineWeeklyScores, selectedPublicDiscWeek]);
 
   // Danh sách 58 lớp được sắp xếp theo điểm thi đua thực tế của năm học đã chọn
   const sortedClassesByScore = useMemo(() => {
@@ -7268,15 +7671,24 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
 
     const targetCrit = DEFAULT_CRITERIA.find(c => c.ma === newAppealForm.tieuChiMa) || DEFAULT_CRITERIA[0];
+    const rawSelfEntry = scores[currentClass.id]?.[targetCrit.id];
+    const rawSelfVal = (rawSelfEntry && typeof rawSelfEntry === 'object') ? rawSelfEntry.diem : rawSelfEntry;
+    const parsedSelfScore = (rawSelfVal !== undefined && rawSelfVal !== null && rawSelfVal !== '') ? parseFloat(rawSelfVal) : 0;
+
+    const rawRevEntry = reviewScores[currentClass.id]?.[targetCrit.id];
+    const rawRevVal = (rawRevEntry && typeof rawRevEntry === 'object') ? rawRevEntry.diem : rawRevEntry;
+    const parsedRevScore = (rawRevVal !== undefined && rawRevVal !== null && rawRevVal !== '') ? parseFloat(rawRevVal) : 0;
+
     const newAppeal = {
       id: Date.now(),
+      namHoc: selectedAcademicYear,
       lopId: currentClass.id,
       tenLop: currentClass.ten_lop,
       khoi: currentClass.khoi,
       tieuChiMa: targetCrit.ma,
       tieuChiTen: targetCrit.ten,
-      diemTuCham: parseFloat(scores[targetCrit.id]?.diem || targetCrit.diemMax),
-      diemThamDinh: parseFloat(reviewScores[currentClass.id]?.[targetCrit.id]?.diem || (targetCrit.diemMax * 0.75).toFixed(1)),
+      diemTuCham: isNaN(parsedSelfScore) ? 0 : parsedSelfScore,
+      diemThamDinh: isNaN(parsedRevScore) ? 0 : parsedRevScore,
       noiDung: newAppealForm.noiDung.trim(),
       linkMinhChung: newAppealForm.linkMinhChung.trim(),
       thoiGianGui: new Date().toLocaleString("vi-VN"),
@@ -7289,7 +7701,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     setAppealsList(prev => {
       const next = [newAppeal, ...prev];
-      syncStateToSupabase('appeals_list', next);
+      upsertAppealToDb(newAppeal, selectedAcademicYear);
       return next;
     });
     setShowAppealModal(false);
@@ -7308,7 +7720,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     const reviewerName = bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : "Trợ lý thanh niên";
 
-    // 1. Cập nhật trạng thái đơn phúc khảo
+    // 1. Cập nhật trạng thái đơn phúc khảo & đồng bộ bảng don_phuc_khao
     setAppealsList(prev => {
       const next = prev.map(a => {
         if (a.id === selectedAppeal.id) {
@@ -7323,27 +7735,32 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         }
         return a;
       });
-      syncStateToSupabase('appeals_list', next);
+      const resolvedItem = next.find(a => a.id === selectedAppeal.id);
+      if (resolvedItem) upsertAppealToDb(resolvedItem, selectedAppeal.namHoc || selectedAcademicYear);
       return next;
     });
 
-    // 2. Nếu chấp thuận sửa điểm, cập nhật reviewScores
+    // 2. Nếu chấp thuận sửa điểm, cập nhật reviewScores & đồng bộ NGAY lên CSDL review_cls_X
     const critObj = DEFAULT_CRITERIA.find(c => c.ma === selectedAppeal.tieuChiMa);
     if (critObj && appealReplyForm.chapThuan) {
-      setReviewScores(prev => ({
-        ...prev,
-        [selectedAppeal.lopId]: {
+      setReviewScores(prev => {
+        const nextClsRev = {
           ...(prev[selectedAppeal.lopId] || {}),
           [critObj.id]: {
             diem: newScoreNum,
-            ghiChu: `[Phúc khảo] ${appealReplyForm.traLoi.trim()}`
+            ghiChu: `[Phúc khảo] ${appealReplyForm.traLoi.trim() || 'Đã điều chỉnh sau phúc khảo'}`
           }
-        }
-      }));
+        };
+        const nextAll = { ...prev, [selectedAppeal.lopId]: nextClsRev };
+        try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(nextAll)); } catch (err) {}
+        syncStateToSupabase(`review_cls_${selectedAppeal.lopId}`, nextClsRev);
+        return nextAll;
+      });
 
-      // 3. Tự động ghi nhật ký lưu vết chỉnh sửa điểm (Audit Log)
+      // 3. Tự động ghi nhật ký lưu vết chỉnh sửa điểm (Audit Log) lên bảng nhat_ky_tham_dinh
       const auditEntry = {
         id: Date.now(),
+        namHoc: selectedAppeal.namHoc || selectedAcademicYear,
         thoiGian: new Date().toLocaleString("vi-VN"),
         nguoiThucHien: reviewerName,
         lopId: selectedAppeal.lopId,
@@ -7356,6 +7773,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         lyDo: `[Phúc khảo hoàn tất] ${appealReplyForm.traLoi.trim() || "Điều chỉnh điểm sau khi kiểm tra minh chứng"}`
       };
       setAuditLogs(prev => [auditEntry, ...prev]);
+      insertAuditLogToDb(auditEntry, selectedAppeal.namHoc || selectedAcademicYear);
     }
 
     setShowAdminAppealModal(false);
@@ -7601,17 +8019,33 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     quoc_te: { nhat: 1.5, nhi: 1.0, ba: 0.5, khuyen_khich: 0.5, label: 'Cấp Quốc Tế' }
   };
 
-  const recalcMovementPrizeScores = (list) => {
+  const recalcMovementPrizeScores = (list, targetYear = selectedAcademicYear) => {
     const nextScores = {};
     (list || []).forEach(pz => {
+      if (pz.namHoc && targetYear && pz.namHoc !== targetYear) return;
       const st = pz.trangThai || 'da_duyet';
       if (st === 'da_duyet') {
-        const cur = nextScores[pz.lopId] || 0;
-        nextScores[pz.lopId] = Number(Math.min(10.0, cur + (parseFloat(pz.diemCong) || 0)).toFixed(2));
+        const rawPts = parseFloat(pz.diemCong) || 0;
+        if (pz.hinhThuc === 'lien_minh' && Array.isArray(pz.lienMinhLopIds) && pz.lienMinhLopIds.length > 0) {
+          const sharePts = pz.cheDoChiaDiem === 'cong_tron'
+            ? rawPts
+            : Number((rawPts / pz.lienMinhLopIds.length).toFixed(2));
+          pz.lienMinhLopIds.forEach(lid => {
+            const cur = nextScores[lid] || 0;
+            nextScores[lid] = Number(Math.min(10.0, cur + sharePts).toFixed(2));
+          });
+        } else {
+          const cur = nextScores[pz.lopId] || 0;
+          nextScores[pz.lopId] = Number(Math.min(10.0, cur + rawPts).toFixed(2));
+        }
       }
     });
     return nextScores;
   };
+
+  useEffect(() => {
+    setMovementPrizeScores(recalcMovementPrizeScores(movementPrizesList, selectedAcademicYear));
+  }, [movementPrizesList, selectedAcademicYear]);
 
   const handleOpenPrizeModal = (prizeObj = null) => {
     if (prizeObj) {
@@ -7623,6 +8057,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         hinhThuc: prizeObj.hinhThuc || 'tap_the',
         thanhVienIds: Array.isArray(prizeObj.thanhVienIds) ? prizeObj.thanhVienIds : [],
         thanhVienNames: Array.isArray(prizeObj.thanhVienNames) ? prizeObj.thanhVienNames : [],
+        lienMinhLopIds: Array.isArray(prizeObj.lienMinhLopIds) ? prizeObj.lienMinhLopIds : [],
+        cheDoChiaDiem: prizeObj.cheDoChiaDiem || 'chia_deu',
         lopId: prizeObj.lopId || (currentClass?.id || 1),
         ngayQuyetDinh: prizeObj.ngayQuyetDinh || new Date().toISOString().slice(0, 10),
         soQuyetDinh: prizeObj.soQuyetDinh === 'Đang cập nhật' ? '' : (prizeObj.soQuyetDinh || ''),
@@ -7637,6 +8073,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         hinhThuc: 'tap_the',
         thanhVienIds: [],
         thanhVienNames: [],
+        lienMinhLopIds: [],
+        cheDoChiaDiem: 'chia_deu',
         lopId: (userRole === 'chidoan' && currentClass?.id) ? currentClass.id : 1,
         ngayQuyetDinh: new Date().toISOString().slice(0, 10),
         soQuyetDinh: '',
@@ -7664,7 +8102,20 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       alert('⚠️ Giải Nhóm tác giả cần chọn ít nhất 2 học sinh tham gia (hoặc chọn Giải Cá nhân nếu chỉ có 1 học sinh)!');
       return;
     }
-    const hinhThucLabel = hinhThuc === 'ca_nhan' ? 'Cá nhân' : (hinhThuc === 'nhom_tac_gia' ? 'Nhóm tác giả' : 'Tập thể');
+    const lienMinhLopIds = hinhThuc === 'lien_minh'
+      ? Array.from(new Set([...(newPrizeForm.lienMinhLopIds || []).map(Number), ...(isClassRole ? [currentClass.id] : [])].filter(Boolean)))
+      : [];
+    if (hinhThuc === 'lien_minh' && lienMinhLopIds.length < 2) {
+      alert('⚠️ Đội Liên minh cần chọn ít nhất 2 Chi đoàn tham gia!');
+      return;
+    }
+    const lienMinhTenLops = lienMinhLopIds.map(lid => DEFAULT_CLASSES.find(c => c.id === lid)?.ten_lop).filter(Boolean);
+    const cheDoChiaDiem = hinhThuc === 'lien_minh' ? (newPrizeForm.cheDoChiaDiem || 'chia_deu') : 'cong_tron';
+    const hinhThucLabel = hinhThuc === 'ca_nhan'
+      ? 'Cá nhân'
+      : (hinhThuc === 'nhom_tac_gia'
+        ? 'Nhóm tác giả'
+        : (hinhThuc === 'lien_minh' ? `Đội Liên minh (${lienMinhTenLops.join(' – ')})` : 'Tập thể'));
 
     const capInfo = PRIZE_SCORE_RATES[newPrizeForm.capGiai] || PRIZE_SCORE_RATES.truong;
     const diemCong = capInfo[newPrizeForm.hangGiai] || 0.1;
@@ -7698,9 +8149,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         hangGiaiLabel,
         hinhThuc,
         hinhThucLabel,
-        thanhVienIds: hinhThuc === 'tap_the' ? [] : (newPrizeForm.thanhVienIds || []),
-        thanhVienNames: hinhThuc === 'tap_the' ? [] : cleanNames,
-        lopId: targetCls ? targetCls.id : existing.lopId,
+        namHoc: existing.namHoc || selectedAcademicYear,
+        thanhVienIds: (hinhThuc === 'tap_the' || hinhThuc === 'lien_minh') ? [] : (newPrizeForm.thanhVienIds || []),
+        thanhVienNames: (hinhThuc === 'tap_the' || hinhThuc === 'lien_minh') ? [] : cleanNames,
+        lienMinhLopIds,
+        lienMinhTenLops,
+        cheDoChiaDiem,
+        lopId: hinhThuc === 'lien_minh' ? (lienMinhLopIds[0] || targetCls.id) : (targetCls ? targetCls.id : existing.lopId),
         tenLop: targetCls ? targetCls.ten_lop : existing.tenLop,
         khoi: targetCls ? targetCls.khoi : existing.khoi,
         diemCong,
@@ -7889,7 +8344,179 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       : `✕ Đã từ chối giải "${target.tenPhongTrao}" của Chi đoàn ${target.tenLop}.`);
   };
 
+  // v121: Trợ lý Thanh niên ghi nhận trực tiếp Học sinh 3 tốt (4 cấp)
+  const handleDirectAddHs3tot = async (formObj) => {
+    if (!formObj || !String(formObj.hoTen || '').trim()) {
+      alert('Vui lòng nhập họ tên học sinh!');
+      return;
+    }
+    const targetClass = DEFAULT_CLASSES.find(c => String(c.id) === String(formObj.lopId)) || DEFAULT_CLASSES[0];
+    const newRecord = {
+      id: Date.now(),
+      namHoc: selectedAcademicYear,
+      lopId: targetClass.id,
+      tenLop: targetClass.ten_lop,
+      khoi: targetClass.khoi,
+      hoTen: String(formObj.hoTen).trim(),
+      maHs: String(formObj.maHs || '').trim(),
+      ngaySinh: String(formObj.ngaySinh || '').trim(),
+      capDanhHieu: formObj.capDanhHieu || 'truong',
+      diemTbHocTap: formObj.diemTbHocTap || '',
+      hanhKiem: 'Tốt',
+      theLuc: 'Đạt',
+      thanhTichNoiBat: String(formObj.thanhTichNoiBat || '').trim() || 'Đạt danh hiệu Học sinh 3 tốt',
+      linkMinhChung: String(formObj.linkMinhChung || '').trim(),
+      trangThai: 'da_duyet',
+      nguoiDuyet: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên',
+      ngayNop: new Date().toLocaleDateString('vi-VN')
+    };
+    setHs3totList(prev => {
+      const next = [newRecord, ...prev];
+      try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      return next;
+    });
+    try {
+      await supabase.from('vinh_danh_hoc_sinh').upsert({
+        id: newRecord.id,
+        nam_hoc: newRecord.namHoc,
+        lop_id: newRecord.lopId,
+        ten_lop: newRecord.tenLop,
+        khoi: newRecord.khoi,
+        ho_ten: newRecord.hoTen,
+        ngay_sinh: newRecord.ngaySinh,
+        danh_muc: 'hs3tot',
+        danh_muc_ten: 'Học sinh 3 tốt',
+        thanh_tich: newRecord.thanhTichNoiBat,
+        chi_tiet: newRecord
+      }, { onConflict: 'id' });
+    } catch (e) {}
+    alert(`✓ Đã ghi nhận Học sinh 3 tốt (${newRecord.hoTen} - ${newRecord.tenLop}) và đồng bộ CSDL!`);
+  };
+
+  // v121: Kết chuyển Năm học mới (Khóa lưu trữ năm cũ, đôn lớp 10->11, 11->12, lọc 12, giữ Đoàn viên & CLB, tạo trắng năm mới)
+  const handleExecuteAcademicYearRollover = async (newYearId) => {
+    const cleanNewYear = String(newYearId || '').trim();
+    if (!cleanNewYear || !/^\d{4}-\d{4}$/.test(cleanNewYear)) {
+      alert('⚠️ Vui lòng nhập đúng định dạng năm học mới (Ví dụ: 2027-2028)!');
+      return;
+    }
+    if (academicYearsList.some(y => y.id === cleanNewYear)) {
+      alert(`⚠️ Năm học ${cleanNewYear} đã tồn tại trong hệ thống!`);
+      return;
+    }
+    const oldYearId = selectedAcademicYear;
+    const ok = window.confirm(
+      `🚀 XÁC NHẬN KẾT CHUYỂN TỪ NĂM HỌC ${oldYearId} SANG ${cleanNewYear}:\n\n` +
+      `1. Toàn bộ điểm, hoạt động, kỷ luật năm ${oldYearId} được KHÓA LƯU TRỮ an toàn.\n` +
+      `2. Học sinh Khối 12 chuyển sang Đã tốt nghiệp; Khối 10 & 11 được đôn lên Khối 11 & 12 (giữ nguyên dấu tick Đoàn viên & thành viên CLB).\n` +
+      `3. Tạo trắng bảng điểm, hoạt động và tuần kỷ luật cho năm học mới ${cleanNewYear}.\n\n` +
+      `Bạn có chắc chắn muốn thực hiện kết chuyển ngay bây giờ không?`
+    );
+    if (!ok) return;
+
+    // 1. Lưu trữ snapshot năm cũ lên Supabase
+    try {
+      await syncStateToSupabase(`archive_${oldYearId}_summary`, {
+        archivedAt: new Date().toISOString(),
+        academicYear: oldYearId,
+        totalClasses: classesList.length,
+        disciplinePublished: isDisciplinePublished
+      });
+    } catch (e) {}
+
+    // 2. Đôn lớp học sinh (10 -> 11, 11 -> 12, loại 12) & giữ nguyên laDoanVien
+    const graduatedIds = new Set();
+    const promotedStudents = [];
+    (masterStudents || []).forEach(st => {
+      const k = parseInt(st.khoi, 10);
+      if (k === 12) {
+        graduatedIds.add(String(st.id));
+        return;
+      }
+      const nextKhoi = k + 1;
+      const oldName = String(st.tenLop || '');
+      const nextName = oldName.replace(/^(10|11)/, String(nextKhoi));
+      const matchedCls = DEFAULT_CLASSES.find(c => c.ten_lop === nextName);
+      promotedStudents.push({
+        ...st,
+        khoi: nextKhoi,
+        tenLop: matchedCls ? matchedCls.ten_lop : nextName,
+        lopId: matchedCls ? matchedCls.id : st.lopId
+      });
+    });
+
+    // 3. Cập nhật thành viên CLB (lọc Khối 12 đã ra trường, đôn lớp 10->11, 11->12)
+    const promotedClbMembers = [];
+    (clbMembers || []).forEach(m => {
+      const matchedClsOld = DEFAULT_CLASSES.find(c => String(c.id) === String(m.lopId));
+      const k = matchedClsOld ? matchedClsOld.khoi : parseInt(String(m.tenLop || '').slice(0, 2), 10);
+      if (k === 12) return;
+      const nextKhoi = (k === 10 || k === 11) ? k + 1 : k;
+      const nextName = String(m.tenLop || '').replace(/^(10|11)/, String(nextKhoi));
+      const matchedClsNew = DEFAULT_CLASSES.find(c => c.ten_lop === nextName);
+      promotedClbMembers.push({
+        ...m,
+        lopId: matchedClsNew ? matchedClsNew.id : m.lopId,
+        tenLop: matchedClsNew ? matchedClsNew.ten_lop : nextName
+      });
+    });
+
+    // 4. Cập nhật danh mục năm học
+    const nextYearsList = [
+      {
+        id: cleanNewYear,
+        ten: `Năm học ${cleanNewYear.replace('-', ' - ')}`,
+        trangThai: 'hien_tai',
+        moTa: `Năm học mới ${cleanNewYear} — Đã kết chuyển từ ${oldYearId}`,
+        tongLop: 58
+      },
+      ...academicYearsList.map(y => ({ ...y, trangThai: 'luu_tru', moTa: `Đã khóa lưu trữ dữ liệu năm học ${y.id}` }))
+    ];
+    setAcademicYearsList(nextYearsList);
+    try { localStorage.setItem('nct_academic_years_list', JSON.stringify(nextYearsList)); } catch (e) {}
+    await syncStateToSupabase('academic_years_list', nextYearsList);
+
+    // 5. Cập nhật học sinh & thành viên CLB mới
+    setMasterStudents(promotedStudents);
+    setClbMembers(promotedClbMembers);
+    try {
+      localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(promotedStudents));
+      localStorage.setItem('nct_clb_members_2026_2027', JSON.stringify(promotedClbMembers));
+    } catch (e) {}
+    await syncStateToSupabase('clb_members_all', promotedClbMembers);
+
+    // 6. Chuyển sang năm học mới & làm mới bảng điểm hiện hành
+    setSelectedAcademicYear(cleanNewYear);
+    setScores({});
+    setReviewScores({});
+    setDisciplineWeeklyScores({});
+    setAcademicSemesterScores({ HK1: {}, HK2: {}, notesHK1: {}, notesHK2: {} });
+    setIsDisciplinePublished(false);
+    setShowRolloverModal(false);
+    alert(`✅ Đã kết chuyển thành công sang Năm học ${cleanNewYear}!\n• Đã giữ lại ${promotedStudents.length} học sinh (Khối 11 & 12 mới) cùng trạng thái Đoàn viên.\n• Đã giữ lại ${promotedClbMembers.length} thành viên CLB đang theo học.\n• Thầy/Cô có thể nạp thêm danh sách tân học sinh Khối 10 mới ở mục Quản lý Học sinh.`);
+  };
+
   const ctx = {
+    academicYearsList,
+    clbBackfillConfig,
+    setClbBackfillConfig,
+    selectedPublicDiscWeek,
+    setSelectedPublicDiscWeek,
+    publicPrizesExpanded,
+    setPublicPrizesExpanded,
+    publicPrizeFilterGrade,
+    setPublicPrizeFilterGrade,
+    publicPrizeFilterCap,
+    setPublicPrizeFilterCap,
+    publicPrizeSearch,
+    setPublicPrizeSearch,
+    topActiveByGrade,
+    publicDisciplineRanking,
+    getIv5AutoStats,
+    getVi2Hs3TotStats,
+    handleDirectAddHs3tot,
+    handleExecuteAcademicYearRollover,
+    isSameStudent,
     PRIZE_SCORE_RATES,
     academicSemesterScores,
     academicTargetSemester,

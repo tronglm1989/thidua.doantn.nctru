@@ -1,10 +1,12 @@
 import React from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
+import { getAcademicWeeksForYear } from '../../data/criteriaAndYears';
+import { syncStateToSupabase } from '../../services/systemSyncService';
 
 export default function ClubsTab({ ctx }) {
   const {
-    activeClubTarget, activeTab, adminSelectedClbId, classClbStats, clbGlobalSuspension, clbList, clbMemberRoleFilter, clbMemberSearch, clbMembers, clbSessions, clbSubTab, clbViewingId, currentClass, currentClb, handleApproveSession, handleDeleteBcnMember, handleExportClbLogCsv, handleDeleteMember, handleDeleteSession, handleOpenReportModal, handleToggleMemberActive, setAdminSelectedClbId, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setClbList, setClbMemberRoleFilter, setClbMemberSearch, setClbMembers, setClbSessions, setClbSubTab, setClbViewingId, setEditClbInfoForm, setNewBcnForm, setPickMemberClassFilter, setPickMemberSearch, setPickMemberSelectedIds, setShowAddBcnModal, setShowAddMemberModal, setShowAddSessionModal, setShowClbClassBreakdown, setShowEditClbInfoModal, setShowPickMasterMemberModal, showClbClassBreakdown, userRole
+    activeClubTarget, activeTab, adminSelectedClbId, classClbStats, clbBackfillConfig, setClbBackfillConfig, clbGlobalSuspension, isSuperAdmin, selectedAcademicYear, clbList, clbMemberRoleFilter, clbMemberSearch, clbMembers, clbSessions, clbSubTab, clbViewingId, currentClass, currentClb, handleApproveSession, handleDeleteBcnMember, handleExportClbLogCsv, handleDeleteMember, handleDeleteSession, handleOpenReportModal, handleToggleMemberActive, setAdminSelectedClbId, setClbGlobalSuspension, handleUpdateClbGlobalSuspension, setClbList, setClbMemberRoleFilter, setClbMemberSearch, setClbMembers, setClbSessions, setClbSubTab, setClbViewingId, setEditClbInfoForm, setNewBcnForm, setPickMemberClassFilter, setPickMemberSearch, setPickMemberSelectedIds, setShowAddBcnModal, setShowAddMemberModal, setShowAddSessionModal, setShowClbClassBreakdown, setShowEditClbInfoModal, setShowPickMasterMemberModal, showClbClassBreakdown, userRole
   } = ctx;
 
   return (
@@ -196,6 +198,99 @@ export default function ClubsTab({ ctx }) {
                             ✏️ Đổi Lý Do
                           </button>
                         )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* v121: BẢNG KIỂM SOÁT NHẬP BỔ SUNG QUÁ KHỨ & TUẦN NGHỈ ĐỒNG LOẠT (CHỈ ADMIN) */}
+                  {userRole === 'admin' && (
+                    <div style={{ background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '12px', padding: '16px 20px', marginBottom: '20px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+                        <div>
+                          <div style={{ fontWeight: '800', color: '#0f172a', fontSize: '14px' }}>
+                            ⏪ KIỂM SOÁT QUYỀN "NHẬP BỔ SUNG TUẦN ĐÃ QUA" & TUẦN NGHỈ ĐỒNG LOẠT
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#64748b' }}>
+                            Mặc định khóa nhập bù với tài khoản CLB; các tuần được đánh dấu nghỉ đồng loạt sẽ bị khóa vĩnh viễn không thể nhập đè.
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <input
+                            type="date"
+                            title="Ngày tự động đóng cổng nhập bổ sung (tùy chọn)"
+                            value={clbBackfillConfig?.autoCloseDate || ''}
+                            onChange={(e) => {
+                              const nextCfg = { ...(clbBackfillConfig || { isOpen: false }), autoCloseDate: e.target.value };
+                              if (setClbBackfillConfig) setClbBackfillConfig(nextCfg);
+                              try { localStorage.setItem('nct_clb_backfill_config', JSON.stringify(nextCfg)); } catch (err) {}
+                              syncStateToSupabase('clb_backfill_config', nextCfg);
+                            }}
+                            style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextOpen = !clbBackfillConfig?.isOpen;
+                              const nextCfg = { ...(clbBackfillConfig || {}), isOpen: nextOpen };
+                              if (setClbBackfillConfig) setClbBackfillConfig(nextCfg);
+                              try { localStorage.setItem('nct_clb_backfill_config', JSON.stringify(nextCfg)); } catch (err) {}
+                              syncStateToSupabase('clb_backfill_config', nextCfg);
+                              alert(nextOpen
+                                ? '🔓 Đã MỞ cổng cho phép các CLB nhập bổ sung tuần đã qua (bắt buộc kèm link minh chứng)!'
+                                : '🔒 Đã KHÓA quyền nhập bổ sung tuần đã qua đối với 20 CLB!');
+                            }}
+                            style={{
+                              background: clbBackfillConfig?.isOpen ? '#16a34a' : '#475569',
+                              color: '#fff',
+                              border: 'none',
+                              padding: '8px 14px',
+                              borderRadius: '7px',
+                              fontWeight: 'bold',
+                              fontSize: '12.5px',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            {clbBackfillConfig?.isOpen ? '🔓 Đang MỞ Nhập Bù (Bấm để Khóa)' : '🔒 Đang KHÓA Nhập Bù (Bấm để Mở)'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div style={{ borderTop: '1px dashed #cbd5e1', paddingTop: '10px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155', marginBottom: '6px' }}>
+                          ⏸️ Đánh dấu các Tuần nghỉ đồng loạt toàn trường (khóa cứng không cho CLB nhập bù vào tuần này):
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', maxHeight: '110px', overflowY: 'auto' }}>
+                          {getAcademicWeeksForYear(selectedAcademicYear).filter(w => !w.isHoliday && !w.isBuffer).map(w => {
+                            const suspendedArr = Array.isArray(clbGlobalSuspension?.suspendedWeeks) ? clbGlobalSuspension.suspendedWeeks : [];
+                            const isMarked = suspendedArr.includes(w.id);
+                            return (
+                              <button
+                                key={w.id}
+                                type="button"
+                                onClick={() => {
+                                  const nextArr = isMarked
+                                    ? suspendedArr.filter(id => id !== w.id)
+                                    : [...suspendedArr, w.id];
+                                  const updated = { ...(clbGlobalSuspension || {}), suspendedWeeks: nextArr };
+                                  if (handleUpdateClbGlobalSuspension) handleUpdateClbGlobalSuspension(updated, true);
+                                  else setClbGlobalSuspension(updated);
+                                }}
+                                style={{
+                                  padding: '3px 9px',
+                                  borderRadius: '12px',
+                                  fontSize: '11px',
+                                  fontWeight: 'bold',
+                                  cursor: 'pointer',
+                                  border: isMarked ? '1.5px solid #d97706' : '1px solid #cbd5e1',
+                                  background: isMarked ? '#fef3c7' : '#fff',
+                                  color: isMarked ? '#b45309' : '#475569'
+                                }}
+                              >
+                                {isMarked ? '⏸️ ' : ''}{w.ten}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   )}

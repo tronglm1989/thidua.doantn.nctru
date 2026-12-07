@@ -464,13 +464,29 @@ export default function DisciplineAcademicTab({ ctx }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {filteredClasses.map((cls, idx) => {
+                          {(() => {
+                            const gradeMaxMap = { 10: -Infinity, 11: -Infinity, 12: -Infinity };
+                            DEFAULT_CLASSES.forEach(gc => {
+                              const raw = weekData.scores?.[gc.id];
+                              const num = raw !== '' && raw !== null && raw !== undefined ? parseFloat(raw) : NaN;
+                              if (!isNaN(num) && num > gradeMaxMap[gc.khoi]) gradeMaxMap[gc.khoi] = num;
+                            });
+                            return filteredClasses.map((cls, idx) => {
                             const curScore = weekData.scores?.[cls.id] !== undefined ? weekData.scores[cls.id] : '';
-                            const isDeducted = curScore !== '' && parseFloat(curScore) < 100.0;
+                            const numScore = curScore !== '' ? parseFloat(curScore) : NaN;
+                            const isRankOne = !isNaN(numScore) && gradeMaxMap[cls.khoi] > 0 && numScore >= gradeMaxMap[cls.khoi];
+                            const isDeducted = curScore !== '' && numScore < 100.0;
                             return (
-                              <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isDeducted ? '#fffbeb' : '#fff' }}>
+                              <tr key={cls.id} style={{ borderBottom: '1px solid #e2e8f0', background: isRankOne ? '#fefce8' : (isDeducted ? '#fffbeb' : '#fff') }}>
                                 <td style={{ padding: '10px 8px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
-                                <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>{cls.ten_lop}</td>
+                                <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>
+                                  {cls.ten_lop}
+                                  {isRankOne && (
+                                    <span style={{ marginLeft: '6px', background: '#fef08a', color: '#a16207', padding: '2px 6px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '800' }}>
+                                      🥇 Hạng I
+                                    </span>
+                                  )}
+                                </td>
                                 <td style={{ padding: '10px' }}>Khối {cls.khoi}</td>
                                 <td style={{ padding: '10px', color: '#334155' }}>{cls.gv}</td>
                                 <td style={{ padding: '10px', textAlign: 'center' }}>
@@ -496,7 +512,8 @@ export default function DisciplineAcademicTab({ ctx }) {
                                 </td>
                               </tr>
                             );
-                          })}
+                          });
+                          })()}
                         </tbody>
                       </table>
                     </div>

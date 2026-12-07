@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
-import { ACADEMIC_WEEKS_2026_2027, ACADEMIC_YEARS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
+import { ACADEMIC_WEEKS_2026_2027, ACADEMIC_YEARS, DEFAULT_CRITERIA, getAcademicWeeksForYear } from '../../data/criteriaAndYears';
 
 export default function ClubAndLoginModals({ ctx }) {
   const {
-    activeClubTarget, adminPass, adminUser, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, masterStudents, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
+    activeClubTarget, adminPass, adminUser, clbBackfillConfig, clbGlobalSuspension, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, masterStudents, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
   } = ctx;
   const [prizeStuSearch, setPrizeStuSearch] = useState('');
 
@@ -108,16 +108,24 @@ export default function ClubAndLoginModals({ ctx }) {
                     />
                     <span>🟢 Đăng ký lịch mới</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: newSessionForm.loaiLich !== 'nghi_sinh_hoat' && newSessionForm.nhapBoSung ? '#7c3aed' : '#64748b', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="loaiLich"
-                      value="bo_sung"
-                      checked={newSessionForm.loaiLich !== 'nghi_sinh_hoat' && Boolean(newSessionForm.nhapBoSung)}
-                      onChange={() => setNewSessionForm({ ...newSessionForm, loaiLich: 'sinh_hoat', nhapBoSung: true })}
-                    />
-                    <span>⏪ Nhập bổ sung tuần đã qua</span>
-                  </label>
+                  {(() => {
+                    const todayIso = new Date().toISOString().slice(0, 10);
+                    const isAutoExpired = Boolean(clbBackfillConfig?.autoCloseDate && todayIso > clbBackfillConfig.autoCloseDate);
+                    const canBackfill = userRole === 'admin' || (Boolean(clbBackfillConfig?.isOpen) && !isAutoExpired);
+                    return (
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: !canBackfill ? '#94a3b8' : (newSessionForm.loaiLich !== 'nghi_sinh_hoat' && newSessionForm.nhapBoSung ? '#7c3aed' : '#64748b'), cursor: canBackfill ? 'pointer' : 'not-allowed', opacity: canBackfill ? 1 : 0.65 }} title={canBackfill ? 'Nhập bổ sung nhật ký tuần đã qua' : 'Đoàn trường đang khóa cổng nhập bổ sung'}>
+                        <input
+                          type="radio"
+                          name="loaiLich"
+                          value="bo_sung"
+                          disabled={!canBackfill}
+                          checked={newSessionForm.loaiLich !== 'nghi_sinh_hoat' && Boolean(newSessionForm.nhapBoSung)}
+                          onChange={() => canBackfill && setNewSessionForm({ ...newSessionForm, loaiLich: 'sinh_hoat', nhapBoSung: true })}
+                        />
+                        <span>{canBackfill ? '⏪ Nhập bổ sung tuần đã qua' : '🔒 Nhập bổ sung (Đang khóa)'}</span>
+                      </label>
+                    );
+                  })()}
                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: newSessionForm.loaiLich === 'nghi_sinh_hoat' ? '#b45309' : '#64748b', cursor: 'pointer' }}>
                     <input
                       type="radio"
@@ -149,18 +157,24 @@ export default function ClubAndLoginModals({ ctx }) {
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '13px', fontWeight: 'bold', color: '#005baa', background: '#fff' }}
                 >
                   <optgroup label="Học kỳ I (18 tuần thực học)">
-                    {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'HK1' || w.hocKy === 'HK1_BUFFER').map(w => (
-                      <option key={w.id} value={w.ten}>
-                        {w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
-                      </option>
-                    ))}
+                    {getAcademicWeeksForYear(selectedAcademicYear).filter(w => w.hocKy === 'HK1' || w.hocKy === 'HK1_BUFFER').map(w => {
+                      const isSusp = (clbGlobalSuspension?.suspendedWeeks || []).includes(w.id);
+                      return (
+                        <option key={w.id} value={w.ten} disabled={isSusp && newSessionForm.loaiLich !== 'nghi_sinh_hoat'}>
+                          {isSusp ? '⏸️ [Nghỉ đồng loạt] ' : ''}{w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
+                        </option>
+                      );
+                    })}
                   </optgroup>
                   <optgroup label="Học kỳ II (17 tuần thực học)">
-                    {ACADEMIC_WEEKS_2026_2027.filter(w => w.hocKy === 'HK2').map(w => (
-                      <option key={w.id} value={w.ten}>
-                        {w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
-                      </option>
-                    ))}
+                    {getAcademicWeeksForYear(selectedAcademicYear).filter(w => w.hocKy === 'HK2').map(w => {
+                      const isSusp = (clbGlobalSuspension?.suspendedWeeks || []).includes(w.id);
+                      return (
+                        <option key={w.id} value={w.ten} disabled={isSusp && newSessionForm.loaiLich !== 'nghi_sinh_hoat'}>
+                          {isSusp ? '⏸️ [Nghỉ đồng loạt] ' : ''}{w.ten} ({w.tuNgay} ➜ {w.denNgay}) {w.ghiChu ? `• ${w.ghiChu}` : ''}
+                        </option>
+                      );
+                    })}
                   </optgroup>
                 </select>
               </div>
@@ -993,11 +1007,12 @@ export default function ClubAndLoginModals({ ctx }) {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px', color: '#334155' }}>
                   Hình thức đạt giải: *
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: newPrizeForm.hinhThuc && newPrizeForm.hinhThuc !== 'tap_the' ? '12px' : '0' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', marginBottom: newPrizeForm.hinhThuc && newPrizeForm.hinhThuc !== 'tap_the' ? '12px' : '0' }}>
                   {[
                     { id: 'tap_the', label: '🏆 Giải Tập thể' },
                     { id: 'ca_nhan', label: '👤 Giải Cá nhân' },
-                    { id: 'nhom_tac_gia', label: '👥 Nhóm tác giả' }
+                    { id: 'nhom_tac_gia', label: '👥 Nhóm tác giả' },
+                    { id: 'lien_minh', label: '🤝 Đội Liên minh' }
                   ].map(opt => {
                     const active = (newPrizeForm.hinhThuc || 'tap_the') === opt.id;
                     return (
@@ -1028,6 +1043,56 @@ export default function ClubAndLoginModals({ ctx }) {
                 {(() => {
                   const ht = newPrizeForm.hinhThuc || 'tap_the';
                   if (ht === 'tap_the') return null;
+                  if (ht === 'lien_minh') {
+                    const selectedIds = Array.isArray(newPrizeForm.lienMinhLopIds) ? newPrizeForm.lienMinhLopIds : [];
+                    return (
+                      <div style={{ background: '#fff', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa', marginBottom: '6px' }}>
+                          🤝 Chọn các Chi đoàn tham gia Đội Liên minh ({selectedIds.length} lớp đã chọn):
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', maxHeight: '130px', overflowY: 'auto', marginBottom: '10px' }}>
+                          {DEFAULT_CLASSES.map(c => {
+                            const checked = selectedIds.includes(c.id);
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => {
+                                  const nextIds = checked ? selectedIds.filter(id => id !== c.id) : [...selectedIds, c.id];
+                                  setNewPrizeForm({ ...newPrizeForm, lienMinhLopIds: nextIds });
+                                }}
+                                style={{
+                                  padding: '3px 8px',
+                                  borderRadius: '10px',
+                                  fontSize: '11px',
+                                  fontWeight: 'bold',
+                                  cursor: 'pointer',
+                                  border: checked ? '1.5px solid #005baa' : '1px solid #cbd5e1',
+                                  background: checked ? '#dbeafe' : '#f8fafc',
+                                  color: checked ? '#005baa' : '#475569'
+                                }}
+                              >
+                                {checked ? '✓ ' : ''}{c.ten_lop}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {userRole === 'admin' && (
+                          <div style={{ borderTop: '1px dashed #cbd5e1', paddingTop: '8px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Cách tính điểm Liên minh:</span>
+                            <label style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <input type="radio" name="cheDoChiaDiem" checked={(newPrizeForm.cheDoChiaDiem || 'chia_deu') === 'chia_deu'} onChange={() => setNewPrizeForm({ ...newPrizeForm, cheDoChiaDiem: 'chia_deu' })} />
+                              <span>Chia đều cho {Math.max(2, selectedIds.length)} lớp</span>
+                            </label>
+                            <label style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <input type="radio" name="cheDoChiaDiem" checked={newPrizeForm.cheDoChiaDiem === 'cong_tron'} onChange={() => setNewPrizeForm({ ...newPrizeForm, cheDoChiaDiem: 'cong_tron' })} />
+                              <span>Cộng trọn điểm cho mỗi lớp</span>
+                            </label>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
                   const targetLopId = (userRole === 'chidoan' && currentClass) ? currentClass.id : newPrizeForm.lopId;
                   const classStudents = (masterStudents || []).filter(s => String(s.lopId) === String(targetLopId));
 

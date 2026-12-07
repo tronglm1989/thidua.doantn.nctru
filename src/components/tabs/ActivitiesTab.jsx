@@ -9,6 +9,7 @@ export default function ActivitiesTab({ ctx }) {
   const [prizeTypeFilter, setPrizeTypeFilter] = useState('all');
   const [prizeLevelFilter, setPrizeLevelFilter] = useState('all');
   const [actPickSearch, setActPickSearch] = useState('');
+  const [editingRegActId, setEditingRegActId] = useState(null);
   const [actPickIds, setActPickIds] = useState([]);
 
   return (
@@ -193,6 +194,7 @@ export default function ActivitiesTab({ ctx }) {
                   const HANG_ORDER = { nhat: 1, nhi: 2, ba: 3, khuyen_khich: 4 };
 
                   const filteredPrizes = movementPrizesList.filter(pz => {
+                    if (pz.namHoc && pz.namHoc !== selectedAcademicYear) return false;
                     const matchType = prizeTypeFilter === 'all' || (pz.hinhThuc || 'tap_the') === prizeTypeFilter;
                     const matchLevel = prizeLevelFilter === 'all' || (pz.capGiai || 'truong') === prizeLevelFilter;
                     return matchType && matchLevel;
@@ -1009,7 +1011,7 @@ export default function ActivitiesTab({ ctx }) {
                                   Hoạt động này không áp dụng cho Chi đoàn {currentClass?.ten_lop}. Vui lòng xem các hoạt động khác của trường!
                                 </p>
                               </div>
-                            ) : myReg ? (
+                            ) : (myReg && editingRegActId !== act.id) ? (
                               <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '16px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 'bold', fontSize: '14px', marginBottom: '10px' }}>
                                   <span>✓</span> ĐÃ ĐĂNG KÝ THÀNH CÔNG!
@@ -1019,15 +1021,79 @@ export default function ActivitiesTab({ ctx }) {
                                   <div>• Người phụ trách: <strong>{myReg.truongDoan}</strong></div>
                                   <div>• Số điện thoại: <strong>{myReg.sdt}</strong></div>
                                   <div>• Thời gian nộp: <strong>{myReg.thoiGian}</strong></div>
+                                  {myReg.isLienMinh && Array.isArray(myReg.lienMinhTenLops) && myReg.lienMinhTenLops.length > 0 && (
+                                    <div>• Đội Liên minh: <strong style={{ color: '#005baa' }}>{myReg.lienMinhTenLops.join(' – ')}</strong></div>
+                                  )}
                                   {myReg.linkMinhChung && (
                                     <div style={{ marginTop: '6px' }}>
                                       • <a href={myReg.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline' }}>Xem bài dự thi đã nộp ↗</a>
                                     </div>
                                   )}
                                 </div>
+                                {!dlInfo.isExpired && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setClassRegData({
+                                        soLuong: myReg.soLuong || 40,
+                                        truongDoan: myReg.truongDoan || '',
+                                        sdt: myReg.sdt || '',
+                                        linkMinhChung: myReg.linkMinhChung || '',
+                                        ghiChu: myReg.ghiChu || '',
+                                        isLienMinh: Boolean(myReg.isLienMinh),
+                                        lienMinhLopIds: Array.isArray(myReg.lienMinhLopIds) ? myReg.lienMinhLopIds : []
+                                      });
+                                      setEditingRegActId(act.id);
+                                    }}
+                                    style={{ background: '#fff', color: '#005baa', border: '1px solid #005baa', padding: '6px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                                  >
+                                    ✏️ Cập nhật / Sửa đăng ký
+                                  </button>
+                                )}
                               </div>
                             ) : (
-                              <form onSubmit={(e) => handleRegisterActivitySubmit(e, act.id)}>
+                              <form onSubmit={(e) => { handleRegisterActivitySubmit(e, act.id); setEditingRegActId(null); }}>
+                                {/* v121: Tùy chọn đăng ký theo Đội Liên minh */}
+                                <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '10px 12px', marginBottom: '12px' }}>
+                                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: '#1d4ed8', cursor: 'pointer' }}>
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(classRegData.isLienMinh)}
+                                      onChange={(e) => setClassRegData({ ...classRegData, isLienMinh: e.target.checked, lienMinhLopIds: e.target.checked ? (classRegData.lienMinhLopIds || []) : [] })}
+                                    />
+                                    <span>🤝 Đăng ký theo Đội Liên minh (Ghép nhiều Chi đoàn)</span>
+                                  </label>
+                                  {classRegData.isLienMinh && (
+                                    <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '4px', maxHeight: '100px', overflowY: 'auto' }}>
+                                      {DEFAULT_CLASSES.filter(c => currentClass && c.id !== currentClass.id).map(c => {
+                                        const picked = (classRegData.lienMinhLopIds || []).includes(c.id);
+                                        return (
+                                          <button
+                                            key={c.id}
+                                            type="button"
+                                            onClick={() => {
+                                              const curIds = classRegData.lienMinhLopIds || [];
+                                              const nextIds = picked ? curIds.filter(id => id !== c.id) : [...curIds, c.id];
+                                              setClassRegData({ ...classRegData, lienMinhLopIds: nextIds });
+                                            }}
+                                            style={{
+                                              padding: '2px 7px',
+                                              borderRadius: '10px',
+                                              fontSize: '11px',
+                                              fontWeight: 'bold',
+                                              cursor: 'pointer',
+                                              border: picked ? '1.5px solid #005baa' : '1px solid #cbd5e1',
+                                              background: picked ? '#dbeafe' : '#fff',
+                                              color: picked ? '#005baa' : '#475569'
+                                            }}
+                                          >
+                                            {picked ? '✓ ' : ''}{c.ten_lop}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
                                 {/* PHÂN HỆ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP */}
                                 {(() => {
                                   const clsStudents = (masterStudents || []).filter(s => currentClass && String(s.lopId) === String(currentClass.id));

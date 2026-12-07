@@ -4,7 +4,7 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
 
   const [dvHoTen, setDvHoTen] = useState('');
@@ -662,9 +662,84 @@ export default function NominateTab({ ctx }) {
                         >
                           <span>➕</span> Nộp Hồ Sơ Đề Cử Mới
                         </button>
-
-
+                        {userRole === 'admin' && (
+                          <button
+                            type="button"
+                            onClick={() => setShowDirectHs3totBox(!showDirectHs3totBox)}
+                            style={{ background: '#15803d', color: '#fff', border: 'none', padding: '9px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <span>🏅</span> Ghi Nhận Trực Tiếp (4 Cấp)
+                          </button>
+                        )}
                       </div>
+
+                      {userRole === 'admin' && showDirectHs3totBox && (
+                        <div style={{ width: '100%', background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px', marginTop: '8px' }}>
+                          <div style={{ fontWeight: 'bold', color: '#166534', fontSize: '13px', marginBottom: '10px' }}>
+                            🏅 GHI NHẬN TRỰC TIẾP HỌC SINH 3 TỐT (4 CẤP: TRƯỜNG +0.5đ • PHƯỜNG +1.0đ • THÀNH PHỐ +1.5đ • TRUNG ƯƠNG +3.0đ)
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '8px', marginBottom: '10px' }}>
+                            <select
+                              value={directHs3totForm.lopId}
+                              onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, lopId: Number(e.target.value), hoTen: '', maHs: '', ngaySinh: '' })}
+                              style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
+                            >
+                              {DEFAULT_CLASSES.map(c => (
+                                <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop}</option>
+                              ))}
+                            </select>
+                            <select
+                              value={directHs3totForm.hoTen}
+                              onChange={(e) => {
+                                const st = (masterStudents || []).find(s => String(s.lopId) === String(directHs3totForm.lopId) && `${s.hoTen} (${s.ngaySinh || s.maHs || ''})` === e.target.value);
+                                if (st) {
+                                  setDirectHs3totForm({ ...directHs3totForm, hoTen: st.hoTen, maHs: st.maHs || '', ngaySinh: st.ngaySinh || '' });
+                                } else {
+                                  setDirectHs3totForm({ ...directHs3totForm, hoTen: e.target.value });
+                                }
+                              }}
+                              style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
+                            >
+                              <option value="">-- Chọn học sinh trong lớp --</option>
+                              {(masterStudents || []).filter(s => String(s.lopId) === String(directHs3totForm.lopId)).map(s => (
+                                <option key={s.id} value={`${s.hoTen} (${s.ngaySinh || s.maHs || ''})`}>
+                                  {s.hoTen} {s.ngaySinh ? `(${s.ngaySinh})` : (s.maHs ? `(${s.maHs})` : '')}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              value={directHs3totForm.capDanhHieu}
+                              onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, capDanhHieu: e.target.value })}
+                              style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff', fontWeight: 'bold' }}
+                            >
+                              <option value="truong">Cấp Trường (+0.5đ)</option>
+                              <option value="phuong">Cấp Phường (+1.0đ)</option>
+                              <option value="thanh_pho">Cấp Thành phố (+1.5đ)</option>
+                              <option value="trung_uong">Cấp Trung ương (+3.0đ)</option>
+                            </select>
+                            <input
+                              type="text"
+                              placeholder="Ghi chú thành tích / Số QĐ..."
+                              value={directHs3totForm.thanhTichNoiBat}
+                              onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, thanhTichNoiBat: e.target.value })}
+                              style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                            <button type="button" onClick={() => setShowDirectHs3totBox(false)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '12px', cursor: 'pointer' }}>Đóng</button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (handleDirectAddHs3tot) handleDirectAddHs3tot(directHs3totForm);
+                                setShowDirectHs3totBox(false);
+                              }}
+                              style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#15803d', color: '#fff', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                            >
+                              ✓ Lưu & Duyệt Ngay
+                            </button>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Bộ lọc tìm kiếm & Khối */}
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>

@@ -74,7 +74,7 @@ export const DEFAULT_CRITERIA = [
   { id: 25, ma: 'VI.2', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Vinh danh danh hiệu "Học sinh 3 tốt"', diemMax: 10.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Trường (+0.5đ), Phường (+1.0đ), Thành phố (+1.5đ), Trung ương (+3.0đ) — tính mức cao nhất/HS' },
   { id: 26, ma: 'VI.3', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Chứng nhận "Đại sứ số học đường"', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: 'Chi đoàn có từ 90% học sinh trở lên hoàn thành chứng nhận (+3.0đ)' },
   { id: 27, ma: 'VI.4', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thành viên nòng cốt Câu lạc bộ trường', diemMax: 3.0, thamDinh: 'BCH Đoàn trường', yeuCau: '+0.25đ/học sinh là thành viên nòng cốt sinh hoạt tích cực (tối đa 3.0đ)' },
-  { id: 28, ma: 'VI.5', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thi đua nề nếp tuần xuất sắc', diemMax: 2.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Tập thể lớp đạt hạng Nhất thi đua tuần liên tục 04 tuần (+1.0đ/lần, tối đa 2.0đ)' },
+  { id: 28, ma: 'VI.5', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Thi đua nề nếp tuần xuất sắc', diemMax: 2.0, thamDinh: 'Trợ lý thanh niên', yeuCau: 'Tập thể lớp đạt Hạng I thi đua nề nếp tuần của khối liên tục 04 tuần (+1.0đ/lần, tối đa 2.0đ)' },
   { id: 29, ma: 'VI.6', nhom: 'VI. Điểm cộng khuyến khích (Tối đa 10đ)', ten: 'Đạt giải các hội thi, cuộc thi các cấp', diemMax: 10.0, thamDinh: 'Trợ lý TN & BCH Đoàn trường', yeuCau: 'Trường (III/KK +0.1đ, II +0.3đ, I +0.5đ); Phường (+0.2/+0.5/+0.7đ); Cụm/TP/QG (+0.5/+1.0/+1.5đ)' }
 ];
 
@@ -384,3 +384,74 @@ export const DEFAULT_DIALOGUES = [];
 // 8. DANH SÁCH THÀNH VIÊN ĐĂNG KÝ HOẠT ĐỘNG TOÀN TRƯỜNG (MASTER ROSTER)
 export const DEFAULT_ACTIVITY_ROSTER = [];
 
+
+// =========================================================================
+// v121: TỰ ĐỘNG SINH BỘ 35 TUẦN HỌC CHO CÁC NĂM HỌC MỚI KHI KẾT CHUYỂN
+// =========================================================================
+export const getAcademicWeeksForYear = (yearId = '2026-2027') => {
+  if (!yearId || yearId === '2026-2027') return ACADEMIC_WEEKS_2026_2027;
+  const parts = String(yearId).split('-');
+  const startYear = parseInt(parts[0], 10) || 2027;
+  const sep1 = new Date(Date.UTC(startYear, 8, 1));
+  const day = sep1.getUTCDay();
+  const diffToMon = day === 0 ? 1 : (day === 1 ? 0 : (8 - day));
+  const firstMon = new Date(Date.UTC(startYear, 8, 1 + diffToMon));
+
+  const fmtVN = (d) => {
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}/${d.getUTCFullYear()}`;
+  };
+  const fmtISO = (d) => d.toISOString().slice(0, 10);
+
+  const weeks = [];
+  let cursor = new Date(firstMon.getTime());
+  for (let i = 1; i <= 18; i++) {
+    const end = new Date(cursor.getTime() + 6 * 86400000);
+    weeks.push({
+      id: `HK1-T${String(i).padStart(2, '0')}`,
+      soTuan: i,
+      hocKy: 'HK1',
+      ten: `Tuần ${String(i).padStart(2, '0')}`,
+      tuNgay: fmtVN(cursor),
+      denNgay: fmtVN(end),
+      startDate: fmtISO(cursor),
+      endDate: fmtISO(end),
+      ghiChu: i === 1 ? 'Khai giảng & Ổn định nề nếp' : ''
+    });
+    cursor = new Date(cursor.getTime() + 7 * 86400000);
+  }
+  const bufEnd = new Date(cursor.getTime() + 6 * 86400000);
+  weeks.push({
+    id: 'HK1-DEM',
+    soTuan: 18.5,
+    hocKy: 'HK1_BUFFER',
+    ten: 'Tuần Sơ Kết HK1',
+    tuNgay: fmtVN(cursor),
+    denNgay: fmtVN(bufEnd),
+    startDate: fmtISO(cursor),
+    endDate: fmtISO(bufEnd),
+    ghiChu: 'Sơ kết HK1',
+    isBuffer: true
+  });
+  cursor = new Date(cursor.getTime() + 7 * 86400000);
+
+  for (let j = 1; j <= 17; j++) {
+    const st = 18 + j;
+    const end = new Date(cursor.getTime() + 6 * 86400000);
+    weeks.push({
+      id: `HK2-T${String(j).padStart(2, '0')}`,
+      soTuan: st,
+      tuanHK2: j,
+      hocKy: 'HK2',
+      ten: `Tuần ${st} (HK2-T${String(j).padStart(2, '0')})`,
+      tuNgay: fmtVN(cursor),
+      denNgay: fmtVN(end),
+      startDate: fmtISO(cursor),
+      endDate: fmtISO(end),
+      ghiChu: j === 1 ? 'Bắt đầu Học kỳ II' : (j === 17 ? 'Lễ Bế giảng & Tổng kết Năm học' : '')
+    });
+    cursor = new Date(cursor.getTime() + 7 * 86400000);
+  }
+  return weeks;
+};

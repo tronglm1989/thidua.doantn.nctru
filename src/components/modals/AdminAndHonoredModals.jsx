@@ -19,7 +19,7 @@ const formatStudentPickLabel = (s) => {
 
 export default function AdminAndHonoredModals({ ctx }) {
   const {
-    activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, userRole
+    activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, showRolloverModal, setShowRolloverModal, handleExecuteAcademicYearRollover, userRole
   } = ctx;
   const [delPickSearch, setDelPickSearch] = useState('');
   const [delPickIds, setDelPickIds] = useState([]);
@@ -1681,6 +1681,40 @@ export default function AdminAndHonoredModals({ ctx }) {
                 </div>
               </div>
 
+              {!userRole && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px', background: '#f0f9ff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #bae6fd' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#0369a1' }}>
+                      Khối lớp của bạn:
+                    </label>
+                    <select
+                      value={newDialogueForm.guestKhoi || '10'}
+                      onChange={(e) => setNewDialogueForm({ ...newDialogueForm, guestKhoi: e.target.value, guestLopId: '' })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                    >
+                      <option value="10">Khối 10</option>
+                      <option value="11">Khối 11</option>
+                      <option value="12">Khối 12</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#0369a1' }}>
+                      Chi đoàn / Lớp (Tùy chọn):
+                    </label>
+                    <select
+                      value={newDialogueForm.guestLopId || ''}
+                      onChange={(e) => setNewDialogueForm({ ...newDialogueForm, guestLopId: e.target.value })}
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff' }}
+                    >
+                      <option value="">-- Không chọn cụ thể / Toàn khối --</option>
+                      {DEFAULT_CLASSES.filter(c => String(c.khoi) === String(newDialogueForm.guestKhoi || '10')).map(c => (
+                        <option key={c.id} value={c.id}>{c.ten_lop}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
                   Tiêu đề ý kiến / tóm tắt vấn đề: *
@@ -1748,6 +1782,50 @@ export default function AdminAndHonoredModals({ ctx }) {
       )}
 
 
+
+      {/* v121: MODAL KẾT CHUYỂN NĂM HỌC MỚI */}
+      {showRolloverModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1150, padding: '20px' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: '540px', borderRadius: '14px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
+            <button type="button" onClick={() => setShowRolloverModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>✕</button>
+            <h3 style={{ margin: '0 0 8px', color: '#005baa', fontSize: '18px' }}>
+              🚀 KẾT CHUYỂN SANG NĂM HỌC MỚI
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
+              Hệ thống sẽ khóa lưu trữ dữ liệu năm học <strong>{selectedAcademicYear}</strong> và tự động chuyển tiếp dữ liệu nền tảng sang năm học mới:
+            </p>
+            <ul style={{ margin: '0 0 16px', paddingLeft: '18px', fontSize: '12.5px', color: '#334155', lineHeight: 1.65, background: '#f8fafc', padding: '12px 14px 12px 28px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <li><strong>Giữ nguyên:</strong> Khung 58 Chi đoàn, 20 CLB, tài khoản đăng nhập & Bộ 29 Tiêu chí.</li>
+              <li><strong>Đôn lớp học sinh:</strong> Khối 10 ➜ 11, Khối 11 ➜ 12 (giữ nguyên dấu tick <em>Đoàn viên</em> & danh sách <em>Thành viên CLB</em>); Khối 12 cũ chuyển lưu trữ tốt nghiệp.</li>
+              <li><strong>Tạo trắng về 0:</strong> Bảng điểm 29 tiêu chí, Kỷ luật tuần, Hoạt động & Giải thưởng cho năm học mới.</li>
+            </ul>
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 'bold', marginBottom: '4px', color: '#0f172a' }}>
+                Nhập mã Năm học mới (định dạng YYYY-YYYY): *
+              </label>
+              <input
+                type="text"
+                placeholder="Ví dụ: 2027-2028"
+                value={rolloverNewYearId}
+                onChange={(e) => setRolloverNewYearId(e.target.value)}
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1.5px solid #005baa', fontSize: '14px', fontWeight: 'bold', boxSizing: 'border-box' }}
+              />
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button type="button" onClick={() => setShowRolloverModal(false)} style={{ flex: 1, padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#475569', cursor: 'pointer' }}>
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExecuteAcademicYearRollover && handleExecuteAcademicYearRollover(rolloverNewYearId)}
+                style={{ flex: 2, padding: '10px', background: 'linear-gradient(135deg, #0284c7 0%, #005baa 100%)', border: 'none', borderRadius: '6px', fontWeight: 'bold', color: '#fff', fontSize: '13.5px', cursor: 'pointer' }}
+              >
+                🚀 Thực Hiện Kết Chuyển Ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </>
   );

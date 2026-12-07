@@ -4,7 +4,10 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function HomeTab({ ctx }) {
   const {
-    academicSemesterScores, activeTab, clbGlobalSuspension, clbList, clbSessions, dashboardHonoredPeriod, dashboardKPIs, filteredMilestones, honoredStudents, getComprehensiveEmulationData, isDisciplinePublished, leaderboardPeriod, schoolHonoredRankings, scores, selectedAcademicYear, setActiveTab, setChidoanAuthMode, setContactTargetClass, setDashboardHonoredPeriod, setLeaderboardPeriod, setLoginRoleTab, setSelectedActId, setShowContactModal, setShowLoginModal, setTimelineMonthFilter, setTimelineTypeFilter, systemConfig, timelineMonthFilter, timelineTypeFilter, topActiveClasses, topLaggingClasses, userRole
+    academicSemesterScores, activeTab, clbGlobalSuspension, clbList, clbSessions, dashboardHonoredPeriod, dashboardKPIs, filteredMilestones, honoredStudents, getComprehensiveEmulationData, isDisciplinePublished, leaderboardPeriod, schoolHonoredRankings, scores, selectedAcademicYear, setActiveTab, setChidoanAuthMode, setContactTargetClass, setDashboardHonoredPeriod, setLeaderboardPeriod, setLoginRoleTab, setSelectedActId, setShowContactModal, setShowLoginModal, setTimelineMonthFilter, setTimelineTypeFilter, systemConfig, timelineMonthFilter, timelineTypeFilter, topActiveClasses, topActiveByGrade, publicDisciplineRanking, selectedPublicDiscWeek, setSelectedPublicDiscWeek,
+    movementPrizesList, publicPrizesExpanded, setPublicPrizesExpanded, publicPrizeFilterGrade, setPublicPrizeFilterGrade,
+    publicPrizeFilterCap, setPublicPrizeFilterCap, publicPrizeSearch, setPublicPrizeSearch,
+    setShowNewDialogueModal, setNewDialogueForm, setDialoguePeriodFilter, topLaggingClasses, userRole
   } = ctx;
 
   const [showSecondarySections, setShowSecondarySections] = useState(true);
@@ -50,6 +53,41 @@ export default function HomeTab({ ctx }) {
                   style={{ background: '#fbbf24', color: '#000', border: 'none', padding: '11px 20px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <span>🎪</span> Vào Cổng Đăng Ký Hoạt Động ➜
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (setNewDialogueForm) {
+                      setNewDialogueForm({
+                        dot: 'thuong_xuyen',
+                        chuDe: 'co_so_vat_chat',
+                        tieuDe: '',
+                        noiDung: '',
+                        isAnonymous: false,
+                        nguoiGui: '',
+                        guestKhoi: '10',
+                        guestLopId: '',
+                        linkMinhChung: ''
+                      });
+                    }
+                    if (setShowNewDialogueModal) setShowNewDialogueModal(true);
+                  }}
+                  style={{
+                    background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '10px 16px',
+                    borderRadius: '8px',
+                    fontWeight: 'bold',
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    boxShadow: '0 2px 8px rgba(217,119,6,0.3)'
+                  }}
+                >
+                  💬 Gửi Phản Ánh 24/7 (Không cần ĐN)
                 </button>
                 {(userRole === 'admin' || isDisciplinePublished) && (
                   <button
@@ -421,103 +459,46 @@ export default function HomeTab({ ctx }) {
                         </div>
                       </div>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '16px' }}>
                         {[10, 11, 12].map(grade => {
-                          const gradeItems = displayRankings.filter(item => parseInt(item.khoi) === grade);
+                          const gradeItems = displayRankings.filter(item => parseInt(item.khoi) === grade).slice(0, 5);
+                          const totalGradeCount = displayRankings.filter(item => parseInt(item.khoi) === grade).length;
                           const gradeAccent = grade === 10 ? '#0284c7' : (grade === 11 ? '#7c3aed' : '#d97706');
                           const gradeBg = grade === 10 ? '#f0f9ff' : (grade === 11 ? '#f5f3ff' : '#fffbeb');
                           return (
-                            <div key={grade} style={{ background: '#fafafa', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px' }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: `2px solid ${gradeAccent}33` }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <span style={{ background: gradeAccent, color: '#fff', padding: '3px 10px', borderRadius: '6px', fontSize: '12.5px', fontWeight: '800' }}>
-                                    KHỐI {grade}
-                                  </span>
-                                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>
-                                    Gương mặt tiêu biểu Khối {grade}
-                                  </span>
-                                </div>
-                                <span style={{ background: gradeBg, color: gradeAccent, padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: `1px solid ${gradeAccent}44` }}>
-                                  {gradeItems.length} học sinh
+                            <div key={grade} style={{ background: '#fafafa', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', paddingBottom: '8px', borderBottom: `2px solid ${gradeAccent}33` }}>
+                                <span style={{ background: gradeAccent, color: '#fff', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '800' }}>
+                                  KHỐI {grade} • TOP 5
+                                </span>
+                                <span style={{ background: gradeBg, color: gradeAccent, padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                                  {totalGradeCount} gương mặt
                                 </span>
                               </div>
-
                               {gradeItems.length === 0 ? (
-                                <div style={{ fontSize: '12.5px', color: '#94a3b8', fontStyle: 'italic', padding: '8px 4px' }}>
-                                  Chưa có học sinh Khối {grade} được vinh danh ở hạng mục này.
+                                <div style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic', padding: '12px 4px', textAlign: 'center' }}>
+                                  Chưa có học sinh Khối {grade} được vinh danh.
                                 </div>
                               ) : (
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                   {gradeItems.map((item, idx) => (
-                                    <div
-                                      key={item.key || idx}
-                                      style={{
-                                        background: 'linear-gradient(180deg, #fffdf5 0%, #fff 100%)',
-                                        border: idx === 0 ? `1.5px solid ${gradeAccent}` : '1px solid #e2e8f0',
-                                        borderRadius: '10px',
-                                        padding: '14px',
-                                        boxShadow: '0 2px 8px rgba(15,23,42,0.04)',
-                                        position: 'relative',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'space-between',
-                                        gap: '10px'
-                                      }}
-                                    >
-                                      <div style={{ position: 'absolute', top: '12px', right: '12px', width: '25px', height: '25px', borderRadius: '50%', background: idx === 0 ? '#f59e0b' : (idx === 1 ? '#94a3b8' : (idx === 2 ? '#cd7f32' : '#e2e8f0')), color: idx < 3 ? '#fff' : '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '11.5px' }}>
-                                        #{idx + 1}
-                                      </div>
-
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingRight: '28px' }}>
-                                        <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: gradeBg, border: `1.5px solid ${gradeAccent}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
-                                          {item.gioiTinh === 'Nữ' ? '👩‍🎓' : '👨‍🎓'}
-                                        </div>
+                                    <div key={item.key || idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: '#fff', border: idx === 0 ? `1.5px solid ${gradeAccent}66` : '1px solid #e2e8f0', borderRadius: '8px', padding: '8px 10px' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                                        <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: idx === 0 ? '#f59e0b' : (idx === 1 ? '#94a3b8' : (idx === 2 ? '#cd7f32' : '#e2e8f0')), color: idx < 3 ? '#fff' : '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '11px', flexShrink: 0 }}>
+                                          {idx + 1}
+                                        </span>
                                         <div style={{ minWidth: 0 }}>
-                                          <div style={{ fontWeight: '800', color: '#1e293b', fontSize: '14.5px', lineHeight: 1.25 }}>
+                                          <div style={{ fontWeight: '700', color: '#1e293b', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                             {item.hoTen}
                                           </div>
-                                          <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                                            Chi đoàn <strong style={{ color: '#005baa' }}>{item.tenLop}</strong>
+                                          <div style={{ fontSize: '11px', color: '#64748b' }}>
+                                            <strong style={{ color: '#005baa' }}>{item.tenLop}</strong> • {item.recognitionsCount} tháng ({item.months.sort((a, b) => a - b).map(m => `T${m}`).join(', ')})
                                           </div>
                                         </div>
                                       </div>
-
-                                      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '8px 10px' }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                          <span style={{ fontSize: '11px', color: '#64748b' }}>Số lượt vinh danh:</span>
-                                          <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#b45309' }}>
-                                            🌟 {item.recognitionsCount} tháng ({item.months.sort((a, b) => a - b).map(m => `T${m}`).join(', ')})
-                                          </span>
-                                        </div>
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                                          {item.catIds.map(cid => {
-                                            const cObj = HONORED_CATEGORIES.find(c => c.id === cid);
-                                            if (!cObj) return null;
-                                            return (
-                                              <span
-                                                key={cid}
-                                                style={{
-                                                  background: cObj.bg,
-                                                  color: cObj.mau,
-                                                  border: `1px solid ${cObj.mau}44`,
-                                                  padding: '2px 7px',
-                                                  borderRadius: '10px',
-                                                  fontSize: '10.5px',
-                                                  fontWeight: 'bold'
-                                                }}
-                                              >
-                                                {cObj.icon} {shortCatLabel[cid] || cObj.ten}
-                                              </span>
-                                            );
-                                          })}
-                                        </div>
-                                      </div>
-
-                                      <div style={{ textAlign: 'center' }}>
-                                        <span style={{ background: item.badgeBg, color: item.badgeColor, padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
-                                          {item.deXuatCapTruong}
-                                        </span>
-                                      </div>
+                                      <span style={{ background: item.badgeBg, color: item.badgeColor, padding: '2px 7px', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', flexShrink: 0 }}>
+                                        {item.recognitionsCount >= 2 ? '⭐ ĐX Trường' : 'Chi đoàn'}
+                                      </span>
                                     </div>
                                   ))}
                                 </div>
@@ -821,79 +802,294 @@ export default function HomeTab({ ctx }) {
 
             </div>
 
-            {/* 5. HAI BẢNG THỐNG KÊ CHI TIẾT: TOP 10 TÍCH CỰC & TOP 5 CHẬM TIẾN ĐỘ */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '24px', marginBottom: '35px' }}>
-              
-              {/* BẢNG VÀNG: TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT */}
-              <div style={{ background: '#fff', borderRadius: '14px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #16a34a' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1.5px solid #e2e8f0', paddingBottom: '12px' }}>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '20px' }}>🏆</span>
-                      <h3 style={{ margin: 0, color: '#16a34a', fontSize: '17px', fontWeight: 'bold' }}>
-                        TOP 10 CHI ĐOÀN TÍCH CỰC NHẤT HỌC KỲ
-                      </h3>
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                      Tổng hợp điểm các Chi đoàn đạt được qua các phong trào đã được Đoàn trường chấm và xác nhận.
-                    </div>
+            {/* 5A. TOP 5 CHI ĐOÀN TÍCH CỰC NHẤT HỌC KỲ THEO TỪNG KHỐI (3 CỘT SONG SONG) */}
+            <div style={{ background: '#fff', borderRadius: '14px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #16a34a', marginBottom: '26px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', borderBottom: '1.5px solid #e2e8f0', paddingBottom: '12px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '20px' }}>🏆</span>
+                    <h3 style={{ margin: 0, color: '#16a34a', fontSize: '17px', fontWeight: 'bold' }}>
+                      TOP 5 CHI ĐOÀN TÍCH CỰC NHẤT MỖI KHỐI (PHONG TRÀO HỌC KỲ)
+                    </h3>
                   </div>
-                  <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
-                    Đang cập nhật theo học kỳ
-                  </span>
+                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                    Xếp hạng độc lập từng Khối dựa trên tổng điểm Phong trào đã được Đoàn trường thẩm định & xác nhận.
+                  </div>
                 </div>
+                <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                  Cập nhật theo học kỳ
+                </span>
+              </div>
 
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
-                    <thead>
-                      <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                        <th style={{ padding: '8px 6px', width: '40px' }}>Hạng</th>
-                        <th style={{ padding: '8px 10px' }}>Chi đoàn</th>
-                        <th style={{ padding: '8px 10px' }}>GVCN</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'center' }}>Trạng thái</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Điểm đã xác nhận</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {topActiveClasses.length === 0 ? (
-                        <tr>
-                          <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: '#64748b', background: '#f8fafc' }}>
-                            <div style={{ fontSize: '28px', marginBottom: '8px' }}>📊</div>
-                            <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px' }}>
-                              Đang trong giai đoạn đầu kỳ thi đua năm học mới
-                            </div>
-                            <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                              Bảng Top 10 sẽ tự động cập nhật ngay khi Đoàn trường chấm và xác nhận điểm các hoạt động phong trào của Chi đoàn.
-                            </div>
-                          </td>
-                        </tr>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '16px' }}>
+                {[10, 11, 12].map(khoi => {
+                  const list = topActiveByGrade?.[khoi] || [];
+                  const accent = khoi === 10 ? '#0284c7' : (khoi === 11 ? '#7c3aed' : '#16a34a');
+                  return (
+                    <div key={khoi} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', paddingBottom: '6px', borderBottom: `2px solid ${accent}33` }}>
+                        <span style={{ background: accent, color: '#fff', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '800' }}>
+                          KHỐI {khoi}
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>Top 5 dẫn đầu</span>
+                      </div>
+                      {list.length === 0 ? (
+                        <div style={{ padding: '20px 10px', textAlign: 'center', color: '#94a3b8', fontSize: '12px', fontStyle: 'italic' }}>
+                          Chưa có dữ liệu điểm xác nhận ở Khối {khoi}.
+                        </div>
                       ) : (
-                        topActiveClasses.map((c) => (
-                        <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '10px 6px', fontWeight: 'bold', color: c.hang === 1 ? '#eab308' : c.hang === 2 ? '#94a3b8' : c.hang === 3 ? '#b45309' : '#64748b' }}>
-                            {c.hang === 1 ? '🥇 1' : c.hang === 2 ? '🥈 2' : c.hang === 3 ? '🥉 3' : c.hang}
-                          </td>
-                          <td style={{ padding: '10px' }}>
-                            <div style={{ fontWeight: 'bold', color: '#005baa' }}>{c.ten}</div>
-                            <div style={{ fontSize: '11px', color: '#64748b' }}>Khối {c.khoi}</div>
-                          </td>
-                          <td style={{ padding: '10px', color: '#475569', fontSize: '12px' }}>{c.gv}</td>
-                          <td style={{ padding: '10px', textAlign: 'center' }}>
-                            <span style={{ background: '#dcfce7', color: '#15803d', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                              ✓ {c.soHoatDong}
-                            </span>
-                          </td>
-                          <td style={{ padding: '10px', textAlign: 'right', fontWeight: 'bold', color: '#005baa' }}>
-                            {c.diem} đ
-                          </td>
-                        </tr>
-                      )))
-                      }
-                    </tbody>
-                  </table>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+                          {list.map(c => (
+                            <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fff', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontWeight: 'bold', fontSize: '13px', minWidth: '24px', color: c.hang === 1 ? '#eab308' : c.hang === 2 ? '#64748b' : c.hang === 3 ? '#b45309' : '#64748b' }}>
+                                  {c.hang === 1 ? '🥇' : c.hang === 2 ? '🥈' : c.hang === 3 ? '🥉' : `#${c.hang}`}
+                                </span>
+                                <div>
+                                  <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '13px' }}>{c.ten}</div>
+                                  <div style={{ fontSize: '11px', color: '#64748b' }}>GV: {c.gv}</div>
+                                </div>
+                              </div>
+                              <div style={{ fontWeight: '800', color: '#15803d', fontSize: '13.5px' }}>{c.diem} đ</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5B. BẢNG CÔNG KHAI TRẬT TỰ KỶ LUẬT TUẦN (BAN QLHS — TOP 5 MỖI KHỐI) */}
+            <div style={{ background: '#fff', borderRadius: '14px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #0284c7', marginBottom: '26px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', borderBottom: '1.5px solid #e2e8f0', paddingBottom: '12px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '20px' }}>🛡️</span>
+                    <h3 style={{ margin: 0, color: '#0284c7', fontSize: '17px', fontWeight: 'bold' }}>
+                      CÔNG KHAI THI ĐUA TRẬT TỰ KỶ LUẬT TUẦN (TOP 5 MỖI KHỐI)
+                    </h3>
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                    Số liệu Ban QLHS ghi nhận • Lớp cao điểm nhất mỗi khối đạt 🥇 Hạng I (đồng hạng ưu tiên lớp có ĐTB các tuần trước cao hơn).
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <select
+                    value={selectedPublicDiscWeek || 'LATEST'}
+                    onChange={(e) => setSelectedPublicDiscWeek && setSelectedPublicDiscWeek(e.target.value)}
+                    style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', fontWeight: 'bold', color: '#0f172a', background: '#f8fafc' }}
+                  >
+                    <option value="LATEST">🕒 Tuần mới nhất đã chấm</option>
+                    <option value="HK_AVG">📊 ĐTB Tích lũy các tuần đã chấm</option>
+                    {(publicDisciplineRanking?.scoredWeeks || []).map(w => (
+                      <option key={w.id} value={w.id}>{w.ten} ({w.tuNgay} - {w.denNgay})</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
+              {!publicDisciplineRanking?.activeWeekId ? (
+                <div style={{ padding: '28px 16px', textAlign: 'center', color: '#64748b', background: '#f8fafc', borderRadius: '10px', border: '1px dashed #cbd5e1' }}>
+                  <div style={{ fontSize: '26px', marginBottom: '6px' }}>🛡️</div>
+                  <div style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px' }}>Chưa có dữ liệu chấm Trật tự Kỷ luật tuần từ Ban QLHS</div>
+                  <div style={{ fontSize: '12px', marginTop: '4px' }}>Bảng xếp hạng Top 5 mỗi khối sẽ tự động hiển thị ngay khi Ban QLHS cập nhật điểm tuần đầu tiên.</div>
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '16px' }}>
+                  {[10, 11, 12].map(khoi => {
+                    const gData = publicDisciplineRanking.byGrade?.[khoi] || { rows: [], extraRankOne: 0, maxScore: null };
+                    const accent = khoi === 10 ? '#0284c7' : (khoi === 11 ? '#7c3aed' : '#0f766e');
+                    return (
+                      <div key={khoi} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', paddingBottom: '6px', borderBottom: `2px solid ${accent}33` }}>
+                          <span style={{ background: accent, color: '#fff', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '800' }}>
+                            KHỐI {khoi}
+                          </span>
+                          <span style={{ fontSize: '11px', color: '#0f172a', fontWeight: 'bold' }}>
+                            {gData.maxScore !== null ? `Cao nhất: ${gData.maxScore}đ` : 'Chưa chấm'}
+                          </span>
+                        </div>
+                        {gData.rows.length === 0 ? (
+                          <div style={{ padding: '16px 8px', textAlign: 'center', color: '#94a3b8', fontSize: '12px' }}>Chưa có dữ liệu Khối {khoi}.</div>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+                            {gData.rows.map(r => (
+                              <div key={r.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: r.isRankOne ? '#fefce8' : '#fff', padding: '8px 10px', borderRadius: '8px', border: r.isRankOne ? '1px solid #fde047' : '1px solid #e2e8f0' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ fontWeight: 'bold', fontSize: '12px', minWidth: '48px', color: r.isRankOne ? '#b45309' : '#64748b' }}>
+                                    {r.isRankOne ? '🥇 Hạng I' : `Hạng ${r.hang}`}
+                                  </span>
+                                  <div>
+                                    <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '13px' }}>{r.ten}</div>
+                                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>TB trước đó: {r.prevAvg}đ</div>
+                                  </div>
+                                </div>
+                                <div style={{ fontWeight: '800', color: r.isRankOne ? '#b45309' : '#0284c7', fontSize: '13.5px' }}>{r.score} đ</div>
+                              </div>
+                            ))}
+                            {gData.extraRankOne > 0 && (
+                              <div style={{ textAlign: 'center', fontSize: '11.5px', color: '#b45309', fontWeight: 'bold', paddingTop: '4px' }}>
+                                + {gData.extraRankOne} Chi đoàn khác đồng hạng I ({gData.maxScore}đ)
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 5C. BẢNG CÔNG KHAI GIẢI THƯỞNG PHONG TRÀO CÁC CẤP (MỤC VI.6 — KHÔNG ĐÍNH KÈM LINK MINH CHỨNG) */}
+            {(() => {
+              const capRank = { quoc_te: 1, quoc_gia: 2, khu_vuc: 3, thanh_pho: 4, phuong: 5, truong: 6 };
+              const hangRank = { nhat: 1, nhi: 2, ba: 3, khuyen_khich: 4 };
+              const approvedPrizes = (movementPrizesList || []).filter(pz =>
+                (pz.trangThai || 'da_duyet') === 'da_duyet' &&
+                (!pz.namHoc || pz.namHoc === selectedAcademicYear)
+              );
+              const filteredPublicPrizes = approvedPrizes.filter(pz => {
+                if (publicPrizeFilterGrade !== 'all' && String(pz.khoi) !== String(publicPrizeFilterGrade)) return false;
+                if (publicPrizeFilterCap !== 'all' && (pz.capGiai || 'truong') !== publicPrizeFilterCap) return false;
+                if (publicPrizeSearch && publicPrizeSearch.trim()) {
+                  const q = publicPrizeSearch.trim().toLowerCase();
+                  const matchStr = `${pz.tenPhongTrao || ''} ${pz.tenLop || ''} ${(pz.lienMinhTenLops || []).join(' ')} ${(pz.thanhVienNames || []).join(' ')}`.toLowerCase();
+                  if (!matchStr.includes(q)) return false;
+                }
+                return true;
+              });
+
+              const groupedContests = [];
+              const contestMap = new Map();
+              filteredPublicPrizes.forEach(pz => {
+                const key = `${pz.tenPhongTrao || 'Cuộc thi'}__${pz.capGiai || 'truong'}`;
+                if (!contestMap.has(key)) {
+                  const gObj = { key, tenPhongTrao: pz.tenPhongTrao, capGiai: pz.capGiai || 'truong', capGiaiLabel: pz.capGiaiLabel || 'Cấp Trường', items: [] };
+                  contestMap.set(key, gObj);
+                  groupedContests.push(gObj);
+                }
+                contestMap.get(key).items.push(pz);
+              });
+              groupedContests.sort((a, b) => (capRank[a.capGiai] || 9) - (capRank[b.capGiai] || 9));
+              groupedContests.forEach(g => g.items.sort((a, b) => (hangRank[a.hangGiai] || 9) - (hangRank[b.hangGiai] || 9)));
+
+              const displayContests = publicPrizesExpanded ? groupedContests : groupedContests.slice(0, 3);
+              const uniqueClassesWithPrize = new Set(approvedPrizes.flatMap(p => (Array.isArray(p.lienMinhLopIds) && p.lienMinhLopIds.length > 0) ? p.lienMinhLopIds : [p.lopId])).size;
+              const highLevelCount = approvedPrizes.filter(p => p.capGiai && p.capGiai !== 'truong').length;
+
+              return (
+                <div style={{ background: '#fff', borderRadius: '14px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #eab308', marginBottom: '26px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px', borderBottom: '1.5px solid #e2e8f0', paddingBottom: '12px' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '20px' }}>🎖️</span>
+                        <h3 style={{ margin: 0, color: '#b45309', fontSize: '17px', fontWeight: 'bold' }}>
+                          CÔNG KHAI GIẢI THƯỞNG PHONG TRÀO CÁC CẤP (MỤC VI.6)
+                        </h3>
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                        Công khai minh bạch các giải thưởng chính thức đã được Đoàn trường phê duyệt (không cần đăng nhập).
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', fontSize: '11.5px', fontWeight: 'bold' }}>
+                      <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 10px', borderRadius: '12px' }}>🏆 {approvedPrizes.length} giải đã duyệt</span>
+                      <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '12px' }}>🌟 {highLevelCount} giải Ngoài trường</span>
+                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 10px', borderRadius: '12px' }}>🏫 {uniqueClassesWithPrize} Chi đoàn đạt giải</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                    <select
+                      value={publicPrizeFilterGrade || 'all'}
+                      onChange={(e) => setPublicPrizeFilterGrade && setPublicPrizeFilterGrade(e.target.value)}
+                      style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#f8fafc' }}
+                    >
+                      <option value="all">Tất cả Khối</option>
+                      <option value="10">Khối 10</option>
+                      <option value="11">Khối 11</option>
+                      <option value="12">Khối 12</option>
+                    </select>
+                    <select
+                      value={publicPrizeFilterCap || 'all'}
+                      onChange={(e) => setPublicPrizeFilterCap && setPublicPrizeFilterCap(e.target.value)}
+                      style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#f8fafc' }}
+                    >
+                      <option value="all">Tất cả Cấp giải</option>
+                      <option value="quoc_te">Cấp Quốc Tế</option>
+                      <option value="quoc_gia">Cấp Quốc Gia</option>
+                      <option value="khu_vuc">Cấp Khu Vực</option>
+                      <option value="thanh_pho">Cấp Thành Phố</option>
+                      <option value="phuong">Cấp Phường</option>
+                      <option value="truong">Cấp Trường</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Tìm theo cuộc thi, lớp, tên học sinh..."
+                      value={publicPrizeSearch || ''}
+                      onChange={(e) => setPublicPrizeSearch && setPublicPrizeSearch(e.target.value)}
+                      style={{ flex: '1 1 200px', padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px' }}
+                    />
+                  </div>
+
+                  {displayContests.length === 0 ? (
+                    <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748b', background: '#f8fafc', borderRadius: '10px', border: '1px dashed #cbd5e1', fontSize: '13px' }}>
+                      Chưa có giải thưởng phong trào nào phù hợp bộ lọc hoặc chưa có giải được phê duyệt.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {displayContests.map(grp => (
+                        <div key={grp.key} style={{ border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' }}>
+                          <div style={{ background: '#fffbeb', padding: '8px 14px', borderBottom: '1px solid #fde68a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                            <span style={{ fontWeight: 'bold', color: '#92400e', fontSize: '13.5px' }}>🏅 {grp.tenPhongTrao}</span>
+                            <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>{grp.capGiaiLabel}</span>
+                          </div>
+                          <div style={{ overflowX: 'auto' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                              <tbody>
+                                {grp.items.map(pz => (
+                                  <tr key={pz.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                    <td style={{ padding: '8px 12px', fontWeight: 'bold', width: '130px', color: '#b45309' }}>{pz.hangGiaiLabel}</td>
+                                    <td style={{ padding: '8px 12px', fontWeight: 'bold', color: '#005baa' }}>
+                                      {pz.hinhThuc === 'lien_minh' && Array.isArray(pz.lienMinhTenLops) && pz.lienMinhTenLops.length > 0
+                                        ? `🤝 Liên minh ${pz.lienMinhTenLops.join(' – ')}`
+                                        : `Chi đoàn ${pz.tenLop}`}
+                                    </td>
+                                    <td style={{ padding: '8px 12px', color: '#334155' }}>
+                                      {pz.hinhThucLabel}
+                                      {Array.isArray(pz.thanhVienNames) && pz.thanhVienNames.length > 0 ? `: ${pz.thanhVienNames.join(', ')}` : ''}
+                                    </td>
+                                    <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 'bold', color: '#15803d', width: '95px' }}>
+                                      +{pz.diemCong}đ
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      ))}
+                      {groupedContests.length > 3 && (
+                        <div style={{ textAlign: 'center', marginTop: '4px' }}>
+                          <button
+                            type="button"
+                            onClick={() => setPublicPrizesExpanded && setPublicPrizesExpanded(!publicPrizesExpanded)}
+                            style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '7px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                          >
+                            {publicPrizesExpanded ? 'Thu gọn bớt ▲' : `Xem tất cả ${groupedContests.length} cuộc thi / phong trào ▾`}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* 5D. BẢNG CẢNH BÁO: TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC */}
+            <div style={{ marginBottom: '35px' }}>
               {/* BẢNG CẢNH BÁO: TOP 5 CHI ĐOÀN CHẬM TIẾN ĐỘ CÔNG VIỆC */}
               <div style={{ background: '#fff', borderRadius: '14px', padding: '22px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderTop: '4px solid #ef4444' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1.5px solid #e2e8f0', paddingBottom: '12px' }}>
