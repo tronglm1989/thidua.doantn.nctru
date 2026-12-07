@@ -4,7 +4,7 @@ import { ACADEMIC_WEEKS_2026_2027, ACADEMIC_YEARS, DEFAULT_CRITERIA, getAcademic
 
 export default function ClubAndLoginModals({ ctx }) {
   const {
-    activeClubTarget, adminPass, adminUser, clbBackfillConfig, clbGlobalSuspension, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, masterStudents, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
+    activeClubTarget, activitiesList = [], activityRegistrations = {}, adminPass, adminUser, clbBackfillConfig, clbGlobalSuspension, appealReplyForm, appealsList, auditLogs, auditTargetClassId, bchProfile, classOrgForm, clbList, clbLoginPass, clbSelectedId, currentClass, handleAddMemberSubmit, handleAddSessionSubmit, editingPrizeId, handleAwardPrizeSubmit, handleLogin, handleReportSessionSubmit, handleResolveAppeal, handleSaveClassOrg, handleSubmitAppeal, loginError, loginPass, loginRoleTab, masterStudents, newAppealForm, newMemberForm, newPrizeForm, newSessionForm, PRIZE_SCORE_RATES, reportSessionForm, reportSessionTarget, selectedAcademicYear, selectedAppeal, selectedClassId, setAdminPass, setAdminUser, setAppealReplyForm, setAuditTargetClassId, setClassOrgForm, setClbLoginPass, setClbSelectedId, setLoginError, setLoginPass, setLoginRoleTab, setNewAppealForm, setNewMemberForm, setNewPrizeForm, setNewSessionForm, setReportSessionForm, setSelectedAcademicYear, setSelectedAppeal, setSelectedClassId, setShowAddMemberModal, setShowAddSessionModal, setShowAdminAppealModal, setShowAppealModal, setShowAuditModal, setShowClassOrgModal, setShowLoginModal, setShowPrizeModal, setShowReportSessionModal, showAddMemberModal, showAddSessionModal, showAdminAppealModal, showAppealModal, showAuditModal, showClassOrgModal, showLoginModal, showPrizeModal, showReportSessionModal, userRole
   } = ctx;
   const [prizeStuSearch, setPrizeStuSearch] = useState('');
 
@@ -1011,7 +1011,7 @@ export default function ClubAndLoginModals({ ctx }) {
                   {[
                     { id: 'tap_the', label: '🏆 Giải Tập thể' },
                     { id: 'ca_nhan', label: '👤 Giải Cá nhân' },
-                    { id: 'nhom_tac_gia', label: '👥 Nhóm tác giả' },
+                    { id: 'nhom_tac_gia', label: '👥 Nhóm' },
                     { id: 'lien_minh', label: '🤝 Đội Liên minh' }
                   ].map(opt => {
                     const active = (newPrizeForm.hinhThuc || 'tap_the') === opt.id;
@@ -1045,8 +1045,52 @@ export default function ClubAndLoginModals({ ctx }) {
                   if (ht === 'tap_the') return null;
                   if (ht === 'lien_minh') {
                     const selectedIds = Array.isArray(newPrizeForm.lienMinhLopIds) ? newPrizeForm.lienMinhLopIds : [];
+                    const registeredAlliances = [];
+                    Object.entries(activityRegistrations || {}).forEach(([aId, regsMap]) => {
+                      const actObj = (activitiesList || []).find(a => String(a.id) === String(aId));
+                      Object.values(regsMap || {}).forEach(r => {
+                        if (r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.length >= 2) {
+                          registeredAlliances.push({
+                            key: `${aId}_${r.lopId}`,
+                            actName: actObj?.ten || 'Hoạt động',
+                            lopIds: r.lienMinhLopIds,
+                            tenLops: r.lienMinhTenLops || []
+                          });
+                        }
+                      });
+                    });
+                    const allianceStudents = (masterStudents || []).filter(s => selectedIds.map(String).includes(String(s.lopId)));
+                    const filteredAllianceStu = allianceStudents.filter(s => !prizeStuSearch.trim() || `${s.hoTen} ${s.tenLop || ''}`.toLowerCase().includes(prizeStuSearch.trim().toLowerCase()));
                     return (
                       <div style={{ background: '#fff', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}>
+                        {registeredAlliances.length > 0 && (
+                          <div style={{ marginBottom: '8px', background: '#eff6ff', padding: '7px 9px', borderRadius: '6px', border: '1px solid #bfdbfe' }}>
+                            <div style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#1d4ed8', marginBottom: '4px' }}>
+                              ⚡ Chọn nhanh Đội Liên minh đã đăng ký hoạt động:
+                            </div>
+                            <select
+                              value=""
+                              onChange={(e) => {
+                                const picked = registeredAlliances.find(x => x.key === e.target.value);
+                                if (picked) {
+                                  setNewPrizeForm({
+                                    ...newPrizeForm,
+                                    lienMinhLopIds: picked.lopIds,
+                                    tenPhongTrao: newPrizeForm.tenPhongTrao || picked.actName
+                                  });
+                                }
+                              }}
+                              style={{ width: '100%', padding: '5px 8px', borderRadius: '4px', border: '1px solid #93c5fd', fontSize: '12px', background: '#fff' }}
+                            >
+                              <option value="">-- Chọn đội liên minh từ danh sách đăng ký ({registeredAlliances.length}) --</option>
+                              {registeredAlliances.map(al => (
+                                <option key={al.key} value={al.key}>
+                                  {al.tenLops.join(' – ')} ({al.actName})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
                         <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa', marginBottom: '6px' }}>
                           🤝 Chọn các Chi đoàn tham gia Đội Liên minh ({selectedIds.length} lớp đã chọn):
                         </div>
@@ -1088,6 +1132,67 @@ export default function ClubAndLoginModals({ ctx }) {
                               <input type="radio" name="cheDoChiaDiem" checked={newPrizeForm.cheDoChiaDiem === 'cong_tron'} onChange={() => setNewPrizeForm({ ...newPrizeForm, cheDoChiaDiem: 'cong_tron' })} />
                               <span>Cộng trọn điểm cho mỗi lớp</span>
                             </label>
+                          </div>
+                        )}
+                        {selectedIds.length >= 2 && (
+                          <div style={{ borderTop: '1px dashed #cbd5e1', paddingTop: '8px', marginTop: '8px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+                              <span style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#005baa' }}>
+                                👥 Chọn thành viên đạt giải trong Liên minh (tùy chọn):
+                              </span>
+                              <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#16a34a' }}>
+                                Đã chọn: {(newPrizeForm.thanhVienNames || []).length} HS
+                              </span>
+                            </div>
+                            {allianceStudents.length > 0 ? (
+                              <>
+                                <input
+                                  type="text"
+                                  placeholder="🔍 Tìm tên học sinh hoặc tên lớp..."
+                                  value={prizeStuSearch}
+                                  onChange={(e) => setPrizeStuSearch(e.target.value)}
+                                  style={{ width: '100%', padding: '5px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', marginBottom: '5px', boxSizing: 'border-box' }}
+                                />
+                                <div style={{ maxHeight: '110px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px' }}>
+                                  {filteredAllianceStu.map(stu => {
+                                    const checked = (newPrizeForm.thanhVienIds || []).includes(stu.id);
+                                    const displayLabel = `${stu.hoTen} (${stu.tenLop})`;
+                                    return (
+                                      <label key={stu.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 5px', fontSize: '12px', cursor: 'pointer', background: checked ? '#eff6ff' : 'transparent', borderRadius: '4px' }}>
+                                        <input
+                                          type="checkbox"
+                                          checked={checked}
+                                          onChange={(e) => {
+                                            const curIds = newPrizeForm.thanhVienIds || [];
+                                            const curNames = newPrizeForm.thanhVienNames || [];
+                                            if (e.target.checked) {
+                                              setNewPrizeForm({ ...newPrizeForm, thanhVienIds: [...curIds, stu.id], thanhVienNames: [...curNames, displayLabel] });
+                                            } else {
+                                              const nextIds = curIds.filter(id => id !== stu.id);
+                                              const nextNames = allianceStudents.filter(s => nextIds.includes(s.id)).map(s => `${s.hoTen} (${s.tenLop})`);
+                                              setNewPrizeForm({ ...newPrizeForm, thanhVienIds: nextIds, thanhVienNames: nextNames });
+                                            }
+                                          }}
+                                        />
+                                        <span><strong>{stu.hoTen}</strong> — {stu.tenLop}</span>
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+                              </>
+                            ) : (
+                              <input
+                                type="text"
+                                placeholder="Nhập tên các học sinh cách nhau bằng dấu phẩy (VD: An 10A1, Bình 11B6)..."
+                                value={(newPrizeForm.thanhVienNames || []).join(', ')}
+                                onChange={(e) => setNewPrizeForm({
+                                  ...newPrizeForm,
+                                  thanhVienIds: [],
+                                  thanhVienNames: e.target.value.split(',').map(x => x.trim()).filter(Boolean)
+                                })}
+                                style={{ width: '100%', padding: '6px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                              />
+                            )}
                           </div>
                         )}
                       </div>
@@ -1142,7 +1247,7 @@ export default function ClubAndLoginModals({ ctx }) {
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }}>
                         <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#005baa' }}>
-                          Chọn các học sinh trong Nhóm tác giả (tối thiểu 2 HS): *
+                          Chọn các học sinh trong Nhóm (tối thiểu 2 HS): *
                         </label>
                         <span style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#16a34a' }}>
                           Đã chọn: {(newPrizeForm.thanhVienNames || []).length} HS
@@ -1198,7 +1303,7 @@ export default function ClubAndLoginModals({ ctx }) {
                         />
                       )}
                       <div style={{ fontSize: '11px', color: '#64748b', marginTop: '5px' }}>
-                        ℹ️ Giải Nhóm tác giả chỉ tính <strong>1 lần điểm</strong> theo hạng giải cho Chi đoàn, không cộng nhân theo số lượng thành viên.
+                        ℹ️ Giải Nhóm chỉ tính <strong>1 lần điểm</strong> theo hạng giải cho Chi đoàn, không cộng nhân theo số lượng thành viên.
                       </div>
                     </div>
                   );

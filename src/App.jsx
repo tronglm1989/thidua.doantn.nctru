@@ -575,19 +575,19 @@ export default function App() {
     setPreviewFileName('');
   };
 
-  // Chi đoàn chọn trực tiếp danh sách học sinh tham gia hoạt động từ Danh sách lớp
+  // Chi đoàn chọn trực tiếp danh sách học sinh tham gia hoạt động từ Danh sách lớp (hỗ trợ cả Đội Liên minh nhiều lớp)
   const handleSelectRosterFromMaster = (actId, selectedStudents) => {
     if (!currentClass || !Array.isArray(selectedStudents) || selectedStudents.length === 0) return;
     const newItems = selectedStudents.map((stu, idx) => ({
-      id: `${actId}_${currentClass.id}_${stu.id || idx}_${Date.now()}`,
+      id: `${actId}_${stu.lopId || currentClass.id}_${stu.id || idx}_${Date.now()}`,
       actId,
-      lopId: currentClass.id,
-      tenLop: currentClass.ten_lop,
-      khoi: currentClass.khoi,
+      lopId: stu.lopId || currentClass.id,
+      tenLop: stu.tenLop || currentClass.ten_lop,
+      khoi: stu.khoi || currentClass.khoi,
       hoTen: stu.hoTen,
       gioiTinh: stu.gioiTinh || '',
       ngaySinh: stu.ngaySinh || '',
-      viTri: 'Thành viên tham gia',
+      viTri: stu.tenLop && stu.tenLop !== currentClass.ten_lop ? `Thành viên (${stu.tenLop})` : 'Thành viên tham gia',
       sdt: '',
       ghiChu: ''
     }));
@@ -1878,7 +1878,10 @@ const isCurrentClassEligible = (act) => {
     const initMap = {};
     DEFAULT_CLASSES.forEach(cls => {
       const savedRes = existingResults[cls.id];
-      const savedReg = existingRegs[cls.id];
+      const allianceReg = !existingRegs[cls.id]
+        ? Object.values(existingRegs).find(r => r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.includes(cls.id))
+        : null;
+      const savedReg = existingRegs[cls.id] || allianceReg;
       initMap[cls.id] = {
         lopId: cls.id,
         tenLop: cls.ten_lop,
@@ -1887,7 +1890,7 @@ const isCurrentClassEligible = (act) => {
         thamGia: savedRes ? Boolean(savedRes.thamGia) : Boolean(savedReg),
         giaiThuong: savedRes?.giaiThuong || 'KhongGiai',
         diemCong: savedRes ? savedRes.diemCong : (savedReg ? act.diemCong : 0.0),
-        ghiChu: savedRes?.ghiChu || savedReg?.ghiChu || ''
+        ghiChu: savedRes?.ghiChu || (allianceReg ? `Đội Liên minh (${(allianceReg.lienMinhTenLops || []).join(' – ')})` : (savedReg?.ghiChu || ''))
       };
     });
     setResultFormMap(initMap);
@@ -8099,7 +8102,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       return;
     }
     if (hinhThuc === 'nhom_tac_gia' && cleanNames.length < 2) {
-      alert('⚠️ Giải Nhóm tác giả cần chọn ít nhất 2 học sinh tham gia (hoặc chọn Giải Cá nhân nếu chỉ có 1 học sinh)!');
+      alert('⚠️ Giải Nhóm cần chọn ít nhất 2 học sinh tham gia (hoặc chọn Giải Cá nhân nếu chỉ có 1 học sinh)!');
       return;
     }
     const lienMinhLopIds = hinhThuc === 'lien_minh'
@@ -8114,7 +8117,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const hinhThucLabel = hinhThuc === 'ca_nhan'
       ? 'Cá nhân'
       : (hinhThuc === 'nhom_tac_gia'
-        ? 'Nhóm tác giả'
+        ? 'Nhóm'
         : (hinhThuc === 'lien_minh' ? `Đội Liên minh (${lienMinhTenLops.join(' – ')})` : 'Tập thể'));
 
     const capInfo = PRIZE_SCORE_RATES[newPrizeForm.capGiai] || PRIZE_SCORE_RATES.truong;
@@ -8150,13 +8153,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         hinhThuc,
         hinhThucLabel,
         namHoc: existing.namHoc || selectedAcademicYear,
-        thanhVienIds: (hinhThuc === 'tap_the' || hinhThuc === 'lien_minh') ? [] : (newPrizeForm.thanhVienIds || []),
-        thanhVienNames: (hinhThuc === 'tap_the' || hinhThuc === 'lien_minh') ? [] : cleanNames,
+        thanhVienIds: hinhThuc === 'tap_the' ? [] : (newPrizeForm.thanhVienIds || []),
+        thanhVienNames: hinhThuc === 'tap_the' ? [] : cleanNames,
         lienMinhLopIds,
         lienMinhTenLops,
         cheDoChiaDiem,
         lopId: hinhThuc === 'lien_minh' ? (lienMinhLopIds[0] || targetCls.id) : (targetCls ? targetCls.id : existing.lopId),
-        tenLop: targetCls ? targetCls.ten_lop : existing.tenLop,
+        tenLop: hinhThuc === 'lien_minh' ? lienMinhTenLops.join(' – ') : (targetCls ? targetCls.ten_lop : existing.tenLop),
         khoi: targetCls ? targetCls.khoi : existing.khoi,
         diemCong,
         ngayQuyetDinh: newPrizeForm.ngayQuyetDinh,
@@ -8196,8 +8199,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         ? '✓ Đã cập nhật thông tin giải thưởng và gửi lại Trợ lý Thanh niên phê duyệt!'
         : '✓ Đã cập nhật giải thưởng và tính lại điểm Mục VI.6 thành công!');
     } else {
+      const firstLienMinhCls = hinhThuc === 'lien_minh' && lienMinhLopIds.length > 0
+        ? DEFAULT_CLASSES.find(c => c.id === lienMinhLopIds[0])
+        : null;
       const prizeRecord = {
         id: Date.now(),
+        namHoc: selectedAcademicYear,
         tenPhongTrao: newPrizeForm.tenPhongTrao,
         capGiai: newPrizeForm.capGiai,
         capGiaiLabel: capInfo.label,
@@ -8207,9 +8214,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         hinhThucLabel,
         thanhVienIds: hinhThuc === 'tap_the' ? [] : (newPrizeForm.thanhVienIds || []),
         thanhVienNames: hinhThuc === 'tap_the' ? [] : cleanNames,
-        lopId: targetCls ? targetCls.id : 1,
-        tenLop: targetCls ? targetCls.ten_lop : '10A1',
-        khoi: targetCls ? targetCls.khoi : 10,
+        lienMinhLopIds,
+        lienMinhTenLops,
+        cheDoChiaDiem,
+        lopId: hinhThuc === 'lien_minh' ? (lienMinhLopIds[0] || (targetCls ? targetCls.id : 1)) : (targetCls ? targetCls.id : 1),
+        tenLop: hinhThuc === 'lien_minh' ? lienMinhTenLops.join(' – ') : (targetCls ? targetCls.ten_lop : '10A1'),
+        khoi: firstLienMinhCls ? firstLienMinhCls.khoi : (targetCls ? targetCls.khoi : 10),
         diemCong: diemCong,
         ngayQuyetDinh: newPrizeForm.ngayQuyetDinh,
         soQuyetDinh: newPrizeForm.soQuyetDinh || 'Đang cập nhật',

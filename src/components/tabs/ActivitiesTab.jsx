@@ -98,7 +98,8 @@ export default function ActivitiesTab({ ctx }) {
                           { id: 'all', label: `Tất cả (${movementPrizesList.length})` },
                           { id: 'tap_the', label: `🏆 Tập thể (${movementPrizesList.filter(p => (p.hinhThuc || 'tap_the') === 'tap_the').length})` },
                           { id: 'ca_nhan', label: `👤 Cá nhân (${movementPrizesList.filter(p => p.hinhThuc === 'ca_nhan').length})` },
-                          { id: 'nhom_tac_gia', label: `👥 Nhóm tác giả (${movementPrizesList.filter(p => p.hinhThuc === 'nhom_tac_gia').length})` }
+                          { id: 'nhom_tac_gia', label: `👥 Nhóm (${movementPrizesList.filter(p => p.hinhThuc === 'nhom_tac_gia').length})` },
+                          { id: 'lien_minh', label: `🤝 Đội Liên minh (${movementPrizesList.filter(p => p.hinhThuc === 'lien_minh').length})` }
                         ].map(f => (
                           <button
                             key={f.id}
@@ -276,7 +277,7 @@ export default function ActivitiesTab({ ctx }) {
                               const isPending = st === 'cho_duyet';
                               const isRejected = st === 'tu_choi';
                               const isApproved = st === 'da_duyet';
-                              const isMyPrize = userRole === 'chidoan' && currentClass && String(pz.lopId) === String(currentClass.id);
+                              const isMyPrize = userRole === 'chidoan' && currentClass && (String(pz.lopId) === String(currentClass.id) || (Array.isArray(pz.lienMinhLopIds) && pz.lienMinhLopIds.includes(currentClass.id)));
                               const canClassEdit = isMyPrize && !isApproved;
                               const canAdminManage = userRole === 'admin';
                               const hangBg = pz.hangGiai === 'nhat' ? '#fef3c7' : (pz.hangGiai === 'nhi' ? '#f1f5f9' : (pz.hangGiai === 'ba' ? '#ffedd5' : '#f8fafc'));
@@ -302,23 +303,32 @@ export default function ActivitiesTab({ ctx }) {
                                         {pz.hangGiaiLabel}
                                       </span>
                                       <span style={{ fontSize: '14.5px', fontWeight: '800', color: '#005baa' }}>
-                                        Chi đoàn {pz.tenLop}
+                                        {pz.hinhThuc === 'lien_minh' && Array.isArray(pz.lienMinhTenLops) && pz.lienMinhTenLops.length > 0
+                                          ? `🤝 Liên minh ${pz.lienMinhTenLops.join(' – ')}`
+                                          : `Chi đoàn ${pz.tenLop}`}
                                       </span>
                                       <span style={{
-                                        background: pz.hinhThuc === 'ca_nhan' ? '#e0f2fe' : (pz.hinhThuc === 'nhom_tac_gia' ? '#f3e8ff' : '#f1f5f9'),
-                                        color: pz.hinhThuc === 'ca_nhan' ? '#0369a1' : (pz.hinhThuc === 'nhom_tac_gia' ? '#7e22ce' : '#475569'),
+                                        background: pz.hinhThuc === 'ca_nhan' ? '#e0f2fe' : (pz.hinhThuc === 'nhom_tac_gia' ? '#f3e8ff' : (pz.hinhThuc === 'lien_minh' ? '#dbeafe' : '#f1f5f9')),
+                                        color: pz.hinhThuc === 'ca_nhan' ? '#0369a1' : (pz.hinhThuc === 'nhom_tac_gia' ? '#7e22ce' : (pz.hinhThuc === 'lien_minh' ? '#1d4ed8' : '#475569')),
                                         padding: '2px 7px',
                                         borderRadius: '4px',
                                         fontSize: '11px',
                                         fontWeight: 'bold'
                                       }}>
-                                        {pz.hinhThuc === 'ca_nhan' ? '👤 Cá nhân' : (pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả' : '🏆 Tập thể')}
+                                        {pz.hinhThuc === 'ca_nhan' ? '👤 Cá nhân' : (pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm' : (pz.hinhThuc === 'lien_minh' ? '🤝 Đội Liên minh' : '🏆 Tập thể'))}
                                       </span>
+                                      {pz.hinhThuc === 'lien_minh' && Array.isArray(pz.lienMinhLopIds) && pz.lienMinhLopIds.length > 0 && (
+                                        <span style={{ fontSize: '11px', color: '#0369a1', background: '#f0f9ff', padding: '2px 7px', borderRadius: '4px', fontWeight: '600' }}>
+                                          {pz.cheDoChiaDiem === 'cong_tron'
+                                            ? `Cộng trọn +${pz.diemCong}đ/lớp`
+                                            : `Chia đều +${(parseFloat(pz.diemCong) / pz.lienMinhLopIds.length).toFixed(2)}đ/lớp`}
+                                        </span>
+                                      )}
                                     </div>
 
                                     {Array.isArray(pz.thanhVienNames) && pz.thanhVienNames.length > 0 && (
                                       <div style={{ fontSize: '12.5px', color: '#0f172a' }}>
-                                        <strong>{pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả:' : '👤 Học sinh đạt giải:'}</strong> {pz.thanhVienNames.join(', ')}
+                                        <strong>{(pz.hinhThuc === 'nhom_tac_gia' || pz.hinhThuc === 'lien_minh') ? '👥 Thành viên đạt giải:' : '👤 Học sinh đạt giải:'}</strong> {pz.thanhVienNames.join(', ')}
                                       </div>
                                     )}
 
@@ -1011,6 +1021,34 @@ export default function ActivitiesTab({ ctx }) {
                                   Hoạt động này không áp dụng cho Chi đoàn {currentClass?.ten_lop}. Vui lòng xem các hoạt động khác của trường!
                                 </p>
                               </div>
+                            ) : (() => {
+                              const allianceReg = !myReg && currentClass
+                                ? Object.values(actRegs).find(r => r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.includes(currentClass.id))
+                                : null;
+                              return Boolean(allianceReg) && editingRegActId !== act.id;
+                            })() ? (
+                              (() => {
+                                const allianceReg = Object.values(actRegs).find(r => r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.includes(currentClass.id));
+                                return (
+                                  <div style={{ background: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '8px', padding: '16px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1d4ed8', fontWeight: 'bold', fontSize: '14px', marginBottom: '10px' }}>
+                                      <span>🤝</span> ĐÃ ĐĂNG KÝ THEO ĐỘI LIÊN MINH!
+                                    </div>
+                                    <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+                                      <div>• Đại diện nộp: <strong>Chi đoàn {allianceReg.tenLop}</strong></div>
+                                      <div>• Các lớp trong liên minh: <strong style={{ color: '#005baa' }}>{(allianceReg.lienMinhTenLops || []).join(' – ')}</strong></div>
+                                      <div>• Số lượng chung: <strong>{allianceReg.soLuong} học sinh</strong></div>
+                                      <div>• Người phụ trách: <strong>{allianceReg.truongDoan}</strong> ({allianceReg.sdt || '—'})</div>
+                                      <div>• Thời gian nộp: <strong>{allianceReg.thoiGian}</strong></div>
+                                      {allianceReg.linkMinhChung && (
+                                        <div style={{ marginTop: '6px' }}>
+                                          • <a href={allianceReg.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline' }}>Xem bài dự thi đã nộp ↗</a>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })()
                             ) : (myReg && editingRegActId !== act.id) ? (
                               <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '16px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 'bold', fontSize: '14px', marginBottom: '10px' }}>
@@ -1094,15 +1132,23 @@ export default function ActivitiesTab({ ctx }) {
                                     </div>
                                   )}
                                 </div>
-                                {/* PHÂN HỆ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP */}
+                                {/* PHÂN HỆ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP (HỖ TRỢ ĐỘI LIÊN MINH) */}
                                 {(() => {
-                                  const clsStudents = (masterStudents || []).filter(s => currentClass && String(s.lopId) === String(currentClass.id));
-                                  const currentSaved = (activityRoster || []).filter(r => r.actId === act.id && currentClass && r.lopId === currentClass.id);
-                                  const filteredCls = clsStudents.filter(s => !actPickSearch.trim() || s.hoTen.toLowerCase().includes(actPickSearch.trim().toLowerCase()));
+                                  const allowedLopIds = new Set(
+                                    [
+                                      currentClass ? String(currentClass.id) : '',
+                                      ...(classRegData.isLienMinh ? (classRegData.lienMinhLopIds || []).map(String) : [])
+                                    ].filter(Boolean)
+                                  );
+                                  const clsStudents = (masterStudents || []).filter(s => allowedLopIds.has(String(s.lopId)));
+                                  const currentSaved = (activityRoster || []).filter(r => r.actId === act.id && allowedLopIds.has(String(r.lopId)));
+                                  const filteredCls = clsStudents.filter(s => !actPickSearch.trim() || `${s.hoTen} ${s.tenLop || ''}`.toLowerCase().includes(actPickSearch.trim().toLowerCase()));
                                   return (
                                     <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '12px', marginBottom: '14px' }}>
                                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#166534', marginBottom: '6px' }}>
-                                        ☑️ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP {currentClass?.ten_lop || ''}:
+                                        ☑️ {classRegData.isLienMinh && (classRegData.lienMinhLopIds || []).length > 0
+                                          ? `CHỌN HỌC SINH ĐỘI LIÊN MINH (${allowedLopIds.size} LỚP):`
+                                          : `CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP ${currentClass?.ten_lop || ''}:`}
                                       </div>
                                       {currentSaved.length > 0 && (
                                         <div style={{ fontSize: '11.5px', color: '#15803d', fontWeight: 'bold', marginBottom: '6px', background: '#dcfce7', padding: '4px 8px', borderRadius: '4px' }}>
@@ -1128,7 +1174,7 @@ export default function ActivitiesTab({ ctx }) {
                                                     checked={checked}
                                                     onChange={() => setActPickIds(prev => checked ? prev.filter(id => id !== s.id) : [...prev, s.id])}
                                                   />
-                                                  <span>{s.hoTen}{s.ngaySinh ? ` (${s.ngaySinh})` : ''}</span>
+                                                  <span>{s.hoTen}{classRegData.isLienMinh && s.tenLop ? ` — ${s.tenLop}` : ''}{s.ngaySinh ? ` (${s.ngaySinh})` : ''}</span>
                                                 </label>
                                               );
                                             })}

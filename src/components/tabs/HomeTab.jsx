@@ -952,7 +952,17 @@ export default function HomeTab({ ctx }) {
                 (!pz.namHoc || pz.namHoc === selectedAcademicYear)
               );
               const filteredPublicPrizes = approvedPrizes.filter(pz => {
-                if (publicPrizeFilterGrade !== 'all' && String(pz.khoi) !== String(publicPrizeFilterGrade)) return false;
+                if (publicPrizeFilterGrade !== 'all') {
+                  if (pz.hinhThuc === 'lien_minh' && Array.isArray(pz.lienMinhLopIds) && pz.lienMinhLopIds.length > 0) {
+                    const hasGrade = pz.lienMinhLopIds.some(lid => {
+                      const cObj = DEFAULT_CLASSES.find(c => String(c.id) === String(lid));
+                      return cObj && String(cObj.khoi) === String(publicPrizeFilterGrade);
+                    });
+                    if (!hasGrade) return false;
+                  } else if (String(pz.khoi) !== String(publicPrizeFilterGrade)) {
+                    return false;
+                  }
+                }
                 if (publicPrizeFilterCap !== 'all' && (pz.capGiai || 'truong') !== publicPrizeFilterCap) return false;
                 if (publicPrizeSearch && publicPrizeSearch.trim()) {
                   const q = publicPrizeSearch.trim().toLowerCase();
@@ -1058,7 +1068,7 @@ export default function HomeTab({ ctx }) {
                                         : `Chi đoàn ${pz.tenLop}`}
                                     </td>
                                     <td style={{ padding: '8px 12px', color: '#334155' }}>
-                                      {pz.hinhThucLabel}
+                                      {pz.hinhThuc === 'nhom_tac_gia' ? 'Nhóm' : (pz.hinhThuc === 'lien_minh' ? 'Đội Liên minh' : pz.hinhThucLabel)}
                                       {Array.isArray(pz.thanhVienNames) && pz.thanhVienNames.length > 0 ? `: ${pz.thanhVienNames.join(', ')}` : ''}
                                     </td>
                                     <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 'bold', color: '#15803d', width: '95px' }}>
