@@ -6,6 +6,7 @@ import { ACADEMIC_WEEKS_2026_2027 } from '../../data/criteriaAndYears';
 export default function DisciplineAcademicTab({ ctx }) {
   const [summaryGradeFilter, setSummaryGradeFilter] = React.useState('all');
   const [summaryPeriodView, setSummaryPeriodView] = React.useState('ALL');
+  const [hideSkippedWeeks, setHideSkippedWeeks] = React.useState(false);
   const {
     academicSemesterScores, academicTargetSemester, activeTab, disciplineFilterGrade, disciplineSubTab, disciplineWeeklyScores, getClassDisciplineStats, handleTogglePublishDiscipline, isDisciplinePublished, isSuperAdmin, scores, selectedDisciplineWeek, setAcademicSemesterScores, setAcademicTargetSemester, setDisciplineFilterGrade, setDisciplineSubTab, setDisciplineWeeklyScores, setSelectedDisciplineWeek, userRole
   } = ctx;
@@ -386,7 +387,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                           }}
                         >
                           <span>{isSkippedWeek ? '🟢' : '⏸️'}</span>
-                          <span>{isSkippedWeek ? 'Mở Lại Chấm Điểm Tuần Này' : 'Bỏ Qua Không Chấm Tuần Này (Tuần Nghỉ/Lễ)'}</span>
+                          <span>{isSkippedWeek ? 'Mở Lại Chấm Điểm Tuần Này' : 'Không Tính Thi Đua Tuần Này'}</span>
                         </button>
 
                         {!isSkippedWeek && (
@@ -618,13 +619,22 @@ export default function DisciplineAcademicTab({ ctx }) {
               {/* PHÂN HỆ 3: BẢNG TỔNG HỢP ĐIỂM KỶ LUẬT 35 TUẦN TOÀN TRƯỜNG */}
               {disciplineSubTab === 'summary' && (() => {
                 const all35Weeks = ACADEMIC_WEEKS_2026_2027.filter(w => !w.isHoliday && !w.isBuffer);
-                const visibleWeeks = summaryPeriodView === 'HK1'
+                const baseWeeks = summaryPeriodView === 'HK1'
                   ? all35Weeks.filter(w => w.hocKy === 'HK1')
                   : (summaryPeriodView === 'HK2' ? all35Weeks.filter(w => w.hocKy === 'HK2') : all35Weeks);
+                const skippedWeeksInScope = baseWeeks.filter(w => Boolean(disciplineWeeklyScores[w.id]?.isSkipped));
+                const visibleWeeks = hideSkippedWeeks
+                  ? baseWeeks.filter(w => !disciplineWeeklyScores[w.id]?.isSkipped)
+                  : baseWeeks;
 
                 const summaryClasses = DEFAULT_CLASSES.filter(c =>
                   summaryGradeFilter === 'all' || String(c.khoi) === String(summaryGradeFilter)
                 );
+
+                const skippedNotesText = skippedWeeksInScope.map(w => {
+                  const reason = (disciplineWeeklyScores[w.id]?.lyDoBoQua || w.ghiChu || 'Không tính thi đua').trim();
+                  return `T${w.soTuan} (${reason})`;
+                }).join('; ');
 
                 const handleExportSummary35Weeks = () => {
                   const headers = [
@@ -639,7 +649,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                     const klYear = hasYear ? parseFloat(((stHK1.average + stHK2.average * 2) / 3).toFixed(1)) : null;
                     const weekVals = visibleWeeks.map(w => {
                       const wd = disciplineWeeklyScores[w.id];
-                      if (wd?.isSkipped) return 'Nghi';
+                      if (wd?.isSkipped) return 'K.TĐ';
                       const v = wd?.scores?.[cls.id];
                       return (v !== undefined && v !== null && v !== '') ? v : '';
                     });
@@ -651,9 +661,15 @@ export default function DisciplineAcademicTab({ ctx }) {
                       hasYear ? klYear.toFixed(1) : '—'
                     ];
                   });
-                  const csvContent = "\ufeff" + [
+                  const csvHeaderLines = [
                     `"BẢNG TỔNG HỢP ĐIỂM TRẬT TỰ KỶ LUẬT 35 TUẦN — NĂM HỌC 2026 - 2027"`,
-                    `"Phạm vi: ${summaryPeriodView === 'ALL' ? 'Cả năm (35 tuần)' : summaryPeriodView} • Khối: ${summaryGradeFilter === 'all' ? 'Tất cả 58 lớp' : 'Khối ' + summaryGradeFilter}"`,
+                    `"Phạm vi: ${summaryPeriodView === 'ALL' ? 'Cả năm (35 tuần)' : summaryPeriodView}${hideSkippedWeeks ? ' (Chỉ hiện tuần có chấm điểm)' : ''} • Khối: ${summaryGradeFilter === 'all' ? 'Tất cả 58 lớp' : 'Khối ' + summaryGradeFilter}"`,
+                  ];
+                  if (skippedWeeksInScope.length > 0) {
+                    csvHeaderLines.push(`"Ghi chú K.TĐ (Không tính thi đua — loại trừ khỏi điểm TB): ${skippedNotesText.replace(/"/g, "'")}"`);
+                  }
+                  const csvContent = "\ufeff" + [
+                    ...csvHeaderLines,
                     "",
                     headers.join(","),
                     ...rows.map(r => r.join(","))
@@ -670,7 +686,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                   <div>
                     <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '12px 16px', marginBottom: '14px', color: '#1e40af', fontSize: '13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                       <div>
-                        <strong>BẢNG TỔNG HỢP ĐIỂM TRẬT TỰ KỶ LUẬT 35 TUẦN ({summaryClasses.length} LỚP):</strong> Theo dõi chi tiết từng tuần (T1 → T35), loại trừ các tuần nghỉ/bỏ qua khi tính trung bình.
+                        <strong>BẢNG TỔNG HỢP ĐIỂM TRẬT TỰ KỶ LUẬT 35 TUẦN ({summaryClasses.length} LỚP):</strong> Theo dõi chi tiết từng tuần (T1 → T35), loại trừ các tuần không tính thi đua (K.TĐ) khi tính trung bình.
                       </div>
                       <button
                         type="button"
@@ -697,7 +713,7 @@ export default function DisciplineAcademicTab({ ctx }) {
                         ))}
                       </div>
 
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                         <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#475569' }}>Hiển thị:</span>
                         {[
                           { id: 'ALL', label: 'Cả năm (35 tuần)' },
@@ -713,6 +729,15 @@ export default function DisciplineAcademicTab({ ctx }) {
                             {v.label}
                           </button>
                         ))}
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: hideSkippedWeeks ? '#005baa' : '#475569', background: hideSkippedWeeks ? '#eff6ff' : '#fff', border: '1px solid #cbd5e1', padding: '5px 10px', borderRadius: '5px', cursor: 'pointer', marginLeft: '4px' }}>
+                          <input
+                            type="checkbox"
+                            checked={hideSkippedWeeks}
+                            onChange={(e) => setHideSkippedWeeks(e.target.checked)}
+                            style={{ cursor: 'pointer' }}
+                          />
+                          Chỉ hiện tuần có chấm điểm
+                        </label>
                       </div>
                     </div>
 
@@ -723,16 +748,18 @@ export default function DisciplineAcademicTab({ ctx }) {
                             <th style={{ padding: '8px 6px', minWidth: '40px', position: 'sticky', left: 0, zIndex: 5, background: '#f1f5f9', borderRight: '1px solid #cbd5e1' }}>STT</th>
                             <th style={{ padding: '8px 8px', minWidth: '68px', position: 'sticky', left: '40px', zIndex: 5, background: '#f1f5f9', borderRight: '2px solid #94a3b8', textAlign: 'left' }}>Chi đoàn</th>
                             {visibleWeeks.map(w => {
-                              const isSkip = Boolean(disciplineWeeklyScores[w.id]?.isSkipped);
+                              const wd = disciplineWeeklyScores[w.id];
+                              const isSkip = Boolean(wd?.isSkipped);
+                              const skipReason = isSkip ? (wd?.lyDoBoQua || w.ghiChu || 'Không tính thi đua') : '';
                               return (
                                 <th
                                   key={w.id}
-                                  title={`${w.ten} (${w.tuNgay} ➜ ${w.denNgay})${isSkip ? ' [Nghỉ/Bỏ qua]' : ''}`}
+                                  title={`${w.ten} (${w.tuNgay} ➜ ${w.denNgay})${isSkip ? ` [K.TĐ: ${skipReason}]` : ''}`}
                                   style={{
                                     padding: '8px 5px',
                                     minWidth: '44px',
-                                    background: isSkip ? '#fef3c7' : (w.hocKy === 'HK1' ? '#f8fafc' : '#f0f9ff'),
-                                    color: isSkip ? '#92400e' : '#1e293b',
+                                    background: isSkip ? '#e2e8f0' : (w.hocKy === 'HK1' ? '#f8fafc' : '#f0f9ff'),
+                                    color: isSkip ? '#475569' : '#1e293b',
                                     borderRight: '1px solid #e2e8f0'
                                   }}
                                 >
@@ -759,9 +786,10 @@ export default function DisciplineAcademicTab({ ctx }) {
                                 {visibleWeeks.map(w => {
                                   const wd = disciplineWeeklyScores[w.id];
                                   if (wd?.isSkipped) {
+                                    const skipReason = wd?.lyDoBoQua || w.ghiChu || 'Không tính thi đua';
                                     return (
-                                      <td key={w.id} style={{ padding: '7px 4px', background: '#fffbeb', color: '#b45309', fontSize: '10.5px', borderRight: '1px solid #f1f5f9' }}>
-                                        Nghỉ
+                                      <td key={w.id} title={`${w.ten}: ${skipReason}`} style={{ padding: '7px 4px', background: '#f8fafc', color: '#64748b', fontSize: '10.5px', fontWeight: '600', borderRight: '1px solid #e2e8f0' }}>
+                                        K.TĐ
                                       </td>
                                     );
                                   }
@@ -799,6 +827,21 @@ export default function DisciplineAcademicTab({ ctx }) {
                         </tbody>
                       </table>
                     </div>
+
+                    {skippedWeeksInScope.length > 0 && (
+                      <div style={{ marginTop: '10px', padding: '10px 14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>
+                        <strong style={{ color: '#334155' }}>Ghi chú K.TĐ</strong> (Tuần không tính thi đua — tự động loại trừ khi tính điểm trung bình):{' '}
+                        {skippedWeeksInScope.map((w, i) => {
+                          const reason = (disciplineWeeklyScores[w.id]?.lyDoBoQua || w.ghiChu || 'Không tính thi đua').trim();
+                          return (
+                            <span key={w.id}>
+                              {i > 0 ? '; ' : ''}
+                              <strong>T{w.soTuan}</strong> ({reason})
+                            </span>
+                          );
+                        })}.
+                      </div>
+                    )}
                   </div>
                 );
               })()}

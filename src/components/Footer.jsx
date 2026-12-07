@@ -8,7 +8,7 @@ export default function Footer({ ctx }) {
           <div style={{ fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>
             ĐOÀN TNCS HỒ CHÍ MINH TRƯỜNG THPT NGUYỄN CÔNG TRỨ
           </div>
-          <div>Hệ thống Đánh giá Thi đua Chi đoàn — Triển khai trên JAMstack & Netlify</div>
+          <div>Cổng thi đua của Đoàn trường THPT Nguyễn Công Trứ (https://doanthanhnien.thptnct.edu.vn/)</div>
         </div>
       </footer>
 

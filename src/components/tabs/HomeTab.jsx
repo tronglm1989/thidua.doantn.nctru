@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
+import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function HomeTab({ ctx }) {
   const {
-    academicSemesterScores, activeTab, clbGlobalSuspension, clbList, clbSessions, dashboardHonoredPeriod, dashboardKPIs, filteredMilestones, getComprehensiveEmulationData, isDisciplinePublished, leaderboardPeriod, schoolHonoredRankings, scores, selectedAcademicYear, setActiveTab, setChidoanAuthMode, setContactTargetClass, setDashboardHonoredPeriod, setLeaderboardPeriod, setLoginRoleTab, setSelectedActId, setShowContactModal, setShowLoginModal, setTimelineMonthFilter, setTimelineTypeFilter, systemConfig, timelineMonthFilter, timelineTypeFilter, topActiveClasses, topLaggingClasses, userRole
+    academicSemesterScores, activeTab, clbGlobalSuspension, clbList, clbSessions, dashboardHonoredPeriod, dashboardKPIs, filteredMilestones, honoredStudents, getComprehensiveEmulationData, isDisciplinePublished, leaderboardPeriod, schoolHonoredRankings, scores, selectedAcademicYear, setActiveTab, setChidoanAuthMode, setContactTargetClass, setDashboardHonoredPeriod, setLeaderboardPeriod, setLoginRoleTab, setSelectedActId, setShowContactModal, setShowLoginModal, setTimelineMonthFilter, setTimelineTypeFilter, systemConfig, timelineMonthFilter, timelineTypeFilter, topActiveClasses, topLaggingClasses, userRole
   } = ctx;
 
   const [showSecondarySections, setShowSecondarySections] = useState(true);
+  const [dashboardHonoredCategory, setDashboardHonoredCategory] = useState('all');
 
   return (
     <>
@@ -283,74 +285,250 @@ export default function HomeTab({ ctx }) {
                 </div>
               </div>
 
-              {/* Lưới thẻ Top gương mặt xuất sắc toàn diện */}
-              {schoolHonoredRankings.length === 0 ? (
-                <div style={{ background: '#fffbeb', border: '1.5px dashed #fcd34d', borderRadius: '12px', padding: '30px 20px', textAlign: 'center', color: '#92400e' }}>
-                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>🌟</div>
-                  <div style={{ fontSize: '15px', fontWeight: 'bold' }}>
-                    Chưa có học sinh được vinh danh trong đợt này
-                  </div>
-                  <div style={{ fontSize: '12.5px', marginTop: '4px', color: '#b45309' }}>
-                    Danh sách gương mặt tiêu biểu cấp trường sẽ tự động hiển thị tại đây khi các Chi đoàn gửi đề cử hàng tháng.
-                  </div>
-                </div>
-              ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-                {schoolHonoredRankings.slice(0, 3).map((item, idx) => (
-                  <div
-                    key={item.key || idx}
-                    style={{
-                      background: 'linear-gradient(180deg, #fffbeb 0%, #fff 100%)',
-                      border: idx === 0 ? '2px solid #f59e0b' : '1px solid #fed7aa',
-                      borderRadius: '12px',
-                      padding: '18px',
-                      boxShadow: '0 3px 10px rgba(245,158,11,0.08)',
-                      position: 'relative'
-                    }}
-                  >
-                    <div style={{ position: 'absolute', top: '14px', right: '14px', width: '28px', height: '28px', borderRadius: '50%', background: idx === 0 ? '#f59e0b' : (idx === 1 ? '#94a3b8' : '#cd7f32'), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '13px', boxShadow: '0 2px 4px rgba(0,0,0,0.15)' }}>
-                      #{idx + 1}
+              {/* Thanh lọc theo 5 Hạng mục vinh danh */}
+              {(() => {
+                const hk1Months = new Set([9, 10, 11, 12, 1]);
+                const periodRecords = (honoredStudents || []).filter(s => {
+                  if (s.namHoc && s.namHoc !== selectedAcademicYear) return false;
+                  if (dashboardHonoredPeriod === 'hk1') {
+                    return hk1Months.has(parseInt(s.thang));
+                  }
+                  return true;
+                });
+
+                const buildGroupedList = (records) => {
+                  const map = {};
+                  records.forEach(item => {
+                    const key = `${item.tenLop}_${String(item.hoTen || '').toLowerCase().trim()}`;
+                    if (!map[key]) {
+                      map[key] = {
+                        key,
+                        hoTen: item.hoTen,
+                        tenLop: item.tenLop,
+                        khoi: parseInt(item.khoi) || 10,
+                        gioiTinh: item.gioiTinh,
+                        recognitionsCount: 0,
+                        months: [],
+                        catIds: [],
+                        categories: []
+                      };
+                    }
+                    map[key].recognitionsCount += 1;
+                    if (item.thang && !map[key].months.includes(parseInt(item.thang))) {
+                      map[key].months.push(parseInt(item.thang));
+                    }
+                    if (item.danhMuc && !map[key].catIds.includes(item.danhMuc)) {
+                      map[key].catIds.push(item.danhMuc);
+                    }
+                    if (item.danhMucTen && !map[key].categories.includes(item.danhMucTen)) {
+                      map[key].categories.push(item.danhMucTen);
+                    }
+                  });
+                  const arr = Object.values(map);
+                  arr.sort((a, b) => (b.recognitionsCount - a.recognitionsCount) || String(a.tenLop).localeCompare(String(b.tenLop)) || String(a.hoTen).localeCompare(String(b.hoTen)));
+                  return arr.map(item => {
+                    let deXuatCapTruong = 'Tiêu biểu cấp Chi đoàn';
+                    let badgeColor = '#475569';
+                    let badgeBg = '#f1f5f9';
+                    if (item.recognitionsCount >= 3) {
+                      deXuatCapTruong = '🌟 Đề Xuất Cấp Trường (Xuất Sắc)';
+                      badgeColor = '#b45309';
+                      badgeBg = '#fef3c7';
+                    } else if (item.recognitionsCount >= 2) {
+                      deXuatCapTruong = '⭐ Đề Xuất Cấp Trường';
+                      badgeColor = '#0369a1';
+                      badgeBg = '#e0f2fe';
+                    }
+                    return { ...item, deXuatCapTruong, badgeColor, badgeBg };
+                  });
+                };
+
+                const allGroupedInPeriod = buildGroupedList(periodRecords);
+                const catCounts = {};
+                HONORED_CATEGORIES.forEach(cat => {
+                  catCounts[cat.id] = buildGroupedList(periodRecords.filter(r => r.danhMuc === cat.id)).length;
+                });
+
+                const filteredRecords = dashboardHonoredCategory === 'all'
+                  ? periodRecords
+                  : periodRecords.filter(r => r.danhMuc === dashboardHonoredCategory);
+                const displayRankings = buildGroupedList(filteredRecords);
+
+                const shortCatLabel = {
+                  toan_dien: 'Toàn diện',
+                  hoc_tap: 'Học tập',
+                  phong_trao: 'Phong trào',
+                  loi_bac: 'Làm theo lời Bác',
+                  nguoi_tot: 'Người tốt việc tốt'
+                };
+
+                return (
+                  <>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '18px', padding: '10px 12px', background: '#fffbeb', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                      <button
+                        type="button"
+                        onClick={() => setDashboardHonoredCategory('all')}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '20px',
+                          border: dashboardHonoredCategory === 'all' ? '1.5px solid #b45309' : '1px solid #cbd5e1',
+                          background: dashboardHonoredCategory === 'all' ? '#b45309' : '#fff',
+                          color: dashboardHonoredCategory === 'all' ? '#fff' : '#475569',
+                          fontWeight: 'bold',
+                          fontSize: '12px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        🏆 Tất cả hạng mục ({allGroupedInPeriod.length})
+                      </button>
+                      {HONORED_CATEGORIES.map(cat => {
+                        const isActive = dashboardHonoredCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setDashboardHonoredCategory(cat.id)}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '20px',
+                              border: isActive ? `1.5px solid ${cat.mau}` : '1px solid #cbd5e1',
+                              background: isActive ? cat.mau : '#fff',
+                              color: isActive ? '#fff' : '#475569',
+                              fontWeight: 'bold',
+                              fontSize: '12px',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px'
+                            }}
+                          >
+                            <span>{cat.icon}</span>
+                            <span>{shortCatLabel[cat.id] || cat.ten} ({catCounts[cat.id] || 0})</span>
+                          </button>
+                        );
+                      })}
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                      <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#fff', border: '2px solid #f59e0b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
-                        {item.gioiTinh === 'Nữ' ? '👩‍🎓' : '👨‍🎓'}
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: '800', color: '#1e293b', fontSize: '16px' }}>
-                          {item.hoTen}
+                    {displayRankings.length === 0 ? (
+                      <div style={{ background: '#fffbeb', border: '1.5px dashed #fcd34d', borderRadius: '12px', padding: '30px 20px', textAlign: 'center', color: '#92400e' }}>
+                        <div style={{ fontSize: '32px', marginBottom: '8px' }}>🌟</div>
+                        <div style={{ fontSize: '15px', fontWeight: 'bold' }}>
+                          Chưa có học sinh được vinh danh trong {dashboardHonoredPeriod === 'hk1' ? 'Học Kỳ I' : 'năm học này'} {dashboardHonoredCategory !== 'all' ? 'ở hạng mục đang chọn' : ''}
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}>
-                          Chi đoàn: <strong style={{ color: '#005baa' }}>{item.tenLop}</strong> • Khối {item.khoi}
+                        <div style={{ fontSize: '12.5px', marginTop: '4px', color: '#b45309' }}>
+                          Danh sách gương mặt tiêu biểu cấp trường sẽ tự động hiển thị theo từng khối khi các Chi đoàn gửi đề cử hàng tháng.
                         </div>
                       </div>
-                    </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                        {[10, 11, 12].map(grade => {
+                          const gradeItems = displayRankings.filter(item => parseInt(item.khoi) === grade);
+                          const gradeAccent = grade === 10 ? '#0284c7' : (grade === 11 ? '#7c3aed' : '#d97706');
+                          const gradeBg = grade === 10 ? '#f0f9ff' : (grade === 11 ? '#f5f3ff' : '#fffbeb');
+                          return (
+                            <div key={grade} style={{ background: '#fafafa', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: `2px solid ${gradeAccent}33` }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ background: gradeAccent, color: '#fff', padding: '3px 10px', borderRadius: '6px', fontSize: '12.5px', fontWeight: '800' }}>
+                                    KHỐI {grade}
+                                  </span>
+                                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>
+                                    Gương mặt tiêu biểu Khối {grade}
+                                  </span>
+                                </div>
+                                <span style={{ background: gradeBg, color: gradeAccent, padding: '3px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', border: `1px solid ${gradeAccent}44` }}>
+                                  {gradeItems.length} học sinh
+                                </span>
+                              </div>
 
-                    <div style={{ background: '#fff', border: '1px solid #fef08a', borderRadius: '8px', padding: '10px 12px', marginBottom: '10px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '11px', color: '#64748b' }}>Số tháng vinh danh:</span>
-                        <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#b45309' }}>
-                          🌟 {item.recognitionsCount} tháng liên tiếp
-                        </span>
+                              {gradeItems.length === 0 ? (
+                                <div style={{ fontSize: '12.5px', color: '#94a3b8', fontStyle: 'italic', padding: '8px 4px' }}>
+                                  Chưa có học sinh Khối {grade} được vinh danh ở hạng mục này.
+                                </div>
+                              ) : (
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px' }}>
+                                  {gradeItems.map((item, idx) => (
+                                    <div
+                                      key={item.key || idx}
+                                      style={{
+                                        background: 'linear-gradient(180deg, #fffdf5 0%, #fff 100%)',
+                                        border: idx === 0 ? `1.5px solid ${gradeAccent}` : '1px solid #e2e8f0',
+                                        borderRadius: '10px',
+                                        padding: '14px',
+                                        boxShadow: '0 2px 8px rgba(15,23,42,0.04)',
+                                        position: 'relative',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'space-between',
+                                        gap: '10px'
+                                      }}
+                                    >
+                                      <div style={{ position: 'absolute', top: '12px', right: '12px', width: '25px', height: '25px', borderRadius: '50%', background: idx === 0 ? '#f59e0b' : (idx === 1 ? '#94a3b8' : (idx === 2 ? '#cd7f32' : '#e2e8f0')), color: idx < 3 ? '#fff' : '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '11.5px' }}>
+                                        #{idx + 1}
+                                      </div>
+
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingRight: '28px' }}>
+                                        <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: gradeBg, border: `1.5px solid ${gradeAccent}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
+                                          {item.gioiTinh === 'Nữ' ? '👩‍🎓' : '👨‍🎓'}
+                                        </div>
+                                        <div style={{ minWidth: 0 }}>
+                                          <div style={{ fontWeight: '800', color: '#1e293b', fontSize: '14.5px', lineHeight: 1.25 }}>
+                                            {item.hoTen}
+                                          </div>
+                                          <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                                            Chi đoàn <strong style={{ color: '#005baa' }}>{item.tenLop}</strong>
+                                          </div>
+                                        </div>
+                                      </div>
+
+                                      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '8px 10px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                                          <span style={{ fontSize: '11px', color: '#64748b' }}>Số lượt vinh danh:</span>
+                                          <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#b45309' }}>
+                                            🌟 {item.recognitionsCount} tháng ({item.months.sort((a, b) => a - b).map(m => `T${m}`).join(', ')})
+                                          </span>
+                                        </div>
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                          {item.catIds.map(cid => {
+                                            const cObj = HONORED_CATEGORIES.find(c => c.id === cid);
+                                            if (!cObj) return null;
+                                            return (
+                                              <span
+                                                key={cid}
+                                                style={{
+                                                  background: cObj.bg,
+                                                  color: cObj.mau,
+                                                  border: `1px solid ${cObj.mau}44`,
+                                                  padding: '2px 7px',
+                                                  borderRadius: '10px',
+                                                  fontSize: '10.5px',
+                                                  fontWeight: 'bold'
+                                                }}
+                                              >
+                                                {cObj.icon} {shortCatLabel[cid] || cObj.ten}
+                                              </span>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+
+                                      <div style={{ textAlign: 'center' }}>
+                                        <span style={{ background: item.badgeBg, color: item.badgeColor, padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                          {item.deXuatCapTruong}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748b' }}>
-                        Danh mục: <strong>{item.categories.slice(0, 2).join(', ')}</strong>
-                      </div>
-                    </div>
-
-                    <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4, fontStyle: 'italic', background: 'rgba(255,255,255,0.7)', padding: '8px', borderRadius: '6px' }}>
-                      "{item.records[0]?.thanhTich?.slice(0, 110) || 'Thành tích xuất sắc trong học tập và rèn luyện đạo đức.'}..."
-                    </div>
-
-                    <div style={{ marginTop: '12px', textAlign: 'center' }}>
-                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 12px', borderRadius: '20px', fontSize: '11.5px', fontWeight: 'bold', display: 'inline-block' }}>
-                        {item.deXuatCapTruong}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              )}
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
 

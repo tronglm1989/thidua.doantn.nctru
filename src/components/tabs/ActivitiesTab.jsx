@@ -7,6 +7,7 @@ export default function ActivitiesTab({ ctx }) {
     actClassSearch, actDetailTab, actFilterStatus, activeTab, activitiesList, activityRegistrations, activityResults, getLiveClassOrg, activityRoster, classRegData, clbActivityRegData, currentClass, currentClb, currentTime, getEligibleClasses, handleConfirmExtractedRoster, handleSelectRosterFromMaster, handleApprovePrize, handleDeleteActivity, handleDeletePrize, handleOpenPrizeModal, handleDownloadRosterTemplate, handleExportMasterRosterToExcel, handleOpenEditModal, handleOpenResultModal, handleRegisterActivitySubmit, handleRegisterActivitySubmitClb, handleRosterFileUpload, isArchiveYear, isCurrentClassEligible, isExecutiveLeader, masterStudents, movementPrizesList, previewExtractedList, previewFileName, rosterGradeFilter, rosterSearch, selectedAcademicYear, selectedActId, setActClassSearch, setActDetailTab, setActFilterStatus, setActMsg, setClassRegData, setClbActivityRegData, setRosterGradeFilter, setRosterSearch, setSelectedActId, setShowCreateActModal, setShowPrizeModal, userRole
   } = ctx;
   const [prizeTypeFilter, setPrizeTypeFilter] = useState('all');
+  const [prizeLevelFilter, setPrizeLevelFilter] = useState('all');
   const [actPickSearch, setActPickSearch] = useState('');
   const [actPickIds, setActPickIds] = useState([]);
 
@@ -78,35 +79,92 @@ export default function ActivitiesTab({ ctx }) {
                   </div>
                 </div>
 
-                {movementPrizesList.length > 0 && (
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginRight: '4px' }}>Lọc hình thức:</span>
-                    {[
-                      { id: 'all', label: `Tất cả (${movementPrizesList.length})` },
-                      { id: 'tap_the', label: `🏆 Tập thể (${movementPrizesList.filter(p => (p.hinhThuc || 'tap_the') === 'tap_the').length})` },
-                      { id: 'ca_nhan', label: `👤 Cá nhân (${movementPrizesList.filter(p => p.hinhThuc === 'ca_nhan').length})` },
-                      { id: 'nhom_tac_gia', label: `👥 Nhóm tác giả (${movementPrizesList.filter(p => p.hinhThuc === 'nhom_tac_gia').length})` }
-                    ].map(f => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setPrizeTypeFilter(f.id)}
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: '6px',
-                          border: 'none',
-                          fontSize: '12px',
-                          fontWeight: 'bold',
-                          cursor: 'pointer',
-                          background: prizeTypeFilter === f.id ? '#b45309' : '#fef3c7',
-                          color: prizeTypeFilter === f.id ? '#fff' : '#92400e'
-                        }}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {movementPrizesList.length > 0 && (() => {
+                  const CAP_OPTIONS = [
+                    { id: 'quoc_te', label: '🌍 Cấp Quốc Tế' },
+                    { id: 'quoc_gia', label: '🇻🇳 Cấp Quốc Gia' },
+                    { id: 'khu_vuc', label: '🏅 Cấp Khu Vực' },
+                    { id: 'thanh_pho', label: '🏙️ Cấp Thành Phố' },
+                    { id: 'phuong', label: '🏘️ Cấp Phường' },
+                    { id: 'truong', label: '🏫 Cấp Trường' }
+                  ];
+                  const presentCaps = CAP_OPTIONS.filter(c => movementPrizesList.some(p => (p.capGiai || 'truong') === c.id));
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginRight: '4px' }}>Lọc hình thức:</span>
+                        {[
+                          { id: 'all', label: `Tất cả (${movementPrizesList.length})` },
+                          { id: 'tap_the', label: `🏆 Tập thể (${movementPrizesList.filter(p => (p.hinhThuc || 'tap_the') === 'tap_the').length})` },
+                          { id: 'ca_nhan', label: `👤 Cá nhân (${movementPrizesList.filter(p => p.hinhThuc === 'ca_nhan').length})` },
+                          { id: 'nhom_tac_gia', label: `👥 Nhóm tác giả (${movementPrizesList.filter(p => p.hinhThuc === 'nhom_tac_gia').length})` }
+                        ].map(f => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setPrizeTypeFilter(f.id)}
+                            style={{
+                              padding: '4px 10px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              fontSize: '12px',
+                              fontWeight: 'bold',
+                              cursor: 'pointer',
+                              background: prizeTypeFilter === f.id ? '#b45309' : '#fef3c7',
+                              color: prizeTypeFilter === f.id ? '#fff' : '#92400e'
+                            }}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {presentCaps.length > 1 && (
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginRight: '4px' }}>Lọc cấp giải:</span>
+                          <button
+                            type="button"
+                            onClick={() => setPrizeLevelFilter('all')}
+                            style={{
+                              padding: '4px 10px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              fontSize: '12px',
+                              fontWeight: 'bold',
+                              cursor: 'pointer',
+                              background: prizeLevelFilter === 'all' ? '#005baa' : '#e0f2fe',
+                              color: prizeLevelFilter === 'all' ? '#fff' : '#0369a1'
+                            }}
+                          >
+                            Tất cả cấp
+                          </button>
+                          {presentCaps.map(c => {
+                            const cnt = movementPrizesList.filter(p => (p.capGiai || 'truong') === c.id).length;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => setPrizeLevelFilter(c.id)}
+                                style={{
+                                  padding: '4px 10px',
+                                  borderRadius: '6px',
+                                  border: 'none',
+                                  fontSize: '12px',
+                                  fontWeight: 'bold',
+                                  cursor: 'pointer',
+                                  background: prizeLevelFilter === c.id ? '#005baa' : '#e0f2fe',
+                                  color: prizeLevelFilter === c.id ? '#fff' : '#0369a1'
+                                }}
+                              >
+                                {c.label} ({cnt})
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {(() => {
                   const pendingCount = movementPrizesList.filter(p => p.trangThai === 'cho_duyet').length;
@@ -130,132 +188,215 @@ export default function ActivitiesTab({ ctx }) {
                       Bí thư lớp có thể bấm "Khai Báo Giải Thưởng Của Lớp" (kèm link minh chứng) để gửi Trợ lý Thanh niên phê duyệt cộng điểm Mục VI.6.
                     </div>
                   </div>
-                ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-                    {movementPrizesList.filter(pz => prizeTypeFilter === 'all' || (pz.hinhThuc || 'tap_the') === prizeTypeFilter).map(pz => {
-                      const st = pz.trangThai || 'da_duyet';
-                      const isPending = st === 'cho_duyet';
-                      const isRejected = st === 'tu_choi';
-                      const isApproved = st === 'da_duyet';
-                      const isMyPrize = userRole === 'chidoan' && currentClass && String(pz.lopId) === String(currentClass.id);
-                      const canClassEdit = isMyPrize && !isApproved;
-                      const canAdminManage = userRole === 'admin';
+                ) : (() => {
+                  const CAP_ORDER = { quoc_te: 1, quoc_gia: 2, khu_vuc: 3, thanh_pho: 4, phuong: 5, truong: 6 };
+                  const HANG_ORDER = { nhat: 1, nhi: 2, ba: 3, khuyen_khich: 4 };
 
-                      return (
+                  const filteredPrizes = movementPrizesList.filter(pz => {
+                    const matchType = prizeTypeFilter === 'all' || (pz.hinhThuc || 'tap_the') === prizeTypeFilter;
+                    const matchLevel = prizeLevelFilter === 'all' || (pz.capGiai || 'truong') === prizeLevelFilter;
+                    return matchType && matchLevel;
+                  });
+
+                  if (filteredPrizes.length === 0) {
+                    return (
+                      <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: '10px', padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
+                        Không có giải thưởng nào khớp với bộ lọc đang chọn.
+                      </div>
+                    );
+                  }
+
+                  const groupMap = new Map();
+                  filteredPrizes.forEach(pz => {
+                    const cap = pz.capGiai || 'truong';
+                    const contestName = (pz.tenPhongTrao || 'Cuộc thi / Phong trào khác').trim();
+                    const key = `${cap}__${contestName.toLowerCase()}`;
+                    if (!groupMap.has(key)) {
+                      groupMap.set(key, {
+                        key,
+                        capGiai: cap,
+                        capGiaiLabel: pz.capGiaiLabel || 'Cấp Trường',
+                        tenPhongTrao: contestName,
+                        items: []
+                      });
+                    }
+                    groupMap.get(key).items.push(pz);
+                  });
+
+                  const groupedContests = Array.from(groupMap.values()).sort((a, b) => {
+                    const ca = CAP_ORDER[a.capGiai] || 99;
+                    const cb = CAP_ORDER[b.capGiai] || 99;
+                    if (ca !== cb) return ca - cb;
+                    return a.tenPhongTrao.localeCompare(b.tenPhongTrao, 'vi');
+                  });
+
+                  groupedContests.forEach(grp => {
+                    grp.items.sort((a, b) => {
+                      const ha = HANG_ORDER[a.hangGiai] || 99;
+                      const hb = HANG_ORDER[b.hangGiai] || 99;
+                      if (ha !== hb) return ha - hb;
+                      return String(a.tenLop || '').localeCompare(String(b.tenLop || ''), 'vi');
+                    });
+                  });
+
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                      {groupedContests.map(grp => (
                         <div
-                          key={pz.id}
+                          key={grp.key}
                           style={{
                             background: '#fff',
-                            border: isPending ? '1.5px solid #f59e0b' : (isRejected ? '1.5px solid #fca5a5' : '1px solid #fed7aa'),
-                            borderRadius: '10px',
-                            padding: '14px 16px',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '6px'
+                            border: '1.5px solid #fde68a',
+                            borderRadius: '12px',
+                            overflow: 'hidden',
+                            boxShadow: '0 2px 8px rgba(217,119,6,0.06)'
                           }}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
-                              <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                                {pz.capGiaiLabel}
+                          {/* Tiêu đề nhóm cuộc thi */}
+                          <div style={{ background: 'linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%)', padding: '10px 16px', borderBottom: '1px solid #fde68a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <span style={{ background: '#b45309', color: '#fff', padding: '3px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                                {grp.capGiaiLabel}
                               </span>
-                              <span style={{
-                                background: pz.hinhThuc === 'ca_nhan' ? '#e0f2fe' : (pz.hinhThuc === 'nhom_tac_gia' ? '#f3e8ff' : '#f1f5f9'),
-                                color: pz.hinhThuc === 'ca_nhan' ? '#0369a1' : (pz.hinhThuc === 'nhom_tac_gia' ? '#7e22ce' : '#475569'),
-                                padding: '2px 7px',
-                                borderRadius: '4px',
-                                fontSize: '11px',
-                                fontWeight: 'bold'
-                              }}>
-                                {pz.hinhThuc === 'ca_nhan' ? '👤 Cá nhân' : (pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả' : '🏆 Tập thể')}
+                              <span style={{ fontWeight: '800', color: '#1e293b', fontSize: '14.5px' }}>
+                                {grp.tenPhongTrao}
                               </span>
                             </div>
-                            {isApproved ? (
-                              <span style={{ fontWeight: '800', color: '#16a34a', fontSize: '12.5px' }}>
-                                ✅ +{pz.diemCong} đ (Mục VI.6)
-                              </span>
-                            ) : isPending ? (
-                              <span style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                                ⏳ Chờ Trợ lý TN duyệt (+{pz.diemCong}đ)
-                              </span>
-                            ) : (
-                              <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                                ❌ Từ chối duyệt
-                              </span>
-                            )}
+                            <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#92400e', background: '#fff', padding: '2px 10px', borderRadius: '12px', border: '1px solid #fcd34d' }}>
+                              {grp.items.length} giải thưởng
+                            </span>
                           </div>
 
-                          <div style={{ fontSize: '15px', fontWeight: '800', color: '#005baa' }}>
-                            {pz.hangGiaiLabel}: Chi đoàn {pz.tenLop}
-                          </div>
+                          {/* Danh sách xếp hạng từ trên xuống dưới (Nhất -> Nhì -> Ba -> Khuyến Khích) */}
+                          <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            {grp.items.map((pz, rIdx) => {
+                              const st = pz.trangThai || 'da_duyet';
+                              const isPending = st === 'cho_duyet';
+                              const isRejected = st === 'tu_choi';
+                              const isApproved = st === 'da_duyet';
+                              const isMyPrize = userRole === 'chidoan' && currentClass && String(pz.lopId) === String(currentClass.id);
+                              const canClassEdit = isMyPrize && !isApproved;
+                              const canAdminManage = userRole === 'admin';
+                              const hangBg = pz.hangGiai === 'nhat' ? '#fef3c7' : (pz.hangGiai === 'nhi' ? '#f1f5f9' : (pz.hangGiai === 'ba' ? '#ffedd5' : '#f8fafc'));
+                              const hangColor = pz.hangGiai === 'nhat' ? '#b45309' : (pz.hangGiai === 'nhi' ? '#334155' : (pz.hangGiai === 'ba' ? '#c2410c' : '#475569'));
 
-                          {Array.isArray(pz.thanhVienNames) && pz.thanhVienNames.length > 0 && (
-                            <div style={{ fontSize: '12px', color: '#0f172a', background: '#f8fafc', padding: '4px 8px', borderRadius: '5px', border: '1px solid #e2e8f0' }}>
-                              <strong>{pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả:' : '👤 Học sinh đạt giải:'}</strong> {pz.thanhVienNames.join(', ')}
-                            </div>
-                          )}
-
-                          <div style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
-                            {pz.tenPhongTrao}
-                          </div>
-
-                          {isRejected && pz.lyDoTuChoi && (
-                            <div style={{ fontSize: '11.5px', color: '#b91c1c', background: '#fef2f2', padding: '4px 8px', borderRadius: '4px' }}>
-                              Lý do: {pz.lyDoTuChoi}
-                            </div>
-                          )}
-
-                          <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px solid #f1f5f9', paddingTop: '6px', flexWrap: 'wrap', gap: '6px' }}>
-                            <span>Ngày: {pz.ngayQuyetDinh} • Số: {pz.soQuyetDinh}</span>
-                            {pz.minhChung && (
-                              <a href={pz.minhChung} target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7', fontWeight: 'bold', textDecoration: 'none' }}>
-                                🔗 Minh chứng
-                              </a>
-                            )}
-                          </div>
-
-                          {(canAdminManage || canClassEdit) && (
-                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #e2e8f0' }}>
-                              {canAdminManage && !isApproved && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleApprovePrize(pz.id, true)}
-                                  style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              return (
+                                <div
+                                  key={pz.id}
+                                  style={{
+                                    padding: '11px 16px',
+                                    borderTop: rIdx > 0 ? '1px solid #f1f5f9' : 'none',
+                                    background: isPending ? '#fffdf5' : (isRejected ? '#fff5f5' : '#fff'),
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    flexWrap: 'wrap',
+                                    gap: '10px'
+                                  }}
                                 >
-                                  ✓ Duyệt & Cộng điểm
-                                </button>
-                              )}
-                              {canAdminManage && isPending && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleApprovePrize(pz.id, false)}
-                                  style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                                >
-                                  ✕ Từ chối
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => handleOpenPrizeModal(pz)}
-                                style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                              >
-                                ✏️ Sửa
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeletePrize(pz.id)}
-                                style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                              >
-                                🗑️ Xóa
-                              </button>
-                            </div>
-                          )}
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 320px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                      <span style={{ background: hangBg, color: hangColor, border: '1px solid rgba(0,0,0,0.08)', padding: '3px 9px', borderRadius: '6px', fontSize: '12.5px', fontWeight: '800' }}>
+                                        {pz.hangGiaiLabel}
+                                      </span>
+                                      <span style={{ fontSize: '14.5px', fontWeight: '800', color: '#005baa' }}>
+                                        Chi đoàn {pz.tenLop}
+                                      </span>
+                                      <span style={{
+                                        background: pz.hinhThuc === 'ca_nhan' ? '#e0f2fe' : (pz.hinhThuc === 'nhom_tac_gia' ? '#f3e8ff' : '#f1f5f9'),
+                                        color: pz.hinhThuc === 'ca_nhan' ? '#0369a1' : (pz.hinhThuc === 'nhom_tac_gia' ? '#7e22ce' : '#475569'),
+                                        padding: '2px 7px',
+                                        borderRadius: '4px',
+                                        fontSize: '11px',
+                                        fontWeight: 'bold'
+                                      }}>
+                                        {pz.hinhThuc === 'ca_nhan' ? '👤 Cá nhân' : (pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả' : '🏆 Tập thể')}
+                                      </span>
+                                    </div>
+
+                                    {Array.isArray(pz.thanhVienNames) && pz.thanhVienNames.length > 0 && (
+                                      <div style={{ fontSize: '12.5px', color: '#0f172a' }}>
+                                        <strong>{pz.hinhThuc === 'nhom_tac_gia' ? '👥 Nhóm tác giả:' : '👤 Học sinh đạt giải:'}</strong> {pz.thanhVienNames.join(', ')}
+                                      </div>
+                                    )}
+
+                                    {isRejected && pz.lyDoTuChoi && (
+                                      <div style={{ fontSize: '11.5px', color: '#b91c1c', background: '#fef2f2', padding: '3px 8px', borderRadius: '4px', display: 'inline-block' }}>
+                                        Lý do từ chối: {pz.lyDoTuChoi}
+                                      </div>
+                                    )}
+
+                                    <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                      <span>Ngày: {pz.ngayQuyetDinh} • Số: {pz.soQuyetDinh}</span>
+                                      {pz.minhChung && (
+                                        <a href={pz.minhChung} target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7', fontWeight: 'bold', textDecoration: 'none' }}>
+                                          🔗 Xem minh chứng
+                                        </a>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+                                    {isApproved ? (
+                                      <span style={{ fontWeight: '800', color: '#16a34a', fontSize: '12.5px', background: '#f0fdf4', padding: '3px 9px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>
+                                        ✅ +{pz.diemCong} đ (Mục VI.6)
+                                      </span>
+                                    ) : isPending ? (
+                                      <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                                        ⏳ Chờ Trợ lý TN duyệt (+{pz.diemCong}đ)
+                                      </span>
+                                    ) : (
+                                      <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                                        ❌ Từ chối duyệt
+                                      </span>
+                                    )}
+
+                                    {(canAdminManage || canClassEdit) && (
+                                      <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                                        {canAdminManage && !isApproved && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleApprovePrize(pz.id, true)}
+                                            style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                          >
+                                            ✓ Duyệt & Cộng điểm
+                                          </button>
+                                        )}
+                                        {canAdminManage && isPending && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleApprovePrize(pz.id, false)}
+                                            style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                          >
+                                            ✕ Từ chối
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => handleOpenPrizeModal(pz)}
+                                          style={{ background: '#eff6ff', color: '#005baa', border: '1px solid #bfdbfe', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                        >
+                                          ✏️ Sửa
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeletePrize(pz.id)}
+                                          style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '4px 9px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                        >
+                                          🗑️ Xóa
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Danh sách tabs các hoạt động */}

@@ -40,9 +40,9 @@ export const syncStateToSupabase = async (keyId, dataObj) => {
     }, { onConflict: 'key_id' });
     if (error) {
       pendingSyncMap.set(k, dataObj);
-      syncStats = { ...syncStats, isSyncing: false, lastError: error.message || 'Lỗi ghi dữ liệu Supabase' };
+      syncStats = { ...syncStats, isSyncing: false, lastError: error.message || 'Lỗi ghi dữ liệu CSDL' };
       notifySyncListeners();
-      return { ok: false, error: error.message || 'Lỗi ghi dữ liệu Supabase' };
+      return { ok: false, error: error.message || 'Lỗi ghi dữ liệu CSDL' };
     }
     pendingSyncMap.delete(k);
     syncStats = {
@@ -55,9 +55,9 @@ export const syncStateToSupabase = async (keyId, dataObj) => {
     return { ok: true };
   } catch (err) {
     pendingSyncMap.set(k, dataObj);
-    syncStats = { ...syncStats, isSyncing: false, lastError: err?.message || 'Không thể kết nối máy chủ Supabase' };
+    syncStats = { ...syncStats, isSyncing: false, lastError: err?.message || 'Không thể kết nối máy chủ CSDL' };
     notifySyncListeners();
-    return { ok: false, error: err?.message || 'Không thể kết nối máy chủ Supabase' };
+    return { ok: false, error: err?.message || 'Không thể kết nối máy chủ CSDL' };
   }
 };
 
