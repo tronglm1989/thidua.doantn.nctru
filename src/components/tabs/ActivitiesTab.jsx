@@ -11,6 +11,7 @@ export default function ActivitiesTab({ ctx }) {
   const [actPickSearch, setActPickSearch] = useState('');
   const [editingRegActId, setEditingRegActId] = useState(null);
   const [actPickIds, setActPickIds] = useState([]);
+  const [showPrizeBoard, setShowPrizeBoard] = useState(false);
 
   return (
     <>
@@ -43,42 +44,68 @@ export default function ActivitiesTab({ ctx }) {
                 )}
               </div>
 
-              {/* KHỐI VINH DANH THÀNH TÍCH PHONG TRÀO CÁC CẤP & ĐIỂM THƯỞNG MỤC VI.6 */}
-              <div style={{ background: 'linear-gradient(135deg, #fefce8 0%, #fff 100%)', border: '1.5px solid #fef08a', borderRadius: '12px', padding: '20px 22px', marginBottom: '24px', boxShadow: '0 4px 12px rgba(234,179,8,0.08)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px', borderBottom: '1.5px solid #fef08a', paddingBottom: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '24px' }}>🏆</span>
-                    <div>
-                      <h3 style={{ margin: 0, color: '#b45309', fontSize: '18px', fontWeight: '800' }}>
-                        BẢNG VINH DANH THÀNH TÍCH PHONG TRÀO CÁC CẤP (MỤC VI.6)
-                      </h3>
-                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                        Tôn vinh các Chi đoàn đạt giải thưởng: Cấp Trường, Cấp Phường, Cấp Thành Phố, Cấp Khu Vực, Cấp Quốc Gia & Cấp Quốc Tế.
+              {/* KHỐI VINH DANH THÀNH TÍCH PHONG TRÀO CÁC CẤP & ĐIỂM THƯỞNG MỤC VI.6 (Mặc định thu gọn 1 dòng) */}
+              <div style={{ background: 'linear-gradient(135deg, #fefce8 0%, #fff 100%)', border: '1.5px solid #fde68a', borderRadius: '12px', padding: showPrizeBoard ? '18px 20px' : '12px 18px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(234,179,8,0.08)' }}>
+                {(() => {
+                  const yearPrizesAll = (movementPrizesList || []).filter(pz => !pz.namHoc || pz.namHoc === selectedAcademicYear);
+                  const pendingCnt = yearPrizesAll.filter(p => p.trangThai === 'cho_duyet').length;
+                  const myClassCnt = (userRole === 'chidoan' && currentClass)
+                    ? yearPrizesAll.filter(p => String(p.lopId) === String(currentClass.id) || (Array.isArray(p.lienMinhLopIds) && p.lienMinhLopIds.map(String).includes(String(currentClass.id)))).length
+                    : 0;
+                  return (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: showPrizeBoard ? '14px' : '0', borderBottom: showPrizeBoard ? '1.5px solid #fef08a' : 'none', paddingBottom: showPrizeBoard ? '12px' : '0' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '20px' }}>🏆</span>
+                        <h3 style={{ margin: 0, color: '#b45309', fontSize: '15.5px', fontWeight: '800' }}>
+                          BẢNG VINH DANH GIẢI THƯỞNG PHONG TRÀO (MỤC VI.6)
+                        </h3>
+                        <span style={{ background: '#fef3c7', color: '#92400e', padding: '2px 9px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                          🏅 {yearPrizesAll.length} giải
+                        </span>
+                        {userRole === 'chidoan' && currentClass && (
+                          <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 9px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                            Lớp {currentClass.ten_lop}: {myClassCnt} giải
+                          </span>
+                        )}
+                        {userRole === 'admin' && pendingCnt > 0 && (
+                          <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '2px 9px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold' }}>
+                            ⏳ {pendingCnt} chờ duyệt
+                          </span>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        {userRole === 'admin' && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenPrizeModal(null)}
+                            style={{ background: '#d97706', color: '#fff', border: 'none', padding: '7px 13px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                          >
+                            <span>🎖️</span> Trao Giải VI.6
+                          </button>
+                        )}
+                        {userRole === 'chidoan' && currentClass && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenPrizeModal(null)}
+                            style={{ background: '#005baa', color: '#fff', border: 'none', padding: '7px 13px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                          >
+                            <span>🏅</span> Khai Báo Giải Thưởng Của Lớp
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setShowPrizeBoard(prev => !prev)}
+                          style={{ background: showPrizeBoard ? '#f1f5f9' : '#fff', color: '#b45309', border: '1.5px solid #f59e0b', padding: '6px 13px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                        >
+                          <span>{showPrizeBoard ? '🔼 Thu gọn' : `🔽 Xem Bảng Vinh Danh (${yearPrizesAll.length})`}</span>
+                        </button>
                       </div>
                     </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    {userRole === 'admin' && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenPrizeModal(null)}
-                        style={{ background: '#d97706', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(217,119,6,0.25)' }}
-                      >
-                        <span>🎖️</span> Trao Giải & Cộng Điểm Thưởng VI.6
-                      </button>
-                    )}
-                    {userRole === 'chidoan' && currentClass && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenPrizeModal(null)}
-                        style={{ background: '#005baa', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(0,91,170,0.25)' }}
-                      >
-                        <span>🏅</span> Khai Báo Giải Thưởng Của Lớp
-                      </button>
-                    )}
-                  </div>
-                </div>
+                  );
+                })()}
+                {showPrizeBoard && (
+                  <>
 
                 {movementPrizesList.length > 0 && (() => {
                   const CAP_OPTIONS = [
@@ -409,6 +436,8 @@ export default function ActivitiesTab({ ctx }) {
                     </div>
                   );
                 })()}
+                  </>
+                )}
               </div>
 
               {/* Danh sách tabs các hoạt động */}
@@ -774,7 +803,7 @@ export default function ActivitiesTab({ ctx }) {
                                 <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>
                                   {statusInfo.statusType === 'CLOSED'
                                     ? 'Cổng đăng ký đã đóng. Các Chi đoàn không thể đăng ký thêm.'
-                                    : `Hạn chót đóng cổng: ${act.hanChot.replace('T', ' ')}`}
+                                    : `Hạn chót đóng cổng: ${String(act.hanChot || '').replace('T', ' ')}`}
                                 </div>
                               </div>
                             </div>
@@ -826,13 +855,13 @@ export default function ActivitiesTab({ ctx }) {
                         <div>
                           <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>⏳ HẠN CHÓT ĐĂNG KÝ:</div>
                           <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#dc2626', marginTop: '2px' }}>
-                            {act.hanChot.replace('T', ' ')}
+                            {String(act.hanChot || '').replace('T', ' ')}
                           </div>
                         </div>
                         <div>
                           <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>📅 THỜI GIAN DIỄN RA:</div>
                           <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#0284c7', marginTop: '2px' }}>
-                            {act.thoiGianBatDau.replace('T', ' ')} ➜ {act.thoiGianKetThuc.split('T')[1] || ''}
+                            {String(act.thoiGianBatDau || '').replace('T', ' ')} ➜ {String(act.thoiGianKetThuc || '').split('T')[1] || ''}
                           </div>
                         </div>
                         <div>
@@ -923,7 +952,7 @@ export default function ActivitiesTab({ ctx }) {
                                     <td style={{ padding: '10px', textAlign: 'center' }}>
                                       {reg ? (
                                         <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                                          ✓ Đã nộp ({reg.thoiGian.split(' ')[0]})
+                                          ✓ Đã nộp ({String(reg.thoiGian || '').split(' ')[0]})
                                         </span>
                                       ) : (
                                         <span style={{ background: act.tinhChat === 'BAT_BUOC' ? '#fee2e2' : '#f1f5f9', color: act.tinhChat === 'BAT_BUOC' ? '#b91c1c' : '#64748b', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
@@ -1068,7 +1097,7 @@ export default function ActivitiesTab({ ctx }) {
                                     </div>
                                   )}
                                 </div>
-                                {!dlInfo.isExpired && (
+                                {getActivityDeadlineInfo(act, currentTime).statusType !== 'CLOSED' && (
                                   <button
                                     type="button"
                                     onClick={() => {
