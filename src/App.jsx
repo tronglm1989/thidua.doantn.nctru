@@ -3476,8 +3476,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     (activitiesList || []).forEach(act => {
       if (act.tinhChat === 'BAT_BUOC' && act.hanChot && new Date(act.hanChot) < now && !act.isPastActivity) {
         const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
+        const hasJoined = (cid) => Boolean(regs[cid]) || Object.values(regs).some(r => r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.map(String).includes(String(cid)));
         getEligibleForAct(act).forEach(c => {
-          if (!regs[c.id] && !seenClassIds.has(`${act.id}_${c.id}`)) {
+          if (!hasJoined(c.id) && !seenClassIds.has(`${act.id}_${c.id}`)) {
             seenClassIds.add(`${act.id}_${c.id}`);
             const bchName = getBchForClass(c.ten_lop);
             const bchObj = (bchList || []).find(b => b.hoTen === bchName || (b.cacLop && b.cacLop.includes(c.ten_lop)));
@@ -3508,13 +3509,21 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   }, [activitiesList, activityRegistrations, bchList, classOrgData, classesList]);
 
   // Kiểm tra chi đoàn hiện tại có thuộc đối tượng tham gia không
-    // TÍNH TOÁN ĐỘNG 4 CHỈ SỐ KPI TIẾN ĐỘ TRÊN DASHBOARD
+  // TÍNH TOÁN ĐỘNG CÁC CHỈ SỐ KPI TIẾN ĐỘ & TỔ CHỨC TRÊN DASHBOARD
   const dashboardKPIs = useMemo(() => {
     const totalActs = (activitiesList || []).filter(a => !a.isPastActivity).length;
     const batBuocCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'BAT_BUOC').length;
     const khuyenKhichCount = (activitiesList || []).filter(a => !a.isPastActivity && a.tinhChat === 'KHUYEN_KHICH').length;
 
-    // Tính tổng lượt tham gia thực tế
+    const hasClassJoinedAct = (regsMap, cid) => {
+      if (!regsMap || !cid) return false;
+      if (regsMap[cid]) return true;
+      return Object.values(regsMap).some(r =>
+        r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.map(String).includes(String(cid))
+      );
+    };
+
+    // Tính tổng lượt tham gia thực tế (nhận diện đủ cả các lớp thành viên trong Đội Liên minh)
     let totalOpportunities = 0;
     let totalSubmissions = 0;
     (activitiesList || []).forEach(act => {
@@ -3522,12 +3531,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const eligible = getEligibleClasses(act);
       totalOpportunities += eligible.length;
       const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
-      totalSubmissions += Object.keys(regs).filter(cid => eligible.some(c => String(c.id) === String(cid))).length;
+      totalSubmissions += eligible.filter(c => hasClassJoinedAct(regs, c.id)).length;
     });
 
     const participationRate = totalOpportunities > 0 ? ((totalSubmissions / totalOpportunities) * 100).toFixed(1) : '0.0';
 
-    // Đếm số lớp tiên phong (đạt 100% hoạt động hoặc có điểm tự chấm đầy đủ)
+    // Đếm số lớp tiên phong (đạt 100% hoạt động, tính cả tham gia theo Đội Liên minh)
     let perfectClassesCount = 0;
     if (totalActs > 0) {
       DEFAULT_CLASSES.forEach(c => {
@@ -3537,7 +3546,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           const eligible = getEligibleClasses(act);
           if (eligible.some(item => item.id === c.id)) {
             const regs = (activityRegistrations && activityRegistrations[act.id]) || {};
-            if (!regs[c.id]) joinedAll = false;
+            if (!hasClassJoinedAct(regs, c.id)) joinedAll = false;
           }
         });
         if (joinedAll) perfectClassesCount += 1;
@@ -3546,6 +3555,36 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     const laggingCount = (topLaggingClasses || []).length;
 
+    // Thống kê tổ chức: Tỷ lệ Đoàn viên / Học sinh & Tỷ lệ lớp cập nhật đầy đủ thông tin BCH
+    let totalStudents = 0;
+    let totalDoanVien = 0;
+    let bchUpdatedCount = 0;
+
+    const isValidField = (val, defaultPlaceholders = []) => {
+      const s = String(val || '').trim().toLowerCase();
+      if (!s || s === '—' || s === '-' || s === 'chưa cập nhật' || s === 'chưa có') return false;
+      return !defaultPlaceholders.includes(s);
+    };
+
+    DEFAULT_CLASSES.forEach(c => {
+      const liveOrg = getLiveClassOrg(c.id);
+      totalStudents += Number(liveOrg.siSo) || 0;
+      totalDoanVien += Number(liveOrg.soDoanVien) || 0;
+
+      const rawOrg = (classOrgData && classOrgData[c.id]) || {};
+      const clsLower = c.ten_lop.toLowerCase();
+      const hasBiThu = isValidField(rawOrg.biThu, [`bí thư ${clsLower}`]) && isValidField(rawOrg.sdtBiThu, ['0901.234.567']);
+      const hasPhoBiThu = isValidField(rawOrg.phoBiThu, [`phó bí thư ${clsLower}`]) && isValidField(rawOrg.sdtPhoBiThu, ['0901.234.568']);
+      const hasUyVien = isValidField(rawOrg.uyVienBCH, [`ủy viên bch ${clsLower}`]) && isValidField(rawOrg.sdtUyVien, ['0901.234.569']);
+      if (hasBiThu && hasPhoBiThu && hasUyVien) {
+        bchUpdatedCount += 1;
+      }
+    });
+
+    const bchTotalClasses = DEFAULT_CLASSES.length;
+    const doanVienRate = totalStudents > 0 ? ((totalDoanVien / totalStudents) * 100).toFixed(1) : '0.0';
+    const bchUpdatedRate = bchTotalClasses > 0 ? ((bchUpdatedCount / bchTotalClasses) * 100).toFixed(1) : '0.0';
+
     return {
       totalActs,
       batBuocCount,
@@ -3553,9 +3592,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       participationRate,
       totalSubmissions,
       perfectClassesCount,
-      laggingCount
+      laggingCount,
+      totalStudents,
+      totalDoanVien,
+      doanVienRate,
+      bchUpdatedCount,
+      bchTotalClasses,
+      bchUpdatedRate
     };
-  }, [activitiesList, activityRegistrations, topLaggingClasses]);
+  }, [activitiesList, activityRegistrations, topLaggingClasses, masterStudents, classOrgData]);
 
   // Cấu hình hoạt động do Admin toàn quyền thiết lập
   const [systemConfig, setSystemConfig] = useState({

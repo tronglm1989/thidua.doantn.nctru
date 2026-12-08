@@ -107,8 +107,8 @@ export default function HomeTab({ ctx }) {
               </div>
             </div>
 
-            {/* 3. KHỐI 4 THẺ THỐNG KÊ TỔNG HỢP KPI THÁNG */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+            {/* 3. KHỐI 6 THẺ THỐNG KÊ TỔNG HỢP KPI TIẾN ĐỘ & TỔ CHỨC */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px', marginBottom: '28px' }}>
               
               {/* KPI 1 */}
               <div style={{ background: '#fff', borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderLeft: '5px solid #005baa' }}>
@@ -163,6 +163,34 @@ export default function HomeTab({ ctx }) {
                 </div>
                 <div style={{ fontSize: '12px', color: dashboardKPIs.laggingCount > 0 ? '#b91c1c' : '#15803d', marginTop: '4px', fontWeight: '500' }}>
                   {dashboardKPIs.laggingCount > 0 ? `• ${dashboardKPIs.laggingCount} lớp cần nhắc nhở hạn chót` : '✓ 100% lớp đúng tiến độ'}
+                </div>
+              </div>
+
+              {/* KPI 5: TỶ LỆ ĐOÀN VIÊN / HỌC SINH */}
+              <div style={{ background: '#fff', borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderLeft: '5px solid #7c3aed' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Tỷ Lệ Đoàn Viên / Học Sinh</span>
+                  <span style={{ fontSize: '20px' }}>🎖️</span>
+                </div>
+                <div style={{ fontSize: '26px', fontWeight: '800', color: '#7c3aed' }}>
+                  {dashboardKPIs.doanVienRate}% <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>({dashboardKPIs.totalDoanVien.toLocaleString('vi-VN')} / {dashboardKPIs.totalStudents.toLocaleString('vi-VN')} HS)</span>
+                </div>
+                <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '3px', marginTop: '8px', overflow: 'hidden' }}>
+                  <div style={{ width: `${Math.min(100, Math.max(0, parseFloat(dashboardKPIs.doanVienRate)))}%`, height: '100%', background: '#7c3aed' }}></div>
+                </div>
+              </div>
+
+              {/* KPI 6: TỶ LỆ LỚP CẬP NHẬT ĐẦY ĐỦ BCH */}
+              <div style={{ background: '#fff', borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderLeft: '5px solid #0d9488' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Cập Nhật Đầy Đủ BCH</span>
+                  <span style={{ fontSize: '20px' }}>👥</span>
+                </div>
+                <div style={{ fontSize: '26px', fontWeight: '800', color: '#0d9488' }}>
+                  {dashboardKPIs.bchUpdatedRate}% <span style={{ fontSize: '13px', fontWeight: 'normal', color: '#64748b' }}>({dashboardKPIs.bchUpdatedCount} / {dashboardKPIs.bchTotalClasses} lớp)</span>
+                </div>
+                <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '3px', marginTop: '8px', overflow: 'hidden' }}>
+                  <div style={{ width: `${Math.min(100, Math.max(0, parseFloat(dashboardKPIs.bchUpdatedRate)))}%`, height: '100%', background: '#0d9488' }}></div>
                 </div>
               </div>
 
