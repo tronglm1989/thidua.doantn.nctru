@@ -4,7 +4,7 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredConfig = { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 }, handleSaveHonoredConfig, honoredSchoolApprovals = {}, handleAuditSchoolHonored, handleBulkApproveSchoolHonored, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredConfig = { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 }, handleSaveHonoredConfig, honoredSchoolApprovals = {}, handleAuditSchoolHonored, handleBulkApproveSchoolHonored, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents,     hs3totConfig = { moNhanHoSo: '', hanChotNopHoSo: '', khoaNopHoSo: false, tinhTuDongII1: true, diemDangKyMax: 2.0, diemHoSoMax: 2.0, yeuCauToiThieuDeCu: 1 }, hs3totClassRegs = {}, handleSaveHs3totConfig, handleSaveHs3totClassReg, getIi1Hs3TotStats, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
 
   const [dvHoTen, setDvHoTen] = useState('');
@@ -15,6 +15,16 @@ export default function NominateTab({ ctx }) {
   const [honoredCfgDraft, setHonoredCfgDraft] = useState(null);
   const [honoredCfgMsg, setHonoredCfgMsg] = useState('');
   const [schoolApprovalFilter, setSchoolApprovalFilter] = useState('all');
+  const [onlyOverQuotaFilter, setOnlyOverQuotaFilter] = useState(false);
+  const [showDirectHs3totBox, setShowDirectHs3totBox] = useState(false);
+  const [directHs3totForm, setDirectHs3totForm] = useState({
+    lopId: 1,
+    hoTen: '',
+    maHs: '',
+    ngaySinh: '',
+    capDanhHieu: 'truong',
+    thanhTichNoiBat: ''
+  });
   const [selectedCampId, setSelectedCampId] = useState(null);
   const [showCreateCampForm, setShowCreateCampForm] = useState(false);
   const [campForm, setCampForm] = useState({
@@ -39,10 +49,32 @@ export default function NominateTab({ ctx }) {
   const [campEntryLinks, setCampEntryLinks] = useState({});
   const [campAdminGradeFilter, setCampAdminGradeFilter] = useState('all');
   const [campAdminStatusFilter, setCampAdminStatusFilter] = useState('all');
+  const [hs3totCfgDraft, setHs3totCfgDraft] = useState(null);
+  const [hs3totCfgMsg, setHs3totCfgMsg] = useState('');
+  const [showHs3totProgressTable, setShowHs3totProgressTable] = useState(false);
+  const [hs3totRegForm, setHs3totRegForm] = useState({ lopId: '', soDangKy: '', linkKeHoach: '', ghiChu: '' });
+  const [hs3totRegMsg, setHs3totRegMsg] = useState('');
 
   return (
     <>
         {activeTab === 'nominate' && (() => {
+          // Thống kê phát hiện các cặp Lớp - Tháng vượt định mức
+          const maxQuotaLimit = Math.max(1, parseInt(honoredConfig?.maxPerClassPerMonth, 10) || 1);
+          const quotaCountMap = {};
+          honoredStudents.forEach(item => {
+            if (item.namHoc && item.namHoc !== selectedAcademicYear) return;
+            if (userRole === 'chidoan' && currentClass && item.lopId !== currentClass.id) return;
+            const key = `${item.lopId}_${item.thang}`;
+            if (!quotaCountMap[key]) {
+              quotaCountMap[key] = { key, lopId: item.lopId, tenLop: item.tenLop, thang: item.thang, count: 0 };
+            }
+            quotaCountMap[key].count += 1;
+          });
+          const overQuotaAlerts = Object.values(quotaCountMap)
+            .filter(g => g.count > maxQuotaLimit)
+            .sort((a, b) => Number(a.thang) - Number(b.thang) || String(a.tenLop).localeCompare(String(b.tenLop)));
+          const overQuotaKeySet = new Set(overQuotaAlerts.map(g => g.key));
+
           // Lọc danh sách vinh danh cấp lớp
           const classFilteredStudents = honoredStudents.filter(item => {
             if (item.namHoc && item.namHoc !== selectedAcademicYear) return false;
@@ -51,6 +83,7 @@ export default function NominateTab({ ctx }) {
             } else if (userRole === 'admin' && adminSelectedClassHonored !== 'all') {
               if (item.lopId !== parseInt(adminSelectedClassHonored)) return false;
             }
+            if (onlyOverQuotaFilter && !overQuotaKeySet.has(`${item.lopId}_${item.thang}`)) return false;
             if (honoredMonthFilter !== 'all' && String(item.thang) !== honoredMonthFilter) return false;
             if (honoredCategoryFilter !== 'all' && item.danhMuc !== honoredCategoryFilter) return false;
             if (honoredSearch) {
@@ -265,6 +298,68 @@ export default function NominateTab({ ctx }) {
                     );
                   })()}
 
+                  {/* Dải cảnh báo & Bộ lọc phát hiện lớp–tháng vượt định mức */}
+                  {overQuotaAlerts.length > 0 && (
+                    <div style={{ background: onlyOverQuotaFilter ? '#fef2f2' : '#fff7ed', border: `1.5px solid ${onlyOverQuotaFilter ? '#ef4444' : '#fb923c'}`, borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ flex: 1, minWidth: '240px' }}>
+                        <div style={{ fontWeight: 'bold', color: '#b91c1c', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>⚠️</span>
+                          {userRole === 'chidoan'
+                            ? `Chi đoàn ${currentClass?.ten_lop || ''} đang có ${overQuotaAlerts.length} tháng vượt định mức (> ${maxQuotaLimit} em/tháng)!`
+                            : `Phát hiện ${overQuotaAlerts.length} lượt Lớp–Tháng đang vượt định mức (> ${maxQuotaLimit} em/lớp/tháng):`}
+                        </div>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
+                          {overQuotaAlerts.slice(0, 12).map(al => (
+                            <button
+                              key={al.key}
+                              type="button"
+                              onClick={() => {
+                                if (userRole === 'admin') setAdminSelectedClassHonored(String(al.lopId));
+                                setHonoredMonthFilter(String(al.thang));
+                                setOnlyOverQuotaFilter(true);
+                              }}
+                              style={{ background: '#fff', border: '1px solid #fca5a5', color: '#991b1b', padding: '2px 8px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              title="Nhấp để xem và xóa bớt hồ sơ thừa của lớp–tháng này"
+                            >
+                              {al.tenLop} • T{al.thang} ({al.count}/{maxQuotaLimit})
+                            </button>
+                          ))}
+                          {overQuotaAlerts.length > 12 && (
+                            <span style={{ fontSize: '11.5px', color: '#9a3412', fontWeight: 'bold', alignSelf: 'center' }}>
+                              +{overQuotaAlerts.length - 12} lượt khác...
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!onlyOverQuotaFilter) {
+                              if (userRole === 'admin') setAdminSelectedClassHonored('all');
+                              setHonoredMonthFilter('all');
+                              setHonoredCategoryFilter('all');
+                            }
+                            setOnlyOverQuotaFilter(!onlyOverQuotaFilter);
+                          }}
+                          style={{
+                            background: onlyOverQuotaFilter ? '#dc2626' : '#fff',
+                            color: onlyOverQuotaFilter ? '#fff' : '#b91c1c',
+                            border: '1.5px solid #dc2626',
+                            padding: '7px 14px',
+                            borderRadius: '6px',
+                            fontWeight: 'bold',
+                            fontSize: '12.5px',
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          {onlyOverQuotaFilter ? '✕ Đang lọc vượt định mức (Bấm để xem tất cả)' : `🔍 Lọc Lớp–Tháng Vượt Định Mức (${overQuotaAlerts.length})`}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Thanh bộ lọc tháng & Hạng mục & Chọn Chi đoàn */}
                   <div style={{ background: '#fff', borderRadius: '10px', padding: '16px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: '20px', border: '1px solid #e2e8f0' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '14px' }}>
@@ -411,7 +506,12 @@ export default function NominateTab({ ctx }) {
                                   </span>
                                 </td>
                                 <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>
-                                  {item.tenLop}
+                                  <div>{item.tenLop}</div>
+                                  {overQuotaKeySet.has(`${item.lopId}_${item.thang}`) && (
+                                    <span style={{ display: 'inline-block', marginTop: '2px', background: '#fee2e2', color: '#b91c1c', padding: '1px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>
+                                      ⚠️ Dư ({quotaCountMap[`${item.lopId}_${item.thang}`]?.count}/{maxQuotaLimit})
+                                    </span>
+                                  )}
                                 </td>
                                 <td style={{ padding: '10px' }}>
                                   <div style={{ fontWeight: 'bold', color: '#1e293b', fontSize: '14px' }}>
@@ -775,6 +875,316 @@ export default function NominateTab({ ctx }) {
                       </div>
                     </div>
 
+                    {/* BANNER THỜI GIAN NHẬN HỒ SƠ & CẤU HÌNH ADMIN + TIẾN ĐỘ MỤC II.1 */}
+                    {(() => {
+                      const nowTs = Date.now();
+                      const startTs = hs3totConfig?.moNhanHoSo ? new Date(hs3totConfig.moNhanHoSo).getTime() : null;
+                      const endTs = hs3totConfig?.hanChotNopHoSo ? new Date(hs3totConfig.hanChotNopHoSo).getTime() : null;
+                      const isLocked = Boolean(hs3totConfig?.khoaNopHoSo);
+                      const isBeforeStart = startTs && !isNaN(startTs) && nowTs < startTs;
+                      const isPastEnd = endTs && !isNaN(endTs) && nowTs > endTs;
+                      const isOpenForClass = !isLocked && !isBeforeStart && !isPastEnd;
+
+                      const cfg = hs3totCfgDraft || hs3totConfig || { moNhanHoSo: '', hanChotNopHoSo: '', khoaNopHoSo: false, tinhTuDongII1: true, diemDangKyMax: 2.0, diemHoSoMax: 2.0, yeuCauToiThieuDeCu: 1 };
+
+                      // Thống kê tiến độ 58 lớp
+                      let classesRegisteredCount = 0;
+                      let totalDvRegistered = 0;
+                      let totalDvSchool = 0;
+                      let classesWithNomineeCount = 0;
+                      DEFAULT_CLASSES.forEach(c => {
+                        const st = getIi1Hs3TotStats ? getIi1Hs3TotStats(c.id) : { hasReg: false, soDangKy: 0, tongDoanVien: 45, nominatedCount: 0 };
+                        totalDvSchool += st.tongDoanVien || 0;
+                        if (st.hasReg) {
+                          classesRegisteredCount += 1;
+                          totalDvRegistered += st.soDangKy || 0;
+                        }
+                        if (st.nominatedCount > 0) classesWithNomineeCount += 1;
+                      });
+
+                      const targetRegLopId = (userRole === 'chidoan' && currentClass) ? String(currentClass.id) : (hs3totRegForm.lopId || '1');
+                      const existingClsReg = (hs3totClassRegs && hs3totClassRegs[targetRegLopId]) || null;
+                      const targetClsStats = getIi1Hs3TotStats ? getIi1Hs3TotStats(targetRegLopId) : { tongDoanVien: 45, soDangKy: 0, regPct: 0, regScore: 0, nominatedCount: 0, eligibleCount: 0, approvedCount: 0, profileScore: 0, totalScore: 0, minReq: 1 };
+                      const curSoDangKy = hs3totRegForm.soDangKy !== '' ? hs3totRegForm.soDangKy : (existingClsReg ? String(existingClsReg.soDangKy) : '');
+                      const curLinkKh = hs3totRegForm.linkKeHoach !== '' ? hs3totRegForm.linkKeHoach : (existingClsReg?.linkKeHoach || '');
+
+                      return (
+                        <div style={{ marginBottom: '20px' }}>
+                          {/* Dải trạng thái thời gian nhận hồ sơ */}
+                          <div style={{
+                            background: isOpenForClass ? '#f0fdf4' : '#fef2f2',
+                            border: `1.5px solid ${isOpenForClass ? '#86efac' : '#fca5a5'}`,
+                            borderRadius: '10px',
+                            padding: '12px 16px',
+                            marginBottom: '14px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            gap: '10px'
+                          }}>
+                            <div style={{ fontSize: '13px', color: isOpenForClass ? '#166534' : '#991b1b' }}>
+                              <strong>
+                                {isLocked
+                                  ? '🔒 ĐÃ KHÓA NHẬN HỒ SƠ HỌC SINH 3 TỐT'
+                                  : isBeforeStart
+                                    ? '⏳ CHƯA ĐẾN THỜI GIAN NHẬN HỒ SƠ'
+                                    : isPastEnd
+                                      ? '⏰ ĐÃ HẾT HẠN NỘP HỒ SƠ HỌC SINH 3 TỐT'
+                                      : '🟢 ĐANG MỞ NHẬN HỒ SƠ & KHAI BÁO TIẾN ĐỘ HỌC SINH 3 TỐT'}
+                              </strong>
+                              <div style={{ fontSize: '12px', marginTop: '3px', color: '#475569' }}>
+                                {hs3totConfig?.moNhanHoSo ? `Mở từ: ${new Date(hs3totConfig.moNhanHoSo).toLocaleString('vi-VN')}` : 'Mở nhận: Tự do'}
+                                {' • '}
+                                {hs3totConfig?.hanChotNopHoSo ? `Hạn chót: ${new Date(hs3totConfig.hanChotNopHoSo).toLocaleString('vi-VN')}` : 'Chưa đặt hạn chót'}
+                                {' • '}
+                                Mục II.1 (4.0đ): <strong>{hs3totConfig?.diemDangKyMax ?? 2.0}đ</strong> tỷ lệ ĐV đăng ký + <strong>{hs3totConfig?.diemHoSoMax ?? 2.0}đ</strong> hồ sơ đề cử (tối thiểu {hs3totConfig?.yeuCauToiThieuDeCu || 1} HS/lớp)
+                              </div>
+                            </div>
+                            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0369a1', background: '#e0f2fe', padding: '5px 10px', borderRadius: '6px' }}>
+                              📊 Toàn trường: {classesRegisteredCount}/58 lớp đã nhập SL ĐK • {classesWithNomineeCount}/58 lớp đã đề cử HS
+                            </div>
+                          </div>
+
+                          {/* Khung Cấu hình Admin: Thời gian nhận hồ sơ & Quy tắc tính thi đua II.1 */}
+                          {userRole === 'admin' && handleSaveHs3totConfig && (
+                            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '14px 16px', marginBottom: '14px' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                                <span style={{ fontWeight: 'bold', fontSize: '13px', color: '#92400e' }}>
+                                  ⚙️ THIẾT LẬP THỜI GIAN NHẬN HỒ SƠ & TÍNH ĐIỂM THI ĐUA (MỤC II.1)
+                                </span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  {hs3totCfgMsg && <span style={{ fontSize: '12px', color: '#15803d', fontWeight: 'bold' }}>{hs3totCfgMsg}</span>}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleSaveHs3totConfig(cfg);
+                                      setHs3totCfgDraft(null);
+                                      setHs3totCfgMsg('✓ Đã lưu & đồng bộ cấu hình!');
+                                      setTimeout(() => setHs3totCfgMsg(''), 3000);
+                                    }}
+                                    style={{ background: '#d97706', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                                  >
+                                    💾 Lưu Thiết Lập
+                                  </button>
+                                </div>
+                              </div>
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px', fontSize: '12px', color: '#78350f' }}>
+                                <div>
+                                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '3px' }}>Bắt đầu nhận hồ sơ:</label>
+                                  <input
+                                    type="datetime-local"
+                                    value={cfg.moNhanHoSo || ''}
+                                    onChange={(e) => setHs3totCfgDraft({ ...cfg, moNhanHoSo: e.target.value })}
+                                    style={{ width: '100%', padding: '5px 8px', borderRadius: '5px', border: '1px solid #f59e0b', boxSizing: 'border-box' }}
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '3px' }}>Hạn chót nộp hồ sơ:</label>
+                                  <input
+                                    type="datetime-local"
+                                    value={cfg.hanChotNopHoSo || ''}
+                                    onChange={(e) => setHs3totCfgDraft({ ...cfg, hanChotNopHoSo: e.target.value })}
+                                    style={{ width: '100%', padding: '5px 8px', borderRadius: '5px', border: '1px solid #f59e0b', boxSizing: 'border-box' }}
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '3px' }}>Điểm tối đa SL ĐK / Hồ sơ:</label>
+                                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                    <input
+                                      type="number" step="0.5" min="0" max="4"
+                                      value={cfg.diemDangKyMax ?? 2.0}
+                                      onChange={(e) => setHs3totCfgDraft({ ...cfg, diemDangKyMax: parseFloat(e.target.value) || 0 })}
+                                      style={{ width: '58px', padding: '5px', borderRadius: '5px', border: '1px solid #f59e0b', textAlign: 'center', fontWeight: 'bold' }}
+                                    />
+                                    <span>+</span>
+                                    <input
+                                      type="number" step="0.5" min="0" max="4"
+                                      value={cfg.diemHoSoMax ?? 2.0}
+                                      onChange={(e) => setHs3totCfgDraft({ ...cfg, diemHoSoMax: parseFloat(e.target.value) || 0 })}
+                                      style={{ width: '58px', padding: '5px', borderRadius: '5px', border: '1px solid #f59e0b', textAlign: 'center', fontWeight: 'bold' }}
+                                    />
+                                    <span>đ</span>
+                                  </div>
+                                </div>
+                                <div>
+                                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '3px' }}>Số HS đề cử tối thiểu/lớp:</label>
+                                  <input
+                                    type="number" min="1" max="20"
+                                    value={cfg.yeuCauToiThieuDeCu || 1}
+                                    onChange={(e) => setHs3totCfgDraft({ ...cfg, yeuCauToiThieuDeCu: parseInt(e.target.value, 10) || 1 })}
+                                    style={{ width: '70px', padding: '5px', borderRadius: '5px', border: '1px solid #f59e0b', textAlign: 'center', fontWeight: 'bold' }}
+                                  />
+                                </div>
+                              </div>
+                              <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap', marginTop: '10px', fontSize: '12px', color: '#78350f' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={Boolean(cfg.khoaNopHoSo)}
+                                    onChange={(e) => setHs3totCfgDraft({ ...cfg, khoaNopHoSo: e.target.checked })}
+                                  />
+                                  🔒 Khóa không cho Chi đoàn nộp/sửa thêm hồ sơ
+                                </label>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={cfg.tinhTuDongII1 !== false}
+                                    onChange={(e) => setHs3totCfgDraft({ ...cfg, tinhTuDongII1: e.target.checked })}
+                                  />
+                                  ⚡ Tự động tính & kết chuyển điểm Mục II.1 (4.0đ) vào Bảng thi đua
+                                </label>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Khung Khai báo SL Đoàn viên đăng ký rèn luyện HS 3 tốt (Tính 2.0đ Mục II.1) & Nút xem Tiến độ 58 lớp */}
+                          <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px 16px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
+                              <div>
+                                <div style={{ fontWeight: 'bold', color: '#005baa', fontSize: '13.5px' }}>
+                                  📈 KHAI BÁO SỐ LƯỢNG ĐĂNG KÝ RÈN LUYỆN & TIẾN ĐỘ HOÀN THÀNH (MỤC II.1)
+                                </div>
+                                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                                  Ghi nhận SL Đoàn viên đăng ký tham gia phong trào "Học sinh 3 tốt" tại lớp để tính điểm tỷ lệ (tối đa {hs3totConfig?.diemDangKyMax ?? 2.0}đ) kết hợp hồ sơ đề cử ({hs3totConfig?.diemHoSoMax ?? 2.0}đ).
+                                </div>
+                              </div>
+                              {userRole === 'admin' && (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowHs3totProgressTable(!showHs3totProgressTable)}
+                                  style={{ background: showHs3totProgressTable ? '#005baa' : '#eff6ff', color: showHs3totProgressTable ? '#fff' : '#005baa', border: '1px solid #bfdbfe', padding: '7px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                                >
+                                  {showHs3totProgressTable ? '▲ Ẩn Bảng Tiến Độ 58 Lớp' : `📋 Xem Tiến Độ 58 Lớp (${classesRegisteredCount}/58)`}
+                                </button>
+                              )}
+                            </div>
+
+                            {(userRole === 'chidoan' || userRole === 'admin') && handleSaveHs3totClassReg && (
+                              <form
+                                onSubmit={async (e) => {
+                                  e.preventDefault();
+                                  if (userRole === 'chidoan' && !isOpenForClass) {
+                                    alert('⚠️ Ngoài thời gian nhận hồ sơ hoặc Admin đã khóa nộp bài!');
+                                    return;
+                                  }
+                                  await handleSaveHs3totClassReg(targetRegLopId, {
+                                    soDangKy: curSoDangKy,
+                                    tongDoanVien: targetClsStats.tongDoanVien,
+                                    linkKeHoach: curLinkKh
+                                  });
+                                  setHs3totRegMsg('✓ Đã lưu SL đăng ký & cập nhật tiến độ Mục II.1!');
+                                  setTimeout(() => setHs3totRegMsg(''), 3500);
+                                }}
+                                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', alignItems: 'end', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}
+                              >
+                                {userRole === 'admin' && (
+                                  <div>
+                                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>Chọn Chi đoàn:</label>
+                                    <select
+                                      value={targetRegLopId}
+                                      onChange={(e) => setHs3totRegForm({ lopId: e.target.value, soDangKy: '', linkKeHoach: '', ghiChu: '' })}
+                                      style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
+                                    >
+                                      {DEFAULT_CLASSES.map(c => (
+                                        <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop}</option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                )}
+                                <div>
+                                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>
+                                    SL ĐV đăng ký / {targetClsStats.tongDoanVien} ĐV lớp:
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max={targetClsStats.tongDoanVien}
+                                    required
+                                    disabled={userRole === 'chidoan' && !isOpenForClass}
+                                    value={curSoDangKy}
+                                    onChange={(e) => setHs3totRegForm({ ...hs3totRegForm, lopId: targetRegLopId, soDangKy: e.target.value, linkKeHoach: curLinkKh })}
+                                    placeholder={`Tối đa ${targetClsStats.tongDoanVien}`}
+                                    style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', marginBottom: '3px', color: '#334155' }}>
+                                    Link kế hoạch / DS đăng ký (Drive):
+                                  </label>
+                                  <input
+                                    type="text"
+                                    disabled={userRole === 'chidoan' && !isOpenForClass}
+                                    value={curLinkKh}
+                                    onChange={(e) => setHs3totRegForm({ ...hs3totRegForm, lopId: targetRegLopId, soDangKy: curSoDangKy, linkKeHoach: e.target.value })}
+                                    placeholder="https://drive.google.com/..."
+                                    style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                                  />
+                                </div>
+                                <div>
+                                  <div style={{ fontSize: '11.5px', color: '#0369a1', fontWeight: 'bold', marginBottom: '4px' }}>
+                                    Mức hoàn thành II.1: {targetClsStats.totalScore}/4.0đ
+                                  </div>
+                                  <button
+                                    type="submit"
+                                    disabled={userRole === 'chidoan' && !isOpenForClass}
+                                    style={{ width: '100%', padding: '7px 12px', background: (userRole === 'chidoan' && !isOpenForClass) ? '#94a3b8' : '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: (userRole === 'chidoan' && !isOpenForClass) ? 'not-allowed' : 'pointer' }}
+                                  >
+                                    💾 Lưu SL Đăng Ký
+                                  </button>
+                                </div>
+                                {hs3totRegMsg && (
+                                  <div style={{ gridColumn: '1 / -1', fontSize: '12px', color: '#15803d', fontWeight: 'bold' }}>{hs3totRegMsg}</div>
+                                )}
+                              </form>
+                            )}
+
+                            {userRole === 'admin' && showHs3totProgressTable && (
+                              <div style={{ marginTop: '12px', maxHeight: '320px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                                  <thead style={{ background: '#f1f5f9', position: 'sticky', top: 0 }}>
+                                    <tr style={{ borderBottom: '2px solid #cbd5e1' }}>
+                                      <th style={{ padding: '8px' }}>Chi đoàn</th>
+                                      <th style={{ padding: '8px', textAlign: 'center' }}>SL ĐK / Tổng ĐV</th>
+                                      <th style={{ padding: '8px', textAlign: 'center' }}>Tỷ lệ ĐK</th>
+                                      <th style={{ padding: '8px', textAlign: 'center' }}>Hồ sơ đề cử</th>
+                                      <th style={{ padding: '8px', textAlign: 'center' }}>Đạt chuẩn / Đã duyệt</th>
+                                      <th style={{ padding: '8px', textAlign: 'center' }}>Điểm Mục II.1</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {DEFAULT_CLASSES.map((c, idx) => {
+                                      const st = getIi1Hs3TotStats ? getIi1Hs3TotStats(c.id) : { hasReg: false, soDangKy: 0, tongDoanVien: 45, regPct: 0, nominatedCount: 0, eligibleCount: 0, approvedCount: 0, totalScore: 0 };
+                                      return (
+                                        <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                          <td style={{ padding: '7px 8px', fontWeight: 'bold', color: '#005baa' }}>{c.ten_lop}</td>
+                                          <td style={{ padding: '7px 8px', textAlign: 'center' }}>
+                                            {st.hasReg ? <strong>{st.soDangKy}/{st.tongDoanVien} ĐV</strong> : <span style={{ color: '#94a3b8' }}>Chưa nhập</span>}
+                                          </td>
+                                          <td style={{ padding: '7px 8px', textAlign: 'center', fontWeight: 'bold', color: st.regPct >= 100 ? '#16a34a' : '#d97706' }}>
+                                            {st.hasReg ? `${st.regPct.toFixed(1)}%` : '—'}
+                                          </td>
+                                          <td style={{ padding: '7px 8px', textAlign: 'center' }}>
+                                            {st.nominatedCount > 0 ? <span style={{ fontWeight: 'bold', color: '#0284c7' }}>{st.nominatedCount} HS</span> : '0'}
+                                          </td>
+                                          <td style={{ padding: '7px 8px', textAlign: 'center' }}>
+                                            {st.eligibleCount} đạt 3/3 • <strong style={{ color: '#15803d' }}>{st.approvedCount} duyệt</strong>
+                                          </td>
+                                          <td style={{ padding: '7px 8px', textAlign: 'center', fontWeight: 'bold', color: st.totalScore > 0 ? '#15803d' : '#64748b' }}>
+                                            {st.totalScore.toFixed(2)} / 4.0đ
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* 4 THẺ THỐNG KÊ BENTO */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '22px' }}>
                       <div style={{ background: '#fff', padding: '16px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)', borderLeft: '4px solid #005baa' }}>
@@ -812,6 +1222,13 @@ export default function NominateTab({ ctx }) {
                         <button
                           type="button"
                           onClick={() => {
+                            const nowTs = Date.now();
+                            const sTs = hs3totConfig?.moNhanHoSo ? new Date(hs3totConfig.moNhanHoSo).getTime() : null;
+                            const eTs = hs3totConfig?.hanChotNopHoSo ? new Date(hs3totConfig.hanChotNopHoSo).getTime() : null;
+                            if (userRole === 'chidoan' && (hs3totConfig?.khoaNopHoSo || (sTs && !isNaN(sTs) && nowTs < sTs) || (eTs && !isNaN(eTs) && nowTs > eTs))) {
+                              alert('⚠️ Hiện đang ngoài thời gian nhận hồ sơ Học sinh 3 tốt hoặc Ban Tổ chức đã khóa nộp hồ sơ!');
+                              return;
+                            }
                             setHs3totNominateForm({
                               id: null,
                               namHoc: selectedAcademicYear,

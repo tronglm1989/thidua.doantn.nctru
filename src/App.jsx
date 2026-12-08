@@ -2910,6 +2910,28 @@ const isCurrentClassEligible = (act) => {
     } catch (e) {}
     return DEFAULT_HS3TOT_APPLICATIONS;
   });
+  const [hs3totConfig, setHs3totConfig] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_hs3tot_config_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return {
+      moNhanHoSo: '',
+      hanChotNopHoSo: '',
+      khoaNopHoSo: false,
+      tinhTuDongII1: true,
+      diemDangKyMax: 2.0,
+      diemHoSoMax: 2.0,
+      yeuCauToiThieuDeCu: 1
+    };
+  });
+  const [hs3totClassRegs, setHs3totClassRegs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nct_hs3tot_class_regs_2026_2027');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return {};
+  });
   const [hs3totFilterGrade, setHs3totFilterGrade] = useState('all'); // 'all' | '10' | '11' | '12'
   const [hs3totFilterStatus, setHs3totFilterStatus] = useState('all'); // 'all' | 'cho_tham_dinh' | 'da_duyet' | 'yeu_cau_bo_sung' | 'chua_dat'
   const [hs3totSearch, setHs3totSearch] = useState('');
@@ -4295,9 +4317,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } else if (k === 'honored_school_approvals' && typeof d === 'object') {
               setHonoredSchoolApprovals(d);
               try { localStorage.setItem('nct_honored_school_approvals_2026_2027', JSON.stringify(d)); } catch (err) {}
-            } else if (k === 'honored_config' && typeof d === 'object') { setHonoredConfig(prev => ({ ...prev, ...d })); try { localStorage.setItem('nct_honored_config_2026_2027', JSON.stringify(d)); } catch (e) {} }
-          else if (k === 'honored_school_approvals' && typeof d === 'object') { setHonoredSchoolApprovals(d); try { localStorage.setItem('nct_honored_school_approvals_2026_2027', JSON.stringify(d)); } catch (e) {} }
-          else if (k === 'nomination_campaigns' && Array.isArray(d)) {
+            } else if (k === 'hs3tot_config' && typeof d === 'object') {
+              setHs3totConfig(prev => ({ ...prev, ...d }));
+              try { localStorage.setItem('nct_hs3tot_config_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'hs3tot_class_regs' && typeof d === 'object') {
+              setHs3totClassRegs(d);
+              try { localStorage.setItem('nct_hs3tot_class_regs_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'nomination_campaigns' && Array.isArray(d)) {
               setNominationCampaigns(d);
               try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'nomination_entries' && Array.isArray(d)) {
@@ -4540,6 +4566,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           else if (k === 'activity_results' && typeof d === 'object') setActivityResults(d);
           else if (k === 'appeals_list' && Array.isArray(d)) setAppealsList(d);
 
+          else if (k === 'hs3tot_config' && typeof d === 'object') { setHs3totConfig(prev => ({ ...prev, ...d })); try { localStorage.setItem('nct_hs3tot_config_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'hs3tot_class_regs' && typeof d === 'object') { setHs3totClassRegs(d); try { localStorage.setItem('nct_hs3tot_class_regs_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'nomination_campaigns' && Array.isArray(d)) { setNominationCampaigns(d); try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'nomination_entries' && Array.isArray(d)) { setNominationEntries(d); try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'movement_prizes_list' && Array.isArray(d)) setMovementPrizesList(d);
@@ -6404,6 +6432,84 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     };
   };
 
+  const handleSaveHs3totConfig = async (nextCfg) => {
+    const merged = { ...hs3totConfig, ...nextCfg };
+    setHs3totConfig(merged);
+    try { localStorage.setItem('nct_hs3tot_config_2026_2027', JSON.stringify(merged)); } catch (e) {}
+    await syncStateToSupabase('hs3tot_config', merged);
+  };
+
+  const handleSaveHs3totClassReg = async (clsId, regPayload) => {
+    const key = String(clsId);
+    const liveOrg = getLiveClassOrg(clsId);
+    const tongDoanVien = Number(regPayload.tongDoanVien) || liveOrg.soDoanVien || liveOrg.siSo || 45;
+    const soDangKy = Math.max(0, Math.min(tongDoanVien, parseInt(regPayload.soDangKy, 10) || 0));
+    const entry = {
+      lopId: Number(clsId),
+      soDangKy,
+      tongDoanVien,
+      linkKeHoach: String(regPayload.linkKeHoach || '').trim(),
+      ghiChu: String(regPayload.ghiChu || '').trim(),
+      updatedAt: new Date().toLocaleString('vi-VN'),
+      namHoc: selectedAcademicYear
+    };
+    const next = { ...hs3totClassRegs, [key]: entry };
+    setHs3totClassRegs(next);
+    try { localStorage.setItem('nct_hs3tot_class_regs_2026_2027', JSON.stringify(next)); } catch (e) {}
+    await syncStateToSupabase('hs3tot_class_regs', next);
+    return entry;
+  };
+
+  // Tính điểm Mục II.1 (Phong trào Học sinh 3 tốt: 2.0đ tỷ lệ ĐV đăng ký + 2.0đ hoàn thiện hồ sơ đề cử)
+  const getIi1Hs3TotStats = (clsId) => {
+    const clsObj = classesList.find(c => String(c.id) === String(clsId)) || DEFAULT_CLASSES.find(c => String(c.id) === String(clsId));
+    const clsName = clsObj?.ten_lop || '';
+    const liveOrg = getLiveClassOrg(clsId);
+    const reg = (hs3totClassRegs && hs3totClassRegs[String(clsId)]) || null;
+    const tongDoanVien = Number(reg?.tongDoanVien) || liveOrg.soDoanVien || liveOrg.siSo || 45;
+    const soDangKy = reg ? (Number(reg.soDangKy) || 0) : 0;
+    const regPct = tongDoanVien > 0 ? Math.min(100, (soDangKy / tongDoanVien) * 100) : 0;
+    const maxDk = Number(hs3totConfig?.diemDangKyMax ?? 2.0);
+    const maxHs = Number(hs3totConfig?.diemHoSoMax ?? 2.0);
+    const minReq = Math.max(1, Number(hs3totConfig?.yeuCauToiThieuDeCu) || 1);
+
+    const regScore = reg ? Number(((regPct / 100) * maxDk).toFixed(2)) : 0;
+
+    const classApps = (hs3totList || []).filter(h =>
+      (!h.namHoc || h.namHoc === selectedAcademicYear) &&
+      (String(h.lopId) === String(clsId) || (clsName && h.tenLop === clsName))
+    );
+    const nominatedCount = classApps.length;
+    const eligibleCount = classApps.filter(h => checkHs3totEligibility(h).isEligible).length;
+    const approvedCount = classApps.filter(h => h.trangThai === 'da_duyet').length;
+
+    let profileScore = 0;
+    if (approvedCount >= 1 || nominatedCount >= minReq) {
+      profileScore = maxHs;
+    } else if (nominatedCount > 0) {
+      profileScore = Number(((nominatedCount / minReq) * maxHs).toFixed(2));
+    }
+
+    const totalScore = Number(Math.min(4.0, regScore + profileScore).toFixed(2));
+    const hasData = Boolean(reg) || nominatedCount > 0;
+
+    return {
+      hasData,
+      hasReg: Boolean(reg),
+      soDangKy,
+      tongDoanVien,
+      regPct,
+      regScore,
+      nominatedCount,
+      eligibleCount,
+      approvedCount,
+      minReq,
+      profileScore,
+      totalScore,
+      linkKeHoach: reg?.linkKeHoach || ''
+    };
+  };
+
   // v121: Tính điểm Mục VI.2 (Học sinh 3 tốt 4 cấp, chặn cộng trùng nhiều cấp cho cùng 1 HS — chỉ lấy mức cao nhất/HS)
   const getVi2Hs3TotStats = (clsId) => {
     const clsObj = classesList.find(c => String(c.id) === String(clsId)) || DEFAULT_CLASSES.find(c => String(c.id) === String(clsId));
@@ -6568,7 +6674,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
   const handleSyncAllAutoCriteria = async () => {
     const updatedReviews = { ...reviewScores };
     const changedClassIds = new Set();
-    const counts = { ii6: 0, iv3: 0, vi1a: 0, vi2: 0, vi4: 0, vi5: 0, vi6: 0 };
+    const counts = { ii1: 0, ii6: 0, iv3: 0, vi1a: 0, vi2: 0, vi4: 0, vi5: 0, vi6: 0 };
 
     DEFAULT_CLASSES.forEach(cls => {
       const cid = cls.id;
@@ -6580,6 +6686,23 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         const n = String(cell.ghiChu || '').trim();
         return n.startsWith('✓ BCH nghiệm thu') || n.startsWith('✓ Tự động');
       };
+
+      // 0. Mục II.1 (Học sinh 3 tốt: 2.0đ ĐV đăng ký + 2.0đ hồ sơ đề cử)
+      if (hs3totConfig?.tinhTuDongII1 !== false) {
+        const ii1 = getIi1Hs3TotStats(cid);
+        if (ii1.hasData && ii1.totalScore > 0) {
+          const nextNote = `✓ BCH nghiệm thu (HS 3 tốt II.1): ĐK ${ii1.soDangKy}/${ii1.tongDoanVien} ĐV (${ii1.regPct.toFixed(0)}% ➜ +${ii1.regScore}đ) + Đề cử ${ii1.nominatedCount}/${ii1.minReq} HS (+${ii1.profileScore}đ)`;
+          if (!clsRev[7] || Number(clsRev[7].diem) !== ii1.totalScore || clsRev[7].ghiChu !== nextNote) {
+            clsRev[7] = { diem: ii1.totalScore, ghiChu: nextNote };
+            changed = true;
+          }
+          counts.ii1++;
+        } else if (isAutoNote(clsRev[7])) {
+          delete clsRev[7];
+          counts.baseCleaned = (counts.baseCleaned || 0) + 1;
+          changed = true;
+        }
+      }
 
       // 1. Mục II.6 (3đ Kỷ luật + 2đ Thứ tư tình bạn)
       const ii6 = getIi6AutoStats(cid);
@@ -6628,7 +6751,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       }
 
       // 2b. Mục IV.5 (Tuyên dương HS tiêu biểu hàng tháng — Phương án 1)
-      const iv5 = getIv5AutoStats(cid);
+      const ii1 = getIi1Hs3TotStats(cid);
+    const iv5 = getIv5AutoStats(cid);
       if (iv5.hasData && iv5.score > 0) {
         const nextNote = `✓ BCH nghiệm thu (Vinh danh HS tiêu biểu): HK1 ${iv5.hk1Months} tháng (${iv5.hk1Score}đ)${iv5.hk2Months > 0 ? `, HK2 ${iv5.hk2Months} tháng (${iv5.hk2Score}đ)` : ''} ➜ +${iv5.score.toFixed(1)}đ`;
         if (!clsRev[19] || Number(clsRev[19].diem) !== iv5.score || clsRev[19].ghiChu !== nextNote) {
@@ -7687,7 +7811,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const isAutoRevEntry = !revEntry || revNote.startsWith('✓ BCH nghiệm thu') || revNote.startsWith('✓ Tự động');
       const rawRev = parseSafe(revEntry);
       let rVal = 0;
-      if (c.ma === 'II.6' && isAutoRevEntry) {
+      if (c.ma === 'II.1' && isAutoRevEntry && hs3totConfig?.tinhTuDongII1 !== false) {
+        rVal = ii1.hasData ? ii1.totalScore : 0;
+        if (ii1.hasData || !isNaN(rawRev)) hasReview = true;
+      } else if (c.ma === 'II.6' && isAutoRevEntry) {
         rVal = ii6.hasData ? ii6.totalScore : 0;
         if (ii6.hasData || !isNaN(rawRev)) hasReview = true;
       } else if (c.ma === 'IV.3' && isAutoRevEntry) {
@@ -9188,6 +9315,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     hs3totAuditForm,
     hs3totFilterGrade,
     hs3totFilterStatus,
+    hs3totConfig,
+    hs3totClassRegs,
+    handleSaveHs3totConfig,
+    handleSaveHs3totClassReg,
+    getIi1Hs3TotStats,
     hs3totList,
     hs3totNominateForm,
     hs3totSearch,
