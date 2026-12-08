@@ -4,7 +4,7 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredConfig = { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 }, handleSaveHonoredConfig, honoredSchoolApprovals = {}, handleAuditSchoolHonored, handleBulkApproveSchoolHonored, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
 
   const [dvHoTen, setDvHoTen] = useState('');
@@ -12,6 +12,9 @@ export default function NominateTab({ ctx }) {
   const [dvMultiMode, setDvMultiMode] = useState(false);
   const [dvSelectedIds, setDvSelectedIds] = useState([]);
   const [dvMultiSearch, setDvMultiSearch] = useState('');
+  const [honoredCfgDraft, setHonoredCfgDraft] = useState(null);
+  const [honoredCfgMsg, setHonoredCfgMsg] = useState('');
+  const [schoolApprovalFilter, setSchoolApprovalFilter] = useState('all');
   const [selectedCampId, setSelectedCampId] = useState(null);
   const [showCreateCampForm, setShowCreateCampForm] = useState(false);
   const [campForm, setCampForm] = useState({
@@ -60,6 +63,7 @@ export default function NominateTab({ ctx }) {
           // Lọc danh sách đề xuất cấp trường
           const filteredSchoolRankings = schoolHonoredRankings.filter(item => {
             if (honoredGradeFilter !== 'all' && String(item.khoi) !== honoredGradeFilter) return false;
+            if (schoolApprovalFilter !== 'all' && item.approvalStatus !== schoolApprovalFilter) return false;
             if (honoredSearch) {
               const s = honoredSearch.toLowerCase();
               return item.hoTen.toLowerCase().includes(s) || item.tenLop.toLowerCase().includes(s);
@@ -176,16 +180,16 @@ export default function NominateTab({ ctx }) {
               {/* PHÂN HỆ 1: VINH DANH HỌC SINH TIÊU BIỂU CẤP LỚP HÀNG THÁNG */}
               {nominateSubTab === 'class_monthly' && (
                 <div>
-                  {/* Banner hướng dẫn linh hoạt các tháng */}
-                  <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                  {/* Banner hướng dẫn linh hoạt các tháng & định mức */}
+                  <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px 18px', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <span style={{ fontSize: '24px' }}>📅</span>
                       <div>
                         <div style={{ fontWeight: 'bold', color: '#166534', fontSize: '14px' }}>
-                          CƠ CHẾ VINH DANH ĐỊNH KỲ & BỔ SUNG LINH HOẠT CÁC THÁNG ĐÃ QUA
+                          CƠ CHẾ VINH DANH ĐỊNH KỲ & ĐỊNH MỨC ĐỀ XUẤT (TỐI ĐA {honoredConfig?.maxPerClassPerMonth || 1} EM/LỚP/THÁNG)
                         </div>
                         <div style={{ fontSize: '12.5px', color: '#15803d', marginTop: '2px' }}>
-                          Chi đoàn bình chọn học sinh tiêu biểu mỗi tháng theo 5 hạng mục. <strong>Các tháng cũ đã qua vẫn được phép cập nhật bổ sung</strong> để đảm bảo quyền lợi tích lũy đề xuất cấp trường cuối năm.
+                          Mỗi Chi đoàn đề xuất tối đa <strong>{honoredConfig?.maxPerClassPerMonth || 1} học sinh/tháng</strong>. Học sinh đạt từ <strong>{honoredConfig?.minMonthsStandard || 2} tháng</strong> trở lên được đưa vào danh sách xét duyệt cấp trường.
                         </div>
                       </div>
                     </div>
@@ -198,6 +202,68 @@ export default function NominateTab({ ctx }) {
                       ➕ Thêm Học Sinh Vinh Danh
                     </button>
                   </div>
+
+                  {userRole === 'admin' && handleSaveHonoredConfig && (() => {
+                    const cfg = honoredCfgDraft || honoredConfig || { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 };
+                    return (
+                      <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12.5px', color: '#92400e' }}>
+                          <span style={{ fontWeight: 'bold' }}>⚙️ Tiêu chí & Định mức:</span>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span>Tối đa/lớp/tháng:</span>
+                            <input
+                              type="number"
+                              min="1"
+                              max="10"
+                              value={cfg.maxPerClassPerMonth}
+                              onChange={(e) => setHonoredCfgDraft({ ...cfg, maxPerClassPerMonth: parseInt(e.target.value, 10) || 1 })}
+                              style={{ width: '52px', padding: '4px 6px', borderRadius: '4px', border: '1px solid #f59e0b', textAlign: 'center', fontWeight: 'bold' }}
+                            />
+                            <span>em</span>
+                          </label>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span>Ngưỡng đề xuất trường:</span>
+                            <input
+                              type="number"
+                              min="1"
+                              max="9"
+                              value={cfg.minMonthsStandard}
+                              onChange={(e) => setHonoredCfgDraft({ ...cfg, minMonthsStandard: parseInt(e.target.value, 10) || 2 })}
+                              style={{ width: '52px', padding: '4px 6px', borderRadius: '4px', border: '1px solid #f59e0b', textAlign: 'center', fontWeight: 'bold' }}
+                            />
+                            <span>tháng</span>
+                          </label>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span>Ngưỡng Xuất sắc:</span>
+                            <input
+                              type="number"
+                              min="2"
+                              max="9"
+                              value={cfg.minMonthsExcellent}
+                              onChange={(e) => setHonoredCfgDraft({ ...cfg, minMonthsExcellent: parseInt(e.target.value, 10) || 3 })}
+                              style={{ width: '52px', padding: '4px 6px', borderRadius: '4px', border: '1px solid #f59e0b', textAlign: 'center', fontWeight: 'bold' }}
+                            />
+                            <span>tháng</span>
+                          </label>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {honoredCfgMsg && <span style={{ fontSize: '12px', color: '#15803d', fontWeight: 'bold' }}>{honoredCfgMsg}</span>}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleSaveHonoredConfig(cfg);
+                              setHonoredCfgDraft(null);
+                              setHonoredCfgMsg('✓ Đã lưu & đồng bộ!');
+                              setTimeout(() => setHonoredCfgMsg(''), 3000);
+                            }}
+                            style={{ background: '#d97706', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+                          >
+                            💾 Lưu Tiêu Chí
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Thanh bộ lọc tháng & Hạng mục & Chọn Chi đoàn */}
                   <div style={{ background: '#fff', borderRadius: '10px', padding: '16px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: '20px', border: '1px solid #e2e8f0' }}>
@@ -406,24 +472,40 @@ export default function NominateTab({ ctx }) {
                   <div style={{ background: 'linear-gradient(135deg, #fef3c7 0%, #fefce8 100%)', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
                     <div>
                       <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>🏆</span> TIÊU CHUẨN XÉT CHỌN DANH HIỆU HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
+                        <span>🏆</span> TIÊU CHUẨN XÉT CHỌN & PHÊ DUYỆT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
                       </div>
-                      <div style={{ fontSize: '13px', color: '#78350f', marginTop: '4px', lineHeight: 1.5, maxWidth: '780px' }}>
-                        Căn cứ số lượng được bình chọn vinh danh cấp Chi đoàn hàng tháng: 
+                      <div style={{ fontSize: '13px', color: '#78350f', marginTop: '4px', lineHeight: 1.55, maxWidth: '780px' }}>
+                        • <strong>Định mức cấp lớp:</strong> Mỗi Chi đoàn bình chọn tối đa <strong>{honoredConfig?.maxPerClassPerMonth || 1} học sinh/tháng</strong> (không vi phạm nề nếp).
                         <br />
-                        • Từ <strong>3 tháng trở lên</strong>: Đề xuất danh hiệu <strong>Học sinh tiêu biểu cấp trường (Xuất sắc)</strong>.
+                        • <strong>Ngưỡng đề xuất cấp trường:</strong> Đạt vinh danh cấp lớp từ <strong>{honoredConfig?.minMonthsStandard || 2} tháng trở lên</strong> (từ <strong>{honoredConfig?.minMonthsExcellent || 3} tháng</strong>: mức <em>Xuất sắc</em>).
                         <br />
-                        • Từ <strong>2 tháng</strong>: Đề xuất danh hiệu <strong>Học sinh tiêu biểu cấp trường</strong>.
+                        • <strong>Phê duyệt chính thức:</strong> Thường trực Đoàn trường thẩm định và bấm duyệt từng hồ sơ trước khi xuất báo cáo trình BGH.
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => exportHonoredStudentsToExcel(filteredSchoolRankings)}
-                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
-                    >
-                      <span>📥</span> Tải Báo Cáo Excel Đề Xuất
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      {userRole === 'admin' && handleBulkApproveSchoolHonored && schoolHonoredRankings.some(s => s.isQualifiedSchool && s.approvalStatus === 'cho_duyet') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const pendingList = schoolHonoredRankings.filter(s => s.isQualifiedSchool && s.approvalStatus === 'cho_duyet');
+                            if (window.confirm(`Xác nhận duyệt cấp trường cho ${pendingList.length} học sinh đạt chuẩn đang chờ duyệt?`)) {
+                              handleBulkApproveSchoolHonored(pendingList);
+                            }
+                          }}
+                          style={{ background: '#005baa', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <span>✓</span> Duyệt Nhanh Đạt Chuẩn ({schoolHonoredRankings.filter(s => s.isQualifiedSchool && s.approvalStatus === 'cho_duyet').length})
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => exportHonoredStudentsToExcel(filteredSchoolRankings)}
+                        style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(22,163,74,0.3)' }}
+                      >
+                        <span>📥</span> Tải Báo Cáo Excel Đề Xuất
+                      </button>
+                    </div>
                   </div>
 
                   {/* Thanh bộ lọc theo khối & tìm kiếm */}
@@ -460,13 +542,26 @@ export default function NominateTab({ ctx }) {
                       </button>
                     </div>
 
-                    <input id="nct_nominatetab_input_3" name="nct_nominatetab_input_3"
-                      type="text"
-                      placeholder="🔍 Tìm tên học sinh, lớp..."
-                      value={honoredSearch}
-                      onChange={(e) => setHonoredSearch(e.target.value)}
-                      style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '250px' }}
-                    />
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <select
+                        value={schoolApprovalFilter}
+                        onChange={(e) => setSchoolApprovalFilter(e.target.value)}
+                        style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff', fontWeight: 'bold', color: '#334155' }}
+                      >
+                        <option value="all">Tất cả trạng thái duyệt</option>
+                        <option value="cho_duyet">⏳ Chờ duyệt cấp trường</option>
+                        <option value="da_duyet">✓ Đã duyệt cấp trường</option>
+                        <option value="khong_dat">✕ Không đạt</option>
+                        <option value="chua_dat_chuan">— Chưa đủ số tháng</option>
+                      </select>
+                      <input id="nct_nominatetab_input_3" name="nct_nominatetab_input_3"
+                        type="text"
+                        placeholder="🔍 Tìm tên học sinh, lớp..."
+                        value={honoredSearch}
+                        onChange={(e) => setHonoredSearch(e.target.value)}
+                        style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', width: '220px' }}
+                      />
+                    </div>
                   </div>
 
                   {/* Bảng xếp hạng đề xuất toàn trường */}
@@ -491,6 +586,7 @@ export default function NominateTab({ ctx }) {
                           <th style={{ padding: '10px', minWidth: '150px' }}>Các tháng đạt danh hiệu</th>
                           <th style={{ padding: '10px', minWidth: '180px' }}>Hạng mục đã đạt</th>
                           <th style={{ padding: '10px', width: '180px', textAlign: 'center' }}>Mức đề xuất cấp trường</th>
+                          <th style={{ padding: '10px', width: '175px', textAlign: 'center' }}>Thẩm định cấp trường</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -536,6 +632,58 @@ export default function NominateTab({ ctx }) {
                               <span style={{ background: item.badgeBg, color: item.badgeColor, border: `1px solid ${item.badgeColor}40`, padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
                                 {item.deXuatCapTruong}
                               </span>
+                            </td>
+                            <td style={{ padding: '12px 10px', textAlign: 'center' }}>
+                              {item.approvalStatus === 'da_duyet' && (
+                                <div style={{ marginBottom: userRole === 'admin' ? '5px' : '0' }}>
+                                  <span style={{ background: '#dcfce7', color: '#15803d', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                    ✓ Đã duyệt cấp trường
+                                  </span>
+                                </div>
+                              )}
+                              {item.approvalStatus === 'khong_dat' && (
+                                <div style={{ marginBottom: userRole === 'admin' ? '5px' : '0' }}>
+                                  <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                    ✕ Không đạt
+                                  </span>
+                                  {item.approvalNote && <div style={{ fontSize: '10.5px', color: '#b91c1c', marginTop: '2px' }}>{item.approvalNote}</div>}
+                                </div>
+                              )}
+                              {item.approvalStatus === 'cho_duyet' && (
+                                <div style={{ marginBottom: userRole === 'admin' ? '5px' : '0' }}>
+                                  <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                    ⏳ Chờ duyệt cấp trường
+                                  </span>
+                                </div>
+                              )}
+                              {item.approvalStatus === 'chua_dat_chuan' && (
+                                <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>— Chưa đủ tháng</span>
+                              )}
+                              {userRole === 'admin' && handleAuditSchoolHonored && item.isQualifiedSchool && (
+                                <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', marginTop: '4px' }}>
+                                  {item.approvalStatus !== 'da_duyet' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAuditSchoolHonored(item.key, 'da_duyet', item.deXuatCapTruong)}
+                                      style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      ✓ Duyệt
+                                    </button>
+                                  )}
+                                  {item.approvalStatus !== 'khong_dat' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const reason = window.prompt(`Nhập lý do không duyệt đề xuất cấp trường cho ${item.hoTen} (${item.tenLop}):`, 'Chưa đảm bảo tiêu chí nề nếp');
+                                        if (reason !== null) handleAuditSchoolHonored(item.key, 'khong_dat', reason.trim());
+                                      }}
+                                      style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                                    >
+                                      ✕ Loại
+                                    </button>
+                                  )}
+                                </div>
+                              )}
                             </td>
                           </tr>
                         ))}

@@ -2867,6 +2867,20 @@ const isCurrentClassEligible = (act) => {
   const [honoredSearch, setHonoredSearch] = useState('');
   const [adminSelectedClassHonored, setAdminSelectedClassHonored] = useState(1);
   const [showHonoredModal, setShowHonoredModal] = useState(false);
+  const [honoredConfig, setHonoredConfig] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_honored_config_2026_2027');
+      if (local) return { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3, ...JSON.parse(local) };
+    } catch (e) {}
+    return { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 };
+  });
+  const [honoredSchoolApprovals, setHonoredSchoolApprovals] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_honored_school_approvals_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return {};
+  });
   const [honoredForm, setHonoredForm] = useState({
     id: null,
     thang: '12',
@@ -3409,28 +3423,39 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
     const list = Object.values(map);
     list.sort((a, b) => b.recognitionsCount - a.recognitionsCount);
 
+    const stdMin = Math.max(1, parseInt(honoredConfig?.minMonthsStandard, 10) || 2);
+    const excMin = Math.max(stdMin + 1, parseInt(honoredConfig?.minMonthsExcellent, 10) || 3);
+
     return list.map((item, index) => {
       let deXuatCapTruong = 'Tiêu biểu cấp Chi đoàn';
       let badgeColor = '#64748b';
       let badgeBg = '#f1f5f9';
-      if (item.recognitionsCount >= 3) {
+      const isQualifiedSchool = item.recognitionsCount >= stdMin;
+      if (item.recognitionsCount >= excMin) {
         deXuatCapTruong = '🌟 Đề Xuất Cấp Trường (Xuất Sắc)';
         badgeColor = '#b45309';
         badgeBg = '#fef3c7';
-      } else if (item.recognitionsCount >= 2) {
+      } else if (item.recognitionsCount >= stdMin) {
         deXuatCapTruong = '⭐ Đề Xuất Cấp Trường';
         badgeColor = '#0369a1';
         badgeBg = '#e0f2fe';
       }
+      const approval = honoredSchoolApprovals?.[item.key] || null;
+      const approvalStatus = approval?.status || (isQualifiedSchool ? 'cho_duyet' : 'chua_dat_chuan');
       return {
         ...item,
         hang: index + 1,
         deXuatCapTruong,
         badgeColor,
-        badgeBg
+        badgeBg,
+        isQualifiedSchool,
+        approvalStatus,
+        approvalNote: approval?.note || '',
+        reviewedBy: approval?.reviewedBy || '',
+        reviewedAt: approval?.reviewedAt || ''
       };
     });
-  }, [honoredStudents, selectedAcademicYear]);
+  }, [honoredStudents, selectedAcademicYear, honoredConfig, honoredSchoolApprovals]);
 
   // Mở modal thêm học sinh tiêu biểu
   const handleOpenHonoredModal = (editItem = null) => {
@@ -3492,6 +3517,21 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
 
     const catObj = HONORED_CATEGORIES.find(c => c.id === honoredForm.danhMuc) || HONORED_CATEGORIES[0];
     const targetClass = DEFAULT_CLASSES.find(c => String(c.id) === String(honoredForm.lopId)) || DEFAULT_CLASSES[0];
+    const maxLimit = Math.max(1, parseInt(honoredConfig?.maxPerClassPerMonth, 10) || 1);
+    if (!honoredForm.id && userRole === 'chidoan') {
+      const sameMonthCount = honoredStudents.filter(item =>
+        String(item.lopId) === String(targetClass.id) &&
+        parseInt(item.thang, 10) === parseInt(honoredForm.thang, 10) &&
+        (!item.namHoc || item.namHoc === honoredForm.namHoc)
+      ).length;
+      if (sameMonthCount >= maxLimit) {
+        setHonoredMsg({
+          type: 'error',
+          text: `⚠️ Chi đoàn ${targetClass.ten_lop} đã đạt định mức tối đa ${maxLimit} học sinh tiêu biểu trong Tháng ${honoredForm.thang}! Không thể đề xuất thêm.`
+        });
+        return;
+      }
+    }
 
     const recordData = {
       id: honoredForm.id || Date.now(),
@@ -3561,6 +3601,59 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
     }
   };
 
+  // Lưu cấu hình định mức vinh danh tháng & ngưỡng đề xuất cấp trường
+  const handleSaveHonoredConfig = (nextCfg) => {
+    const stdMin = Math.max(1, parseInt(nextCfg?.minMonthsStandard, 10) || 2);
+    const excMin = Math.max(stdMin + 1, parseInt(nextCfg?.minMonthsExcellent, 10) || 3);
+    const merged = {
+      maxPerClassPerMonth: Math.max(1, parseInt(nextCfg?.maxPerClassPerMonth, 10) || 1),
+      minMonthsStandard: stdMin,
+      minMonthsExcellent: excMin
+    };
+    setHonoredConfig(merged);
+    try { localStorage.setItem('nct_honored_config_2026_2027', JSON.stringify(merged)); } catch (e) {}
+    syncStateToSupabase('honored_config', merged);
+  };
+
+  // Thẩm định / Duyệt đề xuất học sinh tiêu biểu cấp trường
+  const handleAuditSchoolHonored = (studentKey, status, note = '') => {
+    setHonoredSchoolApprovals(prev => {
+      const next = {
+        ...prev,
+        [studentKey]: {
+          status,
+          note: note || '',
+          reviewedBy: bchProfile?.hoTen || 'Thường trực Đoàn trường',
+          reviewedAt: new Date().toLocaleDateString('vi-VN')
+        }
+      };
+      try { localStorage.setItem('nct_honored_school_approvals_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('honored_school_approvals', next);
+      return next;
+    });
+  };
+
+  const handleBulkApproveSchoolHonored = (qualifiedList = []) => {
+    if (!Array.isArray(qualifiedList) || qualifiedList.length === 0) return;
+    setHonoredSchoolApprovals(prev => {
+      const next = { ...prev };
+      const excMin = Math.max(2, parseInt(honoredConfig?.minMonthsExcellent, 10) || 3);
+      qualifiedList.forEach(item => {
+        if (!next[item.key] || next[item.key].status === 'cho_duyet') {
+          next[item.key] = {
+            status: 'da_duyet',
+            note: item.recognitionsCount >= excMin ? 'Đạt chuẩn Xuất sắc cấp trường' : 'Đạt chuẩn Học sinh tiêu biểu cấp trường',
+            reviewedBy: bchProfile?.hoTen || 'Thường trực Đoàn trường',
+            reviewedAt: new Date().toLocaleDateString('vi-VN')
+          };
+        }
+      });
+      try { localStorage.setItem('nct_honored_school_approvals_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('honored_school_approvals', next);
+      return next;
+    });
+  };
+
   // Xuất file Excel Bảng đề xuất học sinh tiêu biểu cấp trường
   const exportHonoredStudentsToExcel = (studentsList = schoolHonoredRankings) => {
     const headers = [
@@ -3575,6 +3668,8 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
       "Các tháng được vinh danh",
       "Các danh mục đạt được",
       "Mức đề xuất cấp trường",
+      "Trạng thái duyệt cấp trường",
+      "Ghi chú thẩm định",
       "Tóm tắt thành tích nổi bật"
     ];
 
@@ -3582,6 +3677,13 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
       const monthsStr = item.months.sort((a,b) => a-b).map(m => `Tháng ${m}`).join(', ');
       const catsStr = item.categories.join('; ');
       const summaries = item.records.map(r => `[Tháng ${r.thang} - ${r.danhMucTen}]: ${r.thanhTich}`).join(' | ');
+      const statusText = item.approvalStatus === 'da_duyet'
+        ? 'Đã duyệt cấp trường'
+        : item.approvalStatus === 'khong_dat'
+          ? 'Không đạt'
+          : item.approvalStatus === 'cho_duyet'
+            ? 'Chờ duyệt cấp trường'
+            : 'Chưa đủ chuẩn';
 
       return [
         idx + 1,
@@ -3595,6 +3697,8 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
         `"${monthsStr}"`,
         `"${catsStr}"`,
         `"${item.deXuatCapTruong}"`,
+        `"${statusText}"`,
+        `"${(item.approvalNote || '').replace(/"/g, '""')}"`,
         `"${summaries.replace(/"/g, '""')}"`
       ];
     });
@@ -4185,7 +4289,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } else if (k === 'appeals_list' && Array.isArray(d)) {
               setAppealsList(d);
 
-            } else if (k === 'nomination_campaigns' && Array.isArray(d)) {
+            } else if (k === 'honored_config' && typeof d === 'object') {
+              setHonoredConfig(prev => ({ ...prev, ...d }));
+              try { localStorage.setItem('nct_honored_config_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'honored_school_approvals' && typeof d === 'object') {
+              setHonoredSchoolApprovals(d);
+              try { localStorage.setItem('nct_honored_school_approvals_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'honored_config' && typeof d === 'object') { setHonoredConfig(prev => ({ ...prev, ...d })); try { localStorage.setItem('nct_honored_config_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'honored_school_approvals' && typeof d === 'object') { setHonoredSchoolApprovals(d); try { localStorage.setItem('nct_honored_school_approvals_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'nomination_campaigns' && Array.isArray(d)) {
               setNominationCampaigns(d);
               try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'nomination_entries' && Array.isArray(d)) {
@@ -9025,6 +9137,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleOpenDelegateModal,
     handleOpenEditModal,
     handleOpenHonoredModal,
+    honoredConfig,
+    handleSaveHonoredConfig,
+    honoredSchoolApprovals,
+    handleAuditSchoolHonored,
+    handleBulkApproveSchoolHonored,
     handleOpenProfileModal,
     handleOpenReportModal,
     handleOpenResetModal,

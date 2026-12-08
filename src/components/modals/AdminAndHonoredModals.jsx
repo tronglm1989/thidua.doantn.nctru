@@ -19,7 +19,7 @@ const formatStudentPickLabel = (s) => {
 
 export default function AdminAndHonoredModals({ ctx }) {
   const {
-    activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, showRolloverModal, setShowRolloverModal, handleExecuteAcademicYearRollover, userRole
+    activeClubTarget, clbMembers, currentClass, masterStudents, delegateRegList, dialogueEventForm, dialoguePeriodFilter, dissolveClbTarget, dissolveKeepPoints, dissolveReason, editClbMetaForm, handleAddBcnMember, handleAuditHs3totSubmit, handleConfirmDissolveClb, handleCreateBchAccount, handleCreateClbSubmit, handleDownloadDelegateTemplate, handleNominateHs3totSubmit, handleSaveClbMeta, handleSaveDelegates, handleSaveDialogueEventConfig, handleSubmitDialogue, handleSubmitHonoredStudent, handleUploadDelegateCsv, honoredConfig = { maxPerClassPerMonth: 1 }, honoredStudents = [], honoredForm, honoredMsg, hs3totAuditForm, hs3totNominateForm, newBchForm, newBcnForm, newClbForm, newDialogueForm, selectedAcademicYear, selectedHs3totTarget, setDelegateRegList, setDialogueEventForm, setDissolveKeepPoints, setDissolveReason, setEditClbMetaForm, setHonoredForm, setHs3totAuditForm, setHs3totNominateForm, setNewBchForm, setNewBcnForm, setNewClbForm, setNewDialogueForm, setShowAddBcnModal, setShowConfigDialogueEventModal, setShowCreateBchModal, setShowCreateClbModal, setShowDelegateRegModal, setShowDissolveClbModal, setShowEditClbMetaModal, setShowHonoredModal, setShowHs3totAuditModal, setShowHs3totModal, setShowNewDialogueModal, showAddBcnModal, showConfigDialogueEventModal, showCreateBchModal, showCreateClbModal, showDelegateRegModal, showDissolveClbModal, showEditClbMetaModal, showHonoredModal, showHs3totAuditModal, showHs3totModal, showNewDialogueModal, showRolloverModal, setShowRolloverModal, handleExecuteAcademicYearRollover, userRole
   } = ctx;
   const [delPickSearch, setDelPickSearch] = useState('');
   const [delPickIds, setDelPickIds] = useState([]);
@@ -1420,6 +1420,27 @@ export default function AdminAndHonoredModals({ ctx }) {
                 {honoredMsg.text}
               </div>
             )}
+
+            {(() => {
+              const maxLimit = Math.max(1, parseInt(honoredConfig?.maxPerClassPerMonth, 10) || 1);
+              const targetLopId = (userRole === 'chidoan' && currentClass) ? currentClass.id : honoredForm.lopId;
+              const usedInMonth = (honoredStudents || []).filter(item =>
+                String(item.lopId) === String(targetLopId) &&
+                parseInt(item.thang, 10) === parseInt(honoredForm.thang, 10) &&
+                (!item.namHoc || item.namHoc === (honoredForm.namHoc || '2026-2027'))
+              ).length;
+              const isQuotaFull = !honoredForm.id && userRole === 'chidoan' && usedInMonth >= maxLimit;
+              return (
+                <div style={{ background: isQuotaFull ? '#fef2f2' : '#eff6ff', border: `1px solid ${isQuotaFull ? '#fca5a5' : '#bfdbfe'}`, borderRadius: '8px', padding: '8px 12px', marginBottom: '12px', fontSize: '12px', color: isQuotaFull ? '#b91c1c' : '#1e40af', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span>
+                    {isQuotaFull
+                      ? `⛔ Đã đạt định mức tối đa ${maxLimit} HS/lớp trong Tháng ${honoredForm.thang}`
+                      : `📌 Định mức Tháng ${honoredForm.thang}: Đã nộp ${usedInMonth}/${maxLimit} học sinh`}
+                  </span>
+                  <strong>{usedInMonth}/{maxLimit}</strong>
+                </div>
+              );
+            })()}
 
             <form onSubmit={handleSubmitHonoredStudent}>
               {/* Chọn tháng & Chi đoàn */}
