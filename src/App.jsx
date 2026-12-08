@@ -7776,6 +7776,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       return parseFloat(entry);
     };
 
+    const ii1 = getIi1Hs3TotStats(cid);
     const iv3 = getIv3AutoStats(cid);
     const ii6 = getIi6AutoStats(cid);
     const vi5 = getVi5StreakStats(cid);
