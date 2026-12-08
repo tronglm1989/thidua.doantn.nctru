@@ -3566,12 +3566,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       return !defaultPlaceholders.includes(s);
     };
 
+    const hasMasterList = Array.isArray(masterStudents) && masterStudents.length > 0;
     DEFAULT_CLASSES.forEach(c => {
-      const liveOrg = getLiveClassOrg(c.id);
-      totalStudents += Number(liveOrg.siSo) || 0;
-      totalDoanVien += Number(liveOrg.soDoanVien) || 0;
-
       const rawOrg = (classOrgData && classOrgData[c.id]) || {};
+      if (hasMasterList) {
+        const classStus = masterStudents.filter(s => String(s.lopId) === String(c.id));
+        totalStudents += classStus.length;
+        totalDoanVien += classStus.filter(s => s.laDoanVien).length;
+      } else {
+        totalStudents += Number(rawOrg.siSo) || 0;
+        totalDoanVien += Number(rawOrg.soDoanVien) || 0;
+      }
       const clsLower = c.ten_lop.toLowerCase();
       const hasBiThu = isValidField(rawOrg.biThu, [`bí thư ${clsLower}`]) && isValidField(rawOrg.sdtBiThu, ['0901.234.567']);
       const hasPhoBiThu = isValidField(rawOrg.phoBiThu, [`phó bí thư ${clsLower}`]) && isValidField(rawOrg.sdtPhoBiThu, ['0901.234.568']);
