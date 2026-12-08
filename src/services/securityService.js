@@ -92,3 +92,72 @@ CREATE TABLE IF NOT EXISTS nhat_ky_bao_mat (
 ALTER TABLE nhat_ky_bao_mat ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow insert security log" ON nhat_ky_bao_mat FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow read security log" ON nhat_ky_bao_mat FOR SELECT USING (true);`;
+
+
+const LOGIN_ATTEMPT_KEY = 'nct_login_attempts_v1';
+const MAX_LOGIN_FAILS = 5;
+const LOCK_DURATION_MS = 60 * 1000; // Khóa tạm 60 giây
+
+const readLoginAttempts = () => {
+  try {
+    const raw = localStorage.getItem(LOGIN_ATTEMPT_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+};
+
+const writeLoginAttempts = (map) => {
+  try {
+    localStorage.setItem(LOGIN_ATTEMPT_KEY, JSON.stringify(map));
+  } catch (e) {}
+};
+
+export const checkLoginLock = (accountKey) => {
+  const map = readLoginAttempts();
+  const entry = map[String(accountKey)];
+  if (!entry || !entry.lockedUntil) return { locked: false, remainingSec: 0 };
+  const diff = entry.lockedUntil - Date.now();
+  if (diff <= 0) {
+    delete map[String(accountKey)];
+    writeLoginAttempts(map);
+    return { locked: false, remainingSec: 0 };
+  }
+  return { locked: true, remainingSec: Math.ceil(diff / 1000) };
+};
+
+export const recordLoginFailure = (accountKey) => {
+  const key = String(accountKey);
+  const map = readLoginAttempts();
+  const prev = map[key] || { count: 0, lockedUntil: 0 };
+  const nextCount = (prev.count || 0) + 1;
+  if (nextCount >= MAX_LOGIN_FAILS) {
+    const lockedUntil = Date.now() + LOCK_DURATION_MS;
+    map[key] = { count: 0, lockedUntil };
+    writeLoginAttempts(map);
+    return { locked: true, remainingSec: Math.ceil(LOCK_DURATION_MS / 1000), attemptsLeft: 0 };
+  }
+  map[key] = { count: nextCount, lockedUntil: 0 };
+  writeLoginAttempts(map);
+  return { locked: false, remainingSec: 0, attemptsLeft: MAX_LOGIN_FAILS - nextCount };
+};
+
+export const clearLoginFailures = (accountKey) => {
+  const map = readLoginAttempts();
+  if (map[String(accountKey)]) {
+    delete map[String(accountKey)];
+    writeLoginAttempts(map);
+  }
+};
+
+export const isWeakOrDefaultPassword = (plainPass, extraForbidden = []) => {
+  const p = String(plainPass || '').trim();
+  if (p.length < 6) return true;
+  const lower = p.toLowerCase();
+  const common = new Set([
+    '123456', '1234567', '12345678', '123456789', '000000', '111111',
+    'password', 'qwerty', 'nct2026', 'nct@2026', 'admin123',
+    ...extraForbidden.filter(Boolean).map(x => String(x).trim().toLowerCase())
+  ]);
+  return common.has(lower);
+};

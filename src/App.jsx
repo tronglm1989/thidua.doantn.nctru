@@ -15,7 +15,7 @@ import {
   syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData, flushPendingSyncs, subscribeSyncStatus, hasPendingSyncKey,
   fetchTablePaginated, upsertClubSessionToDb, deleteClubSessionFromDb, upsertDialogueToDb, upsertAppealToDb, insertAuditLogToDb
 } from './services/systemSyncService';
-import { hashPassword, verifyPassword, createAuthSession, clearAuthSession, getAuthSession } from './services/securityService';
+import { hashPassword, verifyPassword, createAuthSession, clearAuthSession, getAuthSession, checkLoginLock, recordLoginFailure, clearLoginFailures, isWeakOrDefaultPassword } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
 import NavTabBar from './components/NavTabBar';
 import HomeTab from './components/tabs/HomeTab';
@@ -1092,7 +1092,15 @@ export default function App() {
     diemCong: 2.0,
     moTa: '',
     isPastActivity: false,
-    trangThai: 'dang_mo'
+    trangThai: 'dang_mo',
+    regConfig: {
+      templateId: 'custom',
+      allowLienMinh: true,
+      rosterMode: 'optional',
+      driveMode: 'optional',
+      driveLabel: 'Link bài thi / Danh sách (Google Drive)',
+      customFields: []
+    }
   });
 
   // Form đăng ký của Chi đoàn
@@ -1101,7 +1109,8 @@ export default function App() {
     truongDoan: '',
     sdt: '',
     linkMinhChung: '',
-    ghiChu: ''
+    ghiChu: '',
+    customAnswers: {}
   });
 
   // State quản lý Hồ sơ BCN và thông tin CLB
@@ -1281,6 +1290,30 @@ const isCurrentClassEligible = (act) => {
     }
     const lienMinhNames = lienMinhIds.map(lid => DEFAULT_CLASSES.find(c => c.id === lid)?.ten_lop).filter(Boolean);
     const actObj = (activitiesList || []).find(a => String(a.id) === String(actId));
+    const regCfg = actObj?.regConfig;
+    if (regCfg) {
+      if (regCfg.driveMode === 'required' && !String(classRegData.linkMinhChung || '').trim()) {
+        alert(`⚠️ Hoạt động này bắt buộc nộp: ${regCfg.driveLabel || 'Link Google Drive'}!`);
+        return;
+      }
+      if (Array.isArray(regCfg.customFields)) {
+        for (const fld of regCfg.customFields) {
+          if (fld.required && !String((classRegData.customAnswers || {})[fld.id] || '').trim()) {
+            alert(`⚠️ Vui lòng nhập/chọn đầy đủ mục bắt buộc: "${fld.label}"!`);
+            return;
+          }
+        }
+      }
+      if (regCfg.rosterMode === 'required') {
+        const hasClassMaster = (masterStudents || []).some(s => String(s.lopId) === String(currentClass.id));
+        const allowedSet = new Set([String(currentClass.id), ...(isLienMinh ? lienMinhIds.map(String) : [])]);
+        const pickedCount = (activityRoster || []).filter(r => String(r.actId) === String(actId) && allowedSet.has(String(r.lopId))).length;
+        if (hasClassMaster && pickedCount === 0) {
+          alert('⚠️ Hoạt động này bắt buộc chọn danh sách học sinh tham gia ở khung màu xanh phía trên trước khi nộp đăng ký!');
+          return;
+        }
+      }
+    }
     const liveOrg = getLiveClassOrg(currentClass.id);
     const snapshotSiSo = liveOrg.siSo || 45;
     const snapshotSoDoanVien = liveOrg.soDoanVien || liveOrg.siSo || 45;
@@ -1294,6 +1327,7 @@ const isCurrentClassEligible = (act) => {
       sdt: classRegData.sdt || currentClass.sdt || '',
       linkMinhChung: classRegData.linkMinhChung || '',
       ghiChu: classRegData.ghiChu || '',
+      customAnswers: classRegData.customAnswers || {},
       isLienMinh,
       lienMinhLopIds: lienMinhIds,
       lienMinhTenLops: lienMinhNames,
@@ -1546,7 +1580,15 @@ const isCurrentClassEligible = (act) => {
       namHoc: selectedAcademicYear,
       moTa: newActForm.moTa,
       trangThai: calculatedStatus,
-      isPastActivity: Boolean(newActForm.isPastActivity)
+      isPastActivity: Boolean(newActForm.isPastActivity),
+      regConfig: newActForm.regConfig ? JSON.parse(JSON.stringify(newActForm.regConfig)) : {
+        templateId: 'custom',
+        allowLienMinh: true,
+        rosterMode: 'optional',
+        driveMode: 'optional',
+        driveLabel: 'Link bài thi / Danh sách (Google Drive)',
+        customFields: []
+      }
     };
 
     setActivitiesList(prev => {
@@ -1644,7 +1686,15 @@ const isCurrentClassEligible = (act) => {
       mauSoTyLe: act.mauSoTyLe || 'doan_vien',
       moTa: act.moTa || '',
       trangThai: act.trangThai || 'dang_mo',
-      isPastActivity: Boolean(act.isPastActivity)
+      isPastActivity: Boolean(act.isPastActivity),
+      regConfig: act.regConfig ? JSON.parse(JSON.stringify(act.regConfig)) : {
+        templateId: 'custom',
+        allowLienMinh: true,
+        rosterMode: 'optional',
+        driveMode: 'optional',
+        driveLabel: 'Link bài thi / Danh sách (Google Drive)',
+        customFields: []
+      }
     });
     setShowEditActModal(true);
   };
@@ -2510,6 +2560,109 @@ const isCurrentClassEligible = (act) => {
     } catch (e) {}
     return [];
   });
+
+  // Phân hệ Đợt Đề Cử & Nộp Danh Sách (Cảm tình Đoàn, Quà Tết, Học bổng, Mẫu Tự Do cột động)
+  const [nominationCampaigns, setNominationCampaigns] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_nomination_campaigns_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return [];
+  });
+  const [nominationEntries, setNominationEntries] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_nomination_entries_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return [];
+  });
+
+  const handleSaveNominationCampaign = (campaignObj) => {
+    if (!campaignObj || !String(campaignObj.ten || '').trim()) return;
+    setNominationCampaigns(prev => {
+      const exists = prev.some(c => String(c.id) === String(campaignObj.id));
+      const next = exists
+        ? prev.map(c => String(c.id) === String(campaignObj.id) ? campaignObj : c)
+        : [{ ...campaignObj, id: campaignObj.id || Date.now(), namHoc: campaignObj.namHoc || selectedAcademicYear, ngayTao: new Date().toISOString().slice(0, 10) }, ...prev];
+      try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('nomination_campaigns', next);
+      return next;
+    });
+  };
+
+  const handleDeleteNominationCampaign = (campaignId) => {
+    setNominationCampaigns(prev => {
+      const next = prev.filter(c => String(c.id) !== String(campaignId));
+      try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('nomination_campaigns', next);
+      return next;
+    });
+    setNominationEntries(prev => {
+      const next = prev.filter(e => String(e.campaignId) !== String(campaignId));
+      try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('nomination_entries', next);
+      return next;
+    });
+  };
+
+  const handleSubmitNominationEntries = (campaignId, newItems) => {
+    if (!Array.isArray(newItems) || newItems.length === 0) return;
+    setNominationEntries(prev => {
+      const next = [...newItems, ...prev];
+      try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('nomination_entries', next);
+      return next;
+    });
+  };
+
+  const handleAuditNominationEntry = (entryId, nextStatus, ghiChuAdmin = '') => {
+    setNominationEntries(prev => {
+      const next = prev.map(e => String(e.id) === String(entryId)
+        ? { ...e, trangThai: nextStatus, ghiChuAdmin: ghiChuAdmin !== undefined ? ghiChuAdmin : (e.ghiChuAdmin || ''), ngayDuyet: new Date().toLocaleDateString('vi-VN') }
+        : e
+      );
+      try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('nomination_entries', next);
+      return next;
+    });
+  };
+
+  const handleDeleteNominationEntry = (entryId) => {
+    setNominationEntries(prev => {
+      const next = prev.filter(e => String(e.id) !== String(entryId));
+      try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(next)); } catch (e) {}
+      syncStateToSupabase('nomination_entries', next);
+      return next;
+    });
+  };
+
+  const handleAdmitDoanVienFromCampaign = async (campaignId) => {
+    const approved = nominationEntries.filter(e => String(e.campaignId) === String(campaignId) && e.trangThai === 'da_duyet');
+    if (approved.length === 0) {
+      alert('Chưa có học sinh nào ở trạng thái ĐÃ DUYỆT trong đợt này!');
+      return;
+    }
+    const approvedIds = new Set(approved.map(e => String(e.studentId)).filter(Boolean));
+    const approvedNames = new Set(approved.map(e => `${e.lopId}_${String(e.hoTen || '').trim().toLowerCase()}`));
+    let updatedCount = 0;
+    const nextStudents = (masterStudents || []).map(stu => {
+      const matchId = approvedIds.has(String(stu.id));
+      const matchName = approvedNames.has(`${stu.lopId}_${String(stu.hoTen || '').trim().toLowerCase()}`);
+      if ((matchId || matchName) && !stu.laDoanVien) {
+        updatedCount++;
+        return { ...stu, laDoanVien: true, ngayVaoDoan: stu.ngayVaoDoan || new Date().toISOString().slice(0, 10) };
+      }
+      return stu;
+    });
+    if (updatedCount > 0) {
+      setMasterStudents(nextStudents);
+      try { localStorage.setItem('nct_master_students_2026_2027', JSON.stringify(nextStudents)); } catch (e) {}
+      await syncStateToSupabase('master_students', nextStudents);
+      alert(`✓ Đã kết nạp Đoàn viên chính thức cho ${updatedCount} học sinh trên Danh sách trường và đồng bộ tỷ lệ Mục IV.3!`);
+    } else {
+      alert('Tất cả học sinh được duyệt trong đợt này đã là Đoàn viên trong danh sách lớp.');
+    }
+  };
 
   // Helper ánh xạ & đồng bộ trực tiếp bảng vinh_danh_hoc_sinh (Supabase)
   const mapRowToHonored = (row) => {
@@ -3663,6 +3816,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
   // Modal Hồ sơ cá nhân & Đổi mật khẩu (dành cho BCH & Chi đoàn)
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const [profileForm, setProfileForm] = useState({
     hoTen: '', email: '', sdt: '', oldPass: '', newPass: '', confirmPass: ''
   });
@@ -4031,6 +4185,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } else if (k === 'appeals_list' && Array.isArray(d)) {
               setAppealsList(d);
 
+            } else if (k === 'nomination_campaigns' && Array.isArray(d)) {
+              setNominationCampaigns(d);
+              try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'nomination_entries' && Array.isArray(d)) {
+              setNominationEntries(d);
+              try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'movement_prizes_list' && Array.isArray(d)) {
               setMovementPrizesList(d);
             } else if (k === 'movement_prize_scores' && typeof d === 'object') {
@@ -4268,6 +4428,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           else if (k === 'activity_results' && typeof d === 'object') setActivityResults(d);
           else if (k === 'appeals_list' && Array.isArray(d)) setAppealsList(d);
 
+          else if (k === 'nomination_campaigns' && Array.isArray(d)) { setNominationCampaigns(d); try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'nomination_entries' && Array.isArray(d)) { setNominationEntries(d); try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'movement_prizes_list' && Array.isArray(d)) setMovementPrizesList(d);
           else if (k === 'movement_prize_scores' && typeof d === 'object') setMovementPrizeScores(d);
           else if (k === 'audit_logs' && Array.isArray(d)) setAuditLogs(d);
@@ -4396,6 +4558,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     e.preventDefault();
     setProfileMsg({ type: '', text: '' });
 
+    if (mustChangePassword && !String(profileForm.newPass || '').trim()) {
+      setProfileMsg({ type: 'error', text: '🔒 Tài khoản đăng nhập lần đầu bắt buộc phải đặt mật khẩu mới!' });
+      return;
+    }
+
     if (profileForm.newPass) {
       if (profileForm.newPass.length < 6) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu mới phải có tối thiểu 6 ký tự!' });
@@ -4405,11 +4572,22 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         setProfileMsg({ type: 'error', text: 'Xác nhận mật khẩu mới không khớp!' });
         return;
       }
+      const extraForbid = [
+        currentClass?.ten_lop,
+        currentClb?.ma,
+        currentClb?.matKhau,
+        bchProfile?.username,
+        bchProfile?.matKhau
+      ];
+      if (isWeakOrDefaultPassword(profileForm.newPass, extraForbid)) {
+        setProfileMsg({ type: 'error', text: '⚠️ Mật khẩu mới quá yếu hoặc trùng với mật khẩu mặc định! Vui lòng chọn mật khẩu khác an toàn hơn.' });
+        return;
+      }
     }
 
     if (userRole === 'admin' && bchProfile) {
       const currentRealPass = bchProfile.matKhau;
-      if (profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass))) {
+      if (!mustChangePassword && profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass))) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
         return;
       }
@@ -4459,6 +4637,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       localStorage.setItem(`bch_auth_${bchProfile.username}`, JSON.stringify(updatedProfile));
 
       if (remoteOk) {
+        setMustChangePassword(false);
         setProfileMsg({ type: 'success', text: '✓ Đã cập nhật và đồng bộ mật khẩu lên CSDL (dùng chung mọi thiết bị)!' });
         setTimeout(() => setShowProfileModal(false), 1500);
       } else {
@@ -4467,7 +4646,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
     } else if (userRole === 'clb' && currentClb) {
       const currentRealPass = currentClb.matKhau;
-      if (profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass))) {
+      if (!mustChangePassword && profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass))) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
         return;
       }
@@ -4498,11 +4677,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         });
       } catch (err) {}
 
+      setMustChangePassword(false);
       setProfileMsg({ type: 'success', text: '✓ Đã cập nhật thông tin và mật khẩu Chủ nhiệm CLB thành công!' });
       setTimeout(() => setShowProfileModal(false), 1500);
     } else if (userRole === 'chidoan' && currentClass) {
       const currentRealPass = currentClass.matKhau || '123456';
-      if (profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass)) && profileForm.oldPass !== currentClass.ten_lop.toLowerCase()) {
+      if (!mustChangePassword && profileForm.oldPass && !(await verifyPassword(profileForm.oldPass, currentRealPass)) && profileForm.oldPass !== currentClass.ten_lop.toLowerCase()) {
         setProfileMsg({ type: 'error', text: 'Mật khẩu hiện tại không chính xác!' });
         return;
       }
@@ -4534,6 +4714,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       setClassesList(prev => prev.map(c => c.id === currentClass.id ? updatedCls : c));
       localStorage.setItem(`chidoan_auth_${currentClass.id}`, JSON.stringify(updatedCls));
 
+      setMustChangePassword(false);
       setProfileMsg({ type: 'success', text: '✓ Đã cập nhật thông tin và mật khẩu Chi đoàn thành công!' });
       setTimeout(() => setShowProfileModal(false), 1500);
     }
@@ -5046,6 +5227,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       return;
     }
 
+    const clbLockKey = `clb_${targetClb.id}`;
+    const lockInfo = checkLoginLock(clbLockKey);
+    if (lockInfo.locked) {
+      setLoginError(`🔒 Tài khoản ${targetClb.ten} đang tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau ${lockInfo.remainingSec} giây!`);
+      return;
+    }
+
     let savedAuth = null;
     try {
       const localStr = localStorage.getItem(`clb_auth_${targetClb.id}`);
@@ -5069,7 +5257,9 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     }
 
     if (isClbPassOk) {
+      clearLoginFailures(clbLockKey);
       const activeClb = savedAuth ? { ...savedAuth, ...targetClb } : targetClb;
+      const isActivated = Boolean(activeClb.daKichHoat || hasCustomClbPass);
       try {
         localStorage.setItem(`clb_auth_${activeClb.id}`, JSON.stringify(activeClb));
       } catch (e) {}
@@ -5079,8 +5269,26 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       setClbViewingId(null);
       setShowLoginModal(false);
       setActiveTab('clubs');
+      if (!isActivated) {
+        setProfileForm({
+          hoTen: activeClb.chuNhiem || '',
+          email: activeClb.email || '',
+          sdt: activeClb.sdt || '',
+          oldPass: '',
+          newPass: '',
+          confirmPass: ''
+        });
+        setProfileMsg({ type: '', text: '' });
+        setMustChangePassword(true);
+        setShowProfileModal(true);
+      }
     } else {
-      setLoginError(`Mật khẩu Chủ nhiệm ${targetClb.ten} không chính xác! (Mặc định: ${targetClb.matKhau} hoặc bấm "Kích hoạt lần đầu" để đặt pass)`);
+      const failInfo = recordLoginFailure(clbLockKey);
+      if (failInfo.locked) {
+        setLoginError(`🔒 Nhập sai quá 5 lần liên tiếp! Tài khoản ${targetClb.ten} bị tạm khóa trong ${failInfo.remainingSec} giây.`);
+      } else {
+        setLoginError(`Mật khẩu Chủ nhiệm ${targetClb.ten} không chính xác! (Còn ${failInfo.attemptsLeft} lần thử trước khi tạm khóa)`);
+      }
     }
   };
 
@@ -5655,6 +5863,27 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const cls = DEFAULT_CLASSES.find(c => c.id === parseInt(selectedClassId));
       if (!cls) return;
 
+      const cdLockKey = `chidoan_${cls.id}`;
+      const lockInfo = checkLoginLock(cdLockKey);
+      if (lockInfo.locked) {
+        setLoginError(`🔒 Tài khoản Chi đoàn ${cls.ten_lop} đang tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau ${lockInfo.remainingSec} giây!`);
+        return;
+      }
+
+      const triggerFirstLoginChange = (clsObj) => {
+        setProfileForm({
+          hoTen: clsObj.hoTen || '',
+          email: clsObj.email || '',
+          sdt: clsObj.sdt || '',
+          oldPass: '',
+          newPass: '',
+          confirmPass: ''
+        });
+        setProfileMsg({ type: '', text: '' });
+        setMustChangePassword(true);
+        setShowProfileModal(true);
+      };
+
       // 1. Kiểm tra trên CSDL
       try {
         const { data: dbCls } = await supabase
@@ -5665,15 +5894,19 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
         if (dbCls && dbCls.da_kich_hoat) {
           if (await verifyPassword(loginPass, dbCls.mat_khau)) {
+            clearLoginFailures(cdLockKey);
             createAuthSession('chidoan', cls.id, cls.ten_lop);
             setUserRole('chidoan');
-            setCurrentClass({ ...cls, email: dbCls.email, hoTen: dbCls.ho_ten_dai_dien });
+            setCurrentClass({ ...cls, email: dbCls.email, hoTen: dbCls.ho_ten_dai_dien, sdt: dbCls.sdt, daKichHoat: true });
             setShowLoginModal(false);
             setActiveTab('scores');
             refreshClassDataFromCloud(cls.id);
             return;
           } else {
-            setLoginError(`Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác!`);
+            const failInfo = recordLoginFailure(cdLockKey);
+            setLoginError(failInfo.locked
+              ? `🔒 Nhập sai quá 5 lần liên tiếp! Tài khoản Chi đoàn ${cls.ten_lop} bị tạm khóa trong ${failInfo.remainingSec} giây.`
+              : `Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác! (Còn ${failInfo.attemptsLeft} lần thử)`);
             return;
           }
         }
@@ -5684,34 +5917,45 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       if (localAuthStr) {
         const localAuth = JSON.parse(localAuthStr);
         if (await verifyPassword(loginPass, localAuth.matKhau)) {
+          clearLoginFailures(cdLockKey);
           createAuthSession('chidoan', cls.id, cls.ten_lop);
+          const mergedCls = { ...cls, email: localAuth.email, hoTen: localAuth.hoTen, sdt: localAuth.sdt, daKichHoat: Boolean(localAuth.daKichHoat) };
           setUserRole('chidoan');
-          setCurrentClass({ ...cls, email: localAuth.email, hoTen: localAuth.hoTen });
+          setCurrentClass(mergedCls);
           setShowLoginModal(false);
           setActiveTab('scores');
           refreshClassDataFromCloud(cls.id);
+          if (!localAuth.daKichHoat) triggerFirstLoginChange(mergedCls);
           return;
         } else {
-          setLoginError(`Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác!`);
+          const failInfo = recordLoginFailure(cdLockKey);
+          setLoginError(failInfo.locked
+            ? `🔒 Nhập sai quá 5 lần liên tiếp! Tài khoản Chi đoàn ${cls.ten_lop} bị tạm khóa trong ${failInfo.remainingSec} giây.`
+            : `Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác! (Còn ${failInfo.attemptsLeft} lần thử)`);
           return;
         }
       }
 
-      // 3. v121: Chặn đăng nhập khi để trống mật khẩu; chỉ cho dùng pass mặc định nếu lớp CHƯA kích hoạt đổi pass
+      // 3. Chặn đăng nhập khi để trống mật khẩu; nếu đăng nhập bằng pass khởi tạo thì ép đổi mật khẩu mới ngay
       const enteredCdPass = String(loginPass || '').trim();
       if (!enteredCdPass) {
         setLoginError(`Vui lòng nhập mật khẩu Chi đoàn ${cls.ten_lop}!`);
         return;
       }
       if (enteredCdPass === '123456' || enteredCdPass.toLowerCase() === cls.ten_lop.toLowerCase()) {
+        clearLoginFailures(cdLockKey);
         createAuthSession('chidoan', cls.id, cls.ten_lop);
         setUserRole('chidoan');
         setCurrentClass(cls);
         setShowLoginModal(false);
         setActiveTab('scores');
         refreshClassDataFromCloud(cls.id);
+        triggerFirstLoginChange(cls);
       } else {
-        setLoginError(`Mật khẩu không chính xác! Nếu chưa đổi mật khẩu, vui lòng thử '123456' hoặc bấm "Kích hoạt lần đầu" để thiết lập.`);
+        const failInfo = recordLoginFailure(cdLockKey);
+        setLoginError(failInfo.locked
+          ? `🔒 Nhập sai quá 5 lần liên tiếp! Tài khoản Chi đoàn ${cls.ten_lop} bị tạm khóa trong ${failInfo.remainingSec} giây.`
+          : `Mật khẩu Chi đoàn ${cls.ten_lop} không chính xác! (Còn ${failInfo.attemptsLeft} lần thử)`);
       }
 
     } else if (loginRoleTab === 'clb') {
@@ -5722,6 +5966,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       const rawTrimmedUser = adminUser.trim().toLowerCase();
       const trimmedUser = (rawTrimmedUser === 'admin' || rawTrimmedUser === 'trolythanhnien') ? 'troly.leminhtrong' : rawTrimmedUser;
       const trimmedPass = adminPass.trim();
+      const bchLockKey = `bch_${trimmedUser || 'unknown'}`;
+      const bchLock = checkLoginLock(bchLockKey);
+      if (bchLock.locked) {
+        setLoginError(`🔒 Tài khoản đang tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau ${bchLock.remainingSec} giây!`);
+        return;
+      }
       let matchedBCH = null;
 
       // 1. Kiểm tra trong Supabase (cả tai_khoan_bch và du_lieu_he_thong)
@@ -5769,7 +6019,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
                 cacLop: found.cac_lop_phu_trach || defaultAcc?.cacLop || []
               };
             } else {
-              setLoginError(`Mật khẩu tài khoản đồng chí ${found.ho_ten} (${found.chuc_vu}) không chính xác!`);
+              const failInfo = recordLoginFailure(bchLockKey);
+              setLoginError(failInfo.locked ? `🔒 Nhập sai quá 5 lần! Tài khoản tạm khóa ${failInfo.remainingSec} giây.` : `Mật khẩu tài khoản đồng chí ${found.ho_ten} (${found.chuc_vu}) không chính xác! (Còn ${failInfo.attemptsLeft} lần thử)`);
               return;
             }
           }
@@ -5806,13 +6057,15 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           if (isBchPassOk2) {
             matchedBCH = { ...found, ...localSaved, ...syncedRemote };
           } else {
-            setLoginError(`Mật khẩu tài khoản đồng chí ${found.hoTen} không chính xác!`);
+            const failInfo = recordLoginFailure(bchLockKey);
+            setLoginError(failInfo.locked ? `🔒 Nhập sai quá 5 lần! Tài khoản tạm khóa ${failInfo.remainingSec} giây.` : `Mật khẩu tài khoản đồng chí ${found.hoTen} không chính xác! (Còn ${failInfo.attemptsLeft} lần thử)`);
             return;
           }
         }
       }
 
       if (matchedBCH) {
+        clearLoginFailures(bchLockKey);
         createAuthSession('admin', matchedBCH.username, matchedBCH.hoTen);
         setUserRole('admin');
         setBchProfile(matchedBCH);
@@ -5827,12 +6080,29 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         } else {
           setActiveTab('review');
         }
+        if (!matchedBCH.daKichHoat) {
+          setProfileForm({
+            hoTen: matchedBCH.hoTen || '',
+            email: matchedBCH.email || '',
+            sdt: matchedBCH.sdt || '',
+            oldPass: '',
+            newPass: '',
+            confirmPass: ''
+          });
+          setProfileMsg({ type: '', text: '' });
+          setMustChangePassword(true);
+          setShowProfileModal(true);
+        }
       } else {
-        setLoginError('Tài khoản hoặc mật khẩu Ban Tổ chức không chính xác! Nếu chưa đổi mật khẩu, đồng chí có thể bấm "Kích hoạt lần đầu" để thiết lập.');
+        const failInfo = recordLoginFailure(bchLockKey);
+        setLoginError(failInfo.locked
+          ? `🔒 Nhập sai quá 5 lần liên tiếp! Tài khoản tạm khóa ${failInfo.remainingSec} giây.`
+          : `Tài khoản hoặc mật khẩu Ban Tổ chức không chính xác! (Còn ${failInfo.attemptsLeft} lần thử)`);
       }
     }  };
 
   const handleLogout = () => {
+    setMustChangePassword(false);
     clearAuthSession();
     try { sessionStorage.removeItem('nct_active_tab_2026_2027'); } catch (e) {}
     setUserRole(null);
@@ -8831,6 +9101,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     newSingleStudentForm,
     nominateSubTab,
     dvUuTuList,
+    nominationCampaigns,
+    nominationEntries,
+    handleSaveNominationCampaign,
+    handleDeleteNominationCampaign,
+    handleSubmitNominationEntries,
+    handleAuditNominationEntry,
+    handleDeleteNominationEntry,
+    handleAdmitDoanVienFromCampaign,
     handleAddDvUuTu,
     handleDeleteDvUuTu,
     partyNomineesList,
@@ -9035,6 +9313,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     showPickMasterMemberModal,
     showPrizeModal,
     showProfileModal,
+    mustChangePassword,
+    setMustChangePassword,
     showReportSessionModal,
     showResetModal,
     showResultModal,

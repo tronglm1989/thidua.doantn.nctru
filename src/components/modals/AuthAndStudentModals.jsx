@@ -1,26 +1,213 @@
 import React, { useState } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
-import { CRITERIA_GROUPS, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
+import { ACTIVITY_REG_TEMPLATES, CRITERIA_GROUPS, DEFAULT_ACTIVITY_REG_CONFIG, DEFAULT_CRITERIA } from '../../data/criteriaAndYears';
 
 export default function AuthAndStudentModals({ ctx }) {
   const {
-    adminResetMsg, adminSelectedClbId, bchProfile, fetchClassStudentsFromCloud, isLoadingClassStudents, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, getLiveClassOrg, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
+    adminResetMsg, adminSelectedClbId, bchProfile, handleLogout, mustChangePassword, fetchClassStudentsFromCloud, isLoadingClassStudents, clbMembers, contactTargetClass, currentClass, currentClb, editActForm, editClbInfoForm, editGvcnForm, handleAdminConfirmReset, handleBulkSetDoanVienForClass, handleConfirmPickMasterMembers, handleCreateActivitySubmit, handleDeleteActivity, handleEditActivitySubmit, handleLogoFileUpload, handleSaveActivityResults, getLiveClassOrg, handleSaveClbInfo, handleSaveGvcn, handleSaveProfile, handleToggleStudentDoanVien, handleTransferStudent, masterStudents, newActForm, newAdminAssignedPass, pickMemberClassFilter, pickMemberNongCot, pickMemberSearch, pickMemberSelectedIds, profileForm, profileMsg, resetTarget, resultActTarget, resultFilterGrade, resultFormMap, resultMsg, setEditActForm, setEditClbInfoForm, setEditGvcnForm, setNewActForm, setNewAdminAssignedPass, setPickMemberClassFilter, setPickMemberNongCot, setPickMemberSearch, setPickMemberSelectedIds, setProfileForm, setResultFilterGrade, setResultFormMap, setShowContactModal, setShowCreateActModal, setShowEditActModal, setShowEditClbInfoModal, setShowEditGvcnModal, setShowPickMasterMemberModal, setShowProfileModal, setShowResetModal, setShowResultModal, setShowTickDoanVienModal, setShowTransferStudentModal, setTickDvSearch, setTransferTargetClassId, showContactModal, showCreateActModal, showEditActModal, showEditClbInfoModal, showEditGvcnModal, showPickMasterMemberModal, showProfileModal, showResetModal, showResultModal, showTickDoanVienModal, showTransferStudentModal, tickDoanVienTargetClassId, tickDvSearch, transferStudentTarget, transferTargetClassId, userRole
   } = ctx;
 
   const [tickDvStatusFilter, setTickDvStatusFilter] = useState('all');
+
+  const renderRegConfigEditor = (formState, setFormState) => {
+    const cfg = formState.regConfig || { ...DEFAULT_ACTIVITY_REG_CONFIG, customFields: [] };
+    const updateCfg = (patch) => {
+      setFormState(prev => ({
+        ...prev,
+        regConfig: { ...(prev.regConfig || DEFAULT_ACTIVITY_REG_CONFIG), ...patch }
+      }));
+    };
+    const fields = Array.isArray(cfg.customFields) ? cfg.customFields : [];
+
+    return (
+      <div style={{ marginBottom: '16px', background: '#fefce8', border: '1.5px solid #fde047', borderRadius: '8px', padding: '12px' }}>
+        <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#854d0e', marginBottom: '6px' }}>
+          📋 Chọn nhanh Mẫu cấu hình yêu cầu đăng ký cho Chi đoàn:
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+          {ACTIVITY_REG_TEMPLATES.map(tpl => {
+            const active = cfg.templateId === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                title={tpl.desc}
+                onClick={() => updateCfg(JSON.parse(JSON.stringify(tpl.config)))}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  border: active ? '2px solid #005baa' : '1px solid #cbd5e1',
+                  background: active ? '#dbeafe' : '#fff',
+                  color: active ? '#005baa' : '#334155'
+                }}
+              >
+                {tpl.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px', fontSize: '12px' }}>
+          <div>
+            <label style={{ display: 'block', fontWeight: 'bold', color: '#334155', marginBottom: '3px' }}>Chọn danh sách học sinh:</label>
+            <select
+              value={cfg.rosterMode || 'optional'}
+              onChange={(e) => updateCfg({ rosterMode: e.target.value })}
+              style={{ width: '100%', padding: '6px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#fff' }}
+            >
+              <option value="required">Bắt buộc chọn DS học sinh</option>
+              <option value="optional">Tùy chọn (có thể chỉ nhập SL)</option>
+              <option value="hidden">Ẩn khung chọn HS (chỉ nhập SL)</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 'bold', color: '#334155', marginBottom: '3px' }}>Nộp Link Google Drive:</label>
+            <select
+              value={cfg.driveMode || 'optional'}
+              onChange={(e) => updateCfg({ driveMode: e.target.value })}
+              style={{ width: '100%', padding: '6px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#fff' }}
+            >
+              <option value="required">Bắt buộc nộp Link Drive</option>
+              <option value="optional">Không bắt buộc (tùy chọn)</option>
+              <option value="hidden">Ẩn mục nộp Link Drive</option>
+            </select>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginBottom: '10px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 'bold', color: '#1d4ed8', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={cfg.allowLienMinh !== false}
+              onChange={(e) => updateCfg({ allowLienMinh: e.target.checked })}
+            />
+            <span>🤝 Cho phép đăng ký ghép Đội Liên minh</span>
+          </label>
+        </div>
+
+        {(cfg.driveMode || 'optional') !== 'hidden' && (
+          <div style={{ marginBottom: '10px' }}>
+            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 'bold', color: '#334155', marginBottom: '3px' }}>
+              Nhãn hướng dẫn ô Link Drive:
+            </label>
+            <input
+              type="text"
+              value={cfg.driveLabel || ''}
+              onChange={(e) => updateCfg({ driveLabel: e.target.value })}
+              placeholder="Ví dụ: Link nhạc nền (.mp3) & Kịch bản..."
+              style={{ width: '100%', padding: '6px 8px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+            />
+          </div>
+        )}
+
+        <div style={{ borderTop: '1px dashed #eab308', paddingTop: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#854d0e' }}>
+              ✏️ Các ô thông tin riêng ({fields.length} câu hỏi):
+            </span>
+            <button
+              type="button"
+              onClick={() => updateCfg({
+                customFields: [...fields, { id: 'f_' + Date.now(), label: '', type: 'text', required: false, options: '', placeholder: '' }]
+              })}
+              style={{ background: '#005baa', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+            >
+              + Thêm câu hỏi riêng
+            </button>
+          </div>
+          {fields.length === 0 ? (
+            <div style={{ fontSize: '11.5px', color: '#64748b', fontStyle: 'italic' }}>
+              Chưa có câu hỏi riêng nào. Bấm 1 mẫu bên trên hoặc bấm "+ Thêm câu hỏi riêng".
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {fields.map((fld, idx) => (
+                <div key={fld.id || idx} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '7px' }}>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      placeholder="Tên câu hỏi (VD: Tên tiết mục...)"
+                      value={fld.label}
+                      onChange={(e) => {
+                        const next = fields.map((x, i) => i === idx ? { ...x, label: e.target.value } : x);
+                        updateCfg({ customFields: next });
+                      }}
+                      style={{ flex: '1 1 180px', padding: '5px 7px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                    />
+                    <select
+                      value={fld.type || 'text'}
+                      onChange={(e) => {
+                        const next = fields.map((x, i) => i === idx ? { ...x, type: e.target.value } : x);
+                        updateCfg({ customFields: next });
+                      }}
+                      style={{ padding: '5px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '11.5px' }}
+                    >
+                      <option value="text">Chữ ngắn</option>
+                      <option value="number">Số</option>
+                      <option value="select">Danh sách chọn</option>
+                    </select>
+                    <label style={{ fontSize: '11.5px', display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fld.required)}
+                        onChange={(e) => {
+                          const next = fields.map((x, i) => i === idx ? { ...x, required: e.target.checked } : x);
+                          updateCfg({ customFields: next });
+                        }}
+                      />
+                      <span>Bắt buộc</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => updateCfg({ customFields: fields.filter((_, i) => i !== idx) })}
+                      style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  {fld.type === 'select' && (
+                    <input
+                      type="text"
+                      placeholder="Các lựa chọn cách nhau dấu phẩy (VD: Đơn ca, Tốp ca, Múa)"
+                      value={fld.options || ''}
+                      onChange={(e) => {
+                        const next = fields.map((x, i) => i === idx ? { ...x, options: e.target.value } : x);
+                        updateCfg({ customFields: next });
+                      }}
+                      style={{ width: '100%', marginTop: '5px', padding: '5px 7px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '11.5px', boxSizing: 'border-box' }}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
       {showProfileModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1050, padding: '20px' }}>
           <div style={{ background: '#fff', width: '100%', maxWidth: '440px', borderRadius: '12px', padding: '26px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.25)', position: 'relative' }}>
-            <button onClick={() => setShowProfileModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
-              ✕
-            </button>
+            {!mustChangePassword && (
+              <button onClick={() => setShowProfileModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>
+                ✕
+              </button>
+            )}
 
             <h3 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '18px', textAlign: 'center' }}>
-              HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU
+              {mustChangePassword ? '🔒 ĐỔI MẬT KHẨU LẦN ĐẦU (BẮT BUỘC)' : 'HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU'}
             </h3>
+            {mustChangePassword && (
+              <div style={{ background: '#fff7ed', border: '1.5px solid #fb923c', color: '#9a3412', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', marginBottom: '12px', lineHeight: 1.45 }}>
+                <strong>⚠️ Yêu cầu bảo mật:</strong> Tài khoản đang sử dụng mật khẩu khởi tạo. Vui lòng thiết lập <strong>mật khẩu mới</strong> (tối thiểu 6 ký tự, khác mật khẩu mặc định) để kích hoạt và tiếp tục sử dụng hệ thống.
+              </div>
+            )}
             <p style={{ fontSize: '13px', color: '#64748b', textAlign: 'center', margin: '0 0 18px' }}>
               {userRole === 'admin' ? `Cán bộ: ${bchProfile?.hoTen} (${bchProfile?.chucVu})` : userRole === 'clb' ? `Tài khoản: Ban Chủ nhiệm ${currentClb?.ten}` : `Chi đoàn: ${currentClass?.ten_lop}`}
             </p>
@@ -68,48 +255,69 @@ export default function AuthAndStudentModals({ ctx }) {
               </div>
 
               <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px', marginBottom: '12px' }}>
-                <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0284c7', marginBottom: '8px' }}>THAY ĐỔI MẬT KHẨU (Bỏ trống nếu không đổi)</div>
-
-                <div style={{ marginBottom: '10px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu hiện tại:</label>
-                  <input id="nct_authandstudentmodals_input_4" name="nct_authandstudentmodals_input_4"
-                    type="password"
-                    value={profileForm.oldPass}
-                    onChange={(e) => setProfileForm({ ...profileForm, oldPass: e.target.value })}
-                    placeholder="Nhập mật khẩu đang dùng"
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                <div style={{ fontSize: '12px', fontWeight: 'bold', color: mustChangePassword ? '#b91c1c' : '#0284c7', marginBottom: '8px' }}>
+                  {mustChangePassword ? 'THIẾT LẬP MẬT KHẨU MỚI (BẮT BUỘC *)' : 'THAY ĐỔI MẬT KHẨU (Bỏ trống nếu không đổi)'}
                 </div>
 
+                {!mustChangePassword && (
+                  <div style={{ marginBottom: '10px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu hiện tại:</label>
+                    <input id="nct_authandstudentmodals_input_4" name="nct_authandstudentmodals_input_4"
+                      type="password"
+                      value={profileForm.oldPass}
+                      onChange={(e) => setProfileForm({ ...profileForm, oldPass: e.target.value })}
+                      placeholder="Nhập mật khẩu đang dùng"
+                      style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                )}
+
                 <div style={{ marginBottom: '10px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Mật khẩu mới (tối thiểu 6 ký tự):</label>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px', fontWeight: mustChangePassword ? 'bold' : 'normal' }}>
+                    Mật khẩu mới (tối thiểu 6 ký tự):{mustChangePassword ? ' *' : ''}
+                  </label>
                   <input id="nct_authandstudentmodals_input_5" name="nct_authandstudentmodals_input_5"
                     type="password"
+                    required={Boolean(mustChangePassword)}
                     value={profileForm.newPass}
                     onChange={(e) => setProfileForm({ ...profileForm, newPass: e.target.value })}
-                    placeholder="Mật khẩu mới"
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    placeholder="Nhập mật khẩu mới an toàn..."
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: mustChangePassword ? '1.5px solid #0284c7' : '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
 
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px' }}>Xác nhận mật khẩu mới:</label>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '3px', fontWeight: mustChangePassword ? 'bold' : 'normal' }}>
+                    Xác nhận mật khẩu mới:{mustChangePassword ? ' *' : ''}
+                  </label>
                   <input id="nct_authandstudentmodals_input_6" name="nct_authandstudentmodals_input_6"
                     type="password"
+                    required={Boolean(mustChangePassword)}
                     value={profileForm.confirmPass}
                     onChange={(e) => setProfileForm({ ...profileForm, confirmPass: e.target.value })}
                     placeholder="Nhập lại mật khẩu mới"
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: mustChangePassword ? '1.5px solid #0284c7' : '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
-              <button
-                type="submit"
-                style={{ width: '100%', padding: '10px', background: '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
-              >
-                💾 Lưu Thay Đổi
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {mustChangePassword && handleLogout && (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    style={{ padding: '10px 14px', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                  >
+                    Đăng xuất
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  style={{ flex: 1, padding: '10px', background: mustChangePassword ? '#16a34a' : '#005baa', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
+                >
+                  {mustChangePassword ? '🔒 Xác Nhận Đổi Mật Khẩu & Vào Hệ Thống' : '💾 Lưu Thay Đổi'}
+                </button>
+              </div>
             </form>
           </div>
         </div>
@@ -868,6 +1076,8 @@ export default function AuthAndStudentModals({ ctx }) {
                 )}
               </div>
 
+              {renderRegConfigEditor(newActForm, setNewActForm)}
+
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Mô tả chi tiết thể lệ & yêu cầu:</label>
                 <textarea id="nct_authandstudentmodals_textarea_30" name="nct_authandstudentmodals_textarea_30"
@@ -1229,6 +1439,8 @@ export default function AuthAndStudentModals({ ctx }) {
                   </div>
                 )}
               </div>
+
+              {renderRegConfigEditor(editActForm, setEditActForm)}
 
               {/* Mô tả */}
               <div style={{ marginBottom: '18px' }}>

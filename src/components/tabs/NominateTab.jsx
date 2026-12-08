@@ -4,7 +4,7 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
 
   const [dvHoTen, setDvHoTen] = useState('');
@@ -12,6 +12,30 @@ export default function NominateTab({ ctx }) {
   const [dvMultiMode, setDvMultiMode] = useState(false);
   const [dvSelectedIds, setDvSelectedIds] = useState([]);
   const [dvMultiSearch, setDvMultiSearch] = useState('');
+  const [selectedCampId, setSelectedCampId] = useState(null);
+  const [showCreateCampForm, setShowCreateCampForm] = useState(false);
+  const [campForm, setCampForm] = useState({
+    ten: '',
+    loaiMau: 'cam_tinh_doan',
+    tieuChiLienKet: 'IV.3',
+    doiTuongLoc: 'chua_dv',
+    gioiHanMoiLop: 0,
+    yeuCauDuyet: true,
+    yeuCauMinhChung: false,
+    hanChot: '',
+    moTa: '',
+    customColumns: [
+      { id: 'rl', label: 'Xếp loại Rèn luyện', type: 'select', options: 'Tốt, Khá, Đạt', required: true },
+      { id: 'ht', label: 'Xếp loại Học tập', type: 'select', options: 'Tốt, Khá, Đạt', required: true },
+      { id: 'nx', label: 'Nhận xét của GVCN', type: 'text', options: '', required: false }
+    ]
+  });
+  const [campPickIds, setCampPickIds] = useState([]);
+  const [campPickSearch, setCampPickSearch] = useState('');
+  const [campEntryValues, setCampEntryValues] = useState({});
+  const [campEntryLinks, setCampEntryLinks] = useState({});
+  const [campAdminGradeFilter, setCampAdminGradeFilter] = useState('all');
+  const [campAdminStatusFilter, setCampAdminStatusFilter] = useState('all');
 
   return (
     <>
@@ -86,7 +110,7 @@ export default function NominateTab({ ctx }) {
                 </div>
 
                 {/* THANH ĐIỀU HƯỚNG 4 PHÂN HỆ NGHIỆP VỤ DẠNG LƯỚI TRỰC QUAN 100% (KHÔNG CUỘN NGANG) */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
                   <button
                     type="button"
                     onClick={() => setNominateSubTab('class_monthly')}
@@ -132,6 +156,18 @@ export default function NominateTab({ ctx }) {
                     <div>
                       <div style={{ fontSize: '13px', fontWeight: 'bold' }}>04. Nhận Thức Đảng & ĐV Ưu Tú</div>
                       <div style={{ fontSize: '11px', color: '#dc2626' }}>Phát triển Đảng & Đoàn viên ưu tú</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setNominateSubTab('campaigns')}
+                    style={{ padding: '12px 14px', borderRadius: '8px', border: nominateSubTab === 'campaigns' ? '2px solid #7c3aed' : '1.5px solid #ddd6fe', background: nominateSubTab === 'campaigns' ? '#f5f3ff' : '#fff', color: nominateSubTab === 'campaigns' ? '#6d28d9' : '#5b21b6', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: nominateSubTab === 'campaigns' ? '0 2px 6px rgba(124,58,237,0.2)' : 'none' }}
+                  >
+                    <span style={{ fontSize: '22px' }}>📋</span>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>05. Đợt Đề Cử & Nộp Danh Sách</div>
+                      <div style={{ fontSize: '11px', color: '#7c3aed' }}>Cảm tình Đoàn, Quà Tết, Học bổng ({(nominationCampaigns || []).filter(c => !c.namHoc || c.namHoc === selectedAcademicYear).length} đợt)</div>
                     </div>
                   </button>
                 </div>
@@ -1154,6 +1190,647 @@ export default function NominateTab({ ctx }) {
                                       </div>
                 </div>
               )}
+
+              {/* PHÂN HỆ 5: ĐỢT ĐỀ CỬ & NỘP DANH SÁCH (3 MẪU CHUẨN + MẪU TỰ DO CỘT ĐỘNG) */}
+              {nominateSubTab === 'campaigns' && (() => {
+                const yearCampaigns = (nominationCampaigns || []).filter(c => !c.namHoc || c.namHoc === selectedAcademicYear);
+                const activeCamp = yearCampaigns.find(c => String(c.id) === String(selectedCampId)) || yearCampaigns[0] || null;
+                const applyCampaignPreset = (presetKey) => {
+                  if (presetKey === 'cam_tinh_doan') {
+                    setCampForm({
+                      ten: 'Đăng ký lớp học Cảm tình Đoàn đợt ...',
+                      loaiMau: 'cam_tinh_doan',
+                      tieuChiLienKet: 'IV.3',
+                      doiTuongLoc: 'chua_dv',
+                      gioiHanMoiLop: 0,
+                      yeuCauDuyet: true,
+                      yeuCauMinhChung: false,
+                      hanChot: '',
+                      moTa: 'Các Chi đoàn lập danh sách thanh niên ưu tú đủ điều kiện (chưa là Đoàn viên) đăng ký tham gia lớp Cảm tình Đoàn.',
+                      customColumns: [
+                        { id: 'rl', label: 'Xếp loại Rèn luyện', type: 'select', options: 'Tốt, Khá, Đạt', required: true },
+                        { id: 'ht', label: 'Xếp loại Học tập', type: 'select', options: 'Tốt, Khá, Đạt', required: true },
+                        { id: 'nx', label: 'Nhận xét của GVCN', type: 'text', options: '', required: false }
+                      ]
+                    });
+                  } else if (presetKey === 'qua_tet') {
+                    setCampForm({
+                      ten: 'Đề cử học sinh nhận Quà Tết / Hỗ trợ khó khăn',
+                      loaiMau: 'qua_tet',
+                      tieuChiLienKet: 'II.5',
+                      doiTuongLoc: 'tat_ca',
+                      gioiHanMoiLop: 2,
+                      yeuCauDuyet: true,
+                      yeuCauMinhChung: true,
+                      hanChot: '',
+                      moTa: 'Mỗi Chi đoàn đề cử tối đa 02 học sinh có hoàn cảnh khó khăn, vươn lên trong học tập kèm link ảnh/đơn xác nhận.',
+                      customColumns: [
+                        { id: 'hc', label: 'Diện hoàn cảnh', type: 'select', options: 'Hộ nghèo, Cận nghèo, Mồ côi, Khó khăn đột xuất, Khác', required: true },
+                        { id: 'sdt', label: 'SĐT liên hệ (PH/HS)', type: 'text', options: '', required: true },
+                        { id: 'gc', label: 'Mô tả hoàn cảnh cụ thể', type: 'text', options: '', required: true }
+                      ]
+                    });
+                  } else if (presetKey === 'hoc_bong') {
+                    setCampForm({
+                      ten: 'Đề cử học sinh nhận Học bổng khuyến học',
+                      loaiMau: 'hoc_bong',
+                      tieuChiLienKet: 'II.5',
+                      doiTuongLoc: 'tat_ca',
+                      gioiHanMoiLop: 2,
+                      yeuCauDuyet: true,
+                      yeuCauMinhChung: true,
+                      hanChot: '',
+                      moTa: 'Chi đoàn đề cử học sinh đạt thành tích cao vượt khó kèm link minh chứng học bạ/giấy khen.',
+                      customColumns: [
+                        { id: 'dtb', label: 'Điểm TB học kỳ', type: 'number', options: '', required: true },
+                        { id: 'tt', label: 'Thành tích nổi bật', type: 'text', options: '', required: true },
+                        { id: 'hc', label: 'Hoàn cảnh gia đình', type: 'text', options: '', required: false }
+                      ]
+                    });
+                  } else {
+                    setCampForm({
+                      ten: '',
+                      loaiMau: 'tu_do',
+                      tieuChiLienKet: '',
+                      doiTuongLoc: 'tat_ca',
+                      gioiHanMoiLop: 0,
+                      yeuCauDuyet: false,
+                      yeuCauMinhChung: false,
+                      hanChot: '',
+                      moTa: 'Chi đoàn chọn danh sách học sinh và điền các cột thông tin bên dưới.',
+                      customColumns: [
+                        { id: 'col_1', label: 'Thông tin bổ sung', type: 'text', options: '', required: false }
+                      ]
+                    });
+                  }
+                };
+
+                const campEntries = activeCamp
+                  ? (nominationEntries || []).filter(e => String(e.campaignId) === String(activeCamp.id))
+                  : [];
+
+                const exportCampaignExcel = () => {
+                  if (!activeCamp) return;
+                  const cols = activeCamp.customColumns || [];
+                  const headers = ['STT', 'Khoi', 'Chi_Doan', 'Ho_Va_Ten', 'Ngay_Sinh', 'Gioi_Tinh', 'Doan_Vien', ...cols.map(c => `"${c.label.replace(/"/g, '""')}"`), 'Link_Minh_Chung', 'Trang_Thai', 'Ngay_Nop'];
+                  const statusLabelMap = { cho_duyet: 'Chờ duyệt', da_duyet: 'Đã duyệt', du_phong: 'Dự phòng', tu_choi: 'Từ chối' };
+                  const rows = campEntries.map((en, idx) => [
+                    idx + 1,
+                    en.khoi || '',
+                    en.tenLop || '',
+                    `"${(en.hoTen || '').replace(/"/g, '""')}"`,
+                    en.ngaySinh || '',
+                    en.gioiTinh || '',
+                    en.laDoanVien ? 'Đoàn viên' : 'Thanh niên',
+                    ...cols.map(c => `"${String(en.customData?.[c.id] ?? '').replace(/"/g, '""')}"`),
+                    `"${(en.linkMinhChung || '').replace(/"/g, '""')}"`,
+                    `"${statusLabelMap[en.trangThai] || en.trangThai || ''}"`,
+                    en.ngayNop || ''
+                  ]);
+                  const csv = "\ufeff" + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `Danh_Sach_${(activeCamp.ten || 'De_Cu').replace(/[^a-zA-Z0-9_\u00C0-\u1EF9]+/g, '_')}.csv`;
+                  a.click();
+                };
+
+                return (
+                  <div>
+                    {/* Thanh điều khiển Đợt Đề Cử */}
+                    <div style={{ background: '#fff', border: '1.5px solid #ddd6fe', borderRadius: '12px', padding: '18px 20px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(124,58,237,0.06)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: showCreateCampForm ? '16px' : '10px' }}>
+                        <div>
+                          <h3 style={{ margin: 0, color: '#6d28d9', fontSize: '17px', fontWeight: '800' }}>
+                            📋 QUẢN LÝ ĐỢT ĐỀ CỬ & NỘP DANH SÁCH HỌC SINH
+                          </h3>
+                          <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+                            Tạo và tiếp nhận danh sách Cảm tình Đoàn, Quà Tết, Học bổng hoặc các đợt nộp danh sách tùy chỉnh cột động.
+                          </div>
+                        </div>
+                        {userRole === 'admin' && (
+                          <button
+                            type="button"
+                            onClick={() => setShowCreateCampForm(prev => !prev)}
+                            style={{ background: showCreateCampForm ? '#f1f5f9' : '#7c3aed', color: showCreateCampForm ? '#475569' : '#fff', border: 'none', padding: '9px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                          >
+                            {showCreateCampForm ? '✕ Đóng biểu mẫu tạo đợt' : '➕ Tạo Đợt Nộp Danh Sách Mới'}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Form Admin tạo đợt mới */}
+                      {userRole === 'admin' && showCreateCampForm && (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            if (!campForm.ten.trim()) return;
+                            const newId = Date.now();
+                            handleSaveNominationCampaign({ ...campForm, id: newId, ten: campForm.ten.trim() });
+                            setSelectedCampId(newId);
+                            setShowCreateCampForm(false);
+                            alert('✓ Đã tạo và mở đợt nộp danh sách mới thành công!');
+                          }}
+                          style={{ background: '#faf5ff', border: '1.5px solid #c4b5fd', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}
+                        >
+                          <div style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#5b21b6', marginBottom: '8px' }}>
+                            ⚡ Chọn nhanh Mẫu Đợt Nộp Danh Sách:
+                          </div>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+                            {[
+                              { id: 'cam_tinh_doan', label: '🎓 Cảm tình Đoàn (IV.3)' },
+                              { id: 'qua_tet', label: '🎁 Quà Tết / Hỗ trợ (II.5)' },
+                              { id: 'hoc_bong', label: '🏅 Đề cử Học bổng (II.5)' },
+                              { id: 'tu_do', label: '➕ Mẫu Tự Do (Tùy chỉnh cột)' }
+                            ].map(p => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => applyCampaignPreset(p.id)}
+                                style={{
+                                  padding: '6px 12px',
+                                  borderRadius: '6px',
+                                  border: campForm.loaiMau === p.id ? '2px solid #6d28d9' : '1px solid #cbd5e1',
+                                  background: campForm.loaiMau === p.id ? '#ede9fe' : '#fff',
+                                  color: campForm.loaiMau === p.id ? '#5b21b6' : '#334155',
+                                  fontWeight: 'bold',
+                                  fontSize: '12px',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                {p.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '10px', marginBottom: '10px' }}>
+                            <div>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '3px' }}>Tên đợt đề cử / nộp danh sách: *</label>
+                              <input type="text" required value={campForm.ten} onChange={e => setCampForm({ ...campForm, ten: e.target.value })} placeholder="VD: Đề cử học bổng đợt 1..." style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                            </div>
+                            <div>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '3px' }}>Lọc học sinh:</label>
+                              <select value={campForm.doiTuongLoc} onChange={e => setCampForm({ ...campForm, doiTuongLoc: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}>
+                                <option value="tat_ca">Tất cả HS lớp</option>
+                                <option value="chi_dv">Chỉ Đoàn viên</option>
+                                <option value="chua_dv">Chỉ HS chưa là ĐV</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '3px' }}>Giới hạn tối đa / lớp (0 = KGH):</label>
+                              <input type="number" min="0" max="55" value={campForm.gioiHanMoiLop} onChange={e => setCampForm({ ...campForm, gioiHanMoiLop: parseInt(e.target.value, 10) || 0 })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '10px', alignItems: 'center' }}>
+                            <div>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '3px' }}>Hạn chót nộp:</label>
+                              <input type="date" value={campForm.hanChot} onChange={e => setCampForm({ ...campForm, hanChot: e.target.value })} style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                            </div>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer', marginTop: '16px' }}>
+                              <input type="checkbox" checked={Boolean(campForm.yeuCauDuyet)} onChange={e => setCampForm({ ...campForm, yeuCauDuyet: e.target.checked })} />
+                              <span>Chờ Admin duyệt từng học sinh</span>
+                            </label>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer', marginTop: '16px' }}>
+                              <input type="checkbox" checked={Boolean(campForm.yeuCauMinhChung)} onChange={e => setCampForm({ ...campForm, yeuCauMinhChung: e.target.checked })} />
+                              <span>Bắt buộc Link Drive minh chứng</span>
+                            </label>
+                          </div>
+
+                          <div style={{ marginBottom: '10px' }}>
+                            <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '3px' }}>Hướng dẫn / Tiêu chuẩn nộp:</label>
+                            <textarea rows="2" value={campForm.moTa} onChange={e => setCampForm({ ...campForm, moTa: e.target.value })} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }} />
+                          </div>
+
+                          {/* Tùy chỉnh cột thông tin động cho từng học sinh */}
+                          <div style={{ background: '#fff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px 12px', marginBottom: '12px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#5b21b6' }}>🧩 Các cột thông tin đi kèm từng học sinh ({(campForm.customColumns || []).length} cột):</span>
+                              <button
+                                type="button"
+                                onClick={() => setCampForm(prev => ({
+                                  ...prev,
+                                  customColumns: [...(prev.customColumns || []), { id: 'col_' + Date.now(), label: '', type: 'text', options: '', required: false }]
+                                }))}
+                                style={{ background: '#ede9fe', color: '#5b21b6', border: '1px solid #c4b5fd', padding: '4px 10px', borderRadius: '5px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                              >
+                                + Thêm cột
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              {(campForm.customColumns || []).map((col, cIdx) => (
+                                <div key={col.id} style={{ display: 'grid', gridTemplateColumns: '1.6fr 0.9fr 1.4fr auto auto', gap: '6px', alignItems: 'center' }}>
+                                  <input
+                                    type="text"
+                                    placeholder="Tên cột (VD: Size áo, Hoàn cảnh...)"
+                                    value={col.label}
+                                    onChange={e => {
+                                      const next = [...campForm.customColumns];
+                                      next[cIdx] = { ...col, label: e.target.value };
+                                      setCampForm({ ...campForm, customColumns: next });
+                                    }}
+                                    style={{ padding: '5px 8px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                                  />
+                                  <select
+                                    value={col.type}
+                                    onChange={e => {
+                                      const next = [...campForm.customColumns];
+                                      next[cIdx] = { ...col, type: e.target.value };
+                                      setCampForm({ ...campForm, customColumns: next });
+                                    }}
+                                    style={{ padding: '5px 6px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#fff' }}
+                                  >
+                                    <option value="text">Chữ ngắn</option>
+                                    <option value="number">Số</option>
+                                    <option value="select">Danh sách chọn</option>
+                                    <option value="link">Link URL</option>
+                                  </select>
+                                  <input
+                                    type="text"
+                                    disabled={col.type !== 'select'}
+                                    placeholder={col.type === 'select' ? 'Các lựa chọn (cách dấu phẩy)' : '—'}
+                                    value={col.options || ''}
+                                    onChange={e => {
+                                      const next = [...campForm.customColumns];
+                                      next[cIdx] = { ...col, options: e.target.value };
+                                      setCampForm({ ...campForm, customColumns: next });
+                                    }}
+                                    style={{ padding: '5px 8px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', background: col.type === 'select' ? '#fff' : '#f1f5f9' }}
+                                  />
+                                  <label style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}>
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(col.required)}
+                                      onChange={e => {
+                                        const next = [...campForm.customColumns];
+                                        next[cIdx] = { ...col, required: e.target.checked };
+                                        setCampForm({ ...campForm, customColumns: next });
+                                      }}
+                                    />
+                                    <span>Bắt buộc</span>
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => setCampForm(prev => ({ ...prev, customColumns: prev.customColumns.filter((_, i) => i !== cIdx) }))}
+                                    style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '11px', fontWeight: 'bold' }}
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <button type="submit" style={{ width: '100%', padding: '10px', background: '#6d28d9', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13.5px', cursor: 'pointer' }}>
+                            💾 Lưu & Mở Đợt Nộp Danh Sách
+                          </button>
+                        </form>
+                      )}
+
+                      {/* Danh sách chọn đợt */}
+                      {yearCampaigns.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '24px', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1', color: '#64748b', fontSize: '13px' }}>
+                          Hiện chưa có đợt đề cử / nộp danh sách nào được mở. {userRole === 'admin' ? 'Bấm "➕ Tạo Đợt Nộp Danh Sách Mới" để khởi tạo.' : ''}
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
+                          {yearCampaigns.map(c => {
+                            const isActive = activeCamp && String(activeCamp.id) === String(c.id);
+                            const cnt = (nominationEntries || []).filter(e => String(e.campaignId) === String(c.id)).length;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => { setSelectedCampId(c.id); setCampPickIds([]); setCampEntryValues({}); setCampEntryLinks({}); }}
+                                style={{
+                                  padding: '9px 14px',
+                                  borderRadius: '8px',
+                                  border: isActive ? '2px solid #6d28d9' : '1px solid #cbd5e1',
+                                  background: isActive ? '#f5f3ff' : '#fff',
+                                  color: isActive ? '#5b21b6' : '#334155',
+                                  fontWeight: 'bold',
+                                  fontSize: '12.5px',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                  textAlign: 'left'
+                                }}
+                              >
+                                <div>{c.ten}</div>
+                                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal', marginTop: '2px' }}>
+                                  {cnt} hồ sơ đã nộp{c.hanChot ? ` • Hạn: ${c.hanChot}` : ''}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Chi tiết đợt đang chọn */}
+                    {activeCamp && (
+                      <div style={{ display: 'grid', gridTemplateColumns: userRole === 'chidoan' ? '1.15fr 1fr' : '1fr', gap: '18px' }}>
+                        {/* Khối Chi đoàn nộp danh sách */}
+                        {userRole === 'chidoan' && currentClass && (() => {
+                          const myEntries = campEntries.filter(e => String(e.lopId) === String(currentClass.id));
+                          const classStudents = (masterStudents || []).filter(s => {
+                            if (String(s.lopId) !== String(currentClass.id)) return false;
+                            if (activeCamp.doiTuongLoc === 'chi_dv') return Boolean(s.laDoanVien);
+                            if (activeCamp.doiTuongLoc === 'chua_dv') return !s.laDoanVien;
+                            return true;
+                          });
+                          const filteredStu = classStudents.filter(s => !campPickSearch.trim() || s.hoTen.toLowerCase().includes(campPickSearch.trim().toLowerCase()));
+                          const pickedStudents = classStudents.filter(s => campPickIds.includes(s.id));
+                          const maxPerClass = Number(activeCamp.gioiHanMoiLop) || 0;
+
+                          return (
+                            <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: '12px', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                              <h4 style={{ margin: '0 0 6px', color: '#005baa', fontSize: '15.5px' }}>
+                                ✍️ CHI ĐOÀN {currentClass.ten_lop} NỘP DANH SÁCH
+                              </h4>
+                              <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: '#475569', lineHeight: 1.45 }}>{activeCamp.moTa}</p>
+                              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', fontSize: '11.5px' }}>
+                                <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '5px', fontWeight: 'bold' }}>
+                                  Đối tượng: {activeCamp.doiTuongLoc === 'chi_dv' ? 'Chỉ Đoàn viên' : (activeCamp.doiTuongLoc === 'chua_dv' ? 'Chỉ HS chưa là ĐV' : 'Tất cả HS lớp')}
+                                </span>
+                                <span style={{ background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '5px', fontWeight: 'bold' }}>
+                                  Chỉ tiêu: {maxPerClass > 0 ? `Tối đa ${maxPerClass} HS/lớp (Đã nộp ${myEntries.length})` : 'Không giới hạn'}
+                                </span>
+                              </div>
+
+                              <input
+                                type="text"
+                                placeholder="🔍 Tìm nhanh tên học sinh trong lớp..."
+                                value={campPickSearch}
+                                onChange={e => setCampPickSearch(e.target.value)}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', marginBottom: '8px', boxSizing: 'border-box' }}
+                              />
+                              <div style={{ maxHeight: '165px', overflowY: 'auto', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '6px', background: '#f8fafc', marginBottom: '12px' }}>
+                                {filteredStu.length === 0 ? (
+                                  <div style={{ fontSize: '12px', color: '#64748b', padding: '8px' }}>Không có học sinh phù hợp điều kiện lọc.</div>
+                                ) : filteredStu.map(stu => {
+                                  const checked = campPickIds.includes(stu.id);
+                                  const alreadySubmitted = myEntries.some(e => String(e.studentId) === String(stu.id) || String(e.hoTen).toLowerCase() === String(stu.hoTen).toLowerCase());
+                                  return (
+                                    <label key={stu.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 6px', borderRadius: '4px', cursor: alreadySubmitted ? 'not-allowed' : 'pointer', background: checked ? '#ede9fe' : 'transparent', opacity: alreadySubmitted ? 0.55 : 1, fontSize: '12.5px' }}>
+                                      <input
+                                        type="checkbox"
+                                        disabled={alreadySubmitted}
+                                        checked={checked}
+                                        onChange={() => {
+                                          if (!checked && maxPerClass > 0 && myEntries.length + campPickIds.length >= maxPerClass) {
+                                            alert(`⚠️ Đợt này giới hạn tối đa ${maxPerClass} học sinh mỗi lớp!`);
+                                            return;
+                                          }
+                                          setCampPickIds(prev => checked ? prev.filter(id => id !== stu.id) : [...prev, stu.id]);
+                                        }}
+                                      />
+                                      <span style={{ fontWeight: checked ? 'bold' : 'normal' }}>{stu.hoTen}</span>
+                                      <span style={{ fontSize: '11px', color: '#64748b', marginLeft: 'auto' }}>
+                                        {alreadySubmitted ? '✓ Đã nộp' : (stu.ngaySinh || '')}
+                                      </span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+
+                              {pickedStudents.length > 0 && (
+                                <form
+                                  onSubmit={e => {
+                                    e.preventDefault();
+                                    const cols = (activeCamp.customColumns || []).filter(c => c.label.trim());
+                                    for (const stu of pickedStudents) {
+                                      const vals = campEntryValues[stu.id] || {};
+                                      for (const col of cols) {
+                                        if (col.required && !String(vals[col.id] || '').trim()) {
+                                          alert(`⚠️ Vui lòng điền "${col.label}" cho học sinh ${stu.hoTen}!`);
+                                          return;
+                                        }
+                                      }
+                                      if (activeCamp.yeuCauMinhChung && !String(campEntryLinks[stu.id] || '').trim()) {
+                                        alert(`⚠️ Vui lòng dán Link Google Drive minh chứng cho học sinh ${stu.hoTen}!`);
+                                        return;
+                                      }
+                                    }
+                                    const newItems = pickedStudents.map((stu, idx) => ({
+                                      id: Date.now() + idx,
+                                      campaignId: activeCamp.id,
+                                      lopId: currentClass.id,
+                                      tenLop: currentClass.ten_lop,
+                                      khoi: currentClass.khoi,
+                                      studentId: stu.id,
+                                      hoTen: stu.hoTen,
+                                      ngaySinh: stu.ngaySinh || '',
+                                      gioiTinh: stu.gioiTinh || '',
+                                      laDoanVien: Boolean(stu.laDoanVien),
+                                      customData: campEntryValues[stu.id] || {},
+                                      linkMinhChung: campEntryLinks[stu.id] || '',
+                                      trangThai: activeCamp.yeuCauDuyet ? 'cho_duyet' : 'da_duyet',
+                                      ngayNop: new Date().toLocaleDateString('vi-VN'),
+                                      nguoiNop: `Chi đoàn ${currentClass.ten_lop}`
+                                    }));
+                                    handleSubmitNominationEntries(activeCamp.id, newItems);
+                                    setCampPickIds([]);
+                                    setCampEntryValues({});
+                                    setCampEntryLinks({});
+                                    alert(`✓ Đã nộp thành công ${newItems.length} học sinh vào đợt "${activeCamp.ten}"!`);
+                                  }}
+                                >
+                                  <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#5b21b6', marginBottom: '8px' }}>
+                                    📝 Điền thông tin chi tiết cho {pickedStudents.length} học sinh đã chọn:
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '260px', overflowY: 'auto', marginBottom: '12px' }}>
+                                    {pickedStudents.map(stu => (
+                                      <div key={stu.id} style={{ background: '#faf5ff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px' }}>
+                                        <div style={{ fontWeight: 'bold', color: '#1e293b', fontSize: '13px', marginBottom: '6px' }}>{stu.hoTen}</div>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }}>
+                                          {(activeCamp.customColumns || []).filter(c => c.label.trim()).map(col => (
+                                            <div key={col.id}>
+                                              <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#475569', marginBottom: '2px' }}>
+                                                {col.label}{col.required ? ' *' : ''}:
+                                              </label>
+                                              {col.type === 'select' ? (
+                                                <select
+                                                  value={campEntryValues[stu.id]?.[col.id] || ''}
+                                                  onChange={e => setCampEntryValues(prev => ({ ...prev, [stu.id]: { ...(prev[stu.id] || {}), [col.id]: e.target.value } }))}
+                                                  style={{ width: '100%', padding: '5px 7px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#fff' }}
+                                                >
+                                                  <option value="">-- Chọn --</option>
+                                                  {String(col.options || '').split(',').map(opt => opt.trim()).filter(Boolean).map(opt => (
+                                                    <option key={opt} value={opt}>{opt}</option>
+                                                  ))}
+                                                </select>
+                                              ) : (
+                                                <input
+                                                  type={col.type === 'number' ? 'number' : (col.type === 'link' ? 'url' : 'text')}
+                                                  step={col.type === 'number' ? '0.1' : undefined}
+                                                  value={campEntryValues[stu.id]?.[col.id] || ''}
+                                                  onChange={e => setCampEntryValues(prev => ({ ...prev, [stu.id]: { ...(prev[stu.id] || {}), [col.id]: e.target.value } }))}
+                                                  style={{ width: '100%', padding: '5px 7px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                                                />
+                                              )}
+                                            </div>
+                                          ))}
+                                          {activeCamp.yeuCauMinhChung && (
+                                            <div>
+                                              <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#b91c1c', marginBottom: '2px' }}>Link Drive minh chứng *</label>
+                                              <input
+                                                type="text"
+                                                placeholder="https://drive.google.com/..."
+                                                value={campEntryLinks[stu.id] || ''}
+                                                onChange={e => setCampEntryLinks(prev => ({ ...prev, [stu.id]: e.target.value }))}
+                                                style={{ width: '100%', padding: '5px 7px', borderRadius: '5px', border: '1px solid #fca5a5', fontSize: '12px', boxSizing: 'border-box' }}
+                                              />
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <button type="submit" style={{ width: '100%', padding: '10px', background: '#6d28d9', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '13.5px', cursor: 'pointer' }}>
+                                    Gửi Danh Sách ({pickedStudents.length} HS) ➜
+                                  </button>
+                                </form>
+                              )}
+                            </div>
+                          );
+                        })()}
+
+                        {/* Bảng tổng hợp danh sách đã nộp (Admin xem toàn trường & duyệt; Chi đoàn xem lớp mình) */}
+                        <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: '12px', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                          {(() => {
+                            const visibleEntries = campEntries.filter(en => {
+                              if (userRole === 'chidoan' && currentClass && String(en.lopId) !== String(currentClass.id)) return false;
+                              if (userRole === 'admin' && campAdminGradeFilter !== 'all' && String(en.khoi) !== String(campAdminGradeFilter)) return false;
+                              if (campAdminStatusFilter !== 'all' && en.trangThai !== campAdminStatusFilter) return false;
+                              return true;
+                            });
+                            const submittedClassesCount = new Set(campEntries.map(e => String(e.lopId))).size;
+                            const statusBadge = (st) => {
+                              if (st === 'da_duyet') return { bg: '#dcfce7', color: '#15803d', txt: '✓ Đã duyệt' };
+                              if (st === 'du_phong') return { bg: '#fef3c7', color: '#b45309', txt: '⏳ Dự phòng' };
+                              if (st === 'tu_choi') return { bg: '#fee2e2', color: '#b91c1c', txt: '✕ Từ chối' };
+                              return { bg: '#e0f2fe', color: '#0369a1', txt: '⏳ Chờ duyệt' };
+                            };
+
+                            return (
+                              <>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+                                  <div>
+                                    <h4 style={{ margin: 0, color: '#1e293b', fontSize: '15.5px' }}>
+                                      📊 {userRole === 'admin' ? `Tổng Hợp Toàn Trường (${visibleEntries.length} HS • ${submittedClassesCount}/58 lớp đã nộp)` : `Danh Sách Lớp Đã Nộp (${visibleEntries.length} HS)`}
+                                    </h4>
+                                  </div>
+                                  {userRole === 'admin' && (
+                                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                      {activeCamp.loaiMau === 'cam_tinh_doan' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleAdmitDoanVienFromCampaign(activeCamp.id)}
+                                          style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                        >
+                                          🎖️ Kết nạp ĐV cho HS đã duyệt
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={exportCampaignExcel}
+                                        style={{ background: '#16a34a', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                      >
+                                        📥 Xuất Excel Tổng Hợp
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          if (window.confirm(`Xóa đợt "${activeCamp.ten}" và toàn bộ hồ sơ trong đợt này?`)) {
+                                            handleDeleteNominationCampaign(activeCamp.id);
+                                          }
+                                        }}
+                                        style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '6px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                      >
+                                        🗑️ Xóa đợt
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {userRole === 'admin' && (
+                                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                                    <select value={campAdminGradeFilter} onChange={e => setCampAdminGradeFilter(e.target.value)} style={{ padding: '5px 8px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px' }}>
+                                      <option value="all">Tất cả Khối</option>
+                                      <option value="10">Khối 10</option>
+                                      <option value="11">Khối 11</option>
+                                      <option value="12">Khối 12</option>
+                                    </select>
+                                    <select value={campAdminStatusFilter} onChange={e => setCampAdminStatusFilter(e.target.value)} style={{ padding: '5px 8px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '12px' }}>
+                                      <option value="all">Tất cả trạng thái</option>
+                                      <option value="cho_duyet">Chờ duyệt</option>
+                                      <option value="da_duyet">Đã duyệt</option>
+                                      <option value="du_phong">Dự phòng</option>
+                                      <option value="tu_choi">Từ chối</option>
+                                    </select>
+                                  </div>
+                                )}
+
+                                {visibleEntries.length === 0 ? (
+                                  <div style={{ textAlign: 'center', padding: '20px', color: '#64748b', fontSize: '13px', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1' }}>
+                                    Chưa có hồ sơ nào trong danh sách này.
+                                  </div>
+                                ) : (
+                                  <div style={{ maxHeight: '420px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    {visibleEntries.map((en, idx) => {
+                                      const sb = statusBadge(en.trangThai);
+                                      return (
+                                        <div key={en.id} style={{ padding: '10px 12px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
+                                          <div style={{ flex: '1 1 260px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                              <strong style={{ color: '#005baa', fontSize: '13.5px' }}>{idx + 1}. {en.hoTen} ({en.tenLop})</strong>
+                                              <span style={{ background: sb.bg, color: sb.color, padding: '2px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>{sb.txt}</span>
+                                            </div>
+                                            <div style={{ fontSize: '12px', color: '#334155', marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                                              {(activeCamp.customColumns || []).filter(c => c.label.trim()).map(col => (
+                                                <span key={col.id}><strong>{col.label}:</strong> {en.customData?.[col.id] || '—'}</span>
+                                              ))}
+                                            </div>
+                                            {en.linkMinhChung && (
+                                              <div style={{ fontSize: '11.5px', marginTop: '3px' }}>
+                                                <a href={en.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: '#0284c7', fontWeight: 'bold' }}>🔗 Xem minh chứng ↗</a>
+                                              </div>
+                                            )}
+                                            {en.ghiChuAdmin && (
+                                              <div style={{ fontSize: '11.5px', color: '#b45309', marginTop: '2px' }}>Ghi chú BTC: {en.ghiChuAdmin}</div>
+                                            )}
+                                          </div>
+
+                                          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                                            {userRole === 'admin' && (
+                                              <>
+                                                <button type="button" onClick={() => handleAuditNominationEntry(en.id, 'da_duyet')} style={{ background: '#dcfce7', color: '#15803d', border: 'none', padding: '4px 8px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>✓ Duyệt</button>
+                                                <button type="button" onClick={() => handleAuditNominationEntry(en.id, 'du_phong')} style={{ background: '#fef3c7', color: '#b45309', border: 'none', padding: '4px 8px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>⏳ Dự phòng</button>
+                                                <button type="button" onClick={() => {
+                                                  const lyDo = window.prompt(`Nhập lý do từ chối ${en.hoTen}:`, en.ghiChuAdmin || '');
+                                                  if (lyDo !== null) handleAuditNominationEntry(en.id, 'tu_choi', lyDo);
+                                                }} style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', padding: '4px 8px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>✕ Từ chối</button>
+                                              </>
+                                            )}
+                                            {(userRole === 'admin' || (userRole === 'chidoan' && en.trangThai !== 'da_duyet')) && (
+                                              <button type="button" onClick={() => { if (window.confirm(`Xóa hồ sơ "${en.hoTen}"?`)) handleDeleteNominationEntry(en.id); }} style={{ background: '#f1f5f9', color: '#dc2626', border: 'none', padding: '4px 7px', borderRadius: '5px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>🗑️</button>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
             </div>
           );

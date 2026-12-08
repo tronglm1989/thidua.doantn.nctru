@@ -1112,6 +1112,13 @@ export default function ActivitiesTab({ ctx }) {
                                   {myReg.isLienMinh && Array.isArray(myReg.lienMinhTenLops) && myReg.lienMinhTenLops.length > 0 && (
                                     <div>• Đội Liên minh: <strong style={{ color: '#005baa' }}>{myReg.lienMinhTenLops.join(' – ')}</strong></div>
                                   )}
+                                  {myReg.customAnswers && Object.keys(myReg.customAnswers).length > 0 && Array.isArray(act.regConfig?.customFields) && (
+                                    <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #bbf7d0' }}>
+                                      {act.regConfig.customFields.map(fld => myReg.customAnswers[fld.id] ? (
+                                        <div key={fld.id}>• {fld.label}: <strong>{myReg.customAnswers[fld.id]}</strong></div>
+                                      ) : null)}
+                                    </div>
+                                  )}
                                   {myReg.linkMinhChung && (
                                     <div style={{ marginTop: '6px' }}>
                                       • <a href={myReg.linkMinhChung} target="_blank" rel="noreferrer" style={{ color: '#0284c7', textDecoration: 'underline' }}>Xem bài dự thi đã nộp ↗</a>
@@ -1129,7 +1136,8 @@ export default function ActivitiesTab({ ctx }) {
                                         linkMinhChung: myReg.linkMinhChung || '',
                                         ghiChu: myReg.ghiChu || '',
                                         isLienMinh: Boolean(myReg.isLienMinh),
-                                        lienMinhLopIds: Array.isArray(myReg.lienMinhLopIds) ? myReg.lienMinhLopIds : []
+                                        lienMinhLopIds: Array.isArray(myReg.lienMinhLopIds) ? myReg.lienMinhLopIds : [],
+                                        customAnswers: myReg.customAnswers || {}
                                       });
                                       setEditingRegActId(act.id);
                                     }}
@@ -1142,6 +1150,7 @@ export default function ActivitiesTab({ ctx }) {
                             ) : (
                               <form onSubmit={(e) => { handleRegisterActivitySubmit(e, act.id); setEditingRegActId(null); }}>
                                 {/* v121: Tùy chọn đăng ký theo Đội Liên minh */}
+                                {(act.regConfig?.allowLienMinh !== false) && (
                                 <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '10px 12px', marginBottom: '12px' }}>
                                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 'bold', color: '#1d4ed8', cursor: 'pointer' }}>
                                     <input
@@ -1182,8 +1191,9 @@ export default function ActivitiesTab({ ctx }) {
                                     </div>
                                   )}
                                 </div>
+                                )}
                                 {/* PHÂN HỆ CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP (HỖ TRỢ ĐỘI LIÊN MINH) */}
-                                {(() => {
+                                {(act.regConfig?.rosterMode !== 'hidden') && (() => {
                                   const allowedLopIds = new Set(
                                     [
                                       currentClass ? String(currentClass.id) : '',
@@ -1200,6 +1210,7 @@ export default function ActivitiesTab({ ctx }) {
                                         ☑️ {classRegData.isLienMinh && (classRegData.lienMinhLopIds || []).length > 0
                                           ? `CHỌN HỌC SINH ĐỘI LIÊN MINH (${allowedLopIds.size} LỚP):`
                                           : `CHỌN HỌC SINH THAM GIA TỪ DANH SÁCH LỚP ${currentClass?.ten_lop || ''}:`}
+                                        {act.regConfig?.rosterMode === 'required' && <span style={{ color: '#dc2626', marginLeft: '4px' }}>* (Bắt buộc)</span>}
                                       </div>
                                       {currentSaved.length > 0 && (
                                         <div style={{ fontSize: '11.5px', color: '#15803d', fontWeight: 'bold', marginBottom: '6px', background: '#dcfce7', padding: '4px 8px', borderRadius: '4px' }}>
@@ -1284,11 +1295,44 @@ export default function ActivitiesTab({ ctx }) {
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số điện thoại liên hệ (Zalo):</label>
                                   <input id="nct_activitiestab_input_6" name="nct_activitiestab_input_6" type="tel" placeholder="Số điện thoại nhận thông báo..." value={classRegData.sdt} onChange={(e) => setClassRegData({ ...classRegData, sdt: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                 </div>
+                                {Array.isArray(act.regConfig?.customFields) && act.regConfig.customFields.filter(f => f.label && f.label.trim()).map(fld => (
+                                  <div key={fld.id} style={{ marginBottom: '12px' }}>
+                                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                      {fld.label}{fld.required ? ' *' : ''}:
+                                    </label>
+                                    {fld.type === 'select' ? (
+                                      <select
+                                        required={Boolean(fld.required)}
+                                        value={(classRegData.customAnswers || {})[fld.id] || ''}
+                                        onChange={(e) => setClassRegData({ ...classRegData, customAnswers: { ...(classRegData.customAnswers || {}), [fld.id]: e.target.value } })}
+                                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                                      >
+                                        <option value="">-- Chọn {fld.label} --</option>
+                                        {String(fld.options || '').split(',').map(opt => opt.trim()).filter(Boolean).map(opt => (
+                                          <option key={opt} value={opt}>{opt}</option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      <input
+                                        type={fld.type === 'number' ? 'number' : 'text'}
+                                        required={Boolean(fld.required)}
+                                        placeholder={fld.placeholder || `Nhập ${fld.label.toLowerCase()}...`}
+                                        value={(classRegData.customAnswers || {})[fld.id] || ''}
+                                        onChange={(e) => setClassRegData({ ...classRegData, customAnswers: { ...(classRegData.customAnswers || {}), [fld.id]: e.target.value } })}
+                                        style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                                      />
+                                    )}
+                                  </div>
+                                ))}
+                                {(act.regConfig?.driveMode !== 'hidden') && (
                                 <div style={{ marginBottom: '12px' }}>
-                                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Link bài thi / Danh sách (Google Drive):</label>
-                                  <input id="nct_activitiestab_input_7" name="nct_activitiestab_input_7" type="text" placeholder="Dán link Drive..." value={classRegData.linkMinhChung} onChange={(e) => setClassRegData({ ...classRegData, linkMinhChung: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                    {act.regConfig?.driveLabel || 'Link bài thi / Danh sách (Google Drive)'}{act.regConfig?.driveMode === 'required' ? ' *' : ''}:
+                                  </label>
+                                  <input id="nct_activitiestab_input_7" name="nct_activitiestab_input_7" type="text" required={act.regConfig?.driveMode === 'required'} placeholder="Dán link Drive..." value={classRegData.linkMinhChung} onChange={(e) => setClassRegData({ ...classRegData, linkMinhChung: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
                                   <div style={{ fontSize: '11px', color: '#dc2626', marginTop: '3px' }}>* Bắt buộc mở quyền: Bất kỳ ai có liên kết đều xem được</div>
                                 </div>
+                                )}
                                 <div style={{ marginBottom: '16px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Ghi chú gửi Ban Tổ Chức:</label>
                                   <textarea id="nct_activitiestab_textarea_8" name="nct_activitiestab_textarea_8" rows="2" placeholder="Tên tiết mục, danh sách phụ, lưu ý..." value={classRegData.ghiChu} onChange={(e) => setClassRegData({ ...classRegData, ghiChu: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}></textarea>

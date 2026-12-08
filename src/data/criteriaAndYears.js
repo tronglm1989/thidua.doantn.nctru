@@ -455,3 +455,113 @@ export const getAcademicWeeksForYear = (yearId = '2026-2027') => {
   }
   return weeks;
 };
+
+
+export const DEFAULT_ACTIVITY_REG_CONFIG = {
+  templateId: 'custom',
+  allowLienMinh: true,
+  rosterMode: 'optional', // 'required' | 'optional' | 'hidden'
+  driveMode: 'optional',  // 'required' | 'optional' | 'hidden'
+  driveLabel: 'Link bài thi / Danh sách (Google Drive)',
+  customFields: []
+};
+
+export const ACTIVITY_REG_TEMPLATES = [
+  {
+    id: 'van_nghe',
+    label: '🎭 Văn nghệ',
+    desc: 'Bật Liên minh, bắt buộc DS HS, bắt buộc Link nhạc/kịch bản + Tên tiết mục, Thể loại, Thời lượng, Kỹ thuật',
+    config: {
+      templateId: 'van_nghe',
+      allowLienMinh: true,
+      rosterMode: 'required',
+      driveMode: 'required',
+      driveLabel: 'Link nhạc nền (.mp3) & Kịch bản / Slide trình chiếu (Google Drive)',
+      customFields: [
+        { id: 'ten_tiet_muc', label: 'Tên tiết mục dự thi', type: 'text', required: true, placeholder: 'Ví dụ: Hào khí Việt Nam...' },
+        { id: 'the_loai_vn', label: 'Thể loại', type: 'select', required: true, options: 'Đơn ca, Song / Tam ca, Tốp ca, Múa, Nhảy hiện đại, Kịch / Tiểu phẩm' },
+        { id: 'thoi_luong', label: 'Thời lượng dự kiến (phút)', type: 'number', required: false, placeholder: 'Ví dụ: 5' },
+        { id: 'yeu_cau_kt', label: 'Yêu cầu kỹ thuật (Micro / Đạo cụ)', type: 'text', required: false, placeholder: 'Ví dụ: 4 micro không dây, 1 bàn...' }
+      ]
+    }
+  },
+  {
+    id: 'the_thao',
+    label: '⚽ Thể thao',
+    desc: 'Bật Liên minh, bắt buộc DS VĐV, tùy chọn Link sức khỏe + Nội dung thi đấu, Tên đội / Màu áo',
+    config: {
+      templateId: 'the_thao',
+      allowLienMinh: true,
+      rosterMode: 'required',
+      driveMode: 'optional',
+      driveLabel: 'Link Giấy cam kết sức khỏe / Ảnh thẻ VĐV (Google Drive)',
+      customFields: [
+        { id: 'noi_dung_tt', label: 'Nội dung / Bộ môn đăng ký', type: 'select', required: true, options: 'Đơn nam, Đơn nữ, Đôi nam, Đôi nữ, Đôi nam nữ, Đồng đội / Kéo co' },
+        { id: 'ten_doi_ao', label: 'Tên đội / Màu áo thi đấu', type: 'text', required: false, placeholder: 'Ví dụ: Áo xanh dương...' }
+      ]
+    }
+  },
+  {
+    id: 'hoc_thuat',
+    label: '💡 Học thuật',
+    desc: 'Bật Liên minh, bắt buộc DS thành viên, bắt buộc Link hồ sơ/video + Tên đề tài, Lĩnh vực, GV hướng dẫn',
+    config: {
+      templateId: 'hoc_thuat',
+      allowLienMinh: true,
+      rosterMode: 'required',
+      driveMode: 'required',
+      driveLabel: 'Link hồ sơ dự án / Video thuyết minh / Sản phẩm số (Google Drive)',
+      customFields: [
+        { id: 'ten_de_tai', label: 'Tên đề tài / Sản phẩm dự thi', type: 'text', required: true, placeholder: 'Nhập tên đề tài hoặc sản phẩm...' },
+        { id: 'linh_vuc_ht', label: 'Lĩnh vực dự thi', type: 'select', required: true, options: 'Khoa học kỹ thuật, Tin học trẻ, Khởi nghiệp, Thiết kế ấn phẩm số, Khác' },
+        { id: 'gv_huong_dan', label: 'Giáo viên hướng dẫn (nếu có)', type: 'text', required: false, placeholder: 'Họ tên GV hướng dẫn...' }
+      ]
+    }
+  },
+  {
+    id: 'tinh_nguyen',
+    label: '🌱 Tình nguyện',
+    desc: 'Tắt Liên minh, tùy chọn DS HS, tùy chọn Link ảnh minh chứng + Ca/Khu vực, Dụng cụ đóng góp',
+    config: {
+      templateId: 'tinh_nguyen',
+      allowLienMinh: false,
+      rosterMode: 'optional',
+      driveMode: 'optional',
+      driveLabel: 'Link ảnh minh chứng trước - sau / Danh sách (Google Drive)',
+      customFields: [
+        { id: 'ca_khu_vuc', label: 'Ca / Khu vực đăng ký đảm nhận', type: 'text', required: false, placeholder: 'Ví dụ: Sáng Chủ nhật — Sân sau...' },
+        { id: 'dung_cu_dong_gop', label: 'Dụng cụ / Hiện vật đóng góp', type: 'text', required: false, placeholder: 'Ví dụ: 5 chổi, 20 quyển tập...' }
+      ]
+    }
+  },
+  {
+    id: 'tuyen_truyen',
+    label: '📝 Tuyên truyền-%',
+    desc: 'Tắt Liên minh, ẩn DS chi tiết (chỉ nhập SL để tính %), tùy chọn Link chứng nhận + Số lượt đạt CN',
+    config: {
+      templateId: 'tuyen_truyen',
+      allowLienMinh: false,
+      rosterMode: 'hidden',
+      driveMode: 'optional',
+      driveLabel: 'Link ảnh chụp chứng nhận hoàn thành / Bản scan cam kết (Google Drive)',
+      customFields: [
+        { id: 'so_chung_nhan', label: 'Số lượt đạt chứng nhận / Điểm TB', type: 'number', required: false, placeholder: 'Ví dụ: 40' }
+      ]
+    }
+  },
+  {
+    id: 'su_kien',
+    label: '🎪 Sự kiện tập trung',
+    desc: 'Tắt Liên minh, tùy chọn DS HS, ẩn mục Link Drive + Vị trí/Tên gian hàng (nếu Hội trại)',
+    config: {
+      templateId: 'su_kien',
+      allowLienMinh: false,
+      rosterMode: 'optional',
+      driveMode: 'hidden',
+      driveLabel: 'Link thiết kế / Thực đơn gian hàng (Google Drive)',
+      customFields: [
+        { id: 'vi_tri_gian_hang', label: 'Vị trí / Tên gian hàng hoặc Chủ đề (nếu có)', type: 'text', required: false, placeholder: 'Ví dụ: Gian hàng ẩm thực 11A1...' }
+      ]
+    }
+  }
+];
