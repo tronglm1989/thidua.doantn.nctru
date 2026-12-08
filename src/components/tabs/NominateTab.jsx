@@ -58,15 +58,25 @@ export default function NominateTab({ ctx }) {
   return (
     <>
         {activeTab === 'nominate' && (() => {
-          // Thống kê phát hiện các cặp Lớp - Tháng vượt định mức
+          // Thống kê phát hiện các lượt (Lớp - Tháng - Nội dung vinh danh) vượt định mức
           const maxQuotaLimit = Math.max(1, parseInt(honoredConfig?.maxPerClassPerMonth, 10) || 1);
           const quotaCountMap = {};
           honoredStudents.forEach(item => {
             if (item.namHoc && item.namHoc !== selectedAcademicYear) return;
             if (userRole === 'chidoan' && currentClass && item.lopId !== currentClass.id) return;
-            const key = `${item.lopId}_${item.thang}`;
+            const catId = item.danhMuc || 'toan_dien';
+            const key = `${item.lopId}_${item.thang}_${catId}`;
             if (!quotaCountMap[key]) {
-              quotaCountMap[key] = { key, lopId: item.lopId, tenLop: item.tenLop, thang: item.thang, count: 0 };
+              const catObj = HONORED_CATEGORIES.find(c => c.id === catId);
+              quotaCountMap[key] = {
+                key,
+                lopId: item.lopId,
+                tenLop: item.tenLop,
+                thang: item.thang,
+                danhMuc: catId,
+                catTen: catObj ? catObj.ten : (item.danhMucTen || catId),
+                count: 0
+              };
             }
             quotaCountMap[key].count += 1;
           });
@@ -83,7 +93,7 @@ export default function NominateTab({ ctx }) {
             } else if (userRole === 'admin' && adminSelectedClassHonored !== 'all') {
               if (item.lopId !== parseInt(adminSelectedClassHonored)) return false;
             }
-            if (onlyOverQuotaFilter && !overQuotaKeySet.has(`${item.lopId}_${item.thang}`)) return false;
+            if (onlyOverQuotaFilter && !overQuotaKeySet.has(`${item.lopId}_${item.thang}_${item.danhMuc || 'toan_dien'}`)) return false;
             if (honoredMonthFilter !== 'all' && String(item.thang) !== honoredMonthFilter) return false;
             if (honoredCategoryFilter !== 'all' && item.danhMuc !== honoredCategoryFilter) return false;
             if (honoredSearch) {
@@ -219,10 +229,10 @@ export default function NominateTab({ ctx }) {
                       <span style={{ fontSize: '24px' }}>📅</span>
                       <div>
                         <div style={{ fontWeight: 'bold', color: '#166534', fontSize: '14px' }}>
-                          CƠ CHẾ VINH DANH ĐỊNH KỲ & ĐỊNH MỨC ĐỀ XUẤT (TỐI ĐA {honoredConfig?.maxPerClassPerMonth || 1} EM/LỚP/THÁNG)
+                          CƠ CHẾ VINH DANH ĐỊNH KỲ & ĐỊNH MỨC ĐỀ XUẤT (TỐI ĐA {honoredConfig?.maxPerClassPerMonth || 1} EM/NỘI DUNG/LỚP/THÁNG)
                         </div>
                         <div style={{ fontSize: '12.5px', color: '#15803d', marginTop: '2px' }}>
-                          Mỗi Chi đoàn đề xuất tối đa <strong>{honoredConfig?.maxPerClassPerMonth || 1} học sinh/tháng</strong>. Học sinh đạt từ <strong>{honoredConfig?.minMonthsStandard || 2} tháng</strong> trở lên được đưa vào danh sách xét duyệt cấp trường.
+                          Mỗi Chi đoàn đề xuất tối đa <strong>{honoredConfig?.maxPerClassPerMonth || 1} học sinh / nội dung vinh danh / tháng</strong>. Học sinh đạt từ <strong>{honoredConfig?.minMonthsStandard || 2} tháng</strong> trở lên được đưa vào danh sách xét duyệt cấp trường.
                         </div>
                       </div>
                     </div>
@@ -243,7 +253,7 @@ export default function NominateTab({ ctx }) {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12.5px', color: '#92400e' }}>
                           <span style={{ fontWeight: 'bold' }}>⚙️ Tiêu chí & Định mức:</span>
                           <label style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <span>Tối đa/lớp/tháng:</span>
+                            <span>Tối đa/nội dung/lớp/tháng:</span>
                             <input
                               type="number"
                               min="1"
@@ -305,8 +315,8 @@ export default function NominateTab({ ctx }) {
                         <div style={{ fontWeight: 'bold', color: '#b91c1c', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span>⚠️</span>
                           {userRole === 'chidoan'
-                            ? `Chi đoàn ${currentClass?.ten_lop || ''} đang có ${overQuotaAlerts.length} tháng vượt định mức (> ${maxQuotaLimit} em/tháng)!`
-                            : `Phát hiện ${overQuotaAlerts.length} lượt Lớp–Tháng đang vượt định mức (> ${maxQuotaLimit} em/lớp/tháng):`}
+                            ? `Chi đoàn ${currentClass?.ten_lop || ''} đang có ${overQuotaAlerts.length} mục vượt định mức (> ${maxQuotaLimit} em/nội dung/tháng)!`
+                            : `Phát hiện ${overQuotaAlerts.length} lượt Lớp–Tháng–Nội dung đang vượt định mức (> ${maxQuotaLimit} em/nội dung/lớp/tháng):`}
                         </div>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
                           {overQuotaAlerts.slice(0, 12).map(al => (
@@ -316,12 +326,13 @@ export default function NominateTab({ ctx }) {
                               onClick={() => {
                                 if (userRole === 'admin') setAdminSelectedClassHonored(String(al.lopId));
                                 setHonoredMonthFilter(String(al.thang));
+                                setHonoredCategoryFilter(al.danhMuc);
                                 setOnlyOverQuotaFilter(true);
                               }}
                               style={{ background: '#fff', border: '1px solid #fca5a5', color: '#991b1b', padding: '2px 8px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                              title="Nhấp để xem và xóa bớt hồ sơ thừa của lớp–tháng này"
+                              title="Nhấp để xem và xóa bớt hồ sơ thừa của nội dung–lớp–tháng này"
                             >
-                              {al.tenLop} • T{al.thang} ({al.count}/{maxQuotaLimit})
+                              {al.tenLop} • T{al.thang} • {al.catTen} ({al.count}/{maxQuotaLimit})
                             </button>
                           ))}
                           {overQuotaAlerts.length > 12 && (
@@ -354,7 +365,7 @@ export default function NominateTab({ ctx }) {
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          {onlyOverQuotaFilter ? '✕ Đang lọc vượt định mức (Bấm để xem tất cả)' : `🔍 Lọc Lớp–Tháng Vượt Định Mức (${overQuotaAlerts.length})`}
+                          {onlyOverQuotaFilter ? '✕ Đang lọc vượt định mức (Bấm để xem tất cả)' : `🔍 Lọc Mục Vượt Định Mức (${overQuotaAlerts.length})`}
                         </button>
                       </div>
                     </div>
@@ -507,9 +518,9 @@ export default function NominateTab({ ctx }) {
                                 </td>
                                 <td style={{ padding: '10px', fontWeight: 'bold', color: '#005baa' }}>
                                   <div>{item.tenLop}</div>
-                                  {overQuotaKeySet.has(`${item.lopId}_${item.thang}`) && (
+                                  {overQuotaKeySet.has(`${item.lopId}_${item.thang}_${item.danhMuc || 'toan_dien'}`) && (
                                     <span style={{ display: 'inline-block', marginTop: '2px', background: '#fee2e2', color: '#b91c1c', padding: '1px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>
-                                      ⚠️ Dư ({quotaCountMap[`${item.lopId}_${item.thang}`]?.count}/{maxQuotaLimit})
+                                      ⚠️ Dư ({quotaCountMap[`${item.lopId}_${item.thang}_${item.danhMuc || 'toan_dien'}`]?.count}/{maxQuotaLimit})
                                     </span>
                                   )}
                                 </td>
@@ -575,7 +586,7 @@ export default function NominateTab({ ctx }) {
                         <span>🏆</span> TIÊU CHUẨN XÉT CHỌN & PHÊ DUYỆT HỌC SINH TIÊU BIỂU CẤP TRƯỜNG
                       </div>
                       <div style={{ fontSize: '13px', color: '#78350f', marginTop: '4px', lineHeight: 1.55, maxWidth: '780px' }}>
-                        • <strong>Định mức cấp lớp:</strong> Mỗi Chi đoàn bình chọn tối đa <strong>{honoredConfig?.maxPerClassPerMonth || 1} học sinh/tháng</strong> (không vi phạm nề nếp).
+                        • <strong>Định mức cấp lớp:</strong> Mỗi Chi đoàn bình chọn tối đa <strong>{honoredConfig?.maxPerClassPerMonth || 1} học sinh / nội dung vinh danh / tháng</strong> (không vi phạm nề nếp).
                         <br />
                         • <strong>Ngưỡng đề xuất cấp trường:</strong> Đạt vinh danh cấp lớp từ <strong>{honoredConfig?.minMonthsStandard || 2} tháng trở lên</strong> (từ <strong>{honoredConfig?.minMonthsExcellent || 3} tháng</strong>: mức <em>Xuất sắc</em>).
                         <br />

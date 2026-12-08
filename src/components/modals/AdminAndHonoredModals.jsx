@@ -1424,20 +1424,22 @@ export default function AdminAndHonoredModals({ ctx }) {
             {(() => {
               const maxLimit = Math.max(1, parseInt(honoredConfig?.maxPerClassPerMonth, 10) || 1);
               const targetLopId = (userRole === 'chidoan' && currentClass) ? currentClass.id : honoredForm.lopId;
-              const usedInMonth = (honoredStudents || []).filter(item =>
+              const catObj = HONORED_CATEGORIES.find(c => c.id === honoredForm.danhMuc) || HONORED_CATEGORIES[0];
+              const usedInCatMonth = (honoredStudents || []).filter(item =>
                 String(item.lopId) === String(targetLopId) &&
                 parseInt(item.thang, 10) === parseInt(honoredForm.thang, 10) &&
+                item.danhMuc === honoredForm.danhMuc &&
                 (!item.namHoc || item.namHoc === (honoredForm.namHoc || '2026-2027'))
               ).length;
-              const isQuotaFull = !honoredForm.id && userRole === 'chidoan' && usedInMonth >= maxLimit;
+              const isQuotaFull = !honoredForm.id && userRole === 'chidoan' && usedInCatMonth >= maxLimit;
               return (
                 <div style={{ background: isQuotaFull ? '#fef2f2' : '#eff6ff', border: `1px solid ${isQuotaFull ? '#fca5a5' : '#bfdbfe'}`, borderRadius: '8px', padding: '8px 12px', marginBottom: '12px', fontSize: '12px', color: isQuotaFull ? '#b91c1c' : '#1e40af', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                   <span>
                     {isQuotaFull
-                      ? `⛔ Đã đạt định mức tối đa ${maxLimit} HS/lớp trong Tháng ${honoredForm.thang}`
-                      : `📌 Định mức Tháng ${honoredForm.thang}: Đã nộp ${usedInMonth}/${maxLimit} học sinh`}
+                      ? `⛔ Đã đạt định mức ${maxLimit} HS cho nội dung "${catObj.ten}" trong Tháng ${honoredForm.thang}`
+                      : `📌 Định mức Tháng ${honoredForm.thang} (${catObj.ten}): Đã nộp ${usedInCatMonth}/${maxLimit} HS`}
                   </span>
-                  <strong>{usedInMonth}/{maxLimit}</strong>
+                  <strong>{usedInCatMonth}/{maxLimit}</strong>
                 </div>
               );
             })()}

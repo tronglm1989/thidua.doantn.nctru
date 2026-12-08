@@ -3541,15 +3541,16 @@ Hệ thống đã tự động cộng +0.5 điểm vào Tiêu chí VI.2 (cấp T
     const targetClass = DEFAULT_CLASSES.find(c => String(c.id) === String(honoredForm.lopId)) || DEFAULT_CLASSES[0];
     const maxLimit = Math.max(1, parseInt(honoredConfig?.maxPerClassPerMonth, 10) || 1);
     if (!honoredForm.id && userRole === 'chidoan') {
-      const sameMonthCount = honoredStudents.filter(item =>
+      const sameCatMonthCount = honoredStudents.filter(item =>
         String(item.lopId) === String(targetClass.id) &&
         parseInt(item.thang, 10) === parseInt(honoredForm.thang, 10) &&
+        item.danhMuc === honoredForm.danhMuc &&
         (!item.namHoc || item.namHoc === honoredForm.namHoc)
       ).length;
-      if (sameMonthCount >= maxLimit) {
+      if (sameCatMonthCount >= maxLimit) {
         setHonoredMsg({
           type: 'error',
-          text: `⚠️ Chi đoàn ${targetClass.ten_lop} đã đạt định mức tối đa ${maxLimit} học sinh tiêu biểu trong Tháng ${honoredForm.thang}! Không thể đề xuất thêm.`
+          text: `⚠️ Chi đoàn ${targetClass.ten_lop} đã đạt định mức tối đa ${maxLimit} học sinh cho nội dung "${catObj.ten}" trong Tháng ${honoredForm.thang}! Vui lòng chọn nội dung vinh danh khác.`
         });
         return;
       }
