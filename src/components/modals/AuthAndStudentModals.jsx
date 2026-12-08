@@ -858,7 +858,7 @@ export default function AuthAndStudentModals({ ctx }) {
                     <span style={{ fontWeight: 'bold', color: '#0c4a6e' }}>Mẫu số tính %:</span>
                     <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <input type="radio" name="mauSoTyLe" checked={(newActForm.mauSoTyLe || 'doan_vien') === 'doan_vien'} onChange={() => setNewActForm({ ...newActForm, mauSoTyLe: 'doan_vien' })} />
-                      <span>Tổng số Đoàn viên lớp</span>
+                      <span>Chỉ tính trên Đoàn viên lớp (Tổng ĐV)</span>
                     </label>
                     <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <input type="radio" name="mauSoTyLe" checked={newActForm.mauSoTyLe === 'si_so'} onChange={() => setNewActForm({ ...newActForm, mauSoTyLe: 'si_so' })} />
@@ -1195,9 +1195,39 @@ export default function AuthAndStudentModals({ ctx }) {
                     style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
-                    Điểm cho lớp hoàn thành.
+                    {editActForm.cachTinhDiem === 'ty_le' ? 'Điểm tối đa khi đạt 100%.' : 'Điểm cho lớp hoàn thành.'}
                   </div>
                 </div>
+              </div>
+
+              {/* HÌNH THỨC CHẤM ĐIỂM THEO TỶ LỆ % (CẬP NHẬT) */}
+              <div style={{ marginBottom: '14px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', padding: '10px 12px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0369a1', marginBottom: '6px' }}>
+                  📊 Hình thức chấm điểm & thống kê tỷ lệ:
+                </div>
+                <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <label style={{ fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <input type="radio" name="editCachTinhDiem" checked={(editActForm.cachTinhDiem || 'co_dinh') === 'co_dinh'} onChange={() => setEditActForm({ ...editActForm, cachTinhDiem: 'co_dinh' })} />
+                    <span>Điểm cố định / Xét giải</span>
+                  </label>
+                  <label style={{ fontSize: '12.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', color: '#005baa' }}>
+                    <input type="radio" name="editCachTinhDiem" checked={editActForm.cachTinhDiem === 'ty_le'} onChange={() => setEditActForm({ ...editActForm, cachTinhDiem: 'ty_le', mauSoTyLe: editActForm.mauSoTyLe || 'doan_vien' })} />
+                    <span>Tính tỷ lệ thuận theo % tham gia</span>
+                  </label>
+                </div>
+                {editActForm.cachTinhDiem === 'ty_le' && (
+                  <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #7dd3fc', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '12px' }}>
+                    <span style={{ fontWeight: 'bold', color: '#0c4a6e' }}>Mẫu số tính %:</span>
+                    <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <input type="radio" name="editMauSoTyLe" checked={(editActForm.mauSoTyLe || 'doan_vien') === 'doan_vien'} onChange={() => setEditActForm({ ...editActForm, mauSoTyLe: 'doan_vien' })} />
+                      <span>Chỉ tính trên Đoàn viên lớp (Tổng ĐV)</span>
+                    </label>
+                    <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <input type="radio" name="editMauSoTyLe" checked={editActForm.mauSoTyLe === 'si_so'} onChange={() => setEditActForm({ ...editActForm, mauSoTyLe: 'si_so' })} />
+                      <span>Tổng sĩ số học sinh cả lớp</span>
+                    </label>
+                  </div>
+                )}
               </div>
 
               {/* Mô tả */}
@@ -1384,7 +1414,8 @@ export default function AuthAndStudentModals({ ctx }) {
                         <td style={{ padding: '8px 10px' }}>
                           {resultActTarget.cachTinhDiem === 'ty_le' ? (() => {
                             const org = getLiveClassOrg ? getLiveClassOrg(cls.id) : { siSo: 45, soDoanVien: 45 };
-                            const denom = (resultActTarget.mauSoTyLe === 'si_so') ? (org.siSo || 45) : (org.soDoanVien || org.siSo || 45);
+                            const defaultDenom = (resultActTarget.mauSoTyLe === 'si_so') ? (org.siSo || 45) : (org.soDoanVien || org.siSo || 45);
+                            const denom = (rowData.tongMauSo !== undefined && rowData.tongMauSo > 0) ? rowData.tongMauSo : defaultDenom;
                             const pct = rowData.tyLePhanTram !== undefined ? rowData.tyLePhanTram : (rowData.thamGia ? 100 : 0);
                             return (
                               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px' }}>
@@ -1393,6 +1424,7 @@ export default function AuthAndStudentModals({ ctx }) {
                                   min="0"
                                   max={denom}
                                   placeholder="SL"
+                                  title="Số lượng tham gia"
                                   value={rowData.soThamGia !== undefined ? rowData.soThamGia : ''}
                                   onChange={(e) => {
                                     const qty = Math.max(0, parseInt(e.target.value, 10) || 0);
@@ -1411,10 +1443,35 @@ export default function AuthAndStudentModals({ ctx }) {
                                       }
                                     }));
                                   }}
-                                  style={{ width: '52px', padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1', textAlign: 'center' }}
+                                  style={{ width: '48px', padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1', textAlign: 'center' }}
                                 />
-                                <span style={{ color: '#64748b' }}>/{denom}</span>
-                                <span style={{ fontWeight: 'bold', color: '#005baa', marginLeft: '4px' }}>({pct}%)</span>
+                                <span style={{ color: '#64748b', fontWeight: 'bold' }}>/</span>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="100"
+                                  placeholder="Mẫu"
+                                  title="Mẫu số (ĐV/HS tại thời điểm diễn ra hoạt động) — có thể sửa trực tiếp"
+                                  value={denom}
+                                  onChange={(e) => {
+                                    const newDenom = Math.max(1, parseInt(e.target.value, 10) || 1);
+                                    const qty = rowData.soThamGia !== undefined ? rowData.soThamGia : 0;
+                                    const calcPct = Math.min(100, Number(((qty / newDenom) * 100).toFixed(1)));
+                                    const calcScore = Number(((resultActTarget.diemCong || 0) * (calcPct / 100)).toFixed(2));
+                                    setResultFormMap(prev => ({
+                                      ...prev,
+                                      [cls.id]: {
+                                        ...(prev[cls.id] || {}),
+                                        tongMauSo: newDenom,
+                                        tyLePhanTram: calcPct,
+                                        diemCong: qty > 0 ? calcScore : (prev[cls.id]?.diemCong || 0),
+                                        ghiChu: qty > 0 ? `${qty}/${newDenom} (${calcPct}%)` : (prev[cls.id]?.ghiChu || '')
+                                      }
+                                    }));
+                                  }}
+                                  style={{ width: '46px', padding: '4px', borderRadius: '4px', border: '1px solid #93c5fd', background: '#eff6ff', color: '#1d4ed8', fontWeight: 'bold', textAlign: 'center' }}
+                                />
+                                <span style={{ fontWeight: 'bold', color: '#005baa', marginLeft: '2px' }}>({pct}%)</span>
                               </div>
                             );
                           })() : (

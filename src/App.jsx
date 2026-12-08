@@ -1280,6 +1280,11 @@ const isCurrentClassEligible = (act) => {
       return;
     }
     const lienMinhNames = lienMinhIds.map(lid => DEFAULT_CLASSES.find(c => c.id === lid)?.ten_lop).filter(Boolean);
+    const actObj = (activitiesList || []).find(a => String(a.id) === String(actId));
+    const liveOrg = getLiveClassOrg(currentClass.id);
+    const snapshotSiSo = liveOrg.siSo || 45;
+    const snapshotSoDoanVien = liveOrg.soDoanVien || liveOrg.siSo || 45;
+    const snapshotMauSo = (actObj?.mauSoTyLe === 'si_so') ? snapshotSiSo : snapshotSoDoanVien;
 
     const newRecord = {
       lopId: currentClass.id,
@@ -1292,6 +1297,9 @@ const isCurrentClassEligible = (act) => {
       isLienMinh,
       lienMinhLopIds: lienMinhIds,
       lienMinhTenLops: lienMinhNames,
+      tongMauSo: snapshotMauSo,
+      snapshotSiSo,
+      snapshotSoDoanVien,
       thoiGian: new Date().toLocaleString('vi-VN'),
       trangThai: 'hop_le'
     };
@@ -1632,6 +1640,8 @@ const isCurrentClassEligible = (act) => {
       tieuChiLienKet: act.tieuChiLienKet || 'VI.6 (10.0đ) — Đạt giải các hội thi, cuộc thi các cấp',
       isCustomTieuChi: false,
       diemCong: act.diemCong || 1.0,
+      cachTinhDiem: act.cachTinhDiem || 'co_dinh',
+      mauSoTyLe: act.mauSoTyLe || 'doan_vien',
       moTa: act.moTa || '',
       trangThai: act.trangThai || 'dang_mo',
       isPastActivity: Boolean(act.isPastActivity)
@@ -1882,6 +1892,25 @@ const isCurrentClassEligible = (act) => {
         ? Object.values(existingRegs).find(r => r && r.isLienMinh && Array.isArray(r.lienMinhLopIds) && r.lienMinhLopIds.includes(cls.id))
         : null;
       const savedReg = existingRegs[cls.id] || allianceReg;
+      const liveOrg = getLiveClassOrg(cls.id);
+      const defaultDenom = (act.mauSoTyLe === 'si_so')
+        ? (savedReg?.snapshotSiSo || liveOrg.siSo || 45)
+        : (savedReg?.snapshotSoDoanVien || liveOrg.soDoanVien || liveOrg.siSo || 45);
+      const denom = (savedRes?.tongMauSo > 0) ? savedRes.tongMauSo : ((savedReg?.tongMauSo > 0) ? savedReg.tongMauSo : defaultDenom);
+      const regQty = savedReg ? (parseInt(savedReg.soLuong, 10) || 0) : 0;
+      const initSoThamGia = savedRes?.soThamGia !== undefined ? savedRes.soThamGia : (act.cachTinhDiem === 'ty_le' && savedReg ? Math.min(denom, regQty) : undefined);
+      const initPct = savedRes?.tyLePhanTram !== undefined
+        ? savedRes.tyLePhanTram
+        : (act.cachTinhDiem === 'ty_le' && initSoThamGia !== undefined && denom > 0
+          ? Math.min(100, Number(((initSoThamGia / denom) * 100).toFixed(1)))
+          : undefined);
+      const initDiem = savedRes
+        ? savedRes.diemCong
+        : (savedReg
+          ? (act.cachTinhDiem === 'ty_le' && initPct !== undefined
+            ? Number(((act.diemCong || 0) * (initPct / 100)).toFixed(2))
+            : act.diemCong)
+          : 0.0);
       initMap[cls.id] = {
         lopId: cls.id,
         tenLop: cls.ten_lop,
@@ -1889,8 +1918,13 @@ const isCurrentClassEligible = (act) => {
         gv: cls.gv,
         thamGia: savedRes ? Boolean(savedRes.thamGia) : Boolean(savedReg),
         giaiThuong: savedRes?.giaiThuong || 'KhongGiai',
-        diemCong: savedRes ? savedRes.diemCong : (savedReg ? act.diemCong : 0.0),
-        ghiChu: savedRes?.ghiChu || (allianceReg ? `Đội Liên minh (${(allianceReg.lienMinhTenLops || []).join(' – ')})` : (savedReg?.ghiChu || ''))
+        diemCong: initDiem,
+        soThamGia: initSoThamGia,
+        tongMauSo: savedRes?.tongMauSo || denom,
+        tyLePhanTram: initPct,
+        ghiChu: savedRes?.ghiChu || (allianceReg
+          ? `Đội Liên minh (${(allianceReg.lienMinhTenLops || []).join(' – ')})`
+          : (act.cachTinhDiem === 'ty_le' && initSoThamGia !== undefined ? `${initSoThamGia}/${denom} (${initPct}%)` : (savedReg?.ghiChu || '')))
       };
     });
     setResultFormMap(initMap);
@@ -1918,18 +1952,29 @@ const isCurrentClassEligible = (act) => {
       if (item.thamGia) {
         const prevReg = activityRegistrations[actId]?.[item.lopId];
         const liveSiSo = getLiveClassOrg(item.lopId).siSo;
-        const realQty = (prevReg && prevReg.thoiGian !== 'Cập nhật từ biên bản kết quả' && prevReg.soLuong)
-          ? prevReg.soLuong
-          : (liveSiSo > 0 ? liveSiSo : 45);
+        const liveOrg = getLiveClassOrg(item.lopId);
+        const realQty = (resultActTarget.cachTinhDiem === 'ty_le' && item.soThamGia !== undefined)
+          ? item.soThamGia
+          : ((prevReg && prevReg.thoiGian !== 'Cập nhật từ biên bản kết quả' && prevReg.soLuong)
+            ? prevReg.soLuong
+            : (liveSiSo > 0 ? liveSiSo : 45));
+        const defaultDenom = (resultActTarget.mauSoTyLe === 'si_so')
+          ? (liveOrg.siSo || 45)
+          : (liveOrg.soDoanVien || liveOrg.siSo || 45);
+        const savedDenom = item.tongMauSo || prevReg?.tongMauSo || defaultDenom;
         newRegsForAct[item.lopId] = {
+          ...(prevReg || {}),
           lopId: item.lopId,
           tenLop: item.tenLop,
           soLuong: realQty,
+          tongMauSo: savedDenom,
+          snapshotSiSo: prevReg?.snapshotSiSo || liveOrg.siSo || 45,
+          snapshotSoDoanVien: prevReg?.snapshotSoDoanVien || liveOrg.soDoanVien || liveOrg.siSo || 45,
           truongDoan: prevReg?.truongDoan || 'Bí thư Chi đoàn',
           sdt: prevReg?.sdt || '',
           thoiGian: prevReg?.thoiGian || 'Cập nhật từ biên bản kết quả',
           trangThai: 'hop_le',
-          ghiChu: item.giaiThuong !== 'KhongGiai' ? `${item.giaiThuong} (+${item.diemCong}đ)` : 'Hoàn thành tham gia'
+          ghiChu: item.giaiThuong !== 'KhongGiai' ? `${item.giaiThuong} (+${item.diemCong}đ)` : (item.ghiChu || 'Hoàn thành tham gia')
         };
       }
     });

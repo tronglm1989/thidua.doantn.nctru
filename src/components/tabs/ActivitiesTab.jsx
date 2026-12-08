@@ -721,6 +721,11 @@ export default function ActivitiesTab({ ctx }) {
                         <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
                           🏆 Thi đua: {act.tieuChiLienKet}
                         </span>
+                        {act.cachTinhDiem === 'ty_le' && (
+                          <span style={{ background: '#f3e8ff', color: '#7e22ce', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                            📊 {(act.mauSoTyLe || 'doan_vien') === 'doan_vien' ? 'Chỉ tính tỷ lệ trên Đoàn viên lớp' : 'Tính tỷ lệ trên Sĩ số cả lớp'}
+                          </span>
+                        )}
                       </div>
 
                       {userRole === 'admin' && (
@@ -972,8 +977,24 @@ export default function ActivitiesTab({ ctx }) {
                                     </td>
                                     <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold' }}>
                                       {reg ? (() => {
-                                        const liveSiSo = getLiveClassOrg ? getLiveClassOrg(cls.id).siSo : 0;
+                                        const orgInfo = getLiveClassOrg ? getLiveClassOrg(cls.id) : { siSo: 0, soDoanVien: 0 };
+                                        const liveSiSo = orgInfo.siSo || 0;
+                                        const liveDv = orgInfo.soDoanVien || liveSiSo;
                                         const displayQty = (reg.thoiGian === 'Cập nhật từ biên bản kết quả' && reg.soLuong === 45 && liveSiSo > 0) ? liveSiSo : reg.soLuong;
+                                        if (act.cachTinhDiem === 'ty_le') {
+                                          const isDvOnly = (act.mauSoTyLe || 'doan_vien') === 'doan_vien';
+                                          const resObj = activityResults[act.id]?.[cls.id];
+                                          const fallbackDenom = isDvOnly ? (reg.snapshotSoDoanVien || liveDv || 45) : (reg.snapshotSiSo || liveSiSo || 45);
+                                          const denom = (resObj?.tongMauSo > 0) ? resObj.tongMauSo : ((reg.tongMauSo > 0) ? reg.tongMauSo : fallbackDenom);
+                                          const qtyVal = resObj?.soThamGia !== undefined ? resObj.soThamGia : displayQty;
+                                          const pct = denom > 0 ? Math.min(100, ((Number(qtyVal) || 0) / denom) * 100).toFixed(1) : '0.0';
+                                          return (
+                                            <div>
+                                              <span>{qtyVal}/{denom} {isDvOnly ? 'ĐV' : 'HS'}</span>
+                                              <div style={{ fontSize: '11px', color: '#7e22ce' }}>({pct}%)</div>
+                                            </div>
+                                          );
+                                        }
                                         return `${displayQty} HS`;
                                       })() : '—'}
                                     </td>
@@ -1169,7 +1190,8 @@ export default function ActivitiesTab({ ctx }) {
                                       ...(classRegData.isLienMinh ? (classRegData.lienMinhLopIds || []).map(String) : [])
                                     ].filter(Boolean)
                                   );
-                                  const clsStudents = (masterStudents || []).filter(s => allowedLopIds.has(String(s.lopId)));
+                                  const onlyDoanVien = act.cachTinhDiem === 'ty_le' && (act.mauSoTyLe || 'doan_vien') === 'doan_vien';
+                                  const clsStudents = (masterStudents || []).filter(s => allowedLopIds.has(String(s.lopId)) && (!onlyDoanVien || s.laDoanVien));
                                   const currentSaved = (activityRoster || []).filter(r => r.actId === act.id && allowedLopIds.has(String(r.lopId)));
                                   const filteredCls = clsStudents.filter(s => !actPickSearch.trim() || `${s.hoTen} ${s.tenLop || ''}`.toLowerCase().includes(actPickSearch.trim().toLowerCase()));
                                   return (
@@ -1231,10 +1253,29 @@ export default function ActivitiesTab({ ctx }) {
                                   );
                                 })()}
 
-                                <div style={{ marginBottom: '12px' }}>
-                                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Số lượng đoàn viên tham gia:</label>
-                                  <input id="nct_activitiestab_input_4" name="nct_activitiestab_input_4" type="number" min="1" max="55" required value={classRegData.soLuong} onChange={(e) => setClassRegData({ ...classRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
-                                </div>
+                                {(() => {
+                                  const isTyLe = act.cachTinhDiem === 'ty_le';
+                                  const isDvOnly = (act.mauSoTyLe || 'doan_vien') === 'doan_vien';
+                                  const myOrg = (currentClass && getLiveClassOrg) ? getLiveClassOrg(currentClass.id) : { siSo: 45, soDoanVien: 45 };
+                                  const denom = isDvOnly ? (myOrg.soDoanVien || myOrg.siSo || 45) : (myOrg.siSo || 45);
+                                  const curQty = parseInt(classRegData.soLuong, 10) || 0;
+                                  const pctPreview = denom > 0 ? Math.min(100, ((curQty / denom) * 100)).toFixed(1) : '0.0';
+                                  return (
+                                    <div style={{ marginBottom: '12px' }}>
+                                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>
+                                        {isTyLe
+                                          ? (isDvOnly ? `Số Đoàn viên tham gia (Chỉ tính trên ${denom} ĐV lớp):` : `Số học sinh tham gia (Tính trên ${denom} HS cả lớp):`)
+                                          : 'Số lượng đoàn viên tham gia:'}
+                                      </label>
+                                      <input id="nct_activitiestab_input_4" name="nct_activitiestab_input_4" type="number" min="1" max={isTyLe ? denom : 55} required value={classRegData.soLuong} onChange={(e) => setClassRegData({ ...classRegData, soLuong: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
+                                      {isTyLe && (
+                                        <div style={{ fontSize: '11.5px', color: '#7e22ce', fontWeight: 'bold', marginTop: '4px' }}>
+                                          📊 Tỷ lệ thống kê dự kiến: {curQty}/{denom} {isDvOnly ? 'ĐV' : 'HS'} ({pctPreview}%)
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
                                 <div style={{ marginBottom: '12px' }}>
                                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', marginBottom: '4px', color: '#334155' }}>Người phụ trách / Trưởng đoàn:</label>
                                   <input id="nct_activitiestab_input_5" name="nct_activitiestab_input_5" type="text" placeholder="Họ và tên Bí thư hoặc Lớp trưởng..." value={classRegData.truongDoan} onChange={(e) => setClassRegData({ ...classRegData, truongDoan: e.target.value })} style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }} />
