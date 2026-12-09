@@ -408,15 +408,19 @@ export default function ScoresTab({ ctx }) {
                             sysAutoVal = Math.min(10.0, classActivityBonusStats[cid]?.totalBonus || 0);
                             if (sysAutoVal > 0) sysAutoHint = `Hệ thống: +${sysAutoVal.toFixed(1)}đ`;
                           } else if (c.ma === 'VI.2' && cid) {
-                            const hs3totApp = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
-                            let hsSc = 0;
+                            const hs3totApp = (hs3totList || []).filter(h => (!h.namHoc || h.namHoc === selectedAcademicYear) && (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
+                            const bestMap = new Map();
                             hs3totApp.forEach(h => {
                               const cap = String(h.capDanhHieu || '').toLowerCase();
-                              if (cap.includes('trung') || cap.includes('tw')) hsSc += 3.0;
-                              else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsSc += 1.5;
-                              else if (cap.includes('phuong')) hsSc += 1.0;
-                              else hsSc += 0.5;
+                              let pts = 0.5;
+                              if (cap.includes('trung') || cap.includes('tw')) pts = 3.0;
+                              else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) pts = 1.5;
+                              else if (cap.includes('phuong')) pts = 1.0;
+                              const sk = `${String(h.hoTen || '').trim().toLowerCase()}_${String(h.ngaySinh || h.maHs || '')}` || String(h.id);
+                              if (!bestMap.has(sk) || pts > bestMap.get(sk)) bestMap.set(sk, pts);
                             });
+                            let hsSc = 0;
+                            bestMap.forEach(v => { hsSc += v; });
                             sysAutoVal = Math.min(10.0, hsSc);
                             if (sysAutoVal > 0) sysAutoHint = `Hệ thống: +${sysAutoVal.toFixed(1)}đ`;
                           } else if (c.ma === 'VI.1a' && cid) {
@@ -566,16 +570,20 @@ export default function ScoresTab({ ctx }) {
                           }
 
                           if (c.ma === 'VI.2') {
-                            const hs3totApproved = (hs3totList || []).filter(h => (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
-                            const hs3totCount = hs3totApproved.length;
-                            let hsScore = 0;
+                            const hs3totApproved = (hs3totList || []).filter(h => (!h.namHoc || h.namHoc === selectedAcademicYear) && (String(h.lopId) === String(cid) || h.tenLop === currentClass?.ten_lop) && h.trangThai === 'da_duyet');
+                            const bestMap = new Map();
                             hs3totApproved.forEach(h => {
                               const cap = String(h.capDanhHieu || '').toLowerCase();
-                              if (cap.includes('trung') || cap.includes('tw')) hsScore += 3.0;
-                              else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) hsScore += 1.5;
-                              else if (cap.includes('phuong')) hsScore += 1.0;
-                              else hsScore += 0.5;
+                              let pts = 0.5;
+                              if (cap.includes('trung') || cap.includes('tw')) pts = 3.0;
+                              else if (cap.includes('thanh') || cap.includes('quan') || cap.includes('tp')) pts = 1.5;
+                              else if (cap.includes('phuong')) pts = 1.0;
+                              const sk = `${String(h.hoTen || '').trim().toLowerCase()}_${String(h.ngaySinh || h.maHs || '')}` || String(h.id);
+                              if (!bestMap.has(sk) || pts > bestMap.get(sk)) bestMap.set(sk, pts);
                             });
+                            const hs3totCount = bestMap.size;
+                            let hsScore = 0;
+                            bestMap.forEach(v => { hsScore += v; });
                             return (
                               <div>
                                 <div style={{ fontWeight: '800', color: hsScore > 0 ? '#16a34a' : '#64748b', fontSize: '15px' }}>

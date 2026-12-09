@@ -132,6 +132,19 @@ export default function NavTabBar({ ctx }) {
                       🌟 HS Tiêu Biểu
                     </button>
                   )}
+                  <button
+                    onClick={() => setActiveTab('qr_attendance')}
+                    style={{
+                      ...btnBase,
+                      flex: '1 1 150px',
+                      background: activeTab === 'qr_attendance' ? '#005baa' : '#f0f9ff',
+                      color: activeTab === 'qr_attendance' ? '#fff' : '#0369a1',
+                      border: activeTab === 'qr_attendance' ? 'none' : '1px solid #bae6fd',
+                      boxShadow: activeTab === 'qr_attendance' ? '0 2px 6px rgba(0,91,170,0.3)' : 'none'
+                    }}
+                  >
+                    📲 Điểm Danh QR
+                  </button>
                   {isSuperAdmin && (
                     <button
                       onClick={() => setActiveTab('dialogue')}
@@ -156,6 +169,9 @@ export default function NavTabBar({ ctx }) {
                 </button>
                 <button onClick={() => setActiveTab('activities')} style={{ ...btnBase, background: activeTab === 'activities' ? '#005baa' : '#f1f5f9', color: activeTab === 'activities' ? '#fff' : '#475569' }}>
                   🎪 Hoạt Động & Phong Trào
+                </button>
+                <button onClick={() => setActiveTab('qr_attendance')} style={{ ...btnBase, background: activeTab === 'qr_attendance' ? '#005baa' : '#f0f9ff', color: activeTab === 'qr_attendance' ? '#fff' : '#0369a1' }}>
+                  📲 Điểm Danh QR
                 </button>
                 <button onClick={() => setActiveTab('dialogue')} style={{ ...btnBase, background: activeTab === 'dialogue' ? '#005baa' : '#f1f5f9', color: activeTab === 'dialogue' ? '#fff' : '#475569' }}>
                   💬 Ý Kiến Đối Thoại
@@ -183,8 +199,11 @@ export default function NavTabBar({ ctx }) {
                     📊 04. Xếp Hạng Theo Khối
                   </button>
                 )}
+                <button onClick={() => setActiveTab('qr_attendance')} style={{ ...btnBase, flex: '1 1 140px', background: activeTab === 'qr_attendance' ? '#005baa' : '#f0f9ff', color: activeTab === 'qr_attendance' ? '#fff' : '#0369a1' }}>
+                  📲 05. Điểm Danh QR
+                </button>
                 <button onClick={() => setActiveTab('dialogue')} style={{ ...btnBase, flex: '1 1 140px', background: activeTab === 'dialogue' ? '#005baa' : '#f8fafc', color: activeTab === 'dialogue' ? '#fff' : '#475569' }}>
-                  💬 05. Đối Thoại
+                  💬 06. Đối Thoại
                 </button>
               </div>
             )}

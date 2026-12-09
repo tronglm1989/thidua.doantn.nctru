@@ -28,6 +28,7 @@ import ClubsTab from './components/tabs/ClubsTab';
 import NominateTab from './components/tabs/NominateTab';
 import LeaderboardTab from './components/tabs/LeaderboardTab';
 import DialogueTab from './components/tabs/DialogueTab';
+import QrAttendanceTab from './components/tabs/QrAttendanceTab';
 import AuthAndStudentModals from './components/modals/AuthAndStudentModals';
 import ClubAndLoginModals from './components/modals/ClubAndLoginModals';
 import AdminAndHonoredModals from './components/modals/AdminAndHonoredModals';
@@ -2562,6 +2563,29 @@ const isCurrentClassEligible = (act) => {
   });
 
   // Phân hệ Đợt Đề Cử & Nộp Danh Sách (Cảm tình Đoàn, Quà Tết, Học bổng, Mẫu Tự Do cột động)
+  // v121: Phân hệ Hội họp & Điểm danh QR đa chế độ
+  const [qrScanSessionId, setQrScanSessionId] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('qr') || '';
+    } catch (e) {
+      return '';
+    }
+  });
+  const [qrSessions, setQrSessions] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_qr_sessions_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return [];
+  });
+  const [qrRecords, setQrRecords] = useState(() => {
+    try {
+      const local = localStorage.getItem('nct_qr_records_2026_2027');
+      if (local) return JSON.parse(local);
+    } catch (e) {}
+    return [];
+  });
+
   const [nominationCampaigns, setNominationCampaigns] = useState(() => {
     try {
       const local = localStorage.getItem('nct_nomination_campaigns_2026_2027');
@@ -4324,6 +4348,12 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
             } else if (k === 'hs3tot_class_regs' && typeof d === 'object') {
               setHs3totClassRegs(d);
               try { localStorage.setItem('nct_hs3tot_class_regs_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'qr_attendance_sessions' && Array.isArray(d)) {
+              setQrSessions(d);
+              try { localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(d)); } catch (err) {}
+            } else if (k === 'qr_attendance_records' && Array.isArray(d)) {
+              setQrRecords(d);
+              try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'nomination_campaigns' && Array.isArray(d)) {
               setNominationCampaigns(d);
               try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (err) {}
@@ -4569,6 +4599,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
           else if (k === 'hs3tot_config' && typeof d === 'object') { setHs3totConfig(prev => ({ ...prev, ...d })); try { localStorage.setItem('nct_hs3tot_config_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'hs3tot_class_regs' && typeof d === 'object') { setHs3totClassRegs(d); try { localStorage.setItem('nct_hs3tot_class_regs_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'qr_attendance_sessions' && Array.isArray(d)) { setQrSessions(d); try { localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'qr_attendance_records' && Array.isArray(d)) { setQrRecords(d); try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'nomination_campaigns' && Array.isArray(d)) { setNominationCampaigns(d); try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'nomination_entries' && Array.isArray(d)) { setNominationEntries(d); try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'movement_prizes_list' && Array.isArray(d)) setMovementPrizesList(d);
@@ -8962,53 +8994,309 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       : `✕ Đã từ chối giải "${target.tenPhongTrao}" của Chi đoàn ${target.tenLop}.`);
   };
 
-  // v121: Trợ lý Thanh niên ghi nhận trực tiếp Học sinh 3 tốt (4 cấp)
+  // v121: Trợ lý Thanh niên ghi nhận trực tiếp / sửa Học sinh 3 tốt (4 cấp - xét thành tích năm học cũ, miễn khai báo 3 tiêu chuẩn)
+  // v121: Quản lý phiên & điểm danh QR đa chế độ
+  const handleSaveQrSession = async (sessionObj) => {
+    const item = {
+      ...sessionObj,
+      id: sessionObj.id || String(Date.now()),
+      namHoc: sessionObj.namHoc || selectedAcademicYear,
+      trangThai: sessionObj.trangThai || 'dang_mo',
+      ngayTao: sessionObj.ngayTao || new Date().toISOString().slice(0, 10)
+    };
+    const next = qrSessions.some(s => String(s.id) === String(item.id))
+      ? qrSessions.map(s => String(s.id) === String(item.id) ? item : s)
+      : [item, ...qrSessions];
+    setQrSessions(next);
+    try { localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(next)); } catch (e) {}
+    await syncStateToSupabase('qr_attendance_sessions', next);
+    return item;
+  };
+
+  const handleDeleteQrSession = async (sessId) => {
+    const nextSess = qrSessions.filter(s => String(s.id) !== String(sessId));
+    const nextRecs = qrRecords.filter(r => String(r.sessionId) !== String(sessId));
+    setQrSessions(nextSess);
+    setQrRecords(nextRecs);
+    try {
+      localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(nextSess));
+      localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(nextRecs));
+    } catch (e) {}
+    await syncStateToSupabase('qr_attendance_sessions', nextSess);
+    await syncStateToSupabase('qr_attendance_records', nextRecs);
+  };
+
+  const handleToggleQrSessionStatus = async (sessId) => {
+    const next = qrSessions.map(s => String(s.id) === String(sessId) ? { ...s, trangThai: s.trangThai === 'dang_mo' ? 'da_dong' : 'dang_mo' } : s);
+    setQrSessions(next);
+    try { localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(next)); } catch (e) {}
+    await syncStateToSupabase('qr_attendance_sessions', next);
+  };
+
+  const handleSubmitQrAttendance = async (payload) => {
+    const sess = qrSessions.find(s => String(s.id) === String(payload.sessionId));
+    if (!sess) return { ok: false, message: 'Phiên điểm danh không tồn tại!' };
+    if (sess.trangThai !== 'dang_mo') return { ok: false, message: 'Cổng điểm danh của phiên này đã đóng!' };
+
+    const nowMs = Date.now();
+    if (sess.moTu) {
+      const openMs = new Date(sess.moTu).getTime();
+      if (!isNaN(openMs) && nowMs < openMs) {
+        return { ok: false, message: 'Chưa đến giờ mở cổng điểm danh!' };
+      }
+    }
+    if (sess.dongLuc) {
+      const closeMs = new Date(sess.dongLuc).getTime();
+      if (!isNaN(closeMs) && nowMs > closeMs) {
+        return { ok: false, message: 'Đã quá thời gian điểm danh quy định!' };
+      }
+    }
+    if (sess.batMaPin && String(payload.pinInput || '').trim() !== String(sess.maPin || '').trim()) {
+      return { ok: false, message: 'Mã PIN hội trường không chính xác!' };
+    }
+
+    const votedKey = `nct_qr_voted_${sess.id}`;
+    if (payload.isCheckOut && payload.existingRecordId) {
+      const nowIso = new Date().toISOString();
+      const next = qrRecords.map(r => String(r.id) === String(payload.existingRecordId) ? { ...r, thoiGianRa: nowIso } : r);
+      setQrRecords(next);
+      try {
+        localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(next));
+        const prevVote = JSON.parse(localStorage.getItem(votedKey) || '{}');
+        localStorage.setItem(votedKey, JSON.stringify({ ...prevVote, checkedOut: true, thoiGianRa: nowIso }));
+      } catch (e) {}
+      await syncStateToSupabase('qr_attendance_records', next);
+      return { ok: true, message: '✓ Đã xác nhận điểm danh cuối buổi (Lượt 2) thành công!' };
+    }
+
+    if (sess.loaiPhien === 'chi_doan_dai_dien' && payload.lopId) {
+      const maxU = Math.max(1, parseInt(sess.maxPerUnit, 10) || 1);
+      const existingClassCount = qrRecords.filter(r => String(r.sessionId) === String(sess.id) && String(r.lopId) === String(payload.lopId)).length;
+      if (existingClassCount >= maxU) {
+        return { ok: false, message: `Chi đoàn ${payload.tenLop} đã điểm danh đủ ${maxU} đại diện cho phiên này!` };
+      }
+    }
+
+    if (sess.loaiPhien === 'chi_doan_dong' && payload.studentId) {
+      const dupStu = qrRecords.some(r => String(r.sessionId) === String(sess.id) && String(r.studentId) === String(payload.studentId));
+      if (dupStu) {
+        return { ok: false, message: `Học sinh ${payload.hoTen} đã được điểm danh trong phiên này rồi!` };
+      }
+    }
+
+    let status = 'dung_gio';
+    if (sess.mocDiTre) {
+      const lateMs = new Date(sess.mocDiTre).getTime();
+      if (!isNaN(lateMs) && nowMs > lateMs) status = 'di_tre';
+    }
+
+    const newRec = {
+      id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+      sessionId: sess.id,
+      lopId: payload.lopId || null,
+      tenLop: payload.tenLop || '',
+      clbId: payload.clbId || null,
+      bchUsername: payload.bchUsername || null,
+      nhomDoiTuong: payload.nhomDoiTuong || 'chidoan',
+      hoTen: payload.hoTen,
+      chucVu: payload.chucVu || '',
+      studentId: payload.studentId || null,
+      trangThai: status,
+      thoiGianVao: new Date().toISOString(),
+      thoiGianRa: null,
+      hinhThuc: 'qr_scan'
+    };
+
+    const next = [newRec, ...qrRecords];
+    setQrRecords(next);
+    try {
+      localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(next));
+      localStorage.setItem(votedKey, JSON.stringify({
+        recordId: newRec.id,
+        hoTen: newRec.hoTen,
+        tenLop: newRec.tenLop,
+        thoiGianVao: newRec.thoiGianVao,
+        checkedOut: false
+      }));
+    } catch (e) {}
+    await syncStateToSupabase('qr_attendance_records', next);
+    return {
+      ok: true,
+      message: status === 'di_tre'
+        ? `⚠️ Đã ghi nhận điểm danh (Đi trễ) cho ${newRec.hoTen} — ${newRec.tenLop}!`
+        : `✓ Điểm danh Đúng giờ thành công cho ${newRec.hoTen} — ${newRec.tenLop}!`
+    };
+  };
+
+  const handleManualQrMark = async (sessId, cls, status = 'dung_gio') => {
+    const newRec = {
+      id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+      sessionId: sessId,
+      lopId: cls.id,
+      tenLop: cls.ten_lop,
+      nhomDoiTuong: 'chidoan',
+      hoTen: status === 'co_phep' ? `Vắng có phép (${cls.ten_lop})` : `Đại diện ${cls.ten_lop}`,
+      chucVu: status === 'co_phep' ? 'Báo vắng trước' : 'Admin tích tay',
+      trangThai: status,
+      thoiGianVao: new Date().toISOString(),
+      thoiGianRa: null,
+      hinhThuc: 'admin_manual'
+    };
+    const next = [newRec, ...qrRecords];
+    setQrRecords(next);
+    try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(next)); } catch (e) {}
+    await syncStateToSupabase('qr_attendance_records', next);
+  };
+
+  const handleDeleteQrRecord = async (recId) => {
+    const next = qrRecords.filter(r => String(r.id) !== String(recId));
+    setQrRecords(next);
+    try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(next)); } catch (e) {}
+    await syncStateToSupabase('qr_attendance_records', next);
+  };
+
+  const handleApplyQrToEmulation = async (sess) => {
+    if (!sess) return;
+    const isV1 = sess.tieuChiLienKet === 'V.1';
+    const critId = isV1 ? 20 : 21;
+    const sessRecs = qrRecords.filter(r => String(r.sessionId) === String(sess.id));
+    if (!window.confirm(`Áp dụng kết quả điểm danh "${sess.tieuDe}" vào Bảng thẩm định Mục ${sess.tieuChiLienKet} cho toàn bộ 58 Chi đoàn?`)) return;
+
+    const updated = { ...reviewScores };
+    let changedCount = 0;
+    for (const cls of DEFAULT_CLASSES) {
+      const clsRecs = sessRecs.filter(r => String(r.lopId) === String(cls.id));
+      const clsRev = { ...(updated[cls.id] || {}) };
+      if (isV1) {
+        const hasPresent = clsRecs.some(r => r.trangThai === 'dung_gio' || r.trangThai === 'di_tre' || r.trangThai === 'co_phep');
+        const currentScore = clsRev[critId]?.diem !== undefined ? Number(clsRev[critId].diem) : 8.0;
+        const newScore = hasPresent ? Math.min(8.0, currentScore) : Math.max(0, Number((currentScore - 2.0).toFixed(1)));
+        const note = hasPresent
+          ? `✓ QR "${sess.tieuDe}": Có mặt (${clsRecs[0]?.hoTen || cls.ten_lop})`
+          : `✕ QR "${sess.tieuDe}": Vắng không phép (-2.0đ)`;
+        clsRev[critId] = { diem: newScore, ghiChu: note };
+        updated[cls.id] = clsRev;
+        changedCount++;
+        syncDebouncedToSupabase(`review_cls_${cls.id}`, clsRev, 250);
+      } else {
+        const liveOrg = getLiveClassOrg(cls.id);
+        const siSo = liveOrg.siSo || 45;
+        const cnt = clsRecs.filter(r => r.trangThai === 'dung_gio' || r.trangThai === 'di_tre').length;
+        const pct = siSo > 0 ? Math.min(100, (cnt / siSo) * 100) : 0;
+        const newScore = Number(((pct / 100) * 8.0).toFixed(1));
+        clsRev[critId] = { diem: newScore, ghiChu: `✓ QR "${sess.tieuDe}": ${cnt}/${siSo} HS (${pct.toFixed(0)}%)` };
+        updated[cls.id] = clsRev;
+        changedCount++;
+        syncDebouncedToSupabase(`review_cls_${cls.id}`, clsRev, 250);
+      }
+    }
+    setReviewScores(updated);
+    try { localStorage.setItem('nct_review_scores_2026_2027', JSON.stringify(updated)); } catch (e) {}
+    await flushPendingSyncs();
+    alert(`✓ Đã kết chuyển kết quả điểm danh QR vào Mục ${sess.tieuChiLienKet} cho ${changedCount} Chi đoàn!`);
+  };
+
   const handleDirectAddHs3tot = async (formObj) => {
     if (!formObj || !String(formObj.hoTen || '').trim()) {
-      alert('Vui lòng nhập họ tên học sinh!');
-      return;
+      alert('Vui lòng chọn hoặc nhập họ tên học sinh!');
+      return false;
     }
     const targetClass = DEFAULT_CLASSES.find(c => String(c.id) === String(formObj.lopId)) || DEFAULT_CLASSES[0];
+    const normalizeDbDate = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return null;
+    };
+    const isEdit = Boolean(formObj.id);
+    const capCode = formObj.capDanhHieu || 'truong';
+    const capLabelMap = {
+      truong: 'Cấp Trường (+0.5đ)',
+      phuong: 'Cấp Phường (+1.0đ)',
+      thanh_pho: 'Cấp Thành phố (+1.5đ)',
+      trung_uong: 'Cấp Trung ương (+3.0đ)'
+    };
+    const capLabel = capLabelMap[capCode] || 'Cấp Trường (+0.5đ)';
+    const noteText = String(formObj.thanhTichNoiBat || '').trim() || `Cấp trên công nhận danh hiệu Học sinh 3 tốt — ${capLabel}`;
     const newRecord = {
-      id: Date.now(),
+      id: formObj.id || Date.now(),
       namHoc: selectedAcademicYear,
       lopId: targetClass.id,
       tenLop: targetClass.ten_lop,
       khoi: targetClass.khoi,
       hoTen: String(formObj.hoTen).trim(),
       maHs: String(formObj.maHs || '').trim(),
+      gioiTinh: formObj.gioiTinh || 'Nam',
       ngaySinh: String(formObj.ngaySinh || '').trim(),
-      capDanhHieu: formObj.capDanhHieu || 'truong',
-      diemTbHocTap: formObj.diemTbHocTap || '',
-      hanhKiem: 'Tốt',
-      theLuc: 'Đạt',
-      thanhTichNoiBat: String(formObj.thanhTichNoiBat || '').trim() || 'Đạt danh hiệu Học sinh 3 tốt',
+      ngayVaoDoan: String(formObj.ngayVaoDoan || '').trim(),
+      capDanhHieu: capCode,
+      isDirectAward: true,
+      doanVienXuatSac: true,
+      daoDucDuyet: true,
+      hocTapDuyet: true,
+      theLucDuyet: true,
+      tomTatThanhTich: noteText,
+      thanhTichNoiBat: noteText,
       linkMinhChung: String(formObj.linkMinhChung || '').trim(),
       trangThai: 'da_duyet',
+      nhanXetBCH: `✓ Cấp trên công nhận (${capLabel}) — Miễn khai báo 3 tiêu chuẩn: ${noteText}`,
+      nguoiThamDinh: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên',
       nguoiDuyet: bchProfile ? `${bchProfile.hoTen} (${bchProfile.chucVu})` : 'Trợ lý thanh niên',
+      ngayThamDinh: new Date().toLocaleDateString('vi-VN'),
       ngayNop: new Date().toLocaleDateString('vi-VN')
     };
     setHs3totList(prev => {
-      const next = [newRecord, ...prev];
+      const next = isEdit
+        ? prev.map(h => String(h.id) === String(newRecord.id) ? { ...h, ...newRecord } : h)
+        : [newRecord, ...prev];
       try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(next)); } catch (e) {}
       return next;
     });
-    try {
-      await supabase.from('vinh_danh_hoc_sinh').upsert({
-        id: newRecord.id,
-        nam_hoc: newRecord.namHoc,
-        lop_id: newRecord.lopId,
-        ten_lop: newRecord.tenLop,
-        khoi: newRecord.khoi,
-        ho_ten: newRecord.hoTen,
-        ngay_sinh: newRecord.ngaySinh,
-        danh_muc: 'hs3tot',
-        danh_muc_ten: 'Học sinh 3 tốt',
-        thanh_tich: newRecord.thanhTichNoiBat,
-        chi_tiet: newRecord
-      }, { onConflict: 'id' });
-    } catch (e) {}
-    alert(`✓ Đã ghi nhận Học sinh 3 tốt (${newRecord.hoTen} - ${newRecord.tenLop}) và đồng bộ CSDL!`);
+    const syncRes = await upsertVinhDanhRows([{
+      id: newRecord.id,
+      thang: null,
+      nam_hoc: newRecord.namHoc || selectedAcademicYear || '2026-2027',
+      lop_id: newRecord.lopId,
+      ten_lop: newRecord.tenLop,
+      khoi: newRecord.khoi,
+      ho_ten: newRecord.hoTen,
+      gioi_tinh: newRecord.gioiTinh || 'Nam',
+      ngay_sinh: normalizeDbDate(newRecord.ngaySinh),
+      ngay_vao_doan: normalizeDbDate(newRecord.ngayVaoDoan),
+      danh_muc: 'hs3tot',
+      danh_muc_ten: 'Học sinh 3 tốt',
+      thanh_tich: newRecord.thanhTichNoiBat,
+      trang_thai: 'da_duyet',
+      chi_tiet: newRecord
+    }]);
+    if (!syncRes.ok) {
+      alert(`⚠️ Đã lưu tạm trên máy này (${newRecord.hoTen} - ${newRecord.tenLop}), NHƯNG CHƯA gửi được lên CSDL (${syncRes.error}).`);
+      return true;
+    }
+    alert(isEdit
+      ? `✓ Đã cập nhật lại hồ sơ Học sinh 3 tốt (${newRecord.hoTen} - ${newRecord.tenLop} • ${capLabel})!`
+      : `✓ Đã ghi nhận Học sinh 3 tốt (${newRecord.hoTen} - ${newRecord.tenLop} • ${capLabel}) và đồng bộ CSDL!`);
+    return true;
+  };
+
+  // v121: Xóa hồ sơ Học sinh 3 tốt (cho phép xóa dòng nhập sai)
+  const handleDeleteHs3tot = async (id) => {
+    const target = (hs3totList || []).find(h => String(h.id) === String(id));
+    const label = target ? `${target.hoTen} (${target.tenLop})` : 'hồ sơ này';
+    if (!window.confirm(`Đồng chí có chắc chắn muốn XÓA hồ sơ Học sinh 3 tốt của ${label}?\nĐiểm cộng Mục VI.2 (nếu có) sẽ tự động cập nhật lại.`)) {
+      return;
+    }
+    setHs3totList(prev => {
+      const next = prev.filter(item => String(item.id) !== String(id));
+      try { localStorage.setItem('nct_hs3tot_list_2026_2027', JSON.stringify(next)); } catch (e) {}
+      return next;
+    });
+    const delRes = await deleteVinhDanhRow(id);
+    if (!delRes.ok) {
+      alert(`⚠️ Đã xóa khỏi màn hình, nhưng chưa xóa được trên CSDL (${delRes.error}).`);
+    }
   };
 
   // v121: Kết chuyển Năm học mới (Khóa lưu trữ năm cũ, đôn lớp 10->11, 11->12, lọc 12, giữ Đoàn viên & CLB, tạo trắng năm mới)
@@ -9133,6 +9421,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     getIv5AutoStats,
     getVi2Hs3TotStats,
     handleDirectAddHs3tot,
+    handleDeleteHs3tot,
     handleExecuteAcademicYearRollover,
     isSameStudent,
     PRIZE_SCORE_RATES,
@@ -9352,6 +9641,17 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     newSingleStudentForm,
     nominateSubTab,
     dvUuTuList,
+    qrSessions,
+    qrRecords,
+    qrScanSessionId,
+    setQrScanSessionId,
+    handleSaveQrSession,
+    handleDeleteQrSession,
+    handleToggleQrSessionStatus,
+    handleSubmitQrAttendance,
+    handleManualQrMark,
+    handleDeleteQrRecord,
+    handleApplyQrToEmulation,
     nominationCampaigns,
     nominationEntries,
     handleSaveNominationCampaign,
@@ -9615,6 +9915,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         <ClubsTab ctx={ctx} />
         <NominateTab ctx={ctx} />
         <LeaderboardTab ctx={ctx} />
+        <QrAttendanceTab ctx={ctx} />
         <DialogueTab ctx={ctx} />
       </main>
       <AuthAndStudentModals ctx={ctx} />

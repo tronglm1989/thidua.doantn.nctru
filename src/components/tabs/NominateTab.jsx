@@ -4,7 +4,7 @@ import { HONORED_CATEGORIES } from '../../data/criteriaAndYears';
 
 export default function NominateTab({ ctx }) {
   const {
-    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredConfig = { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 }, handleSaveHonoredConfig, honoredSchoolApprovals = {}, handleAuditSchoolHonored, handleBulkApproveSchoolHonored, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents,     hs3totConfig = { moNhanHoSo: '', hanChotNopHoSo: '', khoaNopHoSo: false, tinhTuDongII1: true, diemDangKyMax: 2.0, diemHoSoMax: 2.0, yeuCauToiThieuDeCu: 1 }, hs3totClassRegs = {}, handleSaveHs3totConfig, handleSaveHs3totClassReg, getIi1Hs3TotStats, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
+    activeTab, adminSelectedClassHonored, dvUuTuList, handleAddDvUuTu, handleDeleteDvUuTu, nominationCampaigns = [], nominationEntries = [], handleSaveNominationCampaign, handleDeleteNominationCampaign, handleSubmitNominationEntries, handleAuditNominationEntry, handleDeleteNominationEntry, handleAdmitDoanVienFromCampaign, handleDirectAddHs3tot, handleDeleteHs3tot, checkHs3totEligibility, currentClass, exportHonoredStudentsToExcel, handleDeleteHonoredStudent, handleDownloadHs3totTemplate, handleExportHs3totExcel, handleHs3totFileUpload, handleOpenHonoredModal, honoredConfig = { maxPerClassPerMonth: 1, minMonthsStandard: 2, minMonthsExcellent: 3 }, handleSaveHonoredConfig, honoredSchoolApprovals = {}, handleAuditSchoolHonored, handleBulkApproveSchoolHonored, honoredCategoryFilter, honoredGradeFilter, honoredMonthFilter, honoredSearch, honoredStudents,     hs3totConfig = { moNhanHoSo: '', hanChotNopHoSo: '', khoaNopHoSo: false, tinhTuDongII1: true, diemDangKyMax: 2.0, diemHoSoMax: 2.0, yeuCauToiThieuDeCu: 1 }, hs3totClassRegs = {}, handleSaveHs3totConfig, handleSaveHs3totClassReg, getIi1Hs3TotStats, hs3totFilterGrade, hs3totFilterStatus, hs3totList, hs3totSearch, masterStudents, nominateSubTab, schoolHonoredRankings, selectedAcademicYear, setAdminSelectedClassHonored, setHonoredCategoryFilter, setHonoredGradeFilter, setHonoredMonthFilter, setHonoredSearch, setHs3totAuditForm, setHs3totFilterGrade, setHs3totFilterStatus, setHs3totNominateForm, setHs3totSearch, setNominateSubTab, setSelectedHs3totTarget, setShowHs3totAuditModal, setShowHs3totModal, userRole
   } = ctx;
 
   const [dvHoTen, setDvHoTen] = useState('');
@@ -18,10 +18,14 @@ export default function NominateTab({ ctx }) {
   const [onlyOverQuotaFilter, setOnlyOverQuotaFilter] = useState(false);
   const [showDirectHs3totBox, setShowDirectHs3totBox] = useState(false);
   const [directHs3totForm, setDirectHs3totForm] = useState({
+    id: null,
     lopId: 1,
+    selectedStudentId: '',
     hoTen: '',
     maHs: '',
     ngaySinh: '',
+    gioiTinh: 'Nam',
+    ngayVaoDoan: '',
     capDanhHieu: 'truong',
     thanhTichNoiBat: ''
   });
@@ -1285,40 +1289,65 @@ export default function NominateTab({ ctx }) {
                         )}
                       </div>
 
-                      {userRole === 'admin' && showDirectHs3totBox && (
-                        <div style={{ width: '100%', background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px', marginTop: '8px' }}>
-                          <div style={{ fontWeight: 'bold', color: '#166534', fontSize: '13px', marginBottom: '10px' }}>
-                            🏅 GHI NHẬN TRỰC TIẾP HỌC SINH 3 TỐT (4 CẤP: TRƯỜNG +0.5đ • PHƯỜNG +1.0đ • THÀNH PHỐ +1.5đ • TRUNG ƯƠNG +3.0đ)
+                      {userRole === 'admin' && showDirectHs3totBox && (() => {
+                        const clsStudentsForDirect = (masterStudents || []).filter(s => String(s.lopId) === String(directHs3totForm.lopId));
+                        return (
+                        <div style={{ width: '100%', background: directHs3totForm.id ? '#fffbeb' : '#f0fdf4', border: `1.5px solid ${directHs3totForm.id ? '#f59e0b' : '#86efac'}`, borderRadius: '10px', padding: '14px', marginTop: '8px' }}>
+                          <div style={{ fontWeight: 'bold', color: directHs3totForm.id ? '#b45309' : '#166534', fontSize: '13px', marginBottom: '4px' }}>
+                            {directHs3totForm.id
+                              ? '✏️ CHỈNH SỬA DÒNG GHI NHẬN TRỰC TIẾP HỌC SINH 3 TỐT (4 CẤP)'
+                              : '🏅 GHI NHẬN TRỰC TIẾP HỌC SINH 3 TỐT CẤP CAO HƠN (XÉT THÀNH TÍCH NĂM HỌC CŨ)'}
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: '#475569', marginBottom: '10px' }}>
+                            Dành cho học sinh đã được cấp trên công nhận — <strong>không cần khai báo 3 tiêu chuẩn</strong> (Trường +0.5đ • Phường +1.0đ • Thành phố +1.5đ • Trung ương +3.0đ).
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '8px', marginBottom: '10px' }}>
                             <select
                               value={directHs3totForm.lopId}
-                              onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, lopId: Number(e.target.value), hoTen: '', maHs: '', ngaySinh: '' })}
+                              onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, lopId: Number(e.target.value), selectedStudentId: '', hoTen: '', maHs: '', ngaySinh: '', gioiTinh: 'Nam', ngayVaoDoan: '' })}
                               style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
                             >
                               {DEFAULT_CLASSES.map(c => (
                                 <option key={c.id} value={c.id}>Chi đoàn {c.ten_lop}</option>
                               ))}
                             </select>
-                            <select
-                              value={directHs3totForm.hoTen}
-                              onChange={(e) => {
-                                const st = (masterStudents || []).find(s => String(s.lopId) === String(directHs3totForm.lopId) && `${s.hoTen} (${s.ngaySinh || s.maHs || ''})` === e.target.value);
-                                if (st) {
-                                  setDirectHs3totForm({ ...directHs3totForm, hoTen: st.hoTen, maHs: st.maHs || '', ngaySinh: st.ngaySinh || '' });
-                                } else {
-                                  setDirectHs3totForm({ ...directHs3totForm, hoTen: e.target.value });
-                                }
-                              }}
-                              style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
-                            >
-                              <option value="">-- Chọn học sinh trong lớp --</option>
-                              {(masterStudents || []).filter(s => String(s.lopId) === String(directHs3totForm.lopId)).map(s => (
-                                <option key={s.id} value={`${s.hoTen} (${s.ngaySinh || s.maHs || ''})`}>
-                                  {s.hoTen} {s.ngaySinh ? `(${s.ngaySinh})` : (s.maHs ? `(${s.maHs})` : '')}
-                                </option>
-                              ))}
-                            </select>
+                            {clsStudentsForDirect.length > 0 ? (
+                              <select
+                                value={directHs3totForm.selectedStudentId || ''}
+                                onChange={(e) => {
+                                  const st = clsStudentsForDirect.find(s => String(s.id) === String(e.target.value));
+                                  if (st) {
+                                    setDirectHs3totForm({
+                                      ...directHs3totForm,
+                                      selectedStudentId: String(st.id),
+                                      hoTen: st.hoTen,
+                                      maHs: st.maHs || '',
+                                      ngaySinh: st.ngaySinh || '',
+                                      gioiTinh: st.gioiTinh || 'Nam',
+                                      ngayVaoDoan: st.ngayVaoDoan || ''
+                                    });
+                                  } else {
+                                    setDirectHs3totForm({ ...directHs3totForm, selectedStudentId: '', hoTen: '', maHs: '', ngaySinh: '' });
+                                  }
+                                }}
+                                style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
+                              >
+                                <option value="">-- Chọn học sinh trong lớp ({clsStudentsForDirect.length} HS) --</option>
+                                {clsStudentsForDirect.map(s => (
+                                  <option key={s.id} value={String(s.id)}>
+                                    {s.hoTen}{s.ngaySinh ? ` (${s.ngaySinh})` : (s.maHs ? ` (${s.maHs})` : '')}{s.laDoanVien ? ' ★ĐV' : ''}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <input
+                                type="text"
+                                placeholder="Nhập họ và tên học sinh..."
+                                value={directHs3totForm.hoTen}
+                                onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, hoTen: e.target.value })}
+                                style={{ padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#fff' }}
+                              />
+                            )}
                             <select
                               value={directHs3totForm.capDanhHieu}
                               onChange={(e) => setDirectHs3totForm({ ...directHs3totForm, capDanhHieu: e.target.value })}
@@ -1338,20 +1367,61 @@ export default function NominateTab({ ctx }) {
                             />
                           </div>
                           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                            <button type="button" onClick={() => setShowDirectHs3totBox(false)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '12px', cursor: 'pointer' }}>Đóng</button>
                             <button
                               type="button"
                               onClick={() => {
-                                if (handleDirectAddHs3tot) handleDirectAddHs3tot(directHs3totForm);
+                                setDirectHs3totForm({
+                                  id: null,
+                                  lopId: directHs3totForm.lopId,
+                                  selectedStudentId: '',
+                                  hoTen: '',
+                                  maHs: '',
+                                  ngaySinh: '',
+                                  gioiTinh: 'Nam',
+                                  ngayVaoDoan: '',
+                                  capDanhHieu: 'truong',
+                                  thanhTichNoiBat: ''
+                                });
                                 setShowDirectHs3totBox(false);
                               }}
-                              style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#15803d', color: '#fff', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                              style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '12px', cursor: 'pointer' }}
                             >
-                              ✓ Lưu & Duyệt Ngay
+                              Đóng
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!String(directHs3totForm.hoTen || '').trim()) {
+                                  alert('Vui lòng chọn hoặc nhập họ tên học sinh!');
+                                  return;
+                                }
+                                if (handleDirectAddHs3tot) {
+                                  const ok = await handleDirectAddHs3tot(directHs3totForm);
+                                  if (ok !== false) {
+                                    setDirectHs3totForm({
+                                      id: null,
+                                      lopId: directHs3totForm.lopId,
+                                      selectedStudentId: '',
+                                      hoTen: '',
+                                      maHs: '',
+                                      ngaySinh: '',
+                                      gioiTinh: 'Nam',
+                                      ngayVaoDoan: '',
+                                      capDanhHieu: 'truong',
+                                      thanhTichNoiBat: ''
+                                    });
+                                    setShowDirectHs3totBox(false);
+                                  }
+                                }
+                              }}
+                              style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: directHs3totForm.id ? '#d97706' : '#15803d', color: '#fff', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                            >
+                              {directHs3totForm.id ? '💾 Lưu Chỉnh Sửa' : '✓ Lưu & Duyệt Ngay'}
                             </button>
                           </div>
                         </div>
-                      )}
+                        );
+                      })()}
 
                       {/* Bộ lọc tìm kiếm & Khối */}
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -1413,12 +1483,13 @@ export default function NominateTab({ ctx }) {
                           ) : (
                             filteredApps.map((item, idx) => {
                               const screening = checkHs3totEligibility(item);
+                              const isDirect = Boolean(item.isDirectAward || item.nguoiDuyet || (!item.diemToan && !item.giaiCuocThi && item.trangThai === 'da_duyet' && item.thanhTichNoiBat));
                               const isApproved = item.trangThai === 'da_duyet';
                               const isPending = item.trangThai === 'cho_tham_dinh';
                               const isNeedInfo = item.trangThai === 'yeu_cau_bo_sung';
 
                               return (
-                                <tr key={item.id} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                <tr key={item.id} style={{ borderBottom: '1px solid #e2e8f0', background: isDirect ? '#f0fdf4' : (idx % 2 === 0 ? '#fff' : '#fafafa') }}>
                                   <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: '#64748b' }}>
                                     {idx + 1}
                                   </td>
@@ -1427,48 +1498,72 @@ export default function NominateTab({ ctx }) {
                                       {item.hoTen}
                                     </div>
                                     <div style={{ fontSize: '12px', color: '#334155', marginTop: '2px' }}>
-                                      Chi đoàn <strong>{item.tenLop}</strong> (Khối {item.khoi}) • {item.gioiTinh}
+                                      Chi đoàn <strong>{item.tenLop}</strong> (Khối {item.khoi}) • {item.gioiTinh || 'Nam'}
                                     </div>
                                     <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                                      Đoàn viên: {item.doanVienXuatSac ? '✓ Hoàn thành xuất sắc NV' : 'Khá'}
+                                      {isDirect
+                                        ? (item.ngaySinh ? `Sinh: ${item.ngaySinh}` : 'Ghi nhận trực tiếp cấp cao hơn')
+                                        : `Đoàn viên: ${item.doanVienXuatSac ? '✓ Hoàn thành xuất sắc NV' : 'Khá'}`}
                                     </div>
                                   </td>
-                                  <td style={{ padding: '10px', fontSize: '12px' }}>
-                                    <div style={{ fontWeight: 'bold', color: item.hanhKiem === 'Tốt' ? '#16a34a' : '#dc2626' }}>
-                                      Hạnh kiểm: {item.hanhKiem}
-                                    </div>
-                                    <div style={{ color: '#475569', marginTop: '3px' }}>
-                                      • Cuộc thi: {item.giaiCuocThi || 'Chưa khai'}
-                                    </div>
-                                    <div style={{ color: '#475569', marginTop: '2px' }}>
-                                      • Bổ sung: {item.tieuChiBoSungDaoDuc || 'Chưa khai'}
-                                    </div>
-                                  </td>
-                                  <td style={{ padding: '10px', fontSize: '12px' }}>
-                                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '3px' }}>
-                                      <span style={{ fontWeight: 'bold', color: item.hocLuc === 'Tốt' ? '#16a34a' : '#dc2626' }}>
-                                        Học lực: {item.hocLuc}
-                                      </span>
-                                      <span style={{ fontSize: '11px', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                                        T: <strong style={{ color: parseFloat(item.diemToan) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemToan}</strong> | 
-                                        V: <strong style={{ color: parseFloat(item.diemVan) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemVan}</strong> | 
-                                        A: <strong style={{ color: parseFloat(item.diemAnh) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemAnh}</strong>
-                                      </span>
-                                    </div>
-                                    <div style={{ color: '#475569' }}>
-                                      • Giải: <strong>{item.giaiHocTap || 'Chưa khai'}</strong>
-                                    </div>
-                                  </td>
-                                  <td style={{ padding: '10px', fontSize: '12px' }}>
-                                    <div style={{ color: item.theLucDat ? '#16a34a' : '#dc2626', fontWeight: 'bold', marginBottom: '3px' }}>
-                                      {item.theLucDat ? '✓ Thể lực đạt chuẩn' : '✕ Chưa đạt'}
-                                    </div>
-                                    <div style={{ color: '#475569' }}>
-                                      • {item.tieuChiBoSungTheLuc || 'Chưa khai'}
-                                    </div>
-                                  </td>
+                                  {isDirect ? (
+                                    <td colSpan="3" style={{ padding: '10px 12px', fontSize: '12px', background: '#f0fdf4' }}>
+                                      <div style={{ fontWeight: 'bold', color: '#15803d', marginBottom: '4px' }}>
+                                        🏅 Đã được cấp trên công nhận (Xét thành tích năm học cũ)
+                                      </div>
+                                      <div style={{ color: '#475569', fontSize: '11.5px', marginBottom: '3px' }}>
+                                        • <em>Miễn khai báo 3 tiêu chuẩn (Đạo đức, Học tập, Thể lực)</em>
+                                      </div>
+                                      <div style={{ color: '#1e293b' }}>
+                                        • Ghi chú / Số QĐ: <strong>{item.thanhTichNoiBat || item.tomTatThanhTich || '—'}</strong>
+                                      </div>
+                                    </td>
+                                  ) : (
+                                    <>
+                                      <td style={{ padding: '10px', fontSize: '12px' }}>
+                                        <div style={{ fontWeight: 'bold', color: item.hanhKiem === 'Tốt' ? '#16a34a' : '#dc2626' }}>
+                                          Hạnh kiểm: {item.hanhKiem}
+                                        </div>
+                                        <div style={{ color: '#475569', marginTop: '3px' }}>
+                                          • Cuộc thi: {item.giaiCuocThi || 'Chưa khai'}
+                                        </div>
+                                        <div style={{ color: '#475569', marginTop: '2px' }}>
+                                          • Bổ sung: {item.tieuChiBoSungDaoDuc || 'Chưa khai'}
+                                        </div>
+                                      </td>
+                                      <td style={{ padding: '10px', fontSize: '12px' }}>
+                                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '3px', flexWrap: 'wrap' }}>
+                                          <span style={{ fontWeight: 'bold', color: item.hocLuc === 'Tốt' ? '#16a34a' : '#dc2626' }}>
+                                            Học lực: {item.hocLuc || '—'}
+                                          </span>
+                                          {(item.diemToan !== undefined && item.diemToan !== '') && (
+                                            <span style={{ fontSize: '11px', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
+                                              T: <strong style={{ color: parseFloat(item.diemToan) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemToan}</strong> | 
+                                              V: <strong style={{ color: parseFloat(item.diemVan) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemVan}</strong> | 
+                                              A: <strong style={{ color: parseFloat(item.diemAnh) >= 8.0 ? '#16a34a' : '#dc2626' }}>{item.diemAnh}</strong>
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div style={{ color: '#475569' }}>
+                                          • Giải: <strong>{item.giaiHocTap || 'Chưa khai'}</strong>
+                                        </div>
+                                      </td>
+                                      <td style={{ padding: '10px', fontSize: '12px' }}>
+                                        <div style={{ color: item.theLucDat ? '#16a34a' : '#dc2626', fontWeight: 'bold', marginBottom: '3px' }}>
+                                          {item.theLucDat ? '✓ Thể lực đạt chuẩn' : '✕ Chưa đạt'}
+                                        </div>
+                                        <div style={{ color: '#475569' }}>
+                                          • {item.tieuChiBoSungTheLuc || 'Chưa khai'}
+                                        </div>
+                                      </td>
+                                    </>
+                                  )}
                                   <td style={{ padding: '10px', textAlign: 'center' }}>
-                                    {screening.isEligible ? (
+                                    {isDirect ? (
+                                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
+                                        ✓ Miễn sàng lọc (Cấp trên công nhận)
+                                      </span>
+                                    ) : screening.isEligible ? (
                                       <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', display: 'inline-block' }}>
                                         ✓ Đạt 3/3 Tiêu Chuẩn
                                       </span>
@@ -1479,16 +1574,23 @@ export default function NominateTab({ ctx }) {
                                     )}
                                   </td>
                                   <td style={{ padding: '10px', textAlign: 'center' }}>
-                                    {isApproved ? (
+                                    {isApproved ? (() => {
+                                      const capStr = String(item.capDanhHieu || 'truong').toLowerCase();
+                                      let ptsLabel = '+0.5đ (Trường)';
+                                      if (capStr.includes('trung') || capStr.includes('tw')) ptsLabel = '+3.0đ (Trung ương)';
+                                      else if (capStr.includes('thanh') || capStr.includes('quan') || capStr.includes('tp')) ptsLabel = '+1.5đ (Thành phố)';
+                                      else if (capStr.includes('phuong')) ptsLabel = '+1.0đ (Phường)';
+                                      return (
                                       <div>
                                         <span style={{ background: '#fef3c7', color: '#b45309', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', border: '1px solid #fde047', display: 'inline-block' }}>
                                           🌟 ĐÃ CÔNG NHẬN
                                         </span>
                                         <div style={{ fontSize: '10.5px', color: '#16a34a', marginTop: '3px', fontWeight: 'bold' }}>
-                                          ✓ +0.5đ Mục VI.2
+                                          ✓ {ptsLabel} Mục VI.2
                                         </div>
                                       </div>
-                                    ) : isPending ? (
+                                      );
+                                    })() : isPending ? (
                                       <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
                                         ⏳ Chờ BCH thẩm định
                                       </span>
@@ -1504,23 +1606,59 @@ export default function NominateTab({ ctx }) {
                                   </td>
                                   <td style={{ padding: '10px', textAlign: 'center' }}>
                                     {userRole === 'admin' ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setSelectedHs3totTarget(item);
-                                          setHs3totAuditForm({
-                                            daoDucDuyet: item.daoDucDuyet ?? true,
-                                            hocTapDuyet: item.hocTapDuyet ?? true,
-                                            theLucDuyet: item.theLucDuyet ?? true,
-                                            ketLuan: item.trangThai === 'da_duyet' ? 'da_duyet' : (screening.isEligible ? 'da_duyet' : 'yeu_cau_bo_sung'),
-                                            ghiChu: item.nhanXetBCH || ''
-                                          });
-                                          setShowHs3totAuditModal(true);
-                                        }}
-                                        style={{ background: '#005baa', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
-                                      >
-                                        🔍 Thẩm định
-                                      </button>
+                                      <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                        {isDirect ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const matchedStu = (masterStudents || []).find(s => String(s.lopId) === String(item.lopId) && s.hoTen === item.hoTen);
+                                              setDirectHs3totForm({
+                                                id: item.id,
+                                                lopId: Number(item.lopId) || 1,
+                                                selectedStudentId: matchedStu ? String(matchedStu.id) : '',
+                                                hoTen: item.hoTen || '',
+                                                maHs: item.maHs || matchedStu?.maHs || '',
+                                                ngaySinh: item.ngaySinh || matchedStu?.ngaySinh || '',
+                                                gioiTinh: item.gioiTinh || matchedStu?.gioiTinh || 'Nam',
+                                                ngayVaoDoan: item.ngayVaoDoan || matchedStu?.ngayVaoDoan || '',
+                                                capDanhHieu: item.capDanhHieu || 'truong',
+                                                thanhTichNoiBat: item.thanhTichNoiBat || item.tomTatThanhTich || ''
+                                              });
+                                              setShowDirectHs3totBox(true);
+                                            }}
+                                            style={{ background: '#f59e0b', color: '#fff', border: 'none', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                            title="Sửa thông tin hoặc cấp danh hiệu"
+                                          >
+                                            ✏️ Sửa
+                                          </button>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedHs3totTarget(item);
+                                              setHs3totAuditForm({
+                                                daoDucDuyet: item.daoDucDuyet ?? true,
+                                                hocTapDuyet: item.hocTapDuyet ?? true,
+                                                theLucDuyet: item.theLucDuyet ?? true,
+                                                ketLuan: item.trangThai === 'da_duyet' ? 'da_duyet' : (screening.isEligible ? 'da_duyet' : 'yeu_cau_bo_sung'),
+                                                ghiChu: item.nhanXetBCH || ''
+                                              });
+                                              setShowHs3totAuditModal(true);
+                                            }}
+                                            style={{ background: '#005baa', color: '#fff', border: 'none', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                          >
+                                            🔍 Thẩm định
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteHs3tot && handleDeleteHs3tot(item.id)}
+                                          style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5', padding: '5px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                                          title="Xóa hồ sơ này"
+                                        >
+                                          🗑️ Xóa
+                                        </button>
+                                      </div>
                                     ) : (
                                       <button
                                         type="button"
