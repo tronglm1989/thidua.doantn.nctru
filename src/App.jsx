@@ -13,7 +13,8 @@ import {
 } from './data/criteriaAndYears';
 import {
   syncStateToSupabase, syncDebouncedToSupabase, fetchClassLiveData, flushPendingSyncs, subscribeSyncStatus, hasPendingSyncKey,
-  fetchTablePaginated, upsertClubSessionToDb, deleteClubSessionFromDb, upsertDialogueToDb, upsertAppealToDb, insertAuditLogToDb
+  fetchTablePaginated, upsertClubSessionToDb, deleteClubSessionFromDb, upsertDialogueToDb, upsertAppealToDb, insertAuditLogToDb,
+  checkQrTableReady, mapQrRowFromDb, upsertQrRecordToDb, deleteQrRecordFromDb, deleteQrSessionRecordsFromDb
 } from './services/systemSyncService';
 import { hashPassword, verifyPassword, createAuthSession, clearAuthSession, getAuthSession, checkLoginLock, recordLoginFailure, clearLoginFailures, isWeakOrDefaultPassword } from './services/securityService';
 import HeaderNav from './components/HeaderNav';
@@ -2585,6 +2586,25 @@ const isCurrentClassEligible = (act) => {
     } catch (e) {}
     return [];
   });
+  const [qrDedicatedTableReady, setQrDedicatedTableReady] = useState(null);
+
+  const fetchQrDedicatedRecords = async () => {
+    const ready = await checkQrTableReady();
+    setQrDedicatedTableReady(ready);
+    if (!ready) return false;
+    const rows = await fetchTablePaginated('diem_danh_qr', '*', {}, 'thoi_gian_vao', false);
+    if (Array.isArray(rows) && rows.length > 0) {
+      const mapped = rows.map(mapQrRowFromDb);
+      setQrRecords(prev => {
+        const map = new Map();
+        mapped.forEach(r => map.set(String(r.id), r));
+        const merged = Array.from(map.values());
+        try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(merged)); } catch (e) {}
+        return merged;
+      });
+    }
+    return true;
+  };
 
   const [nominationCampaigns, setNominationCampaigns] = useState(() => {
     try {
@@ -4352,8 +4372,11 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
               setQrSessions(d);
               try { localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(d)); } catch (err) {}
             } else if (k === 'qr_attendance_records' && Array.isArray(d)) {
-              setQrRecords(d);
-              try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(d)); } catch (err) {}
+              setQrRecords(prev => {
+                if (prev && prev.length > 0) return prev;
+                try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(d)); } catch (err) {}
+                return d;
+              });
             } else if (k === 'nomination_campaigns' && Array.isArray(d)) {
               setNominationCampaigns(d);
               try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (err) {}
@@ -4508,6 +4531,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
 
       // 2f. Tải danh sách Vinh danh, Học sinh 3 tốt & Đoàn viên ưu tú từ bảng vinh_danh_hoc_sinh
       fetchVinhDanhFromSupabase(),
+      fetchQrDedicatedRecords(),
 
       // 3. Tải danh sách tài khoản BCH (bao gồm cả tài khoản mới thêm)
       (async () => {
@@ -4600,7 +4624,7 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
           else if (k === 'hs3tot_config' && typeof d === 'object') { setHs3totConfig(prev => ({ ...prev, ...d })); try { localStorage.setItem('nct_hs3tot_config_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'hs3tot_class_regs' && typeof d === 'object') { setHs3totClassRegs(d); try { localStorage.setItem('nct_hs3tot_class_regs_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'qr_attendance_sessions' && Array.isArray(d)) { setQrSessions(d); try { localStorage.setItem('nct_qr_sessions_2026_2027', JSON.stringify(d)); } catch (e) {} }
-          else if (k === 'qr_attendance_records' && Array.isArray(d)) { setQrRecords(d); try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(d)); } catch (e) {} }
+          else if (k === 'qr_attendance_records' && Array.isArray(d)) { setQrRecords(prev => (prev && prev.length > 0) ? prev : d); }
           else if (k === 'nomination_campaigns' && Array.isArray(d)) { setNominationCampaigns(d); try { localStorage.setItem('nct_nomination_campaigns_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'nomination_entries' && Array.isArray(d)) { setNominationEntries(d); try { localStorage.setItem('nct_nomination_entries_2026_2027', JSON.stringify(d)); } catch (e) {} }
           else if (k === 'movement_prizes_list' && Array.isArray(d)) setMovementPrizesList(d);
@@ -9023,7 +9047,10 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
       localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(nextRecs));
     } catch (e) {}
     await syncStateToSupabase('qr_attendance_sessions', nextSess);
-    await syncStateToSupabase('qr_attendance_records', nextRecs);
+    await deleteQrSessionRecordsFromDb(sessId);
+    if (!qrDedicatedTableReady) {
+      await syncStateToSupabase('qr_attendance_records', nextRecs);
+    }
   };
 
   const handleToggleQrSessionStatus = async (sessId) => {
@@ -9065,7 +9092,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         const prevVote = JSON.parse(localStorage.getItem(votedKey) || '{}');
         localStorage.setItem(votedKey, JSON.stringify({ ...prevVote, checkedOut: true, thoiGianRa: nowIso }));
       } catch (e) {}
-      await syncStateToSupabase('qr_attendance_records', next);
+      const updatedRec = next.find(r => String(r.id) === String(payload.existingRecordId));
+      const dbRes = updatedRec ? await upsertQrRecordToDb(updatedRec, selectedAcademicYear) : { ok: false };
+      if (dbRes.ok) {
+        setQrDedicatedTableReady(true);
+      } else {
+        await syncStateToSupabase('qr_attendance_records', next);
+      }
       return { ok: true, message: '✓ Đã xác nhận điểm danh cuối buổi (Lượt 2) thành công!' };
     }
 
@@ -9119,7 +9152,13 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
         checkedOut: false
       }));
     } catch (e) {}
-    await syncStateToSupabase('qr_attendance_records', next);
+    const dbRes = await upsertQrRecordToDb(newRec, selectedAcademicYear);
+    if (dbRes.ok) {
+      setQrDedicatedTableReady(true);
+    } else {
+      if (dbRes.missingTable) setQrDedicatedTableReady(false);
+      await syncStateToSupabase('qr_attendance_records', next);
+    }
     return {
       ok: true,
       message: status === 'di_tre'
@@ -9145,14 +9184,40 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     const next = [newRec, ...qrRecords];
     setQrRecords(next);
     try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(next)); } catch (e) {}
-    await syncStateToSupabase('qr_attendance_records', next);
+    const dbRes = await upsertQrRecordToDb(newRec, selectedAcademicYear);
+    if (dbRes.ok) {
+      setQrDedicatedTableReady(true);
+    } else {
+      if (dbRes.missingTable) setQrDedicatedTableReady(false);
+      await syncStateToSupabase('qr_attendance_records', next);
+    }
   };
 
   const handleDeleteQrRecord = async (recId) => {
     const next = qrRecords.filter(r => String(r.id) !== String(recId));
     setQrRecords(next);
     try { localStorage.setItem('nct_qr_records_2026_2027', JSON.stringify(next)); } catch (e) {}
-    await syncStateToSupabase('qr_attendance_records', next);
+    const delRes = await deleteQrRecordFromDb(recId);
+    if (!delRes.ok || !qrDedicatedTableReady) {
+      await syncStateToSupabase('qr_attendance_records', next);
+    }
+  };
+
+  const handleCheckAndMigrateQrTable = async () => {
+    const ready = await checkQrTableReady();
+    setQrDedicatedTableReady(ready);
+    if (!ready) {
+      alert('⚠️ Bảng diem_danh_qr chưa được tạo trên Supabase. Thầy/Cô vui lòng chạy đoạn SQL trong Supabase SQL Editor trước!');
+      return false;
+    }
+    let okCount = 0;
+    for (const r of qrRecords) {
+      const res = await upsertQrRecordToDb(r, selectedAcademicYear);
+      if (res.ok) okCount++;
+    }
+    await fetchQrDedicatedRecords();
+    alert(`✓ Kết nối thành công bảng riêng diem_danh_qr! Đã đồng bộ ${okCount} lượt điểm danh.`);
+    return true;
   };
 
   const handleApplyQrToEmulation = async (sess) => {
@@ -9652,6 +9717,8 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     handleManualQrMark,
     handleDeleteQrRecord,
     handleApplyQrToEmulation,
+    qrDedicatedTableReady,
+    handleCheckAndMigrateQrTable,
     nominationCampaigns,
     nominationEntries,
     handleSaveNominationCampaign,
@@ -9900,6 +9967,14 @@ const [auditLogs, setAuditLogs] = useState(DEFAULT_AUDIT_LOGS);
     transferTargetClassId,
     userRole
   };
+
+  if (qrScanSessionId) {
+    return (
+      <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)', color: '#1e293b', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', padding: '20px 14px 40px' }}>
+        <QrAttendanceTab ctx={ctx} />
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#1e293b', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>

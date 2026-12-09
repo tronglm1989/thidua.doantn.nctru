@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { DEFAULT_CLASSES } from '../../data/classesAndBch';
 import { generateQrMatrix } from '../../services/qrGenerator';
+import { QR_ATTENDANCE_SQL } from '../../services/systemSyncService';
 
 function QrCodeSvg({ value, size = 240 }) {
   const matrix = useMemo(() => generateQrMatrix(value || 'NCT-QR'), [value]);
@@ -99,7 +100,9 @@ export default function QrAttendanceTab({ ctx }) {
     handleDeleteQrRecord,
     handleApplyQrToEmulation,
     refreshAllCloudData,
-    isRefreshingCloud
+    isRefreshingCloud,
+    qrDedicatedTableReady,
+    handleCheckAndMigrateQrTable
   } = ctx;
 
   const isAdmin = userRole === 'admin';
@@ -110,6 +113,8 @@ export default function QrAttendanceTab({ ctx }) {
   const [adminGradeFilter, setAdminGradeFilter] = useState('all');
   const [adminSearch, setAdminSearch] = useState('');
   const [copyMsg, setCopyMsg] = useState('');
+  const [showQrSqlBox, setShowQrSqlBox] = useState(false);
+  const [sqlCopyMsg, setSqlCopyMsg] = useState('');
 
   // State tạo phiên mới
   const nowLocalIso = () => {
@@ -288,25 +293,32 @@ export default function QrAttendanceTab({ ctx }) {
     const filteredScanStudents = clsStudentsForScan.filter(s => !scanStudentSearch.trim() || s.hoTen.toLowerCase().includes(scanStudentSearch.trim().toLowerCase()));
 
     return (
-      <div style={{ maxWidth: '540px', margin: '0 auto 30px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 8px 24px rgba(0,91,170,0.12)', border: '1.5px solid #bae6fd' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
-          <span style={{ background: '#0284c7', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold' }}>
-            📲 ĐIỂM DANH QR TRỰC TUYẾN
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setQrScanSessionId('');
-              try {
-                const u = new URL(window.location.href);
-                u.searchParams.delete('qr');
-                window.history.replaceState({}, '', u.toString());
-              } catch (e) {}
-            }}
-            style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#334155', padding: '5px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
-          >
-            ← Về Cổng Thi Đua
-          </button>
+      <div style={{ maxWidth: '520px', margin: '10px auto 30px', background: '#fff', borderRadius: '16px', padding: '22px', boxShadow: '0 10px 28px rgba(0,91,170,0.12)', border: '1.5px solid #bae6fd' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px', flexWrap: 'wrap' }}>
+          <div>
+            <span style={{ background: '#0284c7', color: '#fff', padding: '4px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 'bold' }}>
+              📲 ĐIỂM DANH QR TRỰC TUYẾN
+            </span>
+            <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '5px', fontWeight: '600' }}>
+              Đoàn trường THPT Nguyễn Công Trứ
+            </div>
+          </div>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setQrScanSessionId('');
+                try {
+                  const u = new URL(window.location.href);
+                  u.searchParams.delete('qr');
+                  window.history.replaceState({}, '', u.toString());
+                } catch (e) {}
+              }}
+              style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#334155', padding: '5px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+            >
+              ← Quay lại quản lý
+            </button>
+          )}
         </div>
 
         {!sess ? (
@@ -580,10 +592,53 @@ export default function QrAttendanceTab({ ctx }) {
               <h2 style={{ margin: 0, color: '#005baa', fontSize: '21px' }}>
                 QUẢN LÝ ĐIỂM DANH BẰNG MÃ QR ĐA CHẾ ĐỘ
               </h2>
+              {qrDedicatedTableReady === true && (
+                <span style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #86efac', padding: '3px 9px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                  ✓ Lưu bảng riêng diem_danh_qr
+                </span>
+              )}
+              {isAdmin && qrDedicatedTableReady === false && (
+                <button
+                  type="button"
+                  onClick={() => setShowQrSqlBox(!showQrSqlBox)}
+                  style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #f59e0b', padding: '3px 9px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  ⚙️ Chưa tạo bảng riêng diem_danh_qr (Bấm để xem SQL)
+                </button>
+              )}
             </div>
             <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '13px' }}>
               Chiếu mã QR để 58 Chi đoàn, 20 CLB hoặc đại biểu tự điểm danh trên điện thoại; tự động thống kê Đúng giờ / Đi trễ / Vắng và liên kết Mục V.1, V.2.
             </p>
+            {isAdmin && (showQrSqlBox || qrDedicatedTableReady === false) && (
+              <div style={{ marginTop: '10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '10px 12px', fontSize: '12px', color: '#92400e' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <span>
+                    <strong>📌 Khuyến nghị:</strong> Tạo bảng riêng <code>diem_danh_qr</code> trên Supabase SQL Editor để chịu tải hàng nghìn lượt quét cùng lúc (hiện tại hệ thống tự động lưu dự phòng nếu chưa tạo).
+                  </span>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(QR_ATTENDANCE_SQL);
+                        setSqlCopyMsg('✓ Đã copy SQL!');
+                        setTimeout(() => setSqlCopyMsg(''), 2500);
+                      }}
+                      style={{ background: '#d97706', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      📋 {sqlCopyMsg || 'Copy SQL Tạo Bảng'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCheckAndMigrateQrTable && handleCheckAndMigrateQrTable()}
+                      style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      🔄 Kiểm Tra & Đồng Bộ Bảng Mới
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button
